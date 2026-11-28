@@ -204,7 +204,7 @@ def test_the_memo_shows_the_gate_seat_reason() -> None:
 
 def draft(seat: str, text: str, claim_ids: tuple[str, ...] = ()) -> ItemDraft:
     return ItemDraft(
-        seat=seat, kind="C", severity="condition", text=text, claim_ids=claim_ids, resolve_hint="h"
+        seat=seat, kind="C", severity="condition", text=text, claim_ids=claim_ids, resolve_hint=text
     )
 
 
@@ -525,3 +525,49 @@ def test_client_items_sit_in_their_own_block_with_their_allowed_action() -> None
     assert [c["id"] for c in payload["client_items"]] == ["C1"]
     assert payload["client_items"][0]["allowed_actions"] == ["assume"]
     assert payload["open_objections"][0]["allowed_actions"] == ["add", "replace", "assume"]
+
+
+# --- One client action, said two ways (Phase 4c follow-up, D) ---
+
+
+def test_the_same_client_action_in_other_words_is_one_item() -> None:
+    first = ItemDraft(
+        seat="cfo",
+        kind="C",
+        severity="condition",
+        text="The start date is unclear.",
+        resolve_hint="Confirm the exact project start date.",
+    )
+    second = ItemDraft(
+        seat="vp_director",
+        kind="C",
+        severity="condition",
+        text="We do not know when work can begin.",
+        resolve_hint="Confirm the exact project start date with the client.",
+    )
+    merged = add_items([], [first, second], 1)
+    assert [(t.id, t.seat, t.also_raised_by) for t in merged] == [("C1", "cfo", ["vp_director"])]
+    other = ItemDraft(
+        seat="security",
+        kind="C",
+        severity="condition",
+        text="x",
+        resolve_hint="Confirm the go-live date.",
+    )
+    assert [t.id for t in add_items(merged, [other], 1)] == ["C1", "C2"]
+
+
+def test_the_confirm_list_merges_the_same_action_in_other_words() -> None:
+    tracker = [
+        item("C1", resolve_hint="Confirm the exact project start date."),
+        item(
+            "C2",
+            seat="vp_director",
+            resolve_hint="Confirm the exact project start date with the client.",
+        ),
+        item("C3", resolve_hint="Please confirm the data-retention rule."),
+    ]
+    assert open_conditions(tracker) == [
+        "Confirm the exact project start date.",
+        "Please confirm the data-retention rule.",
+    ]

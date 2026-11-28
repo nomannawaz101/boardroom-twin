@@ -200,6 +200,10 @@ STATUS_PHRASES = (
 GENERIC_SYSTEM_NAMES = ("existing systems", "existing system", "legacy systems", "client systems")
 DUPLICATE_STOPWORDS = ("the", "a", "an", "to", "is", "are", "be", "will")
 NEAR_DUPLICATE_SIMILARITY = 0.8
+# Client items: two actions whose word sets, after dropping these words, overlap at least this
+# much (shared words / all words) are one item ("Confirm the start date" and "... with the client").
+CLIENT_ACTION_STOPWORDS = ("the", "a", "an", "to", "with", "client", "confirm", "please")
+CLIENT_ACTION_SIMILARITY = 0.8
 MAX_REQUIREMENTS = 10
 MIN_REQUIREMENTS = 3  # fewer quoted requirements than this is a thin answer: retried once
 # Characters allowed between a billing word and a contract type in the brief.

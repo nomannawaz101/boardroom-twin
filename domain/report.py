@@ -5,7 +5,7 @@ working-day schedule. The verdict follows section 4.7.
 """
 
 import config
-from domain.claims import format_date, format_money, normalize_text
+from domain.claims import format_date, format_money, same_client_action
 from domain.loop import average_score, final_verdict
 from domain.requirements import coverage_line, requirement_gaps
 from domain.tracker import checklist_text
@@ -87,12 +87,13 @@ def headline(
 
 def open_conditions(tracker: list[TrackerItem]) -> list[str]:
     """Items only the client can confirm, still open: they go to the meeting, each once."""
-    texts: dict[str, str] = {}
+    actions: list[str] = []
     for item in tracker:
         if item.kind == "C" and item.status == "open" and not item.decision:
             action = item.resolve_hint or item.text  # what to do, not the complaint
-            texts.setdefault(normalize_text(action), action)
-    return list(texts.values())
+            if not any(same_client_action(action, kept) for kept in actions):
+                actions.append(action)
+    return actions
 
 
 def summary(latest: BoardRound, client: str, confirm: list[str]) -> str:

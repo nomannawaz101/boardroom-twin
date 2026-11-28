@@ -369,6 +369,21 @@ def statement_words(text: str) -> set[str]:
     return {w for w in normalize_text(text).split() if w not in config.DUPLICATE_STOPWORDS}
 
 
+def action_words(text: str) -> set[str]:
+    return {w for w in normalize_text(text).split() if w not in config.CLIENT_ACTION_STOPWORDS}
+
+
+def same_client_action(first: str, second: str) -> bool:
+    """True when two client actions ask for the same thing: their word sets, without
+    config.CLIENT_ACTION_STOPWORDS, overlap by at least config.CLIENT_ACTION_SIMILARITY."""
+    if normalize_text(first) == normalize_text(second):
+        return True
+    one, two = action_words(first), action_words(second)
+    if not one or not two:
+        return False
+    return len(one & two) / len(one | two) >= config.CLIENT_ACTION_SIMILARITY
+
+
 def near_duplicate(claims: list[Claim], text: str, skip: str | None = None) -> bool:
     """True when the text says what a statement already in the draft says: their word sets
     overlap by at least config.NEAR_DUPLICATE_SIMILARITY, in any section."""

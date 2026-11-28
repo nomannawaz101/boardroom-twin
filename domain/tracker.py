@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 import config
-from domain.claims import format_money, mentions_pricing, normalize_text
+from domain.claims import format_money, mentions_pricing, normalize_text, same_client_action
 from domain.seats import FIX_HINTS
 from schemas.answers import GateObjection, PreviousState, ScoringObjection
 from schemas.board import ChecklistResult
@@ -90,6 +90,12 @@ def repeated_item(tracker: list[TrackerItem], draft: ItemDraft) -> TrackerItem |
             item.text, draft.text
         ):
             return item
+        if (
+            draft.kind == "C"
+            and item.kind == "C"
+            and same_client_action(item.resolve_hint or item.text, draft.resolve_hint or draft.text)
+        ):
+            return item  # the same thing to confirm, in other words
     return None
 
 
