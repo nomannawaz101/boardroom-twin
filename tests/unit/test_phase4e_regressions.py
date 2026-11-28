@@ -161,3 +161,21 @@ def test_northwind_the_commercial_model_statement_stays_untagged() -> None:
     honest = honest_commercial_model([written], "tm", run.brief)
     checked = quote_guard(honest, run.brief)
     assert checked.claims[0].origin == "derived" and checked.flagged_ids == []
+
+
+# --- 6. An addition that restates an existing claim is refused (similarity >= 0.6) ---
+
+
+def test_brightwater_restating_the_brief_fix_is_refused_as_a_duplicate() -> None:
+    from domain.claims import apply_change, restates
+    from schemas.answers import Change
+
+    run = state("brightwater-run-4.json")
+    before = [c for c in run.claims if c.id != "C19"]
+    c19 = next(c for c in run.claims if c.id == "C19")
+    # The live run added C19, which says what C3 (from the brief) already says.
+    assert restates(before, c19.text)
+    change = Change(objection_id="O3", action="add", text=c19.text, section="proposed_solution")
+    assert apply_change(before, change).refused == "duplicate"
+    extends = "The data feed may be late, so the page shows when it was last updated."
+    assert not restates([c19.model_copy(update={"text": "The data feed may be late."})], extends)

@@ -256,6 +256,10 @@ COMMITMENT_PHRASES = (
 )
 DUPLICATE_STOPWORDS = ("the", "a", "an", "to", "is", "are", "be", "will")
 NEAR_DUPLICATE_SIMILARITY = 0.8
+# A new statement that restates an existing claim: their word stems overlap at least this much
+# (shared over all), with at least RESTATED_MIN_WORDS stems in common.
+RESTATED_SIMILARITY = 0.6
+RESTATED_MIN_WORDS = 3
 # Client items: two actions whose word sets, after dropping these words, overlap at least this
 # much (shared words / all words) are one item ("Confirm the start date" and "... with the client").
 CLIENT_ACTION_STOPWORDS = ("the", "a", "an", "to", "with", "client", "confirm", "please")
