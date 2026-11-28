@@ -222,9 +222,9 @@ def test_near_identical_client_items_from_two_seats_merge() -> None:
     assert [t.id for t in other] == ["C1", "C2"]
 
 
-def test_fixable_items_are_never_merged() -> None:
+def test_fixable_items_with_the_same_text_merge_into_one() -> None:
     fixable = ItemDraft(seat="cfo", kind="O", severity="blocker", text="Same text.")
-    assert [t.id for t in add_items([], [fixable, fixable], 1)] == ["O1", "O2"]
+    assert [t.id for t in add_items([], [fixable, fixable], 1)] == ["O1"]
 
 
 def test_the_confirm_list_shows_each_condition_once() -> None:
@@ -394,10 +394,12 @@ def test_a_repeated_objection_on_the_same_claim_keeps_its_id() -> None:
     )
     assert [(t.id, t.severity, t.raised_round) for t in again] == [("O1", "blocker", 1)]
     assert again[0].text.startswith("Time and materials still")
+    # The same concern merges whichever claim or seat raises it; another seat is recorded.
     other_claim = add_items(first, [o_draft("The budget stays exposed.", claim="C9")], 2)
     other_seat = add_items(first, [o_draft("The budget stays exposed.", seat="vp_director")], 2)
     other_point = add_items(first, [o_draft("The rollout has no rollback plan at all.")], 2)
-    assert [len(x) for x in (other_claim, other_seat, other_point)] == [2, 2, 2]
+    assert [len(x) for x in (other_claim, other_seat, other_point)] == [1, 1, 2]
+    assert other_seat[0].also_raised_by == ["vp_director"]
 
 
 def test_a_gate_line_raised_again_keeps_its_id() -> None:

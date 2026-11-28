@@ -173,6 +173,7 @@ PRICING_PHRASES = (
     "time-and-materials",
 )
 SIMILAR_TEXT_OVERLAP = 0.5  # share of the shorter text's content words two objections share
+MIN_SHARED_WORDS = 2  # two objections must share at least this many content words to merge
 CONTENT_WORD_MIN = 4  # shorter words do not count when comparing objection texts
 MIN_GAIN = 0.2  # a round that raises the average scoring-seat score less, and no seat, stops
 RUN_COST_CAP_USD = 0.25  # soft per-run guard (plan section 9.4); the gateway budget is the hard one

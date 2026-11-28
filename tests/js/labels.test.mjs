@@ -38,6 +38,14 @@ assert.equal(labels.codeText("Hands to Solution Architect and Board composer: th
 assert.equal(labels.tabTitle(4), "Boardroom Twin: Revisions");
 assert.equal(labels.tabTitle(9), "Boardroom Twin: Brief");
 
+// Raised by: the first seat, then every seat that raised the same objection again.
+{
+  const titles = { cfo: "CFO", enterprise_architect: "Enterprise Architect", vp_director: "VP" };
+  assert.equal(labels.raisedBy({ seat: "cfo", also_raised_by: [] }, titles), "CFO");
+  assert.equal(labels.raisedBy({ seat: "cfo", also_raised_by: ["enterprise_architect"] }, titles), "CFO and Enterprise Architect");
+  assert.equal(labels.raisedBy({ seat: "cfo", also_raised_by: ["vp_director", "enterprise_architect"] }, titles), "CFO, VP and Enterprise Architect");
+}
+
 // Gate outcomes and statuses.
 assert.equal(labels.OUTCOMES.pass_with_conditions, "Signed off, with conditions");
 assert.equal(labels.STATUS.resolvedIn(2), "Resolved in round 2");

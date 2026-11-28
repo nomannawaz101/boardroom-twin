@@ -11,7 +11,7 @@ import pytest
 
 from domain.claims import apply_change
 from domain.revision import apply_bid_changes
-from domain.tracker import apply_reread, flag_decisions
+from domain.tracker import ItemDraft, add_items, apply_reread, flag_decisions
 from schemas.answers import Change
 from schemas.claims import Claim
 from schemas.state import RunState, TrackerItem
@@ -100,3 +100,38 @@ def test_a_decision_is_never_resolved_by_a_re_read_or_answered_by_a_change() -> 
     )
     _, applied, marked = apply_bid_changes(claims, [decision], [change], 1)
     assert applied[0].outcome == "decision" and marked[0].answered_in == []
+
+
+# --- Item 2: one item per objection, across kinds, seats and rounds ---
+
+PRICING_IDS = {
+    "brightwater-run.json": {"O1", "O2", "C5", "C6"},
+    "brightwater-run-2.json": {"O1", "C2", "C5", "C6", "C7"},
+}
+
+
+def replay(name: str) -> list[TrackerItem]:
+    """Raise the fixture's objections again, in the order they were raised, through add_items."""
+    tracker: list[TrackerItem] = []
+    for old in state(name).tracker:
+        draft = ItemDraft(
+            seat=old.seat,
+            kind=old.kind,
+            severity=old.severity,
+            text=old.text,
+            item_id=old.item_id,
+            resolve_hint=old.resolve_hint,
+        )
+        tracker = add_items(tracker, [draft], old.raised_round)
+    return tracker
+
+
+@pytest.mark.parametrize("name", RUNS)
+def test_the_repeated_time_and_materials_objections_become_one_item(name: str) -> None:
+    tracker = replay(name)
+    pricing = [t for t in tracker if "time and materials" in (t.text + t.resolve_hint).lower()]
+    assert len(pricing) == 1
+    seats = {pricing[0].seat, *pricing[0].also_raised_by}
+    old_seats = {t.seat for t in state(name).tracker if t.id in PRICING_IDS[name]}
+    assert seats == old_seats
+    assert len(tracker) < len(state(name).tracker)

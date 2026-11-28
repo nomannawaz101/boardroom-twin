@@ -6,7 +6,7 @@ import {
   button, decisionPill, decisionText, h, handLine, modelChip, proposal, scoreText, seconds,
 } from "./render.js";
 import {
-  KIND_SHORT, voteCounts, SCORES_MOVE, keyLabel, keyNote, notAnsweredText, needsText, outOf10, WEEKDAYS, OUTCOMES, ROLES, WORDS as W, STATUS, WORDS, codeText, objectionId, reviewerCount, statementId,
+  KIND_SHORT, raisedBy, voteCounts, SCORES_MOVE, keyLabel, keyNote, notAnsweredText, needsText, outOf10, WEEKDAYS, OUTCOMES, ROLES, WORDS as W, STATUS, WORDS, codeText, objectionId, reviewerCount, statementId,
 } from "./labels.js";
 
 const GATE_CLASSES = { pass: "pill-good", pass_with_conditions: "pill-cond", blocked: "pill-bad" };
@@ -222,7 +222,7 @@ export function objectionsTable(tracker, seats, revisions) {
       : h("span", { class: "muted" }, `Not changed by the ${ROLES.bid_manager}`);
     return h("tr", {},
       h("td", { class: "num" }, h("strong", {}, objectionId(t.id))),
-      h("td", {}, titles[t.seat] || t.seat),
+      h("td", {}, raisedBy(t, titles)),
       h("td", {}, h("span", { class: "clamp2", title: t.text }, t.text,
         t.claim_ids.length ? h("span", { class: "num claim-id" }, ` ${t.claim_ids.map(statementId).join(", ")}`) : null)),
       h("td", {}, what),

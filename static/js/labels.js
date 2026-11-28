@@ -207,6 +207,12 @@ export function statementId(id) {
   return match ? `S${match[1]}` : String(id);
 }
 
+// "CFO and Enterprise Architect": the seat that raised an objection and any seat that raised it again.
+export function raisedBy(item, titles) {
+  const names = [item.seat, ...(item.also_raised_by || [])].map((id) => titles[id] || id);
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+}
+
 export function roleName(agentId, fallback) {
   return ROLES[agentId] || fallback;
 }

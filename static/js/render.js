@@ -2,7 +2,7 @@
 // no HTML string is ever parsed (guard G12).
 
 import {
-  BOARD_SUBTITLE, ISSUE_TEXT_MAX, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, NO_OPEN, trimmed, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
+  BOARD_SUBTITLE, ISSUE_TEXT_MAX, raisedBy, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, NO_OPEN, trimmed, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
   statementCount, statementId,
 } from "./labels.js";
 
@@ -547,7 +547,7 @@ export function objectionsLog(tracker, seats, next = null) {
   const rows = [...tracker].sort(byTrackerOrder).map((t) => h("tr", {},
     h("td", { class: "num fix-no" }, first.includes(t.id) ? String(first.indexOf(t.id) + 1) : ""),
     h("td", { class: "num" }, objectionId(t.id)),
-    h("td", {}, titles[t.seat] || t.seat),
+    h("td", {}, raisedBy(t, titles)),
     h("td", {}, h("span", { class: "clamp2", title: t.text }, t.text,
       t.claim_ids.length ? h("span", { class: "num claim-id" }, ` (${t.claim_ids.map(statementId).join(", ")})`) : null)),
     h("td", {}, trackerPill(t))));

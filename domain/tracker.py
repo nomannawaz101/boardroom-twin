@@ -49,7 +49,11 @@ def similar_text(first: str, second: str) -> bool:
     a, b = content_words(first), content_words(second)
     if not a or not b:
         return normalize_text(first) == normalize_text(second)
-    return len(a & b) / min(len(a), len(b)) >= config.SIMILAR_TEXT_OVERLAP
+    shared = len(a & b)
+    return (
+        shared >= config.MIN_SHARED_WORDS
+        and shared / min(len(a), len(b)) >= config.SIMILAR_TEXT_OVERLAP
+    )
 
 
 def same_target(item: TrackerItem, draft: ItemDraft) -> bool:
@@ -58,45 +62,62 @@ def same_target(item: TrackerItem, draft: ItemDraft) -> bool:
     return same_claim or same_line
 
 
+def draft_is_pricing(draft: ItemDraft) -> bool:
+    return mentions_pricing(draft.text) or mentions_pricing(draft.resolve_hint)
+
+
 def repeated_item(tracker: list[TrackerItem], draft: ItemDraft) -> TrackerItem | None:
-    """An open item this draft repeats. Client-only: the same seat on the same claim, or the
-    same text (lower case, no punctuation) from any seat. Fixable: the same seat on the same
-    claim or checklist line, with similar text."""
+    """The item this draft repeats, compared with every item of any kind, status or seat.
+
+    Pricing-model objections are one decision, so they all match each other. A seat's own
+    checklist line or claim matches its item. Otherwise most content words in common (the
+    `similar_text` overlap) is a match. Client-only items with the same normalized text match too.
+    """
+    pricing = draft_is_pricing(draft)
     for item in tracker:
-        if item.kind != draft.kind or item.status != "open":
-            continue
-        own = item.seat == draft.seat and same_target(item, draft)
-        if draft.kind == "C" and (own or normalize_text(item.text) == normalize_text(draft.text)):
+        if pricing and (item.decision or asks_terms_change(item)):
             return item
-        if draft.kind == "O" and own and similar_text(item.text, draft.text):
+        if draft.item_id and item.item_id and draft.item_id != item.item_id:
+            continue  # two different checklist lines are never the same objection
+        own_line = bool(draft.item_id) and item.item_id == draft.item_id
+        own_client_claim = draft.kind == "C" and same_target(item, draft)
+        if item.seat == draft.seat and (own_line or own_client_claim):
+            return item
+        if normalize_text(item.text) == normalize_text(draft.text) or similar_text(
+            item.text, draft.text
+        ):
             return item
     return None
 
 
 def updated_item(item: TrackerItem, draft: ItemDraft) -> TrackerItem:
-    """The seat's newer wording, keeping the id; a blocker stays a blocker."""
+    """An objection raised again keeps its id. The raising seat's newer wording replaces the
+    text; another seat is added to `also_raised_by`. A blocker stays a blocker, and an item that
+    was resolved is open again because a seat raised it again."""
     severity = "blocker" if "blocker" in (item.severity, draft.severity) else "condition"
-    return item.model_copy(
-        update={
-            "text": draft.text,
-            "resolve_hint": draft.resolve_hint or item.resolve_hint,
-            "severity": severity,
-            "must": item.must or draft.must,
-        }
-    )
+    update: dict[str, object] = {
+        "severity": severity,
+        "must": item.must or draft.must,
+        "status": "open",
+    }
+    if draft.seat == item.seat:
+        update["text"] = draft.text
+        update["resolve_hint"] = draft.resolve_hint or item.resolve_hint
+    elif draft.seat not in item.also_raised_by:
+        update["also_raised_by"] = [*item.also_raised_by, draft.seat]
+    return item.model_copy(update=update)
 
 
 def add_items(
     tracker: list[TrackerItem], drafts: list[ItemDraft], round_no: int
 ) -> list[TrackerItem]:
-    """Append items in order, each with the next free id of its kind. An item raised again
-    updates the existing item (same id) instead of opening a new one."""
+    """Append items in order, each with the next free id of its kind. An objection raised again,
+    by any seat in any round, updates the existing item instead of opening a new one."""
     added = list(tracker)
     for draft in drafts:
         repeat = repeated_item(added, draft)
         if repeat is not None:
-            if repeat.seat == draft.seat:
-                added = [updated_item(t, draft) if t.id == repeat.id else t for t in added]
+            added = [updated_item(t, draft) if t.id == repeat.id else t for t in added]
             continue
         added.append(
             TrackerItem(
