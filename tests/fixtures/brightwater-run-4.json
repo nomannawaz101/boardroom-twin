@@ -1,0 +1,2169 @@
+{
+  "run_id": "291b8751b7344828ba85e86e023ae929",
+  "mode": "full",
+  "brief": "Brightwater Utilities (Germany) runs a customer platform for household electricity and gas billing. It is a set of about 20 services: an Angular web portal, .NET back-end services, PostgreSQL databases, and message queues and topics on AWS for billing events, meter readings and payment notices. A legacy billing system, a payment provider and an SMS gateway sit behind it. Customers identify themselves with a customer number and the postcode of their home. The platform stores names, addresses and meter readings.\n\nThe in-house team of six has shrunk to four, and nobody owns production support after hours. Last month a message backlog in the billing-events queue delayed bills by nine hours. Two months before that, a database failover took the portal down for four hours. Support tickets from customers have doubled since autumn.\n\nBrightwater wants an external team to take over production support for the platform and, in the same engagement, to fix the billing-events pipeline so that duplicate and stuck messages are detected and replayed safely. They also want one dashboard that shows queue depth, failed messages and portal errors in one place, with alerts to an on-call rotation.\n\nPlanned: 3 engineers (one of them focusing on testing) for 10 weeks, starting Jan 11, 2027, billed time-and-materials at $540 per engineer-day. The finance team has asked whether a fixed price is possible, because the budget is approved for this quarter only and cannot be extended. Winter bills go out in the last week of February and customer calls peak right after. The security team requires all customer data to stay in the EU and wants access to production limited to named people. The IT director wants the work handed over with documentation and a runbook, because the team that remains is small. A decision on a second phase (moving the legacy billing connection to the new pipeline) will be taken in March.",
+  "case_file": {
+    "client": "Brightwater Utilities",
+    "country": "Germany",
+    "is_brief": true,
+    "goals": [
+      "Take over production support",
+      "Fix the billing-events pipeline",
+      "Build a monitoring dashboard",
+      "Set up on-call alerts"
+    ],
+    "warnings": [
+      {
+        "text": "The budget is approved for this quarter only and cannot be extended",
+        "quote": "the budget is approved for this quarter only and cannot be extended."
+      }
+    ],
+    "rate": {
+      "amount": 540,
+      "currency": "USD",
+      "unit": "engineer-day"
+    },
+    "team": {
+      "engineers": 3,
+      "weeks": 10
+    },
+    "start": "2027-01-11",
+    "peak": "customer calls peak right after the last week of February",
+    "peak_quote": "Winter bills go out in the last week of February and customer calls peak right after.",
+    "flags": {
+      "personal_data": true,
+      "existing_systems": true,
+      "contract_type": "tm",
+      "function": "Operations",
+      "seniority": "large"
+    },
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "All customer data must stay in the EU",
+        "kind": "constraint",
+        "quote": "all customer data to stay in the EU"
+      },
+      {
+        "id": "R2",
+        "text": "Access to production limited to named people",
+        "kind": "constraint",
+        "quote": "wants access to production limited to named people."
+      },
+      {
+        "id": "R3",
+        "text": "Handover with documentation and a runbook",
+        "kind": "constraint",
+        "quote": "handed over with documentation and a runbook"
+      },
+      {
+        "id": "R4",
+        "text": "Decision on second phase taken in March",
+        "kind": "later_phase",
+        "quote": "A decision on a second phase (moving the legacy billing connection to the new pipeline) will be taken in March."
+      },
+      {
+        "id": "R5",
+        "text": "Customer calls peak right after the last week of February",
+        "kind": "deadline",
+        "quote": "Winter bills go out in the last week of February and customer calls peak right after."
+      },
+      {
+        "id": "R6",
+        "text": "Budget is approved for this quarter only and cannot be extended",
+        "kind": "constraint",
+        "quote": "the budget is approved for this quarter only and cannot be extended."
+      },
+      {
+        "id": "R7",
+        "text": "Detect and replay duplicate and stuck messages safely",
+        "kind": "goal",
+        "quote": "fix the billing-events pipeline so that duplicate and stuck messages are detected and replayed safely."
+      },
+      {
+        "id": "R8",
+        "text": "Show queue depth, failed messages and portal errors in one dashboard",
+        "kind": "goal",
+        "quote": "They also want one dashboard that shows queue depth, failed messages and portal errors in one place, with alerts to an on-call rotation."
+      }
+    ],
+    "systems": [
+      {
+        "name": "Angular web portal",
+        "quote": "an Angular web portal"
+      },
+      {
+        "name": ".NET back-end services",
+        "quote": ".NET back-end services"
+      },
+      {
+        "name": "PostgreSQL databases",
+        "quote": "PostgreSQL databases"
+      },
+      {
+        "name": "AWS message queues",
+        "quote": "message queues and topics on AWS"
+      },
+      {
+        "name": "legacy billing system",
+        "quote": "A legacy billing system"
+      },
+      {
+        "name": "payment provider",
+        "quote": "a payment provider"
+      },
+      {
+        "name": "SMS gateway",
+        "quote": "an SMS gateway"
+      },
+      {
+        "name": "AWS",
+        "quote": "message queues and topics on AWS"
+      }
+    ]
+  },
+  "flags": {
+    "personal_data": true,
+    "existing_systems": true,
+    "contract_type": "tm",
+    "function": "Operations",
+    "seniority": "large"
+  },
+  "board_plan": {
+    "seats": [
+      {
+        "id": "cfo",
+        "kind": "scoring",
+        "title": "CFO",
+        "why": "Always on the board: owns the budget."
+      },
+      {
+        "id": "vp_director",
+        "kind": "scoring",
+        "title": "VP, Operations",
+        "why": "Always on the board: owns the business outcome."
+      },
+      {
+        "id": "enterprise_architect",
+        "kind": "scoring",
+        "title": "Enterprise Architect",
+        "why": "Existing systems are touched."
+      },
+      {
+        "id": "procurement",
+        "kind": "gate",
+        "title": "Procurement & Contracts",
+        "why": "Time-and-materials contract."
+      },
+      {
+        "id": "security",
+        "kind": "gate",
+        "title": "Security Officer",
+        "why": "Personal data is involved."
+      }
+    ],
+    "skipped": []
+  },
+  "design": {
+    "parts": [
+      {
+        "name": "Pipeline Fixer",
+        "purpose": "Detect and replay duplicate and stuck billing messages safely."
+      },
+      {
+        "name": "Monitoring Dashboard",
+        "purpose": "Show queue depth, failed messages and portal errors."
+      },
+      {
+        "name": "On Call Alerts",
+        "purpose": "Set up alerts for the on call rotation."
+      },
+      {
+        "name": "Production Support Handover",
+        "purpose": "Provide production support with documentation and a runbook."
+      }
+    ],
+    "integrations": [
+      {
+        "system": "Angular web portal",
+        "how": "Monitor portal errors.",
+        "read_only": null
+      },
+      {
+        "system": ".NET back-end services",
+        "how": "Connect for pipeline and support operations.",
+        "read_only": null
+      },
+      {
+        "system": "PostgreSQL databases",
+        "how": "Connect for data storage and checks.",
+        "read_only": null
+      },
+      {
+        "system": "AWS message queues",
+        "how": "Read queue depth and failed messages.",
+        "read_only": null
+      },
+      {
+        "system": "legacy billing system",
+        "how": "Integrate with the billing events pipeline.",
+        "read_only": null
+      },
+      {
+        "system": "payment provider",
+        "how": "Connect for payment events tracking.",
+        "read_only": null
+      },
+      {
+        "system": "SMS gateway",
+        "how": "Connect for alert notifications.",
+        "read_only": null
+      },
+      {
+        "system": "AWS",
+        "how": "Manage queues and topics.",
+        "read_only": null
+      }
+    ],
+    "phases": [
+      {
+        "no": 1,
+        "name": "Pipeline and Support",
+        "scope": [
+          "Take over production support",
+          "Fix the billing events pipeline",
+          "Build a monitoring dashboard",
+          "Set up on call alerts"
+        ]
+      }
+    ],
+    "out_of_scope": [
+      "Moving the legacy billing connection to the new pipeline",
+      "Second phase decisions"
+    ]
+  },
+  "estimate": {
+    "phases": [
+      {
+        "no": 1,
+        "engineers": 3,
+        "days": 50,
+        "rate": 540,
+        "cost": 81000
+      }
+    ],
+    "engineer_days": 150,
+    "total": 81000,
+    "currency": "USD"
+  },
+  "schedule": {
+    "start": "2027-01-11",
+    "go_live": "2027-03-22",
+    "phases": [
+      {
+        "no": 1,
+        "start": "2027-01-11",
+        "end": "2027-03-19",
+        "working_days": 50
+      }
+    ],
+    "holidays_checked": false
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "section": "executive_summary",
+      "text": "Brightwater Utilities needs to take over production support and fix the billing pipeline.",
+      "origin": "brief",
+      "locked": false,
+      "quote": "the budget is approved for this quarter only and cannot be extended.",
+      "covers": [
+        "R6"
+      ],
+      "answers": null
+    },
+    {
+      "id": "C2",
+      "section": "client_situation",
+      "text": "Winter bills go out in the last week of February and customer calls peak right after.",
+      "origin": "brief",
+      "locked": false,
+      "quote": "Winter bills go out in the last week of February and customer calls peak right after.",
+      "covers": [
+        "R5"
+      ],
+      "answers": null
+    },
+    {
+      "id": "C3",
+      "section": "proposed_solution",
+      "text": "We will fix the billing-events pipeline so that duplicate and stuck messages are detected and replayed safely.",
+      "origin": "brief",
+      "locked": false,
+      "quote": "fix the billing-events pipeline so that duplicate and stuck messages are detected and replayed safely.",
+      "covers": [
+        "R7"
+      ],
+      "answers": null
+    },
+    {
+      "id": "C4",
+      "section": "proposed_solution",
+      "text": "We will build one dashboard that shows queue depth, failed messages and portal errors with on-call alerts.",
+      "origin": "brief",
+      "locked": false,
+      "quote": "They also want one dashboard that shows queue depth, failed messages and portal errors in one place, with alerts to an on-call rotation.",
+      "covers": [
+        "R8"
+      ],
+      "answers": null
+    },
+    {
+      "id": "C5",
+      "section": "scope",
+      "text": "We will keep all customer data in the EU.",
+      "origin": "brief",
+      "locked": false,
+      "quote": "all customer data to stay in the EU",
+      "covers": [
+        "R1"
+      ],
+      "answers": null
+    },
+    {
+      "id": "C6",
+      "section": "scope",
+      "text": "We will limit access to production to named people.",
+      "origin": "brief",
+      "locked": false,
+      "quote": "wants access to production limited to named people.",
+      "covers": [
+        "R2"
+      ],
+      "answers": null
+    },
+    {
+      "id": "C7",
+      "section": "scope",
+      "text": "We will provide handover with documentation and a runbook.",
+      "origin": "brief",
+      "locked": false,
+      "quote": "handed over with documentation and a runbook",
+      "covers": [
+        "R3"
+      ],
+      "answers": null
+    },
+    {
+      "id": "C8",
+      "section": "team_cost",
+      "text": "The commercial model is time and materials.",
+      "origin": "proposal",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C9",
+      "section": "risks",
+      "text": "Customer calls peak right after the last week of February.",
+      "origin": "brief",
+      "locked": false,
+      "quote": "Winter bills go out in the last week of February and customer calls peak right after.",
+      "covers": [
+        "R5"
+      ],
+      "answers": null
+    },
+    {
+      "id": "C10",
+      "section": "assumptions",
+      "text": "Confirm with the client: A decision on a second phase will be taken in March.",
+      "origin": "assumption",
+      "locked": false,
+      "quote": null,
+      "covers": [
+        "R4"
+      ],
+      "answers": null
+    },
+    {
+      "id": "C11",
+      "section": "next_steps",
+      "text": "We will take a decision on the second phase in March.",
+      "origin": "brief",
+      "locked": false,
+      "quote": "A decision on a second phase (moving the legacy billing connection to the new pipeline) will be taken in March.",
+      "covers": [
+        "R4"
+      ],
+      "answers": null
+    },
+    {
+      "id": "C12",
+      "section": "assumptions",
+      "text": "Confirm with the client: the dates count weekdays only; public holidays are not checked yet.",
+      "origin": "assumption",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C13",
+      "section": "team_cost",
+      "text": "Stage 1: 3 engineers x 50 days x $540 = $81,000.",
+      "origin": "calculated",
+      "locked": true,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C14",
+      "section": "team_cost",
+      "text": "Total: 150 engineer-days, $81,000.",
+      "origin": "calculated",
+      "locked": true,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C15",
+      "section": "timeline",
+      "text": "Stage 1: Mon Jan 11, 2027 to Fri Mar 19, 2027 (50 working days).",
+      "origin": "calculated",
+      "locked": true,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C16",
+      "section": "timeline",
+      "text": "Go-live: Mon Mar 22, 2027, 50 working days after the start on Mon Jan 11, 2027.",
+      "origin": "calculated",
+      "locked": true,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C17",
+      "section": "team_cost",
+      "text": "Scope changes are handled through a written change request that is agreed before work starts.",
+      "origin": "commitment",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": "O4"
+    },
+    {
+      "id": "C18",
+      "section": "team_cost",
+      "text": "Deliverables are accepted upon successful testing, and payment milestones are tied to agreed project stages.",
+      "origin": "commitment",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": "O5"
+    },
+    {
+      "id": "C19",
+      "section": "proposed_solution",
+      "text": "We will implement the billing pipeline fix by adding duplicate message detection and safe replay logic.",
+      "origin": "proposal",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": "O3"
+    },
+    {
+      "id": "C20",
+      "section": "assumptions",
+      "text": "Confirm with the client: internal data governance policies are fully aligned with EU data retention rules.",
+      "origin": "assumption",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": "C2"
+    }
+  ],
+  "draft_no": 3,
+  "rounds": [
+    {
+      "no": 1,
+      "seats": [
+        {
+          "seat_id": "cfo",
+          "kind": "scoring",
+          "title": "CFO",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "cost_clarity",
+              "label": "Cost clarity",
+              "weight": 0.4,
+              "rating": 5,
+              "reason": "The commercial model is time and materials, which makes final expenditure unpredictable."
+            },
+            {
+              "id": "value",
+              "label": "Value",
+              "weight": 0.35,
+              "rating": 6,
+              "reason": "The proposal provides calculated figures of $81,000 for Stage 1, but lacks a fixed cap for budgeting."
+            },
+            {
+              "id": "budget_fit",
+              "label": "Budget fit",
+              "weight": 0.25,
+              "rating": 4,
+              "reason": "The timeline extends into March 2027, conflicting with the warning that the budget is approved for this quarter only."
+            }
+          ],
+          "score": 5.1,
+          "needed": 7,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "We can only proceed if the total cost of $81,000 is capped and fully contained within the current quarter's approved budget.",
+          "quote": "As CFO, I cannot approve an open-ended time and materials model that crosses our quarterly budget boundary without a hard cost cap."
+        },
+        {
+          "seat_id": "vp_director",
+          "kind": "scoring",
+          "title": "VP, Operations",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "customer_benefit",
+              "label": "Customer benefit",
+              "weight": 0.4,
+              "rating": 8,
+              "reason": "Fixing the billing-events pipeline and building the monitoring dashboard directly improves service reliability for our customers."
+            },
+            {
+              "id": "timing",
+              "label": "Timing",
+              "weight": 0.35,
+              "rating": 5,
+              "reason": "The go-live date is scheduled for March 22, 2027, which unfortunately misses our critical winter bill peak in late February."
+            },
+            {
+              "id": "disruption",
+              "label": "Disruption",
+              "weight": 0.25,
+              "rating": 7,
+              "reason": "Restricting production access to named individuals and providing runbooks should help minimize daily operational friction."
+            }
+          ],
+          "score": 6.7,
+          "needed": 7,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "I can only support this proposal if Lumen Works accelerates the timeline to deploy the billing fix prior to the late February bill run.",
+          "quote": "We need that billing pipeline fixed before our winter bills go out in February, not a month after our customer calls have already peaked."
+        },
+        {
+          "seat_id": "enterprise_architect",
+          "kind": "scoring",
+          "title": "Enterprise Architect",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "system_fit",
+              "label": "Fit with our systems",
+              "weight": 0.4,
+              "rating": 6,
+              "reason": "The proposal addresses the billing-events pipeline and monitoring dashboard, but lacks architectural details on how these components integrate with our existing infrastructure."
+            },
+            {
+              "id": "risk_recovery",
+              "label": "Risk and recovery plan",
+              "weight": 0.35,
+              "rating": 5,
+              "reason": "While it mentions detecting and replaying stuck messages, there is no comprehensive risk and recovery plan detailing rollback procedures or failover mechanisms."
+            },
+            {
+              "id": "maintainability",
+              "label": "Maintainability",
+              "weight": 0.25,
+              "rating": 7,
+              "reason": "The inclusion of handover documentation, a runbook, and on-call alerts will help our internal team maintain the systems post-implementation."
+            }
+          ],
+          "score": 5.9,
+          "needed": 8,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "I will accept this proposal only if Lumen Works accelerates the delivery schedule to complete the billing pipeline fix before the February billing peak and provides full architectural integration details.",
+          "quote": "As Enterprise Architect, I cannot approve a deployment timeline that misses our critical February billing peak, nor can I accept a black-box fix for our core pipeline without architectural documentation."
+        },
+        {
+          "seat_id": "procurement",
+          "kind": "gate",
+          "title": "Procurement & Contracts",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [],
+          "score": null,
+          "needed": null,
+          "vote": null,
+          "items": [
+            {
+              "id": "pricing_model",
+              "label": "Pricing model stated",
+              "must": true,
+              "status": "met",
+              "reason": "The commercial model is explicitly stated as time and materials with a calculated total of $81,000."
+            },
+            {
+              "id": "change_control",
+              "label": "Change control",
+              "must": true,
+              "status": "not_met",
+              "reason": "The proposal contains no mention of a change control mechanism."
+            },
+            {
+              "id": "acceptance_payment",
+              "label": "Acceptance and payment terms",
+              "must": false,
+              "status": "not_met",
+              "reason": "The proposal lacks any details regarding acceptance criteria and payment terms."
+            }
+          ],
+          "outcome": "blocked",
+          "decision": "Blocked",
+          "condition": null,
+          "quote": "As head of Procurement and Contracts, I cannot accept a proposal that omits change control and payment terms entirely."
+        },
+        {
+          "seat_id": "security",
+          "kind": "gate",
+          "title": "Security Officer",
+          "status": "answered",
+          "able": true,
+          "partial": false,
+          "criteria": [],
+          "score": null,
+          "needed": null,
+          "vote": null,
+          "items": [
+            {
+              "id": "data_protection",
+              "label": "Data protection",
+              "must": true,
+              "status": "met",
+              "reason": "The proposal states that all customer data will be kept in the EU."
+            },
+            {
+              "id": "access_control",
+              "label": "Access control",
+              "must": true,
+              "status": "met",
+              "reason": "The proposal states that access to production will be limited to named people."
+            },
+            {
+              "id": "data_rules_fit",
+              "label": "Fit with the client's data rules",
+              "must": false,
+              "status": "met",
+              "reason": "The proposal explicitly addresses data locality by keeping all customer data within the EU and limiting production access."
+            }
+          ],
+          "outcome": "pass",
+          "decision": "Pass",
+          "condition": null,
+          "quote": "As Security Officer, I am satisfied that customer data remains in the EU and production access is properly restricted to named personnel."
+        }
+      ],
+      "progress": {
+        "able": 1,
+        "total": 5
+      }
+    },
+    {
+      "no": 2,
+      "seats": [
+        {
+          "seat_id": "cfo",
+          "kind": "scoring",
+          "title": "CFO",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "cost_clarity",
+              "label": "Cost clarity",
+              "weight": 0.4,
+              "rating": 5,
+              "reason": "The proposal uses a time and materials model which lacks a hard cap, introducing financial uncertainty."
+            },
+            {
+              "id": "value",
+              "label": "Value",
+              "weight": 0.35,
+              "rating": 7,
+              "reason": "The scope covers critical deliverables like the billing pipeline and monitoring dashboard, offering decent value."
+            },
+            {
+              "id": "budget_fit",
+              "label": "Budget fit",
+              "weight": 0.25,
+              "rating": 3,
+              "reason": "The timeline and costs run into March, directly violating our rule that the budget is approved for this quarter only."
+            }
+          ],
+          "score": 5.2,
+          "needed": 7,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "We can approve this proposal only if the commercial model is switched to fixed-price and all billing is contained within the current quarter.",
+          "quote": "As CFO, I cannot approve an open-ended time and materials model that spills our expenditures past the current quarter's approved budget."
+        },
+        {
+          "seat_id": "vp_director",
+          "kind": "scoring",
+          "title": "VP, Operations",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "customer_benefit",
+              "label": "Customer benefit",
+              "weight": 0.4,
+              "rating": 8,
+              "reason": "Fixing the billing-events pipeline and setting up the monitoring dashboard directly helps reduce customer call volumes and errors."
+            },
+            {
+              "id": "timing",
+              "label": "Timing",
+              "weight": 0.35,
+              "rating": 3,
+              "reason": "The go-live date of March 22, 2027 falls right after our critical late-February customer call peak when stability is most needed."
+            },
+            {
+              "id": "disruption",
+              "label": "Disruption",
+              "weight": 0.25,
+              "rating": 6,
+              "reason": "Limiting production access to named people and providing handover documentation helps minimize operational disruption."
+            }
+          ],
+          "score": 5.75,
+          "needed": 7,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "We can proceed only if the go-live schedule is pulled forward to precede our late-February billing peak.",
+          "quote": "As VP of Operations, I cannot accept a go-live date that lands right after our heaviest customer billing peak in February when my teams are already stretched to the limit."
+        },
+        {
+          "seat_id": "enterprise_architect",
+          "kind": "scoring",
+          "title": "Enterprise Architect",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "system_fit",
+              "label": "Fit with our systems",
+              "weight": 0.4,
+              "rating": 6,
+              "reason": "The proposal mentions adding duplicate detection and safe replay logic to the billing pipeline, but it still lacks specific details on how it integrates with our existing message queues."
+            },
+            {
+              "id": "risk_recovery",
+              "label": "Risk and recovery plan",
+              "weight": 0.35,
+              "rating": 5,
+              "reason": "The timeline shows go-live on March 22, 2027, which occurs after our critical winter billing peak in late February, leaving us exposed during our highest risk period."
+            },
+            {
+              "id": "maintainability",
+              "label": "Maintainability",
+              "weight": 0.25,
+              "rating": 7,
+              "reason": "The inclusion of documentation and runbooks is positive, but the time-and-materials model does not guarantee our internal team can independently maintain the code long-term."
+            }
+          ],
+          "score": 5.9,
+          "needed": 8,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "We can only accept this proposal if the timeline is adjusted to deliver the billing pipeline fix prior to the February billing peak.",
+          "quote": "As Enterprise Architect, I cannot approve a go-live date in late March when our billing crunch hits in February, and I still need to see the low-level integration design for the message replay logic."
+        },
+        {
+          "seat_id": "procurement",
+          "kind": "gate",
+          "title": "Procurement & Contracts",
+          "status": "answered",
+          "able": true,
+          "partial": false,
+          "criteria": [],
+          "score": null,
+          "needed": null,
+          "vote": null,
+          "items": [
+            {
+              "id": "pricing_model",
+              "label": "Pricing model stated",
+              "must": true,
+              "status": "met",
+              "reason": "The commercial model is stated as time and materials."
+            },
+            {
+              "id": "change_control",
+              "label": "Change control",
+              "must": true,
+              "status": "met",
+              "reason": "Scope changes are handled through a written change request agreed before work starts."
+            },
+            {
+              "id": "acceptance_payment",
+              "label": "Acceptance and payment terms",
+              "must": false,
+              "status": "partly",
+              "reason": "Acceptance and payment milestones are stated to be defined in the signed contract rather than detailed in the proposal."
+            }
+          ],
+          "outcome": "pass_with_conditions",
+          "decision": "Pass, with conditions",
+          "condition": null,
+          "quote": "As Procurement & Contracts, I note that the pricing model and change control are covered, but we need the acceptance and payment milestones explicitly detailed in the proposal rather than deferred to contract signing."
+        },
+        {
+          "seat_id": "security",
+          "kind": "gate",
+          "title": "Security Officer",
+          "status": "answered",
+          "able": true,
+          "partial": false,
+          "criteria": [],
+          "score": null,
+          "needed": null,
+          "vote": null,
+          "items": [
+            {
+              "id": "data_protection",
+              "label": "Data protection",
+              "must": true,
+              "status": "met",
+              "reason": "The proposal explicitly states that all customer data will be kept in the EU."
+            },
+            {
+              "id": "access_control",
+              "label": "Access control",
+              "must": true,
+              "status": "met",
+              "reason": "The proposal confirms that access to production will be strictly limited to named individuals."
+            },
+            {
+              "id": "data_rules_fit",
+              "label": "Fit with the client's data rules",
+              "must": false,
+              "status": "partly",
+              "reason": "While data location and access are addressed, specific compliance with internal data governance frameworks remains unverified."
+            }
+          ],
+          "outcome": "pass_with_conditions",
+          "decision": "Pass, with conditions",
+          "condition": null,
+          "quote": "As Security Officer, I am satisfied with the EU data residency and named-access constraints, but we must verify full alignment with our internal data rules."
+        }
+      ],
+      "progress": {
+        "able": 2,
+        "total": 5
+      }
+    },
+    {
+      "no": 3,
+      "seats": [
+        {
+          "seat_id": "cfo",
+          "kind": "scoring",
+          "title": "CFO",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "cost_clarity",
+              "label": "Cost clarity",
+              "weight": 0.4,
+              "rating": 5,
+              "reason": "The commercial model is time and materials, which lacks a firm fixed cap on costs."
+            },
+            {
+              "id": "value",
+              "label": "Value",
+              "weight": 0.35,
+              "rating": 6,
+              "reason": "The deliverables cover our core production support and billing-events pipeline needs."
+            },
+            {
+              "id": "budget_fit",
+              "label": "Budget fit",
+              "weight": 0.25,
+              "rating": 3,
+              "reason": "The $81,000 total and timeline extend into March, conflicting with our quarterly budget limit rule."
+            }
+          ],
+          "score": 4.85,
+          "needed": 7,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "We can approve this proposal only if the pricing is converted to a fixed-price cap and all costs are settled within the current quarter.",
+          "quote": "As CFO, I cannot approve an open-ended time and materials structure or costs that breach our strict quarterly budget boundaries."
+        },
+        {
+          "seat_id": "vp_director",
+          "kind": "scoring",
+          "title": "VP, Operations",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "customer_benefit",
+              "label": "Customer benefit",
+              "weight": 0.4,
+              "rating": 7,
+              "reason": "Fixing the billing pipeline and adding monitoring directly improves the experience for our customers."
+            },
+            {
+              "id": "timing",
+              "label": "Timing",
+              "weight": 0.35,
+              "rating": 3,
+              "reason": "The go-live date of March 22, 2027 is too late because our customer call peak hits right after the last week of February."
+            },
+            {
+              "id": "disruption",
+              "label": "Disruption",
+              "weight": 0.25,
+              "rating": 6,
+              "reason": "Access is appropriately limited to named individuals to protect daily operations, though timing remains an issue."
+            }
+          ],
+          "score": 5.35,
+          "needed": 7,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "We can proceed only if the go-live date is brought forward to precede our late-February call peak.",
+          "quote": "We cannot have go-live happening after our biggest customer call peak of the year in February."
+        },
+        {
+          "seat_id": "enterprise_architect",
+          "kind": "scoring",
+          "title": "Enterprise Architect",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "system_fit",
+              "label": "Fit with our systems",
+              "weight": 0.4,
+              "rating": 5,
+              "reason": "The proposal mentions fixing the billing-events pipeline and building a monitoring dashboard, but still lacks specific architectural details on how these components integrate with our existing systems."
+            },
+            {
+              "id": "risk_recovery",
+              "label": "Risk and recovery plan",
+              "weight": 0.35,
+              "rating": 6,
+              "reason": "While it notes that customer calls peak after the February billing and includes safe replay logic, a formal risk and recovery rollback plan is missing."
+            },
+            {
+              "id": "maintainability",
+              "label": "Maintainability",
+              "weight": 0.25,
+              "rating": 7,
+              "reason": "The inclusion of documentation and a runbook helps maintainability, but our internal team's capability to maintain the custom replay logic needs further verification."
+            }
+          ],
+          "score": 5.85,
+          "needed": 8,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "We can accept this proposal only if Lumen Works provides a concrete technical integration design for the billing-events pipeline before work begins.",
+          "quote": "As Enterprise Architect, I need to see the exact technical integration plan for the billing pipeline before we let any external team touch our production systems."
+        },
+        {
+          "seat_id": "procurement",
+          "kind": "gate",
+          "title": "Procurement & Contracts",
+          "status": "answered",
+          "able": true,
+          "partial": false,
+          "criteria": [],
+          "score": null,
+          "needed": null,
+          "vote": null,
+          "items": [
+            {
+              "id": "pricing_model",
+              "label": "Pricing model stated",
+              "must": true,
+              "status": "met",
+              "reason": "The commercial model is explicitly stated as time and materials."
+            },
+            {
+              "id": "change_control",
+              "label": "Change control",
+              "must": true,
+              "status": "met",
+              "reason": "Scope changes are handled through a written change request agreed before work starts."
+            },
+            {
+              "id": "acceptance_payment",
+              "label": "Acceptance and payment terms",
+              "must": false,
+              "status": "met",
+              "reason": "Deliverables are accepted upon successful testing, and payment milestones are tied to agreed project stages."
+            }
+          ],
+          "outcome": "pass",
+          "decision": "Pass",
+          "condition": null,
+          "quote": "From a procurement perspective, the pricing model, change control process, and payment milestones are all properly established in this draft."
+        },
+        {
+          "seat_id": "security",
+          "kind": "gate",
+          "title": "Security Officer",
+          "status": "answered",
+          "able": true,
+          "partial": false,
+          "criteria": [],
+          "score": null,
+          "needed": null,
+          "vote": null,
+          "items": [
+            {
+              "id": "data_protection",
+              "label": "Data protection",
+              "must": true,
+              "status": "met",
+              "reason": "The proposal states that all customer data will be kept in the EU."
+            },
+            {
+              "id": "access_control",
+              "label": "Access control",
+              "must": true,
+              "status": "met",
+              "reason": "The proposal explicitly states that access to production will be limited to named people."
+            },
+            {
+              "id": "data_rules_fit",
+              "label": "Fit with the client's data rules",
+              "must": false,
+              "status": "partly",
+              "reason": "Data governance alignment is left as an assumption to confirm rather than a verified compliance check."
+            }
+          ],
+          "outcome": "pass_with_conditions",
+          "decision": "Pass, with conditions",
+          "condition": null,
+          "quote": "As Security Officer, I must ensure customer data stays in the EU and production access remains strictly restricted to named individuals."
+        }
+      ],
+      "progress": {
+        "able": 2,
+        "total": 5
+      }
+    }
+  ],
+  "tracker": [
+    {
+      "id": "O1",
+      "seat": "cfo",
+      "kind": "O",
+      "severity": "blocker",
+      "item_id": null,
+      "claim_ids": [
+        "C8"
+      ],
+      "text": "A time and materials model does not provide the cost certainty required by our financial policy.",
+      "resolve_hint": "Convert the commercial model to a fixed-price contract for Stage 1.",
+      "must": false,
+      "decision": true,
+      "decision_kind": "pricing",
+      "also_raised_by": [],
+      "options": [
+        "Keep time and materials",
+        "Time and materials with a not-to-exceed cap at $81,000",
+        "Fixed price for the same scope"
+      ],
+      "quote": "",
+      "status": "open",
+      "answered_in": [],
+      "raised_round": 1,
+      "history": [
+        {
+          "round": 2,
+          "state": "open"
+        },
+        {
+          "round": 3,
+          "state": "open"
+        }
+      ]
+    },
+    {
+      "id": "C1",
+      "seat": "cfo",
+      "kind": "C",
+      "severity": "blocker",
+      "item_id": null,
+      "claim_ids": [
+        "C14"
+      ],
+      "text": "The total cost of $81,000 and timeline extending into March violate our rule that the budget is approved for this quarter only.",
+      "resolve_hint": "Restructure the deliverables and costs so that all invoicing falls entirely within the current quarter.",
+      "must": false,
+      "decision": true,
+      "decision_kind": "schedule",
+      "also_raised_by": [],
+      "options": [
+        "Keep the dates",
+        "Start later, after the peak",
+        "Start earlier, so go-live is before the peak"
+      ],
+      "quote": "",
+      "status": "open",
+      "answered_in": [],
+      "raised_round": 1,
+      "history": [
+        {
+          "round": 2,
+          "state": "open"
+        },
+        {
+          "round": 3,
+          "state": "open"
+        }
+      ]
+    },
+    {
+      "id": "O2",
+      "seat": "vp_director",
+      "kind": "O",
+      "severity": "blocker",
+      "item_id": null,
+      "claim_ids": [
+        "C16"
+      ],
+      "text": "The proposed go-live date of March 22, 2027 occurs after our customer call peak in late February.",
+      "resolve_hint": "Move the go-live schedule earlier so that production support and the billing pipeline fix are active before the February customer call peak.",
+      "must": false,
+      "decision": true,
+      "decision_kind": "schedule",
+      "also_raised_by": [
+        "enterprise_architect"
+      ],
+      "options": [
+        "Keep the dates",
+        "Start later, after the peak",
+        "Start earlier, so go-live is before the peak"
+      ],
+      "quote": "",
+      "status": "open",
+      "answered_in": [],
+      "raised_round": 1,
+      "history": [
+        {
+          "round": 2,
+          "state": "open"
+        },
+        {
+          "round": 3,
+          "state": "open"
+        }
+      ]
+    },
+    {
+      "id": "O3",
+      "seat": "enterprise_architect",
+      "kind": "O",
+      "severity": "blocker",
+      "item_id": null,
+      "claim_ids": [
+        "C3"
+      ],
+      "text": "The proposal lacks a concrete technical design for duplicate and stuck message handling in our architecture.",
+      "resolve_hint": "Provide a detailed technical architecture and design document for the billing pipeline fix.",
+      "must": false,
+      "decision": false,
+      "decision_kind": null,
+      "also_raised_by": [],
+      "options": [],
+      "quote": "",
+      "status": "open",
+      "answered_in": [
+        1
+      ],
+      "raised_round": 1,
+      "history": [
+        {
+          "round": 2,
+          "state": "partly"
+        },
+        {
+          "round": 3,
+          "state": "open"
+        }
+      ]
+    },
+    {
+      "id": "O4",
+      "seat": "procurement",
+      "kind": "O",
+      "severity": "blocker",
+      "item_id": "change_control",
+      "claim_ids": [],
+      "text": "State how scope changes are handled.",
+      "resolve_hint": "State how scope changes are handled.",
+      "must": true,
+      "decision": false,
+      "decision_kind": null,
+      "also_raised_by": [],
+      "options": [],
+      "quote": "The proposal fails to define a change control process for managing modifications to scope or budget.",
+      "status": "fixed",
+      "answered_in": [
+        1
+      ],
+      "raised_round": 1,
+      "history": [
+        {
+          "round": 2,
+          "state": "resolved"
+        }
+      ]
+    },
+    {
+      "id": "O5",
+      "seat": "procurement",
+      "kind": "O",
+      "severity": "condition",
+      "item_id": "acceptance_payment",
+      "claim_ids": [],
+      "text": "State acceptance criteria and payment milestones.",
+      "resolve_hint": "State acceptance criteria and payment milestones.",
+      "must": false,
+      "decision": false,
+      "decision_kind": null,
+      "also_raised_by": [],
+      "options": [],
+      "quote": "Acceptance criteria and payment terms are completely missing from the draft.",
+      "status": "fixed",
+      "answered_in": [
+        1,
+        2
+      ],
+      "raised_round": 1,
+      "history": [
+        {
+          "round": 2,
+          "state": "partly"
+        },
+        {
+          "round": 3,
+          "state": "resolved"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "seat": "security",
+      "kind": "C",
+      "severity": "condition",
+      "item_id": "data_rules_fit",
+      "claim_ids": [],
+      "text": "Confirm which data rules apply and how the work meets them.",
+      "resolve_hint": "Confirm which data rules apply and how the work meets them.",
+      "must": false,
+      "decision": false,
+      "decision_kind": null,
+      "also_raised_by": [],
+      "options": [],
+      "quote": "We need formal alignment confirmation regarding our internal data governance policies.",
+      "status": "open",
+      "answered_in": [
+        2
+      ],
+      "raised_round": 2,
+      "history": [
+        {
+          "round": 3,
+          "state": "open"
+        }
+      ]
+    }
+  ],
+  "verdict": "not_ready",
+  "steps": [
+    {
+      "agent": "business_analyst",
+      "label": "Business Analyst",
+      "tier": "haiku",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 1,
+      "start_ms": 2,
+      "duration_ms": 3702,
+      "tokens_in": 3239,
+      "tokens_out": 1598,
+      "cost_usd": 0.0011229999999999999,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from You: the brief (1,909 characters), checked by code first.",
+      "handoff_out": "Hands to Solution Architect and Board composer: the case file. The 5 flags choose the board.",
+      "summary": "Read the brief once. Wrote a case file with 4 goals and 1 warning sign, each backed by an exact quote, listed 8 requirements from the brief, and set 5 context flags.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2,
+      "rate_limit_waits": 0,
+      "validation_retries": 0
+    },
+    {
+      "agent": "solution_architect",
+      "label": "Solution Architect",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 2,
+      "start_ms": 3,
+      "duration_ms": 1407,
+      "tokens_in": 1241,
+      "tokens_out": 481,
+      "cost_usd": 0.007292,
+      "tool_calls": [],
+      "flags": [],
+      "handoff_in": "Received from Business Analyst: the case file, not the full brief.",
+      "handoff_out": "Hands to Delivery Manager: the 4-part design.",
+      "summary": "Designed the solution in 4 parts, with 8 integrations and 1 delivery stage.",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "rate_limit_waits": 0,
+      "validation_retries": 0
+    },
+    {
+      "agent": "delivery_manager",
+      "label": "Delivery Manager",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 2,
+      "start_ms": 1411,
+      "duration_ms": 1168,
+      "tokens_in": 1528,
+      "tokens_out": 114,
+      "cost_usd": 0.004196,
+      "tool_calls": [
+        {
+          "tool": "cost_calculator",
+          "input": {
+            "phases": [
+              {
+                "no": 1,
+                "days": 50,
+                "people": 3
+              }
+            ],
+            "rate": 540,
+            "currency": "USD"
+          },
+          "result": {
+            "phases": [
+              {
+                "no": 1,
+                "cost": 81000
+              }
+            ],
+            "engineer_days": 150,
+            "total": 81000,
+            "currency": "USD"
+          },
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "flags": [],
+      "handoff_in": "Received from Solution Architect: the design phases.",
+      "handoff_out": "Hands to Proposal Manager: the locked cost, $81,000.",
+      "summary": "Sized 1 stage: up to 3 engineers for 10 weeks. Code has the final word on the cost.",
+      "status": "ok",
+      "error": null,
+      "attempts": 2,
+      "rate_limit_waits": 0,
+      "validation_retries": 0
+    },
+    {
+      "agent": "proposal_manager",
+      "label": "Proposal Manager",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 2,
+      "start_ms": 2580,
+      "duration_ms": 1515,
+      "tokens_in": 1983,
+      "tokens_out": 635,
+      "cost_usd": 0.010316,
+      "tool_calls": [],
+      "flags": [],
+      "handoff_in": "Received from Delivery Manager: the case file, the design and the locked cost and dates.",
+      "handoff_out": "Hands to Client board: draft 1 and the context flags.",
+      "summary": "Wrote draft 1 as 16 short claims in 9 sections. Facts carry a tag, recommendations do not, and calculated claims are locked.",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "rate_limit_waits": 0,
+      "validation_retries": 0
+    },
+    {
+      "agent": "cfo",
+      "label": "CFO",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 1,
+      "duration_ms": 1429,
+      "tokens_in": 1422,
+      "tokens_out": 335,
+      "cost_usd": 0.006194,
+      "tool_calls": [],
+      "flags": [],
+      "handoff_in": "Received from Proposal Manager: draft 1, 16 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 5.10 against the 7.0 needed: Rejected.",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "rate_limit_waits": 0,
+      "validation_retries": 0
+    },
+    {
+      "agent": "vp_director",
+      "label": "VP or Director",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 2,
+      "duration_ms": 1168,
+      "tokens_in": 1422,
+      "tokens_out": 273,
+      "cost_usd": 0.005574,
+      "tool_calls": [],
+      "flags": [],
+      "handoff_in": "Received from Proposal Manager: draft 1, 16 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 6.70 against the 7.0 needed: Rejected.",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "rate_limit_waits": 0,
+      "validation_retries": 0
+    },
+    {
+      "agent": "enterprise_architect",
+      "label": "Enterprise Architect",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 3,
+      "duration_ms": 1502,
+      "tokens_in": 1432,
+      "tokens_out": 481,
+      "cost_usd": 0.007674,
+      "tool_calls": [],
+      "flags": [],
+      "handoff_in": "Received from Proposal Manager: draft 1, 16 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 5.90 against the 8.0 needed: Rejected.",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "rate_limit_waits": 0,
+      "validation_retries": 0
+    },
+    {
+      "agent": "procurement",
+      "label": "Procurement & Contracts",
+      "tier": "haiku",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 4,
+      "duration_ms": 937,
+      "tokens_in": 1405,
+      "tokens_out": 254,
+      "cost_usd": 0.000267,
+      "tool_calls": [],
+      "flags": [],
+      "handoff_in": "Received from Proposal Manager: draft 1, 16 claims.",
+      "handoff_out": "",
+      "summary": "Answered 3 of 3 checklist items. Code decided: Blocked.",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "rate_limit_waits": 0,
+      "validation_retries": 0
+    },
+    {
+      "agent": "security",
+      "label": "Security Officer",
+      "tier": "haiku",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 4,
+      "duration_ms": 747,
+      "tokens_in": 1409,
+      "tokens_out": 145,
+      "cost_usd": 0.000213,
+      "tool_calls": [],
+      "flags": [],
+      "handoff_in": "Received from Proposal Manager: draft 1, 16 claims.",
+      "handoff_out": "",
+      "summary": "Answered 3 of 3 checklist items. Code decided: Pass.",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "rate_limit_waits": 0,
+      "validation_retries": 0
+    },
+    {
+      "agent": "bid_manager",
+      "label": "Bid Manager",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 4,
+      "start_ms": 4,
+      "duration_ms": 20687,
+      "tokens_in": 9364,
+      "tokens_out": 725,
+      "cost_usd": 0.025978,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Client board: the open objections, each with its id.",
+      "handoff_out": "Hands to Client board: draft 2 for the board to re-read.",
+      "summary": "Round 1: answered O3, O4, O5 with 3 changes. Code refused 1 change: commercial facts, dates and brief claims can only change through an assumption.",
+      "status": "retried",
+      "error": null,
+      "attempts": 4,
+      "rate_limit_waits": 0,
+      "validation_retries": 1
+    },
+    {
+      "agent": "cfo",
+      "label": "CFO",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 20691,
+      "duration_ms": 40646,
+      "tokens_in": 3681,
+      "tokens_out": 945,
+      "cost_usd": 0.016812,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 2, 19 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 5.20 against the 7.0 needed: Rejected.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2,
+      "rate_limit_waits": 0,
+      "validation_retries": 1
+    },
+    {
+      "agent": "vp_director",
+      "label": "VP or Director",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 20692,
+      "duration_ms": 24351,
+      "tokens_in": 3608,
+      "tokens_out": 561,
+      "cost_usd": 0.012826,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 2, 19 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 5.75 against the 7.0 needed: Rejected.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2,
+      "rate_limit_waits": 0,
+      "validation_retries": 1
+    },
+    {
+      "agent": "enterprise_architect",
+      "label": "Enterprise Architect",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 20692,
+      "duration_ms": 23302,
+      "tokens_in": 3622,
+      "tokens_out": 639,
+      "cost_usd": 0.013634,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 2, 19 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 5.90 against the 8.0 needed: Rejected.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2,
+      "rate_limit_waits": 0,
+      "validation_retries": 1
+    },
+    {
+      "agent": "procurement",
+      "label": "Procurement & Contracts",
+      "tier": "haiku",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 20692,
+      "duration_ms": 23081,
+      "tokens_in": 3585,
+      "tokens_out": 503,
+      "cost_usd": 0.00061,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 2, 19 claims.",
+      "handoff_out": "",
+      "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2,
+      "rate_limit_waits": 0,
+      "validation_retries": 1
+    },
+    {
+      "agent": "security",
+      "label": "Security Officer",
+      "tier": "haiku",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 20692,
+      "duration_ms": 1682,
+      "tokens_in": 1728,
+      "tokens_out": 236,
+      "cost_usd": 0.000291,
+      "tool_calls": [],
+      "flags": [],
+      "handoff_in": "Received from Proposal Manager: draft 2, 19 claims.",
+      "handoff_out": "",
+      "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "rate_limit_waits": 0,
+      "validation_retries": 0
+    },
+    {
+      "agent": "bid_manager",
+      "label": "Bid Manager",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 4,
+      "start_ms": 2,
+      "duration_ms": 16001,
+      "tokens_in": 4878,
+      "tokens_out": 273,
+      "cost_usd": 0.012486,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Client board: the open objections, each with its id.",
+      "handoff_out": "Hands to Client board: draft 3 for the board to re-read.",
+      "summary": "Round 2: answered C2, O5 with 2 changes. Code refused 2 changes: commercial facts, dates and brief claims can only change through an assumption. Not answered by the Bid Manager: O3.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2,
+      "rate_limit_waits": 0,
+      "validation_retries": 0
+    },
+    {
+      "agent": "cfo",
+      "label": "CFO",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 16004,
+      "duration_ms": 43037,
+      "tokens_in": 3735,
+      "tokens_out": 716,
+      "cost_usd": 0.01463,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 3, 20 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 4.85 against the 7.0 needed: Rejected.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2,
+      "rate_limit_waits": 0,
+      "validation_retries": 1
+    },
+    {
+      "agent": "vp_director",
+      "label": "VP or Director",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 16004,
+      "duration_ms": 25677,
+      "tokens_in": 3662,
+      "tokens_out": 557,
+      "cost_usd": 0.012894,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 3, 20 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 5.35 against the 7.0 needed: Rejected.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2,
+      "rate_limit_waits": 0,
+      "validation_retries": 1
+    },
+    {
+      "agent": "enterprise_architect",
+      "label": "Enterprise Architect",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 16004,
+      "duration_ms": 26878,
+      "tokens_in": 3676,
+      "tokens_out": 586,
+      "cost_usd": 0.013212,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 3, 20 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 5.85 against the 8.0 needed: Rejected.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2,
+      "rate_limit_waits": 0,
+      "validation_retries": 1
+    },
+    {
+      "agent": "procurement",
+      "label": "Procurement & Contracts",
+      "tier": "haiku",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 16004,
+      "duration_ms": 25188,
+      "tokens_in": 3580,
+      "tokens_out": 375,
+      "cost_usd": 0.000545,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 3, 20 claims.",
+      "handoff_out": "",
+      "summary": "Answered 3 of 3 checklist items. Code decided: Pass.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2,
+      "rate_limit_waits": 0,
+      "validation_retries": 1
+    },
+    {
+      "agent": "security",
+      "label": "Security Officer",
+      "tier": "haiku",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 16004,
+      "duration_ms": 25454,
+      "tokens_in": 3598,
+      "tokens_out": 563,
+      "cost_usd": 0.000641,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 3, 20 claims.",
+      "handoff_out": "",
+      "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2,
+      "rate_limit_waits": 0,
+      "validation_retries": 1
+    }
+  ],
+  "revisions": [
+    {
+      "no": 1,
+      "draft_no": 2,
+      "changes": [
+        {
+          "objection_id": "O3",
+          "action": "replace",
+          "claim_id": "C3",
+          "old_text": "We will fix the billing-events pipeline so that duplicate and stuck messages are detected and replayed safely.",
+          "new_text": null,
+          "proposed_text": "We will implement message deduplication and replay mechanisms through a technical addendum for the billing pipeline.",
+          "outcome": "protected"
+        },
+        {
+          "objection_id": "O4",
+          "action": "add",
+          "claim_id": "C17",
+          "old_text": null,
+          "new_text": "Scope changes are handled through a written change request that is agreed before work starts.",
+          "proposed_text": null,
+          "outcome": "applied"
+        },
+        {
+          "objection_id": "O5",
+          "action": "add",
+          "claim_id": "C18",
+          "old_text": null,
+          "new_text": "Deliverable acceptance and payment milestones are defined in the signed contract.",
+          "proposed_text": null,
+          "outcome": "applied"
+        },
+        {
+          "objection_id": "O3",
+          "action": "add",
+          "claim_id": "C19",
+          "old_text": null,
+          "new_text": "We will implement the billing pipeline fix by adding duplicate message detection and safe replay logic.",
+          "proposed_text": null,
+          "outcome": "applied"
+        }
+      ],
+      "answered": [
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "not_answered": []
+    },
+    {
+      "no": 2,
+      "draft_no": 3,
+      "changes": [
+        {
+          "objection_id": "O3",
+          "action": "replace",
+          "claim_id": "C3",
+          "old_text": "We will fix the billing-events pipeline so that duplicate and stuck messages are detected and replayed safely.",
+          "new_text": null,
+          "proposed_text": "We will implement duplicate and stuck message detection by adding idempotent tracking and safe replay logic to the pipeline.",
+          "outcome": "protected"
+        },
+        {
+          "objection_id": "O5",
+          "action": "replace",
+          "claim_id": "C18",
+          "old_text": "Deliverable acceptance and payment milestones are defined in the signed contract.",
+          "new_text": "Deliverables are accepted upon successful testing, and payment milestones are tied to agreed project stages.",
+          "proposed_text": null,
+          "outcome": "applied"
+        },
+        {
+          "objection_id": "C2",
+          "action": "assume",
+          "claim_id": "C20",
+          "old_text": null,
+          "new_text": "Confirm with the client: internal data governance policies are fully aligned with EU data retention rules.",
+          "proposed_text": null,
+          "outcome": "applied"
+        },
+        {
+          "objection_id": "O3",
+          "action": "replace",
+          "claim_id": "C3",
+          "old_text": "We will fix the billing-events pipeline so that duplicate and stuck messages are detected and replayed safely.",
+          "new_text": null,
+          "proposed_text": "We will implement the billing-events pipeline fix by adding duplicate message detection and safe replay logic.",
+          "outcome": "protected"
+        }
+      ],
+      "answered": [
+        "C2",
+        "O5"
+      ],
+      "not_answered": [
+        "O3"
+      ]
+    }
+  ],
+  "stop": {
+    "stopped": true,
+    "reasons": [
+      "no_gain",
+      "max_rounds"
+    ],
+    "lines": [
+      "The last round improved nothing: the average scoring-seat score rose by less than 0.2 and no more seats could proceed.",
+      "The limit of Bid Manager rounds was reached."
+    ]
+  },
+  "report": {
+    "verdict_code": "not_ready",
+    "verdict": "Not ready yet",
+    "headline": "Draft 1 scored 5.9. After 2 revision rounds it scored 5.3. The score did not improve; the open pricing decision is what holds it back.",
+    "summary": "2 of 5 board seats can proceed. Confirm 1 thing with Brightwater Utilities before the meeting.",
+    "numbers": [
+      {
+        "label": "Average score, scoring seats",
+        "value": "5.9 → 5.3",
+        "note": "CFO, VP, Operations, Enterprise Architect"
+      },
+      {
+        "label": "Objections fixed",
+        "value": "2 of 5",
+        "note": "+1 condition to confirm"
+      },
+      {
+        "label": "Cost",
+        "value": "$81,000",
+        "note": "150 engineer-days"
+      },
+      {
+        "label": "Go-live",
+        "value": "Mon Mar 22, 2027",
+        "note": "Weekends skipped; public holidays not checked yet"
+      },
+      {
+        "label": "Requirements from the brief",
+        "value": "8 of 8 covered",
+        "note": ""
+      }
+    ],
+    "changes": [
+      {
+        "objection_id": "O4",
+        "round": 1,
+        "action": "Added",
+        "text": "Scope changes are handled through a written change request that is agreed before work starts."
+      },
+      {
+        "objection_id": "O5",
+        "round": 1,
+        "action": "Added",
+        "text": "Deliverable acceptance and payment milestones are defined in the signed contract."
+      },
+      {
+        "objection_id": "O3",
+        "round": 1,
+        "action": "Added",
+        "text": "We will implement the billing pipeline fix by adding duplicate message detection and safe replay logic."
+      },
+      {
+        "objection_id": "O5",
+        "round": 2,
+        "action": "Changed",
+        "text": "Deliverables are accepted upon successful testing, and payment milestones are tied to agreed project stages."
+      },
+      {
+        "objection_id": "C2",
+        "round": 2,
+        "action": "Assumption",
+        "text": "Confirm with the client: internal data governance policies are fully aligned with EU data retention rules."
+      }
+    ],
+    "memo": [
+      {
+        "seat_id": "cfo",
+        "title": "CFO",
+        "decision": "Rejected",
+        "vote": "rejected",
+        "outcome": null,
+        "score": 4.85,
+        "needed": 7,
+        "reason": "We can approve this proposal only if the pricing is converted to a fixed-price cap and all costs are settled within the current quarter."
+      },
+      {
+        "seat_id": "vp_director",
+        "title": "VP, Operations",
+        "decision": "Rejected",
+        "vote": "rejected",
+        "outcome": null,
+        "score": 5.35,
+        "needed": 7,
+        "reason": "We can proceed only if the go-live date is brought forward to precede our late-February call peak."
+      },
+      {
+        "seat_id": "enterprise_architect",
+        "title": "Enterprise Architect",
+        "decision": "Rejected",
+        "vote": "rejected",
+        "outcome": null,
+        "score": 5.85,
+        "needed": 8,
+        "reason": "We can accept this proposal only if Lumen Works provides a concrete technical integration design for the billing-events pipeline before work begins."
+      },
+      {
+        "seat_id": "procurement",
+        "title": "Procurement & Contracts",
+        "decision": "Pass",
+        "vote": null,
+        "outcome": "pass",
+        "score": null,
+        "needed": null,
+        "reason": "Every checklist item is met."
+      },
+      {
+        "seat_id": "security",
+        "title": "Security Officer",
+        "decision": "Pass, with conditions",
+        "vote": null,
+        "outcome": "pass_with_conditions",
+        "score": null,
+        "needed": null,
+        "reason": "Fit with the client's data rules: Data governance alignment is left as an assumption to confirm rather than a verified compliance check."
+      }
+    ],
+    "confirm_with_client": [
+      "Confirm which data rules apply and how the work meets them."
+    ],
+    "stop": {
+      "stopped": true,
+      "reasons": [
+        "no_gain",
+        "max_rounds"
+      ],
+      "lines": [
+        "The last round improved nothing: the average scoring-seat score rose by less than 0.2 and no more seats could proceed.",
+        "The limit of Bid Manager rounds was reached."
+      ]
+    },
+    "not_answered": [
+      {
+        "objection_id": "O3",
+        "round": 2,
+        "action": "Not answered by the Bid Manager",
+        "text": "The proposal lacks a concrete technical design for duplicate and stuck message handling in our architecture."
+      }
+    ],
+    "decisions": [
+      "Convert the commercial model to a fixed-price contract for Stage 1.",
+      "Restructure the deliverables and costs so that all invoicing falls entirely within the current quarter.",
+      "Move the go-live schedule earlier so that production support and the billing pipeline fix are active before the February customer call peak."
+    ],
+    "decision_details": [
+      {
+        "id": "O1",
+        "title": "Choose the commercial model",
+        "text": "A time and materials model does not provide the cost certainty required by our financial policy.",
+        "hint": "Convert the commercial model to a fixed-price contract for Stage 1.",
+        "options": [
+          "Keep time and materials",
+          "Time and materials with a not-to-exceed cap at $81,000",
+          "Fixed price for the same scope"
+        ]
+      },
+      {
+        "id": "C1",
+        "title": "Choose how to handle the dates",
+        "text": "The total cost of $81,000 and timeline extending into March violate our rule that the budget is approved for this quarter only.",
+        "hint": "Restructure the deliverables and costs so that all invoicing falls entirely within the current quarter.",
+        "options": [
+          "Keep the dates",
+          "Start later, after the peak",
+          "Start earlier, so go-live is before the peak"
+        ]
+      },
+      {
+        "id": "O2",
+        "title": "Choose how to handle the dates",
+        "text": "The proposed go-live date of March 22, 2027 occurs after our customer call peak in late February.",
+        "hint": "Move the go-live schedule earlier so that production support and the billing pipeline fix are active before the February customer call peak.",
+        "options": [
+          "Keep the dates",
+          "Start later, after the peak",
+          "Start earlier, so go-live is before the peak"
+        ]
+      }
+    ],
+    "requirement_gaps": [],
+    "check_before_sending": [
+      "Scope changes are handled through a written change request that is agreed before work starts.",
+      "Deliverables are accepted upon successful testing, and payment milestones are tied to agreed project stages."
+    ]
+  }
+}
