@@ -1,0 +1,2223 @@
+{
+  "run_id": "c8535c020167464da98303407d69b0cc",
+  "mode": "full",
+  "brief": "Northwind Insurance (Germany). Customers phone the contact centre to ask where their home-insurance claim is. We want an online claim status page. Planned: 2 engineers for 4 weeks, starting Dec 7, billed time-and-materials at $600 per engineer-day. Budget is tight this year. The claims system had a six-hour outage last month. Claim calls peak in early January. Customers identify themselves today by claim number.",
+  "case_file": {
+    "client": "Northwind Insurance",
+    "country": "Germany",
+    "is_brief": true,
+    "goals": [
+      "Build online claim status page"
+    ],
+    "warnings": [
+      {
+        "text": "Budget is tight this year",
+        "quote": "Budget is tight this year."
+      },
+      {
+        "text": "The claims system had an outage last month",
+        "quote": "The claims system had a six-hour outage last month."
+      }
+    ],
+    "rate": {
+      "amount": 600,
+      "currency": "USD",
+      "unit": "engineer-day"
+    },
+    "team": {
+      "engineers": 2,
+      "weeks": 4
+    },
+    "start": "2026-12-07",
+    "peak": "early January",
+    "peak_quote": "Claim calls peak in early January.",
+    "flags": {
+      "personal_data": true,
+      "existing_systems": true,
+      "contract_type": "tm",
+      "function": "Operations",
+      "seniority": "large"
+    },
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Build an online claim status page",
+        "kind": "goal",
+        "quote": "We want an online claim status page."
+      },
+      {
+        "id": "R2",
+        "text": "Budget is tight this year",
+        "kind": "constraint",
+        "quote": "Budget is tight this year."
+      },
+      {
+        "id": "R3",
+        "text": "Claim calls peak in early January",
+        "kind": "risk",
+        "quote": "Claim calls peak in early January."
+      }
+    ],
+    "systems": [
+      {
+        "name": "claims system",
+        "quote": "The claims system had a six-hour outage last month."
+      }
+    ]
+  },
+  "flags": {
+    "personal_data": true,
+    "existing_systems": true,
+    "contract_type": "tm",
+    "function": "Operations",
+    "seniority": "large"
+  },
+  "board_plan": {
+    "seats": [
+      {
+        "id": "cfo",
+        "kind": "scoring",
+        "title": "CFO",
+        "why": "Always on the board: owns the budget."
+      },
+      {
+        "id": "vp_director",
+        "kind": "scoring",
+        "title": "VP, Operations",
+        "why": "Always on the board: owns the business outcome."
+      },
+      {
+        "id": "enterprise_architect",
+        "kind": "scoring",
+        "title": "Enterprise Architect",
+        "why": "Existing systems are touched."
+      },
+      {
+        "id": "procurement",
+        "kind": "gate",
+        "title": "Procurement & Contracts",
+        "why": "Time-and-materials contract."
+      },
+      {
+        "id": "security",
+        "kind": "gate",
+        "title": "Security Officer",
+        "why": "Personal data is involved."
+      }
+    ],
+    "skipped": []
+  },
+  "design": {
+    "parts": [
+      {
+        "name": "Claim Status Portal",
+        "purpose": "Provide users an online page to view claim status."
+      },
+      {
+        "name": "Integration Connector",
+        "purpose": "Securely connect the portal to internal systems."
+      }
+    ],
+    "integrations": [
+      {
+        "system": "claims system",
+        "how": "Connects via API to fetch current claim status data.",
+        "read_only": null
+      }
+    ],
+    "phases": [
+      {
+        "no": 1,
+        "name": "Core Portal",
+        "scope": [
+          "Build online claim status page",
+          "Integrate with claims system"
+        ]
+      }
+    ],
+    "out_of_scope": [
+      "Mobile app development",
+      "Automated claim processing",
+      "Payment gateway integration"
+    ]
+  },
+  "estimate": {
+    "phases": [
+      {
+        "no": 1,
+        "engineers": 2,
+        "days": 20,
+        "rate": 600,
+        "cost": 24000
+      }
+    ],
+    "engineer_days": 40,
+    "total": 24000,
+    "currency": "USD"
+  },
+  "schedule": {
+    "start": "2026-12-07",
+    "go_live": "2027-01-04",
+    "phases": [
+      {
+        "no": 1,
+        "start": "2026-12-07",
+        "end": "2027-01-01",
+        "working_days": 20
+      }
+    ],
+    "holidays_checked": false
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "section": "executive_summary",
+      "text": "Lumen Works proposes building an online claim status page for Northwind Insurance.",
+      "origin": "proposal",
+      "locked": false,
+      "quote": null,
+      "covers": [
+        "R1"
+      ],
+      "answers": null
+    },
+    {
+      "id": "C2",
+      "section": "client_situation",
+      "text": "The claims system had a six-hour outage last month.",
+      "origin": "brief",
+      "locked": false,
+      "quote": "The claims system had a six-hour outage last month.",
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C3",
+      "section": "proposed_solution",
+      "text": "The Claim Status Portal will provide users an online page to view claim status.",
+      "origin": "architect",
+      "locked": false,
+      "quote": null,
+      "covers": [
+        "R1"
+      ],
+      "answers": null
+    },
+    {
+      "id": "C4",
+      "section": "proposed_solution",
+      "text": "We will provide technical specifications of the Integration Connector protocol and security mechanisms.",
+      "origin": "proposal",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C5",
+      "section": "scope",
+      "text": "In scope is the core portal and integration with the claims system.",
+      "origin": "architect",
+      "locked": false,
+      "quote": null,
+      "covers": [
+        "R1"
+      ],
+      "answers": null
+    },
+    {
+      "id": "C6",
+      "section": "scope",
+      "text": "Mobile app development is out of scope.",
+      "origin": "architect",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C7",
+      "section": "scope",
+      "text": "Automated claim processing is out of scope.",
+      "origin": "architect",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C8",
+      "section": "scope",
+      "text": "Payment gateway integration is out of scope.",
+      "origin": "architect",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C9",
+      "section": "team_cost",
+      "text": "The commercial model is time and materials.",
+      "origin": "proposal",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C10",
+      "section": "risks",
+      "text": "Claim calls peak in early January.",
+      "origin": "brief",
+      "locked": false,
+      "quote": "Claim calls peak in early January.",
+      "covers": [
+        "R3"
+      ],
+      "answers": null
+    },
+    {
+      "id": "C11",
+      "section": "risks",
+      "text": "Budget is tight this year.",
+      "origin": "brief",
+      "locked": false,
+      "quote": "Budget is tight this year.",
+      "covers": [
+        "R2"
+      ],
+      "answers": null
+    },
+    {
+      "id": "C12",
+      "section": "assumptions",
+      "text": "Confirm with the client: the personal data flag applies.",
+      "origin": "assumption",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C13",
+      "section": "next_steps",
+      "text": "Review this proposal and confirm acceptance to begin.",
+      "origin": "proposal",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C14",
+      "section": "assumptions",
+      "text": "Confirm with the client: the dates count weekdays only; public holidays are not checked yet.",
+      "origin": "assumption",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C15",
+      "section": "team_cost",
+      "text": "Phase 1: 2 engineers x 20 days x $600 = $24,000.",
+      "origin": "calculated",
+      "locked": true,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C16",
+      "section": "team_cost",
+      "text": "Total: 40 engineer-days, $24,000.",
+      "origin": "calculated",
+      "locked": true,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C17",
+      "section": "timeline",
+      "text": "Phase 1: Mon Dec 7, 2026 to Fri Jan 1, 2027 (20 working days).",
+      "origin": "calculated",
+      "locked": true,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C18",
+      "section": "timeline",
+      "text": "Go-live: Mon Jan 4, 2027, 20 working days after the start on Mon Dec 7, 2026.",
+      "origin": "calculated",
+      "locked": true,
+      "quote": null,
+      "covers": [],
+      "answers": null
+    },
+    {
+      "id": "C19",
+      "section": "team_cost",
+      "text": "Scope changes are handled through a written change request that states the effect on engineer-days and cost.",
+      "origin": "assumption",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": "O4"
+    },
+    {
+      "id": "C20",
+      "section": "risks",
+      "text": "Personal data is encrypted in transit and at rest.",
+      "origin": "assumption",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": "O5"
+    },
+    {
+      "id": "C21",
+      "section": "risks",
+      "text": "Access control is managed through role-based permissions restricted to authorized users.",
+      "origin": "assumption",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": "O6"
+    },
+    {
+      "id": "C22",
+      "section": "team_cost",
+      "text": "Confirm with the client: acceptance criteria and payment milestones.",
+      "origin": "assumption",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": "C1"
+    },
+    {
+      "id": "C23",
+      "section": "assumptions",
+      "text": "Confirm with the client: which data rules apply and how the work meets them.",
+      "origin": "assumption",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": "C2"
+    },
+    {
+      "id": "C24",
+      "section": "timeline",
+      "text": "We will schedule the deployment outside of the early January peak period.",
+      "origin": "proposal",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": "O2"
+    },
+    {
+      "id": "C25",
+      "section": "timeline",
+      "text": "We will schedule the project timeline outside of the December-January period.",
+      "origin": "proposal",
+      "locked": false,
+      "quote": null,
+      "covers": [],
+      "answers": "O7"
+    }
+  ],
+  "draft_no": 3,
+  "rounds": [
+    {
+      "no": 1,
+      "seats": [
+        {
+          "seat_id": "cfo",
+          "kind": "scoring",
+          "title": "CFO",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "cost_clarity",
+              "label": "Cost clarity",
+              "weight": 0.4,
+              "rating": 6,
+              "reason": "The cost is stated at $24,000 for 40 engineer-days, but a time and materials commercial model leaves the final expenditure exposed."
+            },
+            {
+              "id": "value",
+              "label": "Value",
+              "weight": 0.35,
+              "rating": 5,
+              "reason": "While the core portal is defined, excluding automated claim processing and mobile apps limits the return on our investment."
+            },
+            {
+              "id": "budget_fit",
+              "label": "Budget fit",
+              "weight": 0.25,
+              "rating": 4,
+              "reason": "Our budget is tight this year, and an open-ended time and materials model does not provide the firm cap we need."
+            }
+          ],
+          "score": 5.15,
+          "needed": 7,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "I will only approve this proposal if Lumen Works agrees to a fixed-price cap of $24,000 to protect our tight budget.",
+          "quote": "As CFO, I cannot approve an open-ended time and materials arrangement when our budget is already so tight."
+        },
+        {
+          "seat_id": "vp_director",
+          "kind": "scoring",
+          "title": "VP, Operations",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "customer_benefit",
+              "label": "Customer benefit",
+              "weight": 0.4,
+              "rating": 7,
+              "reason": "The online claim status page directly addresses our goal of giving customers better visibility into their claims."
+            },
+            {
+              "id": "timing",
+              "label": "Timing",
+              "weight": 0.35,
+              "rating": 4,
+              "reason": "Scheduling go-live for January 4 right after our early January peak call period creates unnecessary operational stress for our teams."
+            },
+            {
+              "id": "disruption",
+              "label": "Disruption",
+              "weight": 0.25,
+              "rating": 6,
+              "reason": "The integration work on our core claims system poses some disruption risks especially given last month's outage."
+            }
+          ],
+          "score": 5.7,
+          "needed": 7,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "We can only proceed if the timeline is adjusted to avoid our January peak operational period.",
+          "quote": "As VP of Operations, I cannot support a go-live date right at our busiest time of year when call volumes peak."
+        },
+        {
+          "seat_id": "enterprise_architect",
+          "kind": "scoring",
+          "title": "Enterprise Architect",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "system_fit",
+              "label": "Fit with our systems",
+              "weight": 0.4,
+              "rating": 6,
+              "reason": "The integration connector links to internal systems, but lacks architectural details regarding compatibility with our post-outage claims backend."
+            },
+            {
+              "id": "risk_recovery",
+              "label": "Risk and recovery plan",
+              "weight": 0.35,
+              "rating": 4,
+              "reason": "The proposal acknowledges January peak calls and last month's outage, yet omits any concrete risk mitigation or disaster recovery plan."
+            },
+            {
+              "id": "maintainability",
+              "label": "Maintainability",
+              "weight": 0.25,
+              "rating": 5,
+              "reason": "While a core portal is established, the proposal does not detail handoff procedures or long-term maintainability standards for our internal team."
+            }
+          ],
+          "score": 5.05,
+          "needed": 8,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "We can only accept this proposal if Lumen Works adds a comprehensive risk and recovery plan addressing last month's outage and January peak volumes.",
+          "quote": "As Enterprise Architect, I cannot sign off on an integration connector that doesn't explicitly guarantee stability with our current infrastructure after last month's outage."
+        },
+        {
+          "seat_id": "procurement",
+          "kind": "gate",
+          "title": "Procurement & Contracts",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [],
+          "score": null,
+          "needed": null,
+          "vote": null,
+          "items": [
+            {
+              "id": "pricing_model",
+              "label": "Pricing model stated",
+              "must": true,
+              "status": "met",
+              "reason": "The proposal states that the commercial model is time and materials with a total cost of $24,000."
+            },
+            {
+              "id": "change_control",
+              "label": "Change control",
+              "must": true,
+              "status": "not_met",
+              "reason": "The proposal does not contain any change control mechanism or procedure for managing scope adjustments."
+            },
+            {
+              "id": "acceptance_payment",
+              "label": "Acceptance and payment terms",
+              "must": false,
+              "status": "not_met",
+              "reason": "The proposal lacks any explicit acceptance criteria or payment terms."
+            }
+          ],
+          "outcome": "blocked",
+          "decision": "Blocked",
+          "condition": null,
+          "quote": "As head of Procurement and Contracts, I cannot approve a proposal that lacks change control procedures and payment terms."
+        },
+        {
+          "seat_id": "security",
+          "kind": "gate",
+          "title": "Security Officer",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [],
+          "score": null,
+          "needed": null,
+          "vote": null,
+          "items": [
+            {
+              "id": "data_protection",
+              "label": "Data protection",
+              "must": true,
+              "status": "not_met",
+              "reason": "The proposal mentions the Integration Connector is secure, but provides no specific details on how personal data will be protected."
+            },
+            {
+              "id": "access_control",
+              "label": "Access control",
+              "must": true,
+              "status": "not_met",
+              "reason": "There are no details specified regarding who can access what within the proposed claim status portal."
+            },
+            {
+              "id": "data_rules_fit",
+              "label": "Fit with the client's data rules",
+              "must": false,
+              "status": "partly",
+              "reason": "The proposal notes an assumption to confirm if the personal data flag applies, but does not explicitly address Northwind Insurance's internal data rules."
+            }
+          ],
+          "outcome": "blocked",
+          "decision": "Blocked",
+          "condition": null,
+          "quote": "As Security Officer, I cannot accept a portal proposal that leaves personal data protection and access control completely unspecified."
+        }
+      ],
+      "progress": {
+        "able": 0,
+        "total": 5
+      }
+    },
+    {
+      "no": 2,
+      "seats": [
+        {
+          "seat_id": "cfo",
+          "kind": "scoring",
+          "title": "CFO",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "cost_clarity",
+              "label": "Cost clarity",
+              "weight": 0.4,
+              "rating": 6,
+              "reason": "While the total of $24,000 for Phase 1 is clearly stated, the time and materials model lacks a hard cap to protect our tight budget."
+            },
+            {
+              "id": "value",
+              "label": "Value",
+              "weight": 0.35,
+              "rating": 7,
+              "reason": "The cost of 40 engineer-days provides a reasonable foundation for the online claim status portal, but financial risk remains in the commercial model."
+            },
+            {
+              "id": "budget_fit",
+              "label": "Budget fit",
+              "weight": 0.25,
+              "rating": 5,
+              "reason": "Given that our budget is tight this year, an open-ended time and materials arrangement does not guarantee adherence to our financial limits."
+            }
+          ],
+          "score": 6.1,
+          "needed": 7,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "We can approve this proposal only if Lumen Works agrees to a fixed price or a guaranteed maximum price to protect our tight budget.",
+          "quote": "As CFO, I cannot approve an open-ended time and materials model when our budget is already so tight this year."
+        },
+        {
+          "seat_id": "vp_director",
+          "kind": "scoring",
+          "title": "VP, Operations",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "customer_benefit",
+              "label": "Customer benefit",
+              "weight": 0.4,
+              "rating": 7,
+              "reason": "The claim status portal provides a real benefit by letting customers check their claims online."
+            },
+            {
+              "id": "timing",
+              "label": "Timing",
+              "weight": 0.35,
+              "rating": 6,
+              "reason": "While the deployment is scheduled around the peak, starting in December puts operational pressure on our teams during a busy period."
+            },
+            {
+              "id": "disruption",
+              "label": "Disruption",
+              "weight": 0.25,
+              "rating": 5,
+              "reason": "Given the recent claims system outage, integrating new connectors requires careful handling to avoid daily operational disruption."
+            }
+          ],
+          "score": 6.15,
+          "needed": 7,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "We can proceed only if the implementation schedule is adjusted to avoid the December execution window entirely.",
+          "quote": "As VP of Operations, I cannot support a go-live right on January 4 when our call volumes peak, no matter how good the architecture diagram looks."
+        },
+        {
+          "seat_id": "enterprise_architect",
+          "kind": "scoring",
+          "title": "Enterprise Architect",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "system_fit",
+              "label": "Fit with our systems",
+              "weight": 0.4,
+              "rating": 6,
+              "reason": "The proposal mentions an architecture diagram will be provided for the Integration Connector, but lacks deep technical specifications regarding our existing claims system architecture."
+            },
+            {
+              "id": "risk_recovery",
+              "label": "Risk and recovery plan",
+              "weight": 0.35,
+              "rating": 7,
+              "reason": "Deployment is scheduled outside of the early January peak period to mitigate outage risks following last month's incident, though a comprehensive recovery plan is still light."
+            },
+            {
+              "id": "maintainability",
+              "label": "Maintainability",
+              "weight": 0.25,
+              "rating": 5,
+              "reason": "There are few details on ongoing maintenance handoff, documentation standards, or how our internal team will support the portal long-term."
+            }
+          ],
+          "score": 6.1,
+          "needed": 8,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "We can proceed only if Lumen Works supplies complete technical specifications for the backend integration before signing.",
+          "quote": "As Enterprise Architect, I need to see the actual technical specifications for the Integration Connector, not just a promise of a future diagram, especially given our recent outage."
+        },
+        {
+          "seat_id": "procurement",
+          "kind": "gate",
+          "title": "Procurement & Contracts",
+          "status": "answered",
+          "able": true,
+          "partial": false,
+          "criteria": [],
+          "score": null,
+          "needed": null,
+          "vote": null,
+          "items": [
+            {
+              "id": "pricing_model",
+              "label": "Pricing model stated",
+              "must": true,
+              "status": "met",
+              "reason": "The commercial model is stated as time and materials with a total of 40 engineer-days and $24,000."
+            },
+            {
+              "id": "change_control",
+              "label": "Change control",
+              "must": true,
+              "status": "met",
+              "reason": "Scope changes are specified to be handled through a written change request detailing the effect on engineer-days and cost."
+            },
+            {
+              "id": "acceptance_payment",
+              "label": "Acceptance and payment terms",
+              "must": false,
+              "status": "partly",
+              "reason": "The proposal asks to confirm acceptance criteria and payment milestones with the client rather than defining them."
+            }
+          ],
+          "outcome": "pass_with_conditions",
+          "decision": "Pass, with conditions",
+          "condition": null,
+          "quote": "As Procurement, I need our payment milestones and acceptance criteria fully specified rather than left open for confirmation."
+        },
+        {
+          "seat_id": "security",
+          "kind": "gate",
+          "title": "Security Officer",
+          "status": "answered",
+          "able": true,
+          "partial": false,
+          "criteria": [],
+          "score": null,
+          "needed": null,
+          "vote": null,
+          "items": [
+            {
+              "id": "data_protection",
+              "label": "Data protection",
+              "must": true,
+              "status": "met",
+              "reason": "The proposal confirms that personal data is encrypted in transit and at rest."
+            },
+            {
+              "id": "access_control",
+              "label": "Access control",
+              "must": true,
+              "status": "met",
+              "reason": "The proposal states that access control is managed through role-based permissions restricted to authorized users."
+            },
+            {
+              "id": "data_rules_fit",
+              "label": "Fit with the client's data rules",
+              "must": false,
+              "status": "partly",
+              "reason": "The proposal marks the fit with client data rules as an assumption to confirm with the client."
+            }
+          ],
+          "outcome": "pass_with_conditions",
+          "decision": "Pass, with conditions",
+          "condition": null,
+          "quote": "I am pleased to see encryption and role-based permissions included, but we still need confirmation on how this project meets our specific data rules."
+        }
+      ],
+      "progress": {
+        "able": 2,
+        "total": 5
+      }
+    },
+    {
+      "no": 3,
+      "seats": [
+        {
+          "seat_id": "cfo",
+          "kind": "scoring",
+          "title": "CFO",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "cost_clarity",
+              "label": "Cost clarity",
+              "weight": 0.4,
+              "rating": 5,
+              "reason": "While a total of $24,000 is given, the time and materials model lacks a hard cap which leaves our tight budget exposed."
+            },
+            {
+              "id": "value",
+              "label": "Value",
+              "weight": 0.35,
+              "rating": 6,
+              "reason": "The cost per engineer-day is reasonable, but we need clear payment milestones tied to deliverables to ensure value."
+            },
+            {
+              "id": "budget_fit",
+              "label": "Budget fit",
+              "weight": 0.25,
+              "rating": 5,
+              "reason": "The $24,000 fits the numerical estimate, but open-ended time and materials pricing is a significant risk for our tight budget."
+            }
+          ],
+          "score": 5.35,
+          "needed": 7,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "We can approve this proposal only if Lumen Works agrees to a hard price ceiling of $24,000 for the stated scope.",
+          "quote": "I cannot approve an open-ended time and materials contract when our budget is explicitly tight this year."
+        },
+        {
+          "seat_id": "vp_director",
+          "kind": "scoring",
+          "title": "VP, Operations",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "customer_benefit",
+              "label": "Customer benefit",
+              "weight": 0.4,
+              "rating": 7,
+              "reason": "The online claim status page directly addresses our goal of providing digital status views for customers."
+            },
+            {
+              "id": "timing",
+              "label": "Timing",
+              "weight": 0.35,
+              "rating": 5,
+              "reason": "While claim C25 mentions scheduling outside the December-January period, the timeline in C17 still shows Phase 1 running through December and January."
+            },
+            {
+              "id": "disruption",
+              "label": "Disruption",
+              "weight": 0.25,
+              "rating": 6,
+              "reason": "Running technical work and go-live preparations right through our annual claim call peak risks operational stability."
+            }
+          ],
+          "score": 6.05,
+          "needed": 7,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "We can accept this proposal only if the timeline is fully shifted away from the December and January peak period to protect our daily operations.",
+          "quote": "I cannot support a project schedule that keeps deployment activities active right through our busiest time of year when claim calls peak."
+        },
+        {
+          "seat_id": "enterprise_architect",
+          "kind": "scoring",
+          "title": "Enterprise Architect",
+          "status": "answered",
+          "able": false,
+          "partial": false,
+          "criteria": [
+            {
+              "id": "system_fit",
+              "label": "Fit with our systems",
+              "weight": 0.4,
+              "rating": 6,
+              "reason": "The proposal mentions technical specifications for the Integration Connector protocol and security mechanisms, but lacks specific details on how it will safely interface with our existing infrastructure."
+            },
+            {
+              "id": "risk_recovery",
+              "label": "Risk and recovery plan",
+              "weight": 0.35,
+              "rating": 5,
+              "reason": "While it mentions scheduling the project timeline and deployment outside the December-January peak period, it lacks a comprehensive risk and recovery plan given our recent claims system outage."
+            },
+            {
+              "id": "maintainability",
+              "label": "Maintainability",
+              "weight": 0.25,
+              "rating": 6,
+              "reason": "The core portal architecture is straightforward, but maintainability details for our internal team remain largely unconfirmed."
+            }
+          ],
+          "score": 5.65,
+          "needed": 8,
+          "vote": "rejected",
+          "items": [],
+          "outcome": null,
+          "decision": "Rejected",
+          "condition": "We can proceed only if Lumen Works provides concrete protocol and security documentation ensuring our backend claims system is protected against outages during integration.",
+          "quote": "As Enterprise Architect, I need to see the exact protocol specs for this connector before we plug anything into our already fragile claims backend."
+        },
+        {
+          "seat_id": "procurement",
+          "kind": "gate",
+          "title": "Procurement & Contracts",
+          "status": "not_reviewed",
+          "able": false,
+          "partial": false,
+          "criteria": [],
+          "score": null,
+          "needed": null,
+          "vote": null,
+          "items": [],
+          "outcome": null,
+          "decision": "Not reviewed",
+          "condition": null,
+          "quote": ""
+        },
+        {
+          "seat_id": "security",
+          "kind": "gate",
+          "title": "Security Officer",
+          "status": "answered",
+          "able": true,
+          "partial": false,
+          "criteria": [],
+          "score": null,
+          "needed": null,
+          "vote": null,
+          "items": [
+            {
+              "id": "data_protection",
+              "label": "Data protection",
+              "must": true,
+              "status": "partly",
+              "reason": "The proposal states that personal data is encrypted in transit and at rest, but leaves it as an unconfirmed assumption."
+            },
+            {
+              "id": "access_control",
+              "label": "Access control",
+              "must": true,
+              "status": "partly",
+              "reason": "Access control is stated to be managed through role-based permissions, but this is listed as unconfirmed."
+            },
+            {
+              "id": "data_rules_fit",
+              "label": "Fit with the client's data rules",
+              "must": false,
+              "status": "not_met",
+              "reason": "The proposal explicitly asks the client to confirm which data rules apply and how the work meets them rather than defining the fit."
+            }
+          ],
+          "outcome": "pass_with_conditions",
+          "decision": "Pass, with conditions",
+          "condition": null,
+          "quote": "As Security Officer, I cannot approve this draft while data protection, access control, and our internal rules remain mere assumptions for us to confirm."
+        }
+      ],
+      "progress": {
+        "able": 1,
+        "total": 5
+      }
+    }
+  ],
+  "tracker": [
+    {
+      "id": "O1",
+      "seat": "cfo",
+      "kind": "O",
+      "severity": "blocker",
+      "item_id": null,
+      "claim_ids": [
+        "C9"
+      ],
+      "text": "The time and materials commercial model introduces cost uncertainty that conflicts with our tight annual budget.",
+      "resolve_hint": "Provide a fixed-price cap or a guaranteed maximum price for the engagement.",
+      "must": false,
+      "decision": true,
+      "also_raised_by": [],
+      "options": [
+        "Keep time and materials",
+        "Time and materials with a not-to-exceed cap at $24,000",
+        "Fixed price for the same scope"
+      ],
+      "quote": "",
+      "status": "open",
+      "answered_in": [],
+      "raised_round": 1,
+      "history": [
+        {
+          "round": 2,
+          "state": "open"
+        },
+        {
+          "round": 3,
+          "state": "open"
+        }
+      ]
+    },
+    {
+      "id": "O2",
+      "seat": "vp_director",
+      "kind": "O",
+      "severity": "blocker",
+      "item_id": null,
+      "claim_ids": [
+        "C17"
+      ],
+      "text": "The implementation timeline places the go-live right on January 4, which coincides directly with our annual peak in claim calls.",
+      "resolve_hint": "Shift the project schedule so go-live occurs outside of the early January peak.",
+      "must": false,
+      "decision": false,
+      "also_raised_by": [],
+      "options": [],
+      "quote": "",
+      "status": "open",
+      "answered_in": [
+        1,
+        2
+      ],
+      "raised_round": 1,
+      "history": [
+        {
+          "round": 2,
+          "state": "open"
+        },
+        {
+          "round": 3,
+          "state": "open"
+        }
+      ]
+    },
+    {
+      "id": "O3",
+      "seat": "enterprise_architect",
+      "kind": "O",
+      "severity": "blocker",
+      "item_id": null,
+      "claim_ids": [
+        "C4"
+      ],
+      "text": "The technical specifications for the Integration Connector protocol and security mechanisms are mentioned but do not detail how they prevent another outage on our claims system.",
+      "resolve_hint": "Provide explicit protocol and security specifications showing fail-safes for the backend claims system.",
+      "must": false,
+      "decision": false,
+      "also_raised_by": [],
+      "options": [],
+      "quote": "",
+      "status": "open",
+      "answered_in": [
+        1,
+        2
+      ],
+      "raised_round": 1,
+      "history": [
+        {
+          "round": 2,
+          "state": "partly"
+        },
+        {
+          "round": 3,
+          "state": "partly"
+        }
+      ]
+    },
+    {
+      "id": "O4",
+      "seat": "procurement",
+      "kind": "O",
+      "severity": "blocker",
+      "item_id": "change_control",
+      "claim_ids": [],
+      "text": "State how scope changes are handled.",
+      "resolve_hint": "State how scope changes are handled.",
+      "must": true,
+      "decision": false,
+      "also_raised_by": [],
+      "options": [],
+      "quote": "The proposal completely omits change control provisions to manage scope modifications.",
+      "status": "fixed",
+      "answered_in": [
+        1
+      ],
+      "raised_round": 1,
+      "history": [
+        {
+          "round": 2,
+          "state": "resolved"
+        }
+      ]
+    },
+    {
+      "id": "C1",
+      "seat": "procurement",
+      "kind": "C",
+      "severity": "condition",
+      "item_id": "acceptance_payment",
+      "claim_ids": [],
+      "text": "State acceptance criteria and payment milestones.",
+      "resolve_hint": "State acceptance criteria and payment milestones.",
+      "must": false,
+      "decision": false,
+      "also_raised_by": [],
+      "options": [],
+      "quote": "There are no acceptance criteria or payment terms defined in the draft.",
+      "status": "open",
+      "answered_in": [
+        1,
+        2
+      ],
+      "raised_round": 1,
+      "history": [
+        {
+          "round": 2,
+          "state": "open"
+        }
+      ]
+    },
+    {
+      "id": "O5",
+      "seat": "security",
+      "kind": "O",
+      "severity": "blocker",
+      "item_id": "data_protection",
+      "claim_ids": [],
+      "text": "State how personal data is protected.",
+      "resolve_hint": "State how personal data is protected.",
+      "must": true,
+      "decision": false,
+      "also_raised_by": [],
+      "options": [],
+      "quote": "The proposal lacks any data protection framework or encryption standards for handling sensitive claim records.",
+      "status": "open",
+      "answered_in": [
+        1
+      ],
+      "raised_round": 1,
+      "history": [
+        {
+          "round": 2,
+          "state": "resolved"
+        }
+      ]
+    },
+    {
+      "id": "O6",
+      "seat": "security",
+      "kind": "O",
+      "severity": "blocker",
+      "item_id": "access_control",
+      "claim_ids": [],
+      "text": "State who can access which systems.",
+      "resolve_hint": "State who can access which systems.",
+      "must": true,
+      "decision": false,
+      "also_raised_by": [],
+      "options": [],
+      "quote": "Access control mechanisms for the online claim status page are entirely missing from the scope.",
+      "status": "open",
+      "answered_in": [
+        1
+      ],
+      "raised_round": 1,
+      "history": [
+        {
+          "round": 2,
+          "state": "resolved"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "seat": "security",
+      "kind": "C",
+      "severity": "condition",
+      "item_id": "data_rules_fit",
+      "claim_ids": [],
+      "text": "Confirm which data rules apply and how the work meets them.",
+      "resolve_hint": "Confirm which data rules apply and how the work meets them.",
+      "must": false,
+      "decision": false,
+      "also_raised_by": [],
+      "options": [],
+      "quote": "The personal data flag is left as an open assumption rather than confirmed against our compliance rules.",
+      "status": "open",
+      "answered_in": [
+        1,
+        2
+      ],
+      "raised_round": 1,
+      "history": [
+        {
+          "round": 2,
+          "state": "partly"
+        },
+        {
+          "round": 3,
+          "state": "open"
+        }
+      ]
+    },
+    {
+      "id": "O7",
+      "seat": "vp_director",
+      "kind": "O",
+      "severity": "blocker",
+      "item_id": null,
+      "claim_ids": [
+        "C17"
+      ],
+      "text": "The timeline spans December directly into early January, risking operational readiness right when claim calls are highest.",
+      "resolve_hint": "Shift the project schedule to start and finish outside of the December-January period.",
+      "must": false,
+      "decision": false,
+      "also_raised_by": [],
+      "options": [],
+      "quote": "",
+      "status": "open",
+      "answered_in": [
+        2
+      ],
+      "raised_round": 2,
+      "history": [
+        {
+          "round": 3,
+          "state": "open"
+        }
+      ]
+    },
+    {
+      "id": "O8",
+      "seat": "enterprise_architect",
+      "kind": "O",
+      "severity": "blocker",
+      "item_id": null,
+      "claim_ids": [
+        "C4"
+      ],
+      "text": "The proposal only promises an architecture diagram rather than concrete technical specifications for the Integration Connector interfacing with our backend.",
+      "resolve_hint": "Provide detailed technical specifications of the Integration Connector protocol and security mechanisms.",
+      "must": false,
+      "decision": false,
+      "also_raised_by": [],
+      "options": [],
+      "quote": "",
+      "status": "fixed",
+      "answered_in": [
+        2
+      ],
+      "raised_round": 2,
+      "history": [
+        {
+          "round": 3,
+          "state": "resolved"
+        }
+      ]
+    },
+    {
+      "id": "O9",
+      "seat": "vp_director",
+      "kind": "O",
+      "severity": "blocker",
+      "item_id": null,
+      "claim_ids": [
+        "C17"
+      ],
+      "text": "The scheduled timeline still runs from December 7, 2026 to January 1, 2027, conflicting with our peak operational period despite the mitigation claim.",
+      "resolve_hint": "Shift the entire project timeline to start after January so that no go-live or heavy deployment lands during our peak claim period.",
+      "must": false,
+      "decision": false,
+      "also_raised_by": [],
+      "options": [],
+      "quote": "",
+      "status": "open",
+      "answered_in": [],
+      "raised_round": 3,
+      "history": []
+    }
+  ],
+  "verdict": "not_ready",
+  "steps": [
+    {
+      "agent": "business_analyst",
+      "label": "Business Analyst",
+      "tier": "haiku",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 1,
+      "start_ms": 2,
+      "duration_ms": 1321,
+      "tokens_in": 1297,
+      "tokens_out": 435,
+      "cost_usd": 0.000347,
+      "tool_calls": [],
+      "flags": [],
+      "handoff_in": "Received from You: the brief (415 characters), checked by code first.",
+      "handoff_out": "Hands to Solution Architect and Board composer: the case file. The 5 flags choose the board.",
+      "summary": "Read the brief once. Wrote a case file with 1 goal and 2 warning signs, each backed by an exact quote, listed 3 requirements from the brief, and set 5 context flags.",
+      "status": "ok",
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "agent": "solution_architect",
+      "label": "Solution Architect",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 2,
+      "start_ms": 1,
+      "duration_ms": 930,
+      "tokens_in": 830,
+      "tokens_out": 210,
+      "cost_usd": 0.00376,
+      "tool_calls": [],
+      "flags": [],
+      "handoff_in": "Received from Business Analyst: the case file, not the full brief.",
+      "handoff_out": "Hands to Delivery Manager: the 2-part design.",
+      "summary": "Designed the solution in 2 parts, with 1 integration and 1 delivery phase.",
+      "status": "ok",
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "agent": "delivery_manager",
+      "label": "Delivery Manager",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 2,
+      "start_ms": 932,
+      "duration_ms": 1098,
+      "tokens_in": 1489,
+      "tokens_out": 111,
+      "cost_usd": 0.004088,
+      "tool_calls": [
+        {
+          "tool": "cost_calculator",
+          "input": {
+            "rate": 600,
+            "phases": [
+              {
+                "people": 2,
+                "no": 1,
+                "days": 20
+              }
+            ],
+            "currency": "USD"
+          },
+          "result": {
+            "phases": [
+              {
+                "no": 1,
+                "cost": 24000
+              }
+            ],
+            "engineer_days": 40,
+            "total": 24000,
+            "currency": "USD"
+          },
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "flags": [],
+      "handoff_in": "Received from Solution Architect: the design phases.",
+      "handoff_out": "Hands to Proposal Manager: the locked cost, $24,000.",
+      "summary": "Sized 1 phase: up to 2 engineers for 4 weeks. Code has the final word on the cost.",
+      "status": "ok",
+      "error": null,
+      "attempts": 2
+    },
+    {
+      "agent": "proposal_manager",
+      "label": "Proposal Manager",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 2,
+      "start_ms": 2032,
+      "duration_ms": 3050,
+      "tokens_in": 2554,
+      "tokens_out": 1053,
+      "cost_usd": 0.015638,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Delivery Manager: the case file, the design and the locked cost and dates.",
+      "handoff_out": "Hands to Client board: draft 1 and the context flags.",
+      "summary": "Wrote draft 1 as 18 short claims in 9 sections. Facts carry a tag, recommendations do not, and calculated claims are locked.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2
+    },
+    {
+      "agent": "cfo",
+      "label": "CFO",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 2,
+      "duration_ms": 2328,
+      "tokens_in": 2812,
+      "tokens_out": 548,
+      "cost_usd": 0.011104,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 1, 18 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 5.15 against the 7.0 needed: Rejected.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2
+    },
+    {
+      "agent": "vp_director",
+      "label": "VP or Director",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 3,
+      "duration_ms": 1383,
+      "tokens_in": 1391,
+      "tokens_out": 322,
+      "cost_usd": 0.006002,
+      "tool_calls": [],
+      "flags": [],
+      "handoff_in": "Received from Proposal Manager: draft 1, 18 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 5.70 against the 7.0 needed: Rejected.",
+      "status": "ok",
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "agent": "enterprise_architect",
+      "label": "Enterprise Architect",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 4,
+      "duration_ms": 1381,
+      "tokens_in": 1401,
+      "tokens_out": 277,
+      "cost_usd": 0.005572,
+      "tool_calls": [],
+      "flags": [],
+      "handoff_in": "Received from Proposal Manager: draft 1, 18 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 5.05 against the 8.0 needed: Rejected.",
+      "status": "ok",
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "agent": "procurement",
+      "label": "Procurement & Contracts",
+      "tier": "haiku",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 5,
+      "duration_ms": 1079,
+      "tokens_in": 1348,
+      "tokens_out": 269,
+      "cost_usd": 0.000269,
+      "tool_calls": [],
+      "flags": [],
+      "handoff_in": "Received from Proposal Manager: draft 1, 18 claims.",
+      "handoff_out": "",
+      "summary": "Answered 3 of 3 checklist items. Code decided: Blocked.",
+      "status": "ok",
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "agent": "security",
+      "label": "Security Officer",
+      "tier": "haiku",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 6,
+      "duration_ms": 1310,
+      "tokens_in": 1352,
+      "tokens_out": 343,
+      "cost_usd": 0.000307,
+      "tool_calls": [],
+      "flags": [],
+      "handoff_in": "Received from Proposal Manager: draft 1, 18 claims.",
+      "handoff_out": "",
+      "summary": "Answered 3 of 3 checklist items. Code decided: Blocked.",
+      "status": "ok",
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "agent": "bid_manager",
+      "label": "Bid Manager",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 4,
+      "start_ms": 1,
+      "duration_ms": 2965,
+      "tokens_in": 8141,
+      "tokens_out": 857,
+      "cost_usd": 0.024852,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Client board: the open objections, each with its id.",
+      "handoff_out": "Hands to Client board: draft 2 for the board to re-read.",
+      "summary": "Round 1: answered C1, C2, O2, O3, O4, O5, O6 with 7 changes. Code refused 1 change: a calculated claim is locked.",
+      "status": "retried",
+      "error": null,
+      "attempts": 3
+    },
+    {
+      "agent": "cfo",
+      "label": "CFO",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 2968,
+      "duration_ms": 2578,
+      "tokens_in": 4100,
+      "tokens_out": 667,
+      "cost_usd": 0.01487,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 2, 24 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 6.10 against the 7.0 needed: Rejected.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2
+    },
+    {
+      "agent": "vp_director",
+      "label": "VP or Director",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 2970,
+      "duration_ms": 2816,
+      "tokens_in": 4118,
+      "tokens_out": 699,
+      "cost_usd": 0.015226,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 2, 24 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 6.15 against the 7.0 needed: Rejected.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2
+    },
+    {
+      "agent": "enterprise_architect",
+      "label": "Enterprise Architect",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 2972,
+      "duration_ms": 2599,
+      "tokens_in": 4128,
+      "tokens_out": 661,
+      "cost_usd": 0.014866,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 2, 24 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 6.10 against the 8.0 needed: Rejected.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2
+    },
+    {
+      "agent": "procurement",
+      "label": "Procurement & Contracts",
+      "tier": "haiku",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 2976,
+      "duration_ms": 1958,
+      "tokens_in": 4047,
+      "tokens_out": 491,
+      "cost_usd": 0.00065,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 2, 24 claims.",
+      "handoff_out": "",
+      "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2
+    },
+    {
+      "agent": "security",
+      "label": "Security Officer",
+      "tier": "haiku",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 2979,
+      "duration_ms": 2101,
+      "tokens_in": 4124,
+      "tokens_out": 518,
+      "cost_usd": 0.000672,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 2, 24 claims.",
+      "handoff_out": "",
+      "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2
+    },
+    {
+      "agent": "bid_manager",
+      "label": "Bid Manager",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 4,
+      "start_ms": 1,
+      "duration_ms": 6155,
+      "tokens_in": 5757,
+      "tokens_out": 486,
+      "cost_usd": 0.016374,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Client board: the open objections, each with its id.",
+      "handoff_out": "Hands to Client board: draft 3 for the board to re-read.",
+      "summary": "Round 2: answered C1, C2, O2, O3, O7, O8 with 6 changes. Code refused 2 changes: a calculated claim is locked.",
+      "status": "retried",
+      "error": null,
+      "attempts": 4
+    },
+    {
+      "agent": "cfo",
+      "label": "CFO",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 6157,
+      "duration_ms": 2537,
+      "tokens_in": 4202,
+      "tokens_out": 585,
+      "cost_usd": 0.014254,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 3, 25 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 5.35 against the 7.0 needed: Rejected.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2
+    },
+    {
+      "agent": "vp_director",
+      "label": "VP or Director",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 6159,
+      "duration_ms": 20020,
+      "tokens_in": 4309,
+      "tokens_out": 580,
+      "cost_usd": 0.014418,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 3, 25 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 6.05 against the 7.0 needed: Rejected.",
+      "status": "retried",
+      "error": null,
+      "attempts": 7
+    },
+    {
+      "agent": "enterprise_architect",
+      "label": "Enterprise Architect",
+      "tier": "sonnet",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 6161,
+      "duration_ms": 2532,
+      "tokens_in": 4321,
+      "tokens_out": 624,
+      "cost_usd": 0.014882,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 3, 25 claims.",
+      "handoff_out": "",
+      "summary": "Rated 3 criteria. Code scored 5.65 against the 8.0 needed: Rejected.",
+      "status": "retried",
+      "error": null,
+      "attempts": 2
+    },
+    {
+      "agent": "procurement",
+      "label": "Procurement & Contracts",
+      "tier": "haiku",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 6162,
+      "duration_ms": 15376,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "cost_usd": 0,
+      "tool_calls": [],
+      "flags": [
+        "retried",
+        "not_reviewed"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 3, 25 claims.",
+      "handoff_out": "",
+      "summary": "Did not answer after 6 tries, so this seat is Not reviewed. The other seats still count.",
+      "status": "not_reviewed",
+      "error": "rate_limit: the model service did not answer after every retry",
+      "attempts": 6
+    },
+    {
+      "agent": "security",
+      "label": "Security Officer",
+      "tier": "haiku",
+      "model": "fixture-model",
+      "badge": "fixture-model",
+      "stage": 3,
+      "start_ms": 6165,
+      "duration_ms": 23722,
+      "tokens_in": 4108,
+      "tokens_out": 563,
+      "cost_usd": 0.000692,
+      "tool_calls": [],
+      "flags": [
+        "retried"
+      ],
+      "handoff_in": "Received from Proposal Manager: draft 3, 25 claims.",
+      "handoff_out": "",
+      "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+      "status": "retried",
+      "error": null,
+      "attempts": 8
+    }
+  ],
+  "revisions": [
+    {
+      "no": 1,
+      "draft_no": 2,
+      "changes": [
+        {
+          "objection_id": "O2",
+          "action": "replace",
+          "claim_id": "C17",
+          "old_text": "Phase 1: Mon Dec 7, 2026 to Fri Jan 1, 2027 (20 working days).",
+          "new_text": null,
+          "proposed_text": "We will schedule the deployment outside of the early January peak period.",
+          "outcome": "locked"
+        },
+        {
+          "objection_id": "O3",
+          "action": "replace",
+          "claim_id": "C4",
+          "old_text": "The Integration Connector securely connects the portal to internal systems.",
+          "new_text": "We will provide an architecture diagram detailing how the Integration Connector securely interfaces with the backend.",
+          "proposed_text": null,
+          "outcome": "applied"
+        },
+        {
+          "objection_id": "O4",
+          "action": "add",
+          "claim_id": "C19",
+          "old_text": null,
+          "new_text": "Scope changes are handled through a written change request that states the effect on engineer-days and cost.",
+          "proposed_text": null,
+          "outcome": "applied"
+        },
+        {
+          "objection_id": "O5",
+          "action": "add",
+          "claim_id": "C20",
+          "old_text": null,
+          "new_text": "Personal data is encrypted in transit and at rest.",
+          "proposed_text": null,
+          "outcome": "applied"
+        },
+        {
+          "objection_id": "O6",
+          "action": "add",
+          "claim_id": "C21",
+          "old_text": null,
+          "new_text": "Access control is managed through role-based permissions restricted to authorized users.",
+          "proposed_text": null,
+          "outcome": "applied"
+        },
+        {
+          "objection_id": "C1",
+          "action": "assume",
+          "claim_id": "C22",
+          "old_text": null,
+          "new_text": "Confirm with the client: acceptance criteria and payment milestones.",
+          "proposed_text": null,
+          "outcome": "applied"
+        },
+        {
+          "objection_id": "C2",
+          "action": "assume",
+          "claim_id": "C23",
+          "old_text": null,
+          "new_text": "Confirm with the client: which data rules apply and how the work meets them.",
+          "proposed_text": null,
+          "outcome": "applied"
+        },
+        {
+          "objection_id": "O2",
+          "action": "add",
+          "claim_id": "C24",
+          "old_text": null,
+          "new_text": "We will schedule the deployment outside of the early January peak period.",
+          "proposed_text": null,
+          "outcome": "applied"
+        }
+      ],
+      "answered": [
+        "C1",
+        "C2",
+        "O2",
+        "O3",
+        "O4",
+        "O5",
+        "O6"
+      ],
+      "not_answered": []
+    },
+    {
+      "no": 2,
+      "draft_no": 3,
+      "changes": [
+        {
+          "objection_id": "O2",
+          "action": "replace",
+          "claim_id": "C18",
+          "old_text": "Go-live: Mon Jan 4, 2027, 20 working days after the start on Mon Dec 7, 2026.",
+          "new_text": null,
+          "proposed_text": "We will schedule the deployment outside of the early January peak period.",
+          "outcome": "locked"
+        },
+        {
+          "objection_id": "O3",
+          "action": "replace",
+          "claim_id": "C4",
+          "old_text": "We will provide an architecture diagram detailing how the Integration Connector securely interfaces with the backend.",
+          "new_text": "We will provide an architecture diagram detailing how the Integration Connector securely interfaces with the backend.",
+          "proposed_text": null,
+          "outcome": "applied"
+        },
+        {
+          "objection_id": "O7",
+          "action": "replace",
+          "claim_id": "C17",
+          "old_text": "Phase 1: Mon Dec 7, 2026 to Fri Jan 1, 2027 (20 working days).",
+          "new_text": null,
+          "proposed_text": "We will schedule the project timeline outside of the December-January period.",
+          "outcome": "locked"
+        },
+        {
+          "objection_id": "O8",
+          "action": "replace",
+          "claim_id": "C4",
+          "old_text": "We will provide an architecture diagram detailing how the Integration Connector securely interfaces with the backend.",
+          "new_text": "We will provide technical specifications of the Integration Connector protocol and security mechanisms.",
+          "proposed_text": null,
+          "outcome": "applied"
+        },
+        {
+          "objection_id": "C1",
+          "action": "replace",
+          "claim_id": "C22",
+          "old_text": "Confirm with the client: acceptance criteria and payment milestones.",
+          "new_text": "Confirm with the client: acceptance criteria and payment milestones.",
+          "proposed_text": null,
+          "outcome": "applied"
+        },
+        {
+          "objection_id": "C2",
+          "action": "replace",
+          "claim_id": "C23",
+          "old_text": "Confirm with the client: which data rules apply and how the work meets them.",
+          "new_text": "Confirm with the client: which data rules apply and how the work meets them.",
+          "proposed_text": null,
+          "outcome": "applied"
+        },
+        {
+          "objection_id": "O2",
+          "action": "replace",
+          "claim_id": "C24",
+          "old_text": "We will schedule the deployment outside of the early January peak period.",
+          "new_text": "We will schedule the deployment outside of the early January peak period.",
+          "proposed_text": null,
+          "outcome": "applied"
+        },
+        {
+          "objection_id": "O7",
+          "action": "add",
+          "claim_id": "C25",
+          "old_text": null,
+          "new_text": "We will schedule the project timeline outside of the December-January period.",
+          "proposed_text": null,
+          "outcome": "applied"
+        }
+      ],
+      "answered": [
+        "C1",
+        "C2",
+        "O2",
+        "O3",
+        "O7",
+        "O8"
+      ],
+      "not_answered": []
+    }
+  ],
+  "stop": {
+    "stopped": true,
+    "reasons": [
+      "max_rounds"
+    ],
+    "lines": [
+      "The limit of Bid Manager rounds was reached."
+    ]
+  },
+  "report": {
+    "verdict_code": "not_ready",
+    "verdict": "Not ready yet",
+    "headline": "Draft 1 scored 5.3. After 2 revision rounds it scored 5.7.",
+    "summary": "1 of 5 board seats can proceed. Confirm 2 things with Northwind Insurance before the meeting.",
+    "numbers": [
+      {
+        "label": "Average score, scoring seats",
+        "value": "5.3 → 5.7",
+        "note": "CFO, VP, Operations, Enterprise Architect"
+      },
+      {
+        "label": "Objections fixed",
+        "value": "2 of 9",
+        "note": "+2 conditions to confirm"
+      },
+      {
+        "label": "Phase 1 cost",
+        "value": "$24,000",
+        "note": "Total $24,000"
+      },
+      {
+        "label": "Go-live",
+        "value": "Mon Jan 4, 2027",
+        "note": "Weekends skipped; public holidays not checked yet"
+      },
+      {
+        "label": "Requirements from the brief",
+        "value": "3 of 3 covered",
+        "note": ""
+      }
+    ],
+    "changes": [
+      {
+        "objection_id": "O3",
+        "round": 1,
+        "action": "Changed",
+        "text": "We will provide an architecture diagram detailing how the Integration Connector securely interfaces with the backend."
+      },
+      {
+        "objection_id": "O4",
+        "round": 1,
+        "action": "Added",
+        "text": "Scope changes are handled through a written change request that states the effect on engineer-days and cost."
+      },
+      {
+        "objection_id": "O5",
+        "round": 1,
+        "action": "Added",
+        "text": "Personal data is encrypted in transit and at rest."
+      },
+      {
+        "objection_id": "O6",
+        "round": 1,
+        "action": "Added",
+        "text": "Access control is managed through role-based permissions restricted to authorized users."
+      },
+      {
+        "objection_id": "C1",
+        "round": 1,
+        "action": "Assumption",
+        "text": "Confirm with the client: acceptance criteria and payment milestones."
+      },
+      {
+        "objection_id": "C2",
+        "round": 1,
+        "action": "Assumption",
+        "text": "Confirm with the client: which data rules apply and how the work meets them."
+      },
+      {
+        "objection_id": "O2",
+        "round": 1,
+        "action": "Added",
+        "text": "We will schedule the deployment outside of the early January peak period."
+      },
+      {
+        "objection_id": "O3",
+        "round": 2,
+        "action": "Changed",
+        "text": "We will provide an architecture diagram detailing how the Integration Connector securely interfaces with the backend."
+      },
+      {
+        "objection_id": "O8",
+        "round": 2,
+        "action": "Changed",
+        "text": "We will provide technical specifications of the Integration Connector protocol and security mechanisms."
+      },
+      {
+        "objection_id": "C1",
+        "round": 2,
+        "action": "Changed",
+        "text": "Confirm with the client: acceptance criteria and payment milestones."
+      },
+      {
+        "objection_id": "C2",
+        "round": 2,
+        "action": "Changed",
+        "text": "Confirm with the client: which data rules apply and how the work meets them."
+      },
+      {
+        "objection_id": "O2",
+        "round": 2,
+        "action": "Changed",
+        "text": "We will schedule the deployment outside of the early January peak period."
+      },
+      {
+        "objection_id": "O7",
+        "round": 2,
+        "action": "Added",
+        "text": "We will schedule the project timeline outside of the December-January period."
+      }
+    ],
+    "memo": [
+      {
+        "seat_id": "cfo",
+        "title": "CFO",
+        "decision": "Rejected",
+        "vote": "rejected",
+        "outcome": null,
+        "score": 5.35,
+        "needed": 7,
+        "reason": "We can approve this proposal only if Lumen Works agrees to a hard price ceiling of $24,000 for the stated scope."
+      },
+      {
+        "seat_id": "vp_director",
+        "title": "VP, Operations",
+        "decision": "Rejected",
+        "vote": "rejected",
+        "outcome": null,
+        "score": 6.05,
+        "needed": 7,
+        "reason": "We can accept this proposal only if the timeline is fully shifted away from the December and January peak period to protect our daily operations."
+      },
+      {
+        "seat_id": "enterprise_architect",
+        "title": "Enterprise Architect",
+        "decision": "Rejected",
+        "vote": "rejected",
+        "outcome": null,
+        "score": 5.65,
+        "needed": 8,
+        "reason": "We can proceed only if Lumen Works provides concrete protocol and security documentation ensuring our backend claims system is protected against outages during integration."
+      },
+      {
+        "seat_id": "procurement",
+        "title": "Procurement & Contracts",
+        "decision": "Not reviewed",
+        "vote": null,
+        "outcome": null,
+        "score": null,
+        "needed": null,
+        "reason": "Did not answer, so this seat is not reviewed. Retry the seat."
+      },
+      {
+        "seat_id": "security",
+        "title": "Security Officer",
+        "decision": "Pass, with conditions",
+        "vote": null,
+        "outcome": "pass_with_conditions",
+        "score": null,
+        "needed": null,
+        "reason": "Data protection: The proposal states that personal data is encrypted in transit and at rest, but leaves it as an unconfirmed assumption. Access control: Access control is stated to be managed through role-based permissions, but this is listed as unconfirmed. Fit with the client's data rules: The proposal explicitly asks the client to confirm which data rules apply and how the work meets them rather than defining the fit."
+      }
+    ],
+    "confirm_with_client": [
+      "State acceptance criteria and payment milestones.",
+      "Confirm which data rules apply and how the work meets them."
+    ],
+    "stop": {
+      "stopped": true,
+      "reasons": [
+        "max_rounds"
+      ],
+      "lines": [
+        "The limit of Bid Manager rounds was reached."
+      ]
+    },
+    "not_answered": [],
+    "decisions": [
+      "Provide a fixed-price cap or a guaranteed maximum price for the engagement."
+    ],
+    "decision_details": [
+      {
+        "id": "O1",
+        "text": "The time and materials commercial model introduces cost uncertainty that conflicts with our tight annual budget.",
+        "hint": "Provide a fixed-price cap or a guaranteed maximum price for the engagement.",
+        "options": [
+          "Keep time and materials",
+          "Time and materials with a not-to-exceed cap at $24,000",
+          "Fixed price for the same scope"
+        ]
+      }
+    ],
+    "requirement_gaps": []
+  }
+}

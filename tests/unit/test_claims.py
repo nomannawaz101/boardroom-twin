@@ -59,11 +59,11 @@ def test_assemble_adds_code_assumptions_then_locked_calculated_claims() -> None:
     assert claims[2].origin == "assumption" and not claims[2].locked
     calculated = [c for c in claims if c.origin == "calculated"]
     assert [(c.section, c.text) for c in calculated] == [
-        ("team_cost", "Phase 1: 2 engineers x 10 days x $600 = $12,000."),
-        ("team_cost", "Phase 2: 2 engineers x 10 days x $600 = $12,000."),
+        ("team_cost", "Stage 1: 2 engineers x 10 days x $600 = $12,000."),
+        ("team_cost", "Stage 2: 2 engineers x 10 days x $600 = $12,000."),
         ("team_cost", "Total: 40 engineer-days, $24,000."),
-        ("timeline", "Phase 1: Mon Dec 7, 2026 to Fri Dec 18, 2026 (10 working days)."),
-        ("timeline", "Phase 2: Mon Dec 21, 2026 to Fri Jan 1, 2027 (10 working days)."),
+        ("timeline", "Stage 1: Mon Dec 7, 2026 to Fri Dec 18, 2026 (10 working days)."),
+        ("timeline", "Stage 2: Mon Dec 21, 2026 to Fri Jan 1, 2027 (10 working days)."),
         (
             "timeline",
             "Go-live: Mon Jan 4, 2027, 20 working days after the start on Mon Dec 7, 2026.",
@@ -183,7 +183,7 @@ def test_without_a_day_rate_the_cost_section_shows_the_effort() -> None:
     efforts = [PhaseEffort(no=1, engineers=2, weeks=6)]
     cost = [c for c in assemble_claims([], None, None, efforts) if c.section == "team_cost"]
     assert [(c.text, c.origin, c.locked) for c in cost] == [
-        ("Effort: 60 engineer-days over 1 phase. Cost to confirm: no day rate.", "calculated", True)
+        ("Effort: 60 engineer-days over 1 stage. Cost to confirm: no day rate.", "calculated", True)
     ]
 
 

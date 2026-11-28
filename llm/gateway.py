@@ -4,7 +4,9 @@ Errors are classified for the retry policy. Exception text is never passed on: i
 addresses or key fragments (guard G11).
 """
 
+import json
 import os
+import re
 from typing import Any
 
 import openai
@@ -20,6 +22,39 @@ AUTH_STATUSES = (401, 403)
 PAYMENT_STATUS = 402
 RATE_LIMIT_STATUS = 429
 BAD_REQUEST_STATUSES = (400, 404, 422)
+
+
+DAILY_WORDS = re.compile(r"per\s*day|perday|daily", re.I)
+RETRY_DELAY = re.compile(r"retry in ([0-9.]+)\s*s|retryDelay\W+([0-9.]+)s", re.I)
+
+
+def retry_delay(text: str, header: str | None) -> float | None:
+    """The wait the service asks for, in seconds: the Retry-After header, else the delay
+    named in the error text. None when it names none."""
+    if header:
+        try:
+            return float(header)
+        except ValueError:
+            pass
+    found = RETRY_DELAY.search(text)
+    if found is None:
+        return None
+    return float(found.group(1) or found.group(2))
+
+
+def rate_limit_error(text: str, header: str | None) -> ModelCallError:
+    """A 429 is the daily quota when it says "per day" or asks for a wait longer than
+    config.QUOTA_DELAY_S: never retried. Otherwise a per-minute limit with the service's delay."""
+    delay = retry_delay(text, header)
+    if DAILY_WORDS.search(text) or (delay is not None and delay > config.QUOTA_DELAY_S):
+        return ModelCallError("quota_exhausted")
+    return ModelCallError("rate_limit", retry_after=delay)
+
+
+def error_text(error: openai.APIStatusError) -> str:
+    """The error's message and body, read only to classify it; never logged or shown."""
+    body = error.body if isinstance(error.body, (dict, list, str)) else ""
+    return f"{error.message} {json.dumps(body) if not isinstance(body, str) else body}"
 
 
 def classify_status(status: int, message: str) -> ErrorKind:
@@ -84,12 +119,18 @@ class GatewayModel:
                 model=request.model,
                 messages=request.messages,
                 max_tokens=request.max_tokens,
+                timeout=request.timeout_s,
                 **options,
             )
         except openai.APITimeoutError:
             raise ModelCallError("timeout") from None
         except openai.APIStatusError as error:
-            raise ModelCallError(classify_status(error.status_code, str(error.message))) from None
+            text = error_text(error)
+            kind = classify_status(error.status_code, text)
+            if kind == "rate_limit":
+                header = error.response.headers.get("retry-after") if error.response else None
+                raise rate_limit_error(text, header) from None
+            raise ModelCallError(kind) from None
         except openai.APIConnectionError:
             raise ModelCallError("server") from None
         return to_reply(response)

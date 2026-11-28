@@ -47,4 +47,6 @@ class StepRecord(BaseModel):
     # Why the step failed or fell back: an error class and a short code-written message. Never
     # a reply, a key or any secret.
     error: str | None = None
-    attempts: int = 0
+    attempts: int = 0  # model calls made, every retry included
+    rate_limit_waits: int = 0  # waits after a per-minute rate limit
+    validation_retries: int = 0  # retries of an answer that failed its check or was cut off

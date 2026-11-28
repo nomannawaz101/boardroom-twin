@@ -73,5 +73,20 @@ def reply_tool(name: str, arguments: dict[str, Any], call_id: str = "call_1") ->
     )
 
 
-def fail(kind: ErrorKind) -> ModelCallError:
-    return ModelCallError(kind)
+def fail(kind: ErrorKind, retry_after: float | None = None) -> ModelCallError:
+    return ModelCallError(kind, retry_after)
+
+
+class FakeClock:
+    """A clock for tests: time moves only when code sleeps, so pacing never really waits."""
+
+    def __init__(self, start: float = 1000.0) -> None:
+        self.now = start
+        self.waits: list[float] = []
+
+    def __call__(self) -> float:
+        return self.now
+
+    async def sleep(self, seconds: float) -> None:
+        self.waits.append(seconds)
+        self.now += max(0.0, seconds)

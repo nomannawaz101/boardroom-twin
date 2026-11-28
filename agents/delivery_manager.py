@@ -42,7 +42,7 @@ def describe(
     engineers = max((e.engineers for e in efforts), default=0)
     weeks = sum(e.weeks for e in efforts)
     sized = (
-        f"Sized {plural(len(efforts), 'phase')}: up to {plural(engineers, 'engineer')} for "
+        f"Sized {plural(len(efforts), 'stage')}: up to {plural(engineers, 'engineer')} for "
         f"{format_number(weeks)} weeks."
     )
     if estimate is None:

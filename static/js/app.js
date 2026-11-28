@@ -70,6 +70,7 @@ const VIEWS = {
 // Steps made before the loop started, so the loop's own calls can be counted.
 let loopStart = 0;
 let currentStage = 1;
+let starting = false; // a run started from the brief is still working through its stages
 // The Brief screen's "This run" facts: placeholders until /api/health answers.
 const facts = { agents: "A proposal team, a board of 3 to 5 reviewers and a Revision Editor", mode: null };
 let railParts = [];
@@ -207,6 +208,7 @@ function pickSample(sample, buttonNode) {
   els.brief.value = sample.brief;
   for (const b of els.samples.querySelectorAll(".sample")) b.setAttribute("aria-pressed", String(b === buttonNode));
   updateCounter();
+  showStartMessage(null); // the fields changed: an old problem no longer applies
 }
 
 async function loadSamples() {
@@ -243,11 +245,22 @@ function precheck(body) {
 
 function setBusy(busy) {
   run.busy = busy;
-  els.start.disabled = busy;
+  els.start.disabled = busy || starting; // no second run while one is still running
 }
 
 async function startLive() {
-  if (run.busy) return;
+  if (run.busy || starting) return;
+  starting = true;
+  els.start.disabled = true;
+  try {
+    await startRunFromBrief();
+  } finally {
+    starting = false;
+    els.start.disabled = run.busy;
+  }
+}
+
+async function startRunFromBrief() {
   const body = formBody();
   const problem = precheck(body);
   if (problem) {
@@ -285,7 +298,7 @@ async function discover(body) {
     return;
   }
   if (result.error) {
-    els.relay.replaceChildren(retryCard(1, result.message, () => discover(body), () => showView(1)));
+    els.relay.replaceChildren(retryCard(1, result, () => discover(body), () => showView(1)));
     return;
   }
   startRun(result);
@@ -309,7 +322,7 @@ async function draft() {
   setBusy(false);
   renderRail();
   if (result.error) {
-    els.relay.append(retryCard(2, result.message, () => {
+    els.relay.append(retryCard(2, result, () => {
       els.relay.lastChild.remove();
       draft();
     }, () => showView(1)));
@@ -388,7 +401,7 @@ async function board() {
   setBusy(false);
   renderRail();
   if (result.error) {
-    els.boardStatus.replaceChildren(h("ol", { class: "relay" }, retryCard(1, result.message, board, () => showView(2))));
+    els.boardStatus.replaceChildren(h("ol", { class: "relay" }, retryCard(1, result, board, () => showView(2))));
     return;
   }
   addBoard(result);
@@ -503,7 +516,7 @@ async function nextRound() {
   renderRail();
   if (result.error) {
     els.loopChips.replaceChildren(...loopChips(run.data.rounds, run.data.stop, false));
-    holder.replaceChildren(retryCard(roundNo, result.message, () => { holder.remove(); nextRound(); }, () => showView(3)));
+    holder.replaceChildren(retryCard(roundNo, result, () => { holder.remove(); nextRound(); }, () => showView(3)));
     return;
   }
   if (result.failed) {
@@ -547,7 +560,7 @@ function renderReport() {
   els.reportChanges.replaceChildren(...changesSince(report.changes, report.not_answered || [], run.data.tracker));
   els.reportProposal.replaceChildren(...finalProposal(run.data.claims, run.data.draft_no, run.data.case_file.client));
   els.reportMemo.replaceChildren(...decisionMemo(report.memo));
-  const next = whatNext(report.confirm_with_client, report.decisions || [], report.decision_details || [], report.requirement_gaps || []);
+  const next = whatNext(report.confirm_with_client, report.decisions || [], report.decision_details || [], report.requirement_gaps || [], report.check_before_sending || []);
   els.reportNext.replaceChildren(...next);
   els.reportNext.hidden = !next.length;
   els.reportPrep.replaceChildren(...meetingPrep(report.confirm_with_client));
@@ -572,7 +585,7 @@ async function showReport() {
   setBusy(false);
   renderRail();
   if (result.error) {
-    els.reportStatus.replaceChildren(h("ol", { class: "relay" }, retryCard(1, result.message, showReport, () => showView(4))));
+    els.reportStatus.replaceChildren(h("ol", { class: "relay" }, retryCard(1, result, showReport, () => showView(4))));
     return;
   }
   els.reportStatus.replaceChildren();
@@ -599,6 +612,11 @@ function applyPageText() {
 async function init() {
   applyPageText();
   els.brief.addEventListener("input", updateCounter);
+  // A problem shown under Start goes as soon as the box is ticked or any field changes.
+  for (const field of [els.brief, els.client, els.country, els.confirmed]) {
+    field.addEventListener("input", () => showStartMessage(null));
+    field.addEventListener("change", () => showStartMessage(null));
+  }
   els.start.addEventListener("click", startLive);
   $("start-with-brief").addEventListener("click", () => {
     $("brief-card").scrollIntoView({ behavior: "smooth", block: "start" });

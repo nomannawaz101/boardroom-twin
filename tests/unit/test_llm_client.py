@@ -1,5 +1,4 @@
 import asyncio
-from collections.abc import Iterator
 from dataclasses import replace
 
 import pytest
@@ -7,8 +6,17 @@ from pydantic import BaseModel
 
 import config
 from domain.errors import BudgetUsedUp
-from llm.client import JSON_REMINDER, AgentResult, Runtime, extract_json, model_badge, run_agent
-from llm.fake import FakeChatModel, FakeStep, fail, reply_json, reply_text, reply_tool
+from llm.client import (
+    JSON_REMINDER,
+    AgentResult,
+    ChatReply,
+    ChatRequest,
+    Runtime,
+    extract_json,
+    model_badge,
+    run_agent,
+)
+from llm.fake import FakeChatModel, FakeClock, FakeStep, fail, reply_json, reply_text, reply_tool
 from llm.usage import cost_usd
 from tools.registry import ToolContext
 
@@ -231,9 +239,23 @@ def test_quote_checker_reads_the_brief_from_code_not_the_model() -> None:
 # --- Timing ---
 
 
+class SlowModel(FakeChatModel):
+    """Each reply takes 1.5 s on the fake clock."""
+
+    def __init__(self, script: list[FakeStep], clock: FakeClock) -> None:
+        super().__init__(script)
+        self.clock = clock
+
+    async def complete(self, request: ChatRequest) -> ChatReply:
+        self.clock.now += 1.5
+        return await super().complete(request)
+
+
 def test_step_timing_comes_from_the_run_clock() -> None:
-    ticks: Iterator[float] = iter([10.0, 10.5, 12.0])
-    result, _, _ = run([reply_json({"value": 1})], clock=lambda: next(ticks))
+    clock = FakeClock(10.0)
+    runtime = Runtime(model=SlowModel([reply_json({"value": 1})], clock), clock=clock)
+    clock.now = 10.5  # the step starts half a second into the run
+    result = asyncio.run(run_agent(SONNET_AGENT, "s", "u", Answer, runtime=runtime))
     assert (result.step.start_ms, result.step.duration_ms) == (500, 1500)
 
 

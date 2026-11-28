@@ -18,6 +18,7 @@ ChangeOutcome = Literal[
     "decision",
     "status",
     "unsupported",
+    "no_change",
 ]
 
 
@@ -76,6 +77,7 @@ class ReportDecision(BaseModel):
     """One open decision for Lumen Works: what to decide, and the options code wrote for it."""
 
     id: str
+    title: str = ""  # code-written: "Choose the commercial model", "Choose how to handle the dates"
     text: str
     hint: str = ""
     options: list[str] = []
@@ -95,3 +97,4 @@ class Report(BaseModel):
     decisions: list[str] = []  # open objections that ask to change our commercial terms
     decision_details: list[ReportDecision] = []  # the same decisions, with their options
     requirement_gaps: list[str] = []  # brief requirements no statement covers
+    check_before_sending: list[str] = []  # OUR COMMITMENT statements Lumen Works must check

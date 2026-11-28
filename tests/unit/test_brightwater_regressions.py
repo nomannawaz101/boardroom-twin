@@ -270,7 +270,7 @@ SECTION_CASES = [
 
 
 @pytest.mark.parametrize(("line", "action", "chosen", "expected"), SECTION_CASES)
-def test_answers_to_checklist_lines_go_to_their_section_tagged_to_confirm(
+def test_answers_to_checklist_lines_go_to_their_section_as_our_commitment(
     line: str, action: str, chosen: str, expected: str
 ) -> None:
     run = state("brightwater-run.json")
@@ -284,7 +284,9 @@ def test_answers_to_checklist_lines_go_to_their_section_tagged_to_confirm(
     claims, applied, _ = apply_bid_changes(run.claims, tracker, [change], 1)
     assert applied[0].outcome == "applied"
     added = claims[-1]
-    assert (added.section, added.origin) == (expected, "assumption")
+    # Phase 4d: our own term is OUR COMMITMENT; an "assume" for the client stays TO CONFIRM.
+    origin = "assumption" if action == "assume" else "commitment"
+    assert (added.section, added.origin) == (expected, origin)
 
 
 def test_an_objection_without_a_checklist_line_keeps_the_model_section() -> None:
@@ -514,22 +516,22 @@ def test_a_draft_statement_saying_read_only_is_left_out_unless_the_brief_says_it
 # --- Item 12: the cost tile ---
 
 
-def test_a_two_phase_estimate_shows_the_total_with_each_phase_in_the_note() -> None:
+def test_a_two_stage_estimate_shows_the_total_with_each_stage_in_the_note() -> None:
     from domain.report import cost_number
 
     tile = cost_number(state("brightwater-run-2.json"))
     assert (tile.label, tile.value, tile.note) == (
         "Cost",
         "$81,000",
-        "Phase 1 $40,500, Phase 2 $40,500",
+        "Stage 1 $40,500, Stage 2 $40,500",
     )
 
 
-def test_a_one_phase_estimate_keeps_the_phase_one_tile() -> None:
+def test_a_one_stage_estimate_shows_cost_without_a_stage_name_or_repeated_total() -> None:
     from domain.report import cost_number
 
     tile = cost_number(state("brightwater-run.json"))
-    assert (tile.label, tile.value, tile.note) == ("Phase 1 cost", "$81,000", "Total $81,000")
+    assert (tile.label, tile.value, tile.note) == ("Cost", "$81,000", "150 engineer-days")
 
 
 # --- Item 13: the headline when the score did not improve ---

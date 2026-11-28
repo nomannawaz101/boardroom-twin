@@ -26,6 +26,7 @@ const REFUSAL_WORDS = {
   decision: "this is Lumen Works' decision",
   status: "it states something as already done or in place",
   unsupported: "the brief does not say this",
+  no_change: "the new text is the same as the old",
 };
 
 function notAnsweredRow(id) {
@@ -225,14 +226,14 @@ export function objectionsTable(tracker, seats, revisions) {
     const what = change
       ? h("div", { class: "what-changed" },
           h("span", { class: `chk-chip ${CHANGE_CHIPS[change.action]}` }, ACTION_WORDS[change.action]),
-          h("span", { class: "one-line clamp2", title: text }, text))
+          h("span", { class: "one-line wrap-text" }, text))
       : h("span", { class: "muted" }, `Not changed by the ${ROLES.bid_manager}`);
     return h("tr", {},
       h("td", { class: "num" }, h("strong", {}, objectionId(t.id))),
       h("td", {}, raisedBy(t, titles)),
-      h("td", {}, h("span", { class: "clamp2", title: t.text }, t.text,
+      h("td", {}, h("span", { class: "wrap-text" }, t.text,
         t.claim_ids.length ? h("span", { class: "num claim-id" }, ` ${t.claim_ids.map(statementId).join(", ")}`) : null),
-        t.quote ? h("span", { class: "quote-line clamp2", title: t.quote }, `"${t.quote}"`) : null,
+        t.quote ? h("span", { class: "quote-line wrap-text" }, `"${t.quote}"`) : null,
         t.decision && t.options && t.options.length
           ? h("ul", { class: "option-list" }, ...t.options.map((o) => h("li", {}, o)))
           : null),
@@ -335,8 +336,8 @@ export function scoreMoves(rounds) {
 function objectionWords(id, tracker) {
   const item = tracker.find((t) => t.id === id);
   if (!item) return h("span", { class: "change-obj" }, h("span", { class: "num change-id" }, objectionId(id)));
-  return h("span", { class: "change-obj", title: item.text },
-    h("span", { class: "clamp2" }, item.text), h("span", { class: "num change-id" }, objectionId(id)));
+  return h("span", { class: "change-obj" },
+    h("span", { class: "wrap-text" }, item.text), h("span", { class: "num change-id" }, objectionId(id)));
 }
 
 // One row per objection: its latest change (type and text), and every round that answered it.
@@ -412,14 +413,15 @@ function decisionItem(text, options = []) {
     : null);
 }
 
-export function whatNext(confirm, decisions = [], details = [], gaps = []) {
+export function whatNext(confirm, decisions = [], details = [], gaps = [], check = []) {
   const decided = details.length
-    ? details.map((d) => decisionItem(d.hint || d.text, d.options))
+    ? details.map((d) => decisionItem(d.title ? `${d.title}: ${d.hint || d.text}` : d.hint || d.text, d.options))
     : decisions.map((d) => decisionItem(d));
   const lists = [
     confirm.length ? h("div", {}, h("h3", {}, W.confirmWithClient), h("ol", { class: "confirm-list" }, ...confirm.map((c) => h("li", {}, c)))) : null,
     decided.length ? h("div", {}, h("h3", {}, W.decisionsForYou), h("ol", { class: "confirm-list" }, ...decided)) : null,
     gaps.length ? h("div", {}, h("h3", {}, "Not addressed in the proposal yet"), h("ol", { class: "confirm-list" }, ...gaps.map((g) => h("li", {}, g)))) : null,
+    check.length ? h("div", {}, h("h3", {}, "Check before sending"), h("ol", { class: "confirm-list" }, ...check.map((c) => h("li", {}, c)))) : null,
   ].filter(Boolean);
   if (!lists.length) return [];
   return [h("h2", { class: "close-title" }, W.whatToDoNext), h("div", { class: "next-cols" }, ...lists)];
@@ -435,7 +437,7 @@ export function meetingPrep(confirm) {
 
 export function prototypeCard() {
   return [
-    h("div", {}, h("h2", {}, "See what Phase 1 could look like"),
+    h("div", {}, h("h2", {}, "See what Stage 1 could look like"),
       h("p", { class: "muted small" }, "The UX Designer's concept screen arrives in a later build.")),
     button("Show prototype preview", "btn btn-primary small-btn no-print", null, true),
   ];

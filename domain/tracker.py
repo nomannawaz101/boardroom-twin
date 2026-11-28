@@ -10,10 +10,17 @@ from dataclasses import dataclass
 from typing import Literal
 
 import config
-from domain.claims import format_money, mentions_pricing, normalize_text, same_client_action
+from domain.claims import (
+    format_money,
+    mentions_pricing,
+    mentions_schedule,
+    normalize_text,
+    same_client_action,
+)
 from domain.seats import FIX_HINTS
 from schemas.answers import GateObjection, PreviousState, ScoringObjection
 from schemas.board import ChecklistResult
+from schemas.claims import Claim
 from schemas.common import match_key as criterion_key
 from schemas.cost import CostEstimate
 from schemas.state import HistoryEntry, TrackerItem
@@ -65,6 +72,23 @@ def same_target(item: TrackerItem, draft: ItemDraft) -> bool:
     return same_claim or same_line
 
 
+def objection_words(text: str, hint: str) -> set[str]:
+    words = normalize_text(f"{text} {hint}").split()
+    return {w for w in words if w not in config.OBJECTION_STOPWORDS}
+
+
+def same_seat_same_target(item: TrackerItem, draft: ItemDraft) -> bool:
+    """One seat raising its objection on the same claims again, in other words: their words
+    share at least config.SAME_TARGET_SIMILARITY of the smaller word set."""
+    if item.seat != draft.seat or not draft.claim_ids or item.claim_ids != list(draft.claim_ids):
+        return False
+    one = objection_words(item.text, item.resolve_hint)
+    two = objection_words(draft.text, draft.resolve_hint)
+    if not one or not two:
+        return False
+    return len(one & two) / min(len(one), len(two)) >= config.SAME_TARGET_SIMILARITY
+
+
 def draft_is_pricing(draft: ItemDraft) -> bool:
     return mentions_pricing(draft.text) or mentions_pricing(draft.resolve_hint)
 
@@ -86,6 +110,8 @@ def repeated_item(tracker: list[TrackerItem], draft: ItemDraft) -> TrackerItem |
         own_client_claim = draft.kind == "C" and same_target(item, draft)
         if item.seat == draft.seat and (own_line or own_client_claim):
             return item
+        if same_seat_same_target(item, draft):
+            return item  # the same seat's objection on the same claims, reworded
         if normalize_text(item.text) == normalize_text(draft.text) or similar_text(
             item.text, draft.text
         ):
@@ -168,20 +194,68 @@ def pricing_options(contract_type: str | None, estimate: CostEstimate | None) ->
     return [keep, cap, "Fixed price for the same scope"]
 
 
+DecisionKind = Literal["pricing", "schedule", "locked"]
+
+
+def locked_kind(item: TrackerItem, claims: list[Claim]) -> DecisionKind:
+    """A decision about a locked claim is about the dates when the objection or the claim is
+    (config.SCHEDULE_PHRASES, or a timeline claim); otherwise about another locked fact."""
+    targets = [c for c in claims if c.id in item.claim_ids]
+    dated = any(c.section == "timeline" for c in targets)
+    about_dates = mentions_schedule(item.text) or mentions_schedule(item.resolve_hint)
+    return "schedule" if dated or about_dates else "locked"
+
+
+def all_locked(item: TrackerItem, claims: list[Claim]) -> bool:
+    """Every claim the objection points to is a locked calculated claim."""
+    by_id = {c.id: c for c in claims}
+    targets = [by_id[i] for i in item.claim_ids if i in by_id]
+    return bool(targets) and len(targets) == len(item.claim_ids) and all(c.locked for c in targets)
+
+
+def decision_options(
+    kind: DecisionKind, contract_type: str | None, estimate: CostEstimate | None
+) -> list[str]:
+    if kind == "pricing":
+        return pricing_options(contract_type, estimate)
+    return list(config.SCHEDULE_OPTIONS if kind == "schedule" else config.LOCKED_OPTIONS)
+
+
+def as_decision(item: TrackerItem, kind: DecisionKind, options: list[str]) -> TrackerItem:
+    return item.model_copy(
+        update={"decision": True, "decision_kind": kind, "status": "open", "options": options}
+    )
+
+
+def decision_title(item: TrackerItem) -> str:
+    """The code-written title that leads the Report. A decision stored before kinds existed
+    was always about pricing."""
+    kind = item.decision_kind or ("pricing" if asks_terms_change(item) else "locked")
+    return config.DECISION_TITLES[kind]
+
+
 def flag_decisions(
-    tracker: list[TrackerItem], contract_type: str | None, estimate: CostEstimate | None = None
+    tracker: list[TrackerItem],
+    contract_type: str | None,
+    estimate: CostEstimate | None = None,
+    claims: list[Claim] | None = None,
 ) -> list[TrackerItem]:
     """Objections about the pricing model become decisions for Lumen Works, whatever their kind
-    (O or C) and whichever seat raised them. The Bid Manager never gets them to change, and a
-    decision is never resolved by an assumption: it stays open until Lumen Works decides. Each
-    pricing decision carries the options code writes from the contract type and the estimate."""
-    options = pricing_options(contract_type, estimate)
-    return [
-        t.model_copy(update={"decision": True, "status": "open", "options": options})
-        if asks_terms_change(t) and (not t.decision or not t.options)
-        else t
-        for t in tracker
-    ]
+    (O or C) and whichever seat raised them. So does any objection whose claims are all locked
+    calculated claims: no statement can change a figure code computed. The Bid Manager never
+    gets a decision to change, and a decision is never resolved by an assumption: it stays open
+    until Lumen Works decides. Each carries the options code writes for its kind."""
+    flagged = []
+    for t in tracker:
+        kind: DecisionKind | None = None
+        if asks_terms_change(t):
+            kind = "pricing"
+        elif claims is not None and all_locked(t, claims):
+            kind = locked_kind(t, claims)
+        if kind is not None and (not t.decision or not t.options or t.decision_kind != kind):
+            t = as_decision(t, kind, decision_options(kind, contract_type, estimate))
+        flagged.append(t)
+    return flagged
 
 
 def unaddressed_blockers(tracker: list[TrackerItem]) -> list[str]:

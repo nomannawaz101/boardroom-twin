@@ -152,8 +152,28 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 |---|---|
 | Business Analyst (extra requirements pass) | Step label, when the focused requirements call ran |
 | The model returned an answer the checks could not use. | A failed or skipped step (run rail), a failed stage's retry card |
-| The model service was busy or timed out. | Same places, when the service rate-limited, timed out or errored |
+| The model service was busy. | Same places, when the service rate-limited, timed out or errored |
 | Revision round N did not complete: {reason} | Why the loop stopped (Revisions) and the top of the Report |
 | (hidden) Or upload a client document · PDF, Word and text upload arrives in a later build. | Brief: the upload control and its hint are hidden until upload is built; the disabled control stays in the page |
 | (hidden) Passcode for live runs · Passcodes for live runs arrive in a later build. | Brief: the passcode field and its hint are hidden until passcodes are built; "Start a live run with my brief" stays |
 | Watch the sample run · The recorded sample run arrives in a later build. | Brief: unchanged, button and hint both shown |
+
+## Phase 4d
+
+| Shown | Where |
+|---|---|
+| The model service was busy. Please retry. | A failed stage after rate limits, timeouts or service errors (replaces "busy or timed out") |
+| The model service has reached its daily limit. Please try again later. | A failed stage on the daily quota; no Retry button |
+| This run reached its limit of model calls. The run so far is kept. | A stage stopped by the run's call cap; no Retry button |
+| Revision round N did not complete: {reason} | As before; quota and call cap add their next step |
+| Not applied: the new text is the same as the old | A replace that changes nothing |
+| Keep the dates · Start later, after the peak · Start earlier, so go-live is before the peak | Options under a dates decision |
+| Keep as planned · Change the plan (Lumen Works decides) | Options under a decision on another locked fact |
+| {verdict}. First, choose the commercial model. / First, choose how to handle the dates. / First, make this decision. | Report top sentence, when a decision is open |
+| Choose how to handle the dates: {hint} | Decisions for you (Report) |
+| OUR COMMITMENT | Tag on a statement Lumen Works promises (change requests, encryption, access, acceptance terms) |
+| OUR COMMITMENT: a promise Lumen Works makes; check it before sending. | Tag legend under each proposal |
+| Check before sending | Third group in What to do next (Report) |
+| Stage 1: 3 engineers x 25 days x $540 = $40,500. | Calculated cost and timeline lines (was "Phase 1: ...") |
+| Cost · $24,000 · 40 engineer-days | Report tile with one stage (was "Phase 1 cost" with "Total $24,000") |
+| Cost · $81,000 · Stage 1 $40,500, Stage 2 $40,500 | Report tile with more than one stage |

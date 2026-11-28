@@ -4,7 +4,10 @@ record. Every fallback leaves a flag on the step record; nothing degrades silent
 Policy (numbers in config.py):
 - invalid JSON: retried JSON_RETRIES times, then the caller's safe default, status `skipped`;
 - cut-off answer (finish reason "length"): retried once with a higher cap, then `skipped`;
-- rate limit (429): wait and retry with a doubling wait;
+- daily quota (429 "per day", or a long retry delay): never retried, QuotaExhausted is raised;
+- rate limit (429 per minute): wait the service's delay (capped) and retry at most twice;
+- pacing: every call waits for the run's shared window and pause (llm/pacing.py), the run's
+  call cap raises CallCapReached, and no call starts or runs past the request deadline;
 - other model errors: retry with a growing wait, then once on the fast tier, then `failed`;
 - budget or key errors: BudgetUsedUp is raised so the stage can switch to Sample;
 - tools: at most MAX_TOOL_ROUNDS rounds, then the model must answer without tools.
@@ -21,13 +24,16 @@ from pydantic import BaseModel, ValidationError
 
 import config
 from agents.registry import get_agent
-from domain.errors import BudgetUsedUp
+from domain.errors import BudgetUsedUp, CallCapReached, QuotaExhausted
+from llm.pacing import Pacer, pacer_for
 from llm.usage import cost_usd
 from schemas.common import FROM_MODEL
 from schemas.step import StepFlag, StepRecord, StepStatus, ToolCallRecord
 from tools.registry import TOOLS, ToolContext, ToolOutcome, run_tool
 
-ErrorKind = Literal["rate_limit", "server", "timeout", "budget", "auth", "bad_request"]
+ErrorKind = Literal[
+    "rate_limit", "quota_exhausted", "server", "timeout", "budget", "auth", "bad_request"
+]
 FENCE = "```"
 JSON_REMINDER = (
     "Your last reply was not valid JSON in the requested shape. Reply with only that JSON."
@@ -49,6 +55,7 @@ class ChatRequest:
     max_tokens: int
     tools: list[dict[str, object]] | None
     json_mode: bool
+    timeout_s: float = config.LLM_TIMEOUT_S  # cut to the time the request has left
 
 
 @dataclass(frozen=True)
@@ -65,9 +72,10 @@ class ChatReply:
 class ModelCallError(Exception):
     """A failed model call, classified so the retry policy can react. Carries no reply text."""
 
-    def __init__(self, kind: ErrorKind) -> None:
+    def __init__(self, kind: ErrorKind, retry_after: float | None = None) -> None:
         super().__init__(kind)
         self.kind = kind
+        self.retry_after = retry_after  # the wait the service asked for, in seconds
 
 
 class AllCallsFailed(Exception):
@@ -88,13 +96,27 @@ class Runtime:
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep
     clock: Callable[[], float] = time.monotonic
     started_at: float | None = None
+    pacer: Pacer | None = None
+    calls_before: int = 0  # model calls the run made in earlier stages
+    calls_made: int = 0  # model calls made through this runtime
 
     def __post_init__(self) -> None:
         if self.started_at is None:
             self.started_at = self.clock()
+        if self.pacer is None:
+            self.pacer = Pacer(clock=self.clock)
 
     def elapsed_ms(self) -> int:
         return round((self.clock() - (self.started_at or 0.0)) * 1000)
+
+    def join_run(self, run_id: str, earlier_steps: list[StepRecord]) -> None:
+        """Share the run's pacer with its other calls, and count the model calls its earlier
+        stages made (from their step records, which travel with the run)."""
+        self.pacer = pacer_for(run_id, self.clock)
+        self.calls_before = sum(step.attempts for step in earlier_steps)
+
+    def time_left(self) -> float:
+        return (self.started_at or 0.0) + config.REQUEST_DEADLINE_S - self.clock()
 
 
 @dataclass(frozen=True)
@@ -118,6 +140,8 @@ class CallState:
     cost: float = 0.0
     on_fallback: bool = False
     answered_by: str = ""
+    rate_limit_waits: int = 0
+    validation_retries: int = 0
     flags: list[StepFlag] = field(default_factory=list)
     tool_records: list[ToolCallRecord] = field(default_factory=list)
     error: str | None = None  # error class and a short message, set when no answer is usable
@@ -237,20 +261,49 @@ def run_tool_calls(
     return messages
 
 
+def out_of_time() -> AllCallsFailed:
+    """The request has too little time left for another call: the step fails as a timeout."""
+    error = AllCallsFailed()
+    error.__cause__ = ModelCallError("timeout")
+    return error
+
+
+async def next_slot(runtime: Runtime, pacer: Pacer) -> float:
+    """Wait for the run's pacing, then return the timeout this call may use. Raises when the
+    run's call cap is reached or the request has too little time left."""
+    if runtime.calls_before + runtime.calls_made >= config.MODEL_MAX_CALLS_PER_RUN:
+        raise CallCapReached()
+    latest_start = runtime.clock() + runtime.time_left() - config.MIN_CALL_S
+    if runtime.time_left() < config.MIN_CALL_S:
+        raise out_of_time()
+    if not await pacer.acquire(runtime.sleep, latest_start):
+        raise out_of_time()
+    runtime.calls_made += 1
+    return min(config.LLM_TIMEOUT_S, runtime.time_left())
+
+
+def rate_limit_wait(error: ModelCallError, waits: int) -> float:
+    """The service's own delay when it names one, else a doubling wait; never above the cap."""
+    wanted = error.retry_after or config.RATE_LIMIT_BASE_WAIT_S * 2**waits
+    return min(wanted, config.RATE_LIMIT_MAX_WAIT_S)
+
+
 async def call_model(
     state: CallState, messages: list[dict[str, Any]], tools: list[str] | None, runtime: Runtime
 ) -> ChatReply:
-    """One model reply, with waits, retries and the single fast-tier fallback."""
-    rate_waits = 0
+    """One model reply, with pacing, waits, retries and the single fast-tier fallback."""
     errors = 0
     schemas = [TOOLS[name].schema for name in tools] if tools else None
+    pacer = runtime.pacer or Pacer(clock=runtime.clock)
     while True:
+        timeout_s = await next_slot(runtime, pacer)
         request = ChatRequest(
             model=config.model_for_tier(state.tier),
             messages=list(messages),
             max_tokens=state.cap,
             tools=schemas,
             json_mode=schemas is None,
+            timeout_s=timeout_s,
         )
         state.attempts += 1
         try:
@@ -258,9 +311,17 @@ async def call_model(
         except ModelCallError as error:
             if error.kind in ("budget", "auth"):
                 raise BudgetUsedUp() from error
-            if error.kind == "rate_limit" and rate_waits < config.RATE_LIMIT_RETRIES:
-                await runtime.sleep(config.RATE_LIMIT_BASE_WAIT_S * 2**rate_waits)
-                rate_waits += 1
+            if error.kind == "quota_exhausted":
+                raise QuotaExhausted() from error
+            if error.kind == "rate_limit":
+                pacer.rate_limited()
+                if state.rate_limit_waits >= config.RATE_LIMIT_RETRIES:
+                    raise AllCallsFailed() from error
+                wait = rate_limit_wait(error, state.rate_limit_waits)
+                if runtime.time_left() - wait < config.MIN_CALL_S:
+                    raise out_of_time() from error
+                await runtime.sleep(wait)
+                state.rate_limit_waits += 1
             elif errors < config.MODEL_ERROR_RETRIES:
                 await runtime.sleep(config.MODEL_ERROR_BASE_WAIT_S * 2**errors)
                 errors += 1
@@ -273,6 +334,7 @@ async def call_model(
                 raise AllCallsFailed() from error
             state.flag("retried")
             continue
+        pacer.answered()
         state.add_reply(reply, request.model)
         return reply
 
@@ -302,6 +364,7 @@ async def answer_loop[T: BaseModel](
                 state.error = "truncated: the answer was cut off twice"
                 return None, "skipped", unchecked
             truncated = True
+            state.validation_retries += 1
             state.cap *= config.TRUNCATION_CAP_FACTOR
             state.flag("retried")
             continue
@@ -314,6 +377,7 @@ async def answer_loop[T: BaseModel](
             state.error = "invalid_answer: no answer matched the required shape after the retries"
             return None, "skipped", unchecked
         messages = with_reminder(messages, parsed.problems)
+        state.validation_retries += 1
         state.flag("retried")
 
 
@@ -372,6 +436,8 @@ async def run_agent[T: BaseModel](
         flags=state.flags,
         status=status,
         attempts=state.attempts,
+        rate_limit_waits=state.rate_limit_waits,
+        validation_retries=state.validation_retries,
         error=state.error,
     )
     return AgentResult(answer=answer, step=step, unchecked=unchecked)

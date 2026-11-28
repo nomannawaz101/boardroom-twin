@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from typing import Protocol
 
 import config
+from domain.claims import normalize_text
 from schemas.case_file import BoardFlags, CaseFile, Requirement
 
 REQUIREMENT_PREFIX = "R"
@@ -172,6 +173,37 @@ def numbered(requirements: list[Requirement]) -> list[Requirement]:
     ]
 
 
+def requirement_words(text: str) -> set[str]:
+    return {w for w in normalize_text(text).split() if w not in config.DUPLICATE_STOPWORDS}
+
+
+def overlap(first: str, second: str) -> float:
+    one, two = requirement_words(first), requirement_words(second)
+    return len(one & two) / len(one | two) if one and two else 0.0
+
+
+def same_requirement(first: Requirement, second: Requirement) -> bool:
+    """The same requirement listed twice: the same quote, or text or quote whose word sets
+    overlap by at least config.NEAR_DUPLICATE_SIMILARITY (shared words over all words)."""
+    if normalize_text(first.quote) == normalize_text(second.quote):
+        return True
+    limit = config.NEAR_DUPLICATE_SIMILARITY
+    return overlap(first.text, second.text) >= limit or overlap(first.quote, second.quote) >= limit
+
+
+def distinct(requirements: list[Requirement]) -> tuple[list[Requirement], dict[str, str]]:
+    """Each requirement once, the first listing kept, and which id each repeat stands for."""
+    kept: list[Requirement] = []
+    alias: dict[str, str] = {}
+    for requirement in requirements:
+        first = next((k for k in kept if same_requirement(k, requirement)), None)
+        if first is None:
+            kept.append(requirement)
+        elif requirement.id and first.id:
+            alias[requirement.id] = first.id
+    return kept, alias
+
+
 def covered_ids(statements: Sequence[Covering]) -> set[str]:
     return {rid for s in statements for rid in s.covers}
 
@@ -179,14 +211,53 @@ def covered_ids(statements: Sequence[Covering]) -> set[str]:
 def requirement_gaps(
     requirements: list[Requirement], statements: Sequence[Covering]
 ) -> list[Requirement]:
-    """Requirements no statement covers, in order."""
-    covered = covered_ids(statements)
-    return [r for r in requirements if r.id not in covered]
+    """Requirements no statement covers, in order, each once: a statement that covers a
+    repeat covers the requirement it repeats."""
+    kept, alias = distinct(requirements)
+    covered = {alias.get(rid, rid) for rid in covered_ids(statements)}
+    return [r for r in kept if r.id not in covered]
+
+
+class Tagged(Covering, Protocol):
+    origin: str
+    section: str
+    text: str
+
+
+def shown_as_assumption(statement: Tagged) -> bool:
+    """TO CONFIRM as the screens will show it: code tags anything in Assumptions, or starting
+    "Confirm with the client:", as an assumption, whatever origin the model gave."""
+    asks = statement.text.strip().lower().startswith("confirm with the client")
+    return statement.origin == "assumption" or statement.section == "assumptions" or asks
+
+
+ASSUMED_CONSTRAINT = (
+    'covered only by a "Confirm with the client" assumption, but the brief states it: write '
+    "it as our commitment in scope, risks or next_steps"
+)
+
+
+def assumed_constraints(
+    requirements: list[Requirement], statements: Sequence[Tagged]
+) -> list[Requirement]:
+    """Constraints the client stated (data stays in the EU, named production access, a
+    handover runbook) that only a TO CONFIRM assumption covers. A stated constraint is a
+    commitment; only unknowns are assumptions."""
+    kept, alias = distinct(requirements)
+    covering: dict[str, list[bool]] = {}
+    for statement in statements:
+        for rid in statement.covers:
+            covering.setdefault(alias.get(rid, rid), []).append(shown_as_assumption(statement))
+    return [
+        r for r in kept if r.kind == "constraint" and covering.get(r.id) and all(covering[r.id])
+    ]
 
 
 def coverage_line(requirements: list[Requirement], statements: Sequence[Covering]) -> str:
-    """The coverage, such as "7 of 8 covered"; empty when the brief listed none."""
-    if not requirements:
+    """The coverage of the distinct requirements, such as "7 of 8 covered"; empty when the
+    brief listed none."""
+    kept, _ = distinct(requirements)
+    if not kept:
         return ""
-    covered = len(requirements) - len(requirement_gaps(requirements, statements))
-    return f"{covered} of {len(requirements)} covered"
+    covered = len(kept) - len(requirement_gaps(requirements, statements))
+    return f"{covered} of {len(kept)} covered"

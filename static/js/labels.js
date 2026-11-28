@@ -121,8 +121,8 @@ export function keyNote(note) {
 export const SCORES_MOVE = "Scores can move either way: each reviewer re-reads the whole draft from scratch, and AI ratings vary between reads.";
 export const WEEKDAYS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
 
-// Text is never cut in JavaScript: long text is clamped by CSS (class "clamp2") with the full
-// text in a title tooltip.
+// Text is never cut, in JavaScript or CSS: long text wraps in full (class "wrap-text"), so no
+// tooltip is the only place to read it.
 
 
 // Static page texts, filled into every [data-text] element when the page starts.
@@ -267,10 +267,16 @@ export function setClientIds(tracker) {
 
 // Why a step failed, in plain words, from its error class (mirrors the server's plain reasons).
 const BUSY_KINDS = ["rate_limit", "timeout", "server"];
+const KIND_REASONS = {
+  quota_exhausted: "The model service has reached its daily limit.",
+  call_cap: "This run reached its limit of model calls.",
+};
 export function failureReason(error) {
   if (!error) return "";
-  return BUSY_KINDS.includes(error.split(":")[0])
-    ? "The model service was busy or timed out."
+  const kind = error.split(":")[0];
+  if (KIND_REASONS[kind]) return KIND_REASONS[kind];
+  return BUSY_KINDS.includes(kind)
+    ? "The model service was busy."
     : "The model returned an answer the checks could not use.";
 }
 

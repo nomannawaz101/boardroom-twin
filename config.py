@@ -79,8 +79,22 @@ TRUNCATION_CAP_FACTOR = 2  # a cut-off answer is retried once with this many tim
 
 # --- Retries (plan section 10). ---
 JSON_RETRIES = 3  # invalid JSON is retried this many times, then a safe default marked skipped
-RATE_LIMIT_RETRIES = 3
-RATE_LIMIT_BASE_WAIT_S = 2.0  # doubles on each retry
+RATE_LIMIT_RETRIES = 2  # a per-minute 429 is retried at most this many times
+RATE_LIMIT_BASE_WAIT_S = 2.0  # doubles on each retry, when the service names no delay
+RATE_LIMIT_MAX_WAIT_S = 20.0  # the longest wait for the service's own retry delay
+# A 429 that says "per day", or asks to wait longer than this, is the daily quota: never retried.
+QUOTA_DELAY_S = 60.0
+RATE_LIMIT_STREAK = 3  # rate limits in a row, from any steps of a run, before the shared pause
+RATE_LIMIT_PAUSE_S = 5.0  # every new call of the run waits this long after such a streak
+# Pacing for one run (llm/pacing.py). The free key allows 15 calls a minute; a paid key more.
+CALLS_PER_MINUTE_VAR = "MODEL_CALLS_PER_MINUTE"
+MAX_CALLS_PER_RUN_VAR = "MODEL_MAX_CALLS_PER_RUN"
+DEFAULT_CALLS_PER_MINUTE = 12
+DEFAULT_MAX_CALLS_PER_RUN = 60
+# One request never runs longer than this (Vercel allows 300 s). Each call's timeout is cut to
+# the time left, and a call with less than MIN_CALL_S left is not started.
+REQUEST_DEADLINE_S = 240.0
+MIN_CALL_S = 5.0
 MODEL_ERROR_RETRIES = 1  # on the routed model, before one last try on the fast model
 MODEL_ERROR_BASE_WAIT_S = 1.0
 MAX_TOOL_ROUNDS = 5
@@ -172,6 +186,22 @@ PRICING_PHRASES = (
     "time and materials",
     "time-and-materials",
 )
+# Schedule phrases: an objection about a locked date that uses one is a decision about the
+# dates for Lumen Works, with the options below.
+SCHEDULE_PHRASES = ("go-live", "go live", "timeline", "start date", "peak", "deadline", "dates")
+SCHEDULE_OPTIONS = (
+    "Keep the dates",
+    "Start later, after the peak",
+    "Start earlier, so go-live is before the peak",
+)
+# Any other locked fact (team size, cost) that a seat objects to.
+LOCKED_OPTIONS = ("Keep as planned", "Change the plan (Lumen Works decides)")
+# The code-written title that leads the Report for each kind of decision.
+DECISION_TITLES = {
+    "pricing": "Choose the commercial model",
+    "schedule": "Choose how to handle the dates",
+    "locked": "Make this decision",
+}
 SIMILAR_TEXT_OVERLAP = 0.5  # share of the shorter text's content words two objections share
 # Where the Bid Manager's answer to a checklist-line objection goes: our own commitments sit in
 # their section, not in Assumptions. The model's section choice is ignored for these lines.
@@ -198,6 +228,19 @@ STATUS_PHRASES = (
 )
 # Generic names a design may not use for an integration: the case file names the real systems.
 GENERIC_SYSTEM_NAMES = ("existing systems", "existing system", "legacy systems", "client systems")
+# A statement that promises one of our own terms carries the OUR COMMITMENT tag: something
+# Lumen Works must check before sending, not a fact the client must confirm.
+COMMITMENT_PHRASES = (
+    "change request",
+    "change control",
+    "encrypt",
+    "access control",
+    "role-based",
+    "named people",
+    "acceptance criteria",
+    "acceptance and payment",
+    "payment milestone",
+)
 DUPLICATE_STOPWORDS = ("the", "a", "an", "to", "is", "are", "be", "will")
 NEAR_DUPLICATE_SIMILARITY = 0.8
 # Client items: two actions whose word sets, after dropping these words, overlap at least this
@@ -229,10 +272,29 @@ REQUIREMENT_CUES = (
 # What the Revision Editor may do for each objection kind (the id's first letter): a client
 # item can only become an assumption the client confirms.
 ALLOWED_ACTIONS: dict[str, tuple[str, ...]] = {"O": ("add", "replace", "assume"), "C": ("assume",)}
+# One seat's objection on the same claims, raised again in other words: the same objection when
+# its words (text and hint, without these function words) share at least this share of the
+# smaller word set (a token-set match).
+OBJECTION_STOPWORDS = (
+    "the", "a", "an", "to", "is", "are", "be", "will", "of", "in", "on", "at", "by", "our",
+    "we", "with", "and", "or", "so", "that", "which", "from", "for", "this", "it", "its",
+    "into", "when", "during", "no", "not", "any",
+)  # fmt: skip
+SAME_TARGET_SIMILARITY = 0.4
 MIN_SHARED_WORDS = 2  # two objections must share at least this many content words to merge
 CONTENT_WORD_MIN = 4  # shorter words do not count when comparing objection texts
 MIN_GAIN = 0.2  # a round that raises the average scoring-seat score less, and no seat, stops
 RUN_COST_CAP_USD = 0.25  # soft per-run guard (plan section 9.4); the gateway budget is the hard one
+
+
+def positive_int(var: str, default: int) -> int:
+    """A whole number from the environment; anything else falls back to the default."""
+    value = os.getenv(var, "").strip()
+    return int(value) if value.isdigit() and int(value) > 0 else default
+
+
+MODEL_CALLS_PER_MINUTE = positive_int(CALLS_PER_MINUTE_VAR, DEFAULT_CALLS_PER_MINUTE)
+MODEL_MAX_CALLS_PER_RUN = positive_int(MAX_CALLS_PER_RUN_VAR, DEFAULT_MAX_CALLS_PER_RUN)
 
 
 def run_mode() -> RunMode:

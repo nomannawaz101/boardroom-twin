@@ -76,10 +76,13 @@ export function reportTakeaway(report) {
   const details = report.decision_details || [];
   const decision = details.length ? details[0].hint || details[0].text : (report.decisions || [])[0];
   const items = plural(confirm.length, "item", "items");
-  if (decision) {
-    const then = confirm.length ? ` Then confirm ${items} with the client.` : "";
-    return `${report.verdict}. First, make this decision: ${clause(decision)}.${then}`;
+  const then = confirm.length ? ` Then confirm ${items} with the client.` : "";
+  const title = details.length ? details[0].title : "";
+  if (title) {
+    // The code-written title ("Choose the commercial model"), never the seat's hint.
+    return `${report.verdict}. First, ${title.charAt(0).toLowerCase()}${clause(title).slice(1)}.${then}`;
   }
+  if (decision) return `${report.verdict}. First, make this decision: ${clause(decision)}.${then}`;
   if (confirm.length) return `${report.verdict}. First, confirm with the client: ${clause(confirm[0])}.`;
   return `${report.verdict}. Nothing is waiting for the client.`;
 }

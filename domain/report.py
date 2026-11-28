@@ -8,7 +8,7 @@ import config
 from domain.claims import format_date, format_money, same_client_action
 from domain.loop import average_score, final_verdict
 from domain.requirements import coverage_line, requirement_gaps
-from domain.tracker import checklist_text
+from domain.tracker import checklist_text, decision_title
 from schemas.board import BoardRound, SeatResult
 from schemas.case_file import Requirement
 from schemas.revision import (
@@ -126,18 +126,16 @@ def fixed_number(tracker: list[TrackerItem]) -> KeyNumber:
 def cost_number(state: RunState) -> KeyNumber:
     estimate = state.estimate
     if estimate is None or not estimate.phases:
-        return KeyNumber(label="Phase 1 cost", value=TO_CONFIRM, note="No day rate is stated")
+        return KeyNumber(label="Cost", value=TO_CONFIRM, note="No day rate is stated")
+    total = format_money(estimate.total, estimate.currency)
     if len(estimate.phases) > 1:
-        # Several phases: the tile is the total, and its note lists each phase.
-        phases = ", ".join(
-            f"Phase {p.no} {format_money(p.cost, estimate.currency)}" for p in estimate.phases
+        # Several stages: the tile is the total, and its note lists each stage.
+        stages = ", ".join(
+            f"Stage {p.no} {format_money(p.cost, estimate.currency)}" for p in estimate.phases
         )
-        return KeyNumber(
-            label="Cost", value=format_money(estimate.total, estimate.currency), note=phases
-        )
-    phase_one = format_money(estimate.phases[0].cost, estimate.currency)
-    note = f"Total {format_money(estimate.total, estimate.currency)}"
-    return KeyNumber(label="Phase 1 cost", value=phase_one, note=note)
+        return KeyNumber(label="Cost", value=total, note=stages)
+    # One stage: just the cost, with no stage name and no total repeated.
+    return KeyNumber(label="Cost", value=total, note=f"{estimate.engineer_days:g} engineer-days")
 
 
 def go_live_number(state: RunState) -> KeyNumber:
@@ -205,7 +203,13 @@ def memo(latest: BoardRound, tracker: list[TrackerItem]) -> list[MemoRow]:
 def decision_details(tracker: list[TrackerItem]) -> list[ReportDecision]:
     """Each open decision once: what to decide, the hint, and the options code wrote."""
     return [
-        ReportDecision(id=t.id, text=t.text, hint=t.resolve_hint, options=list(t.options))
+        ReportDecision(
+            id=t.id,
+            title=decision_title(t),
+            text=t.text,
+            hint=t.resolve_hint,
+            options=list(t.options),
+        )
         for t in tracker
         if t.status == "open" and t.decision
     ]
@@ -268,5 +272,6 @@ def build_report(state: RunState) -> Report:
         not_answered=not_answered(state),
         decisions=decisions(tracker),
         decision_details=decision_details(tracker),
+        check_before_sending=[c.text for c in state.claims if c.origin == "commitment"],
         requirement_gaps=[r.text for r in gaps_of(state)],
     )

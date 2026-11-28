@@ -116,7 +116,7 @@ async def vote(
         steps.append(described(state.run_id, agent, result, draft))
     if answered_count(results) < MIN_SEATS_ANSWERED:
         raise StepFailed(TOO_FEW)
-    flagged = flag_decisions(tracker, contract_type(state), state.estimate)
+    flagged = flag_decisions(tracker, contract_type(state), state.estimate, draft.claims)
     return build_round(round_no, results), flagged, steps
 
 
@@ -142,6 +142,7 @@ def contract_type(state: RunState) -> str | None:
 
 async def review(state: RunState, runtime: Runtime) -> BoardResponse:
     """Board round 1 on draft 1. The tracker starts here."""
+    runtime.join_run(state.run_id, state.steps)
     require_draft(state)
     draft = Draft(claims=state.claims, draft_no=state.draft_no, changes=[])
     board_round, tracker, steps = await vote(state, draft, [], FIRST_ROUND, runtime)
@@ -157,6 +158,7 @@ async def review(state: RunState, runtime: Runtime) -> BoardResponse:
 async def retry_seat(state: RunState, seat_id: str, runtime: Runtime) -> BoardResponse:
     """Run one Not reviewed seat of the latest vote again; its re-reads and new items join the
     tracker and the round is recomputed from all seats."""
+    runtime.join_run(state.run_id, state.steps)
     case_file, plan = require_draft(state)
     seat = next((s for s in plan.seats if s.id == seat_id), None)
     latest = state.rounds[-1] if state.rounds else None
@@ -168,7 +170,7 @@ async def retry_seat(state: RunState, seat_id: str, runtime: Runtime) -> BoardRe
     agent = await board_seat.run(seat, review_for(seat, case_file, draft, state.tracker), runtime)
     claim_ids = {c.id for c in state.claims}
     result, tracker = assess(seat, agent, claim_ids, state.tracker, latest.no)
-    tracker = flag_decisions(tracker, contract_type(state), state.estimate)
+    tracker = flag_decisions(tracker, contract_type(state), state.estimate, state.claims)
     step = described(state.run_id, agent, result, draft)
     board_round = replace_seat(latest, result)
     rounds = [*state.rounds[:-1], board_round]

@@ -64,7 +64,7 @@ const step = (fields) => ({
   assert.equal(shell.railChip(steps, null), "2 steps · 9 s");
   // A failed step says why in plain words, never the error details.
   const failed = holderOf(shell.stageRail([step({ status: "failed", error: "timeout: the model service did not answer after every retry" })]));
-  assert.match(failed.textContent, /Failed, 3\.1 sHaikuThe model service was busy or timed out\./);
+  assert.match(failed.textContent, /Failed, 3\.1 sHaikuThe model service was busy\./);
   const unusable = holderOf(shell.stageRail([step({ status: "skipped", error: "invalid_answer: no answer matched" })]));
   assert.match(unusable.textContent, /The model returned an answer the checks could not use\./);
 }
@@ -90,6 +90,24 @@ const step = (fields) => ({
   assert.equal(shell.readActivity(blocked), true);
   shell.writeActivity(blocked, false);
   assert.equal(shell.readActivity(null), true);
+}
+
+
+// A failed stage: Retry only when retrying can help.
+{
+  const busy = holderOf([render.retryCard(1, { message: "The model service was busy. Please retry.", retry: true }, () => {}, () => {})]);
+  assert.match(busy.textContent, /Retry this step/);
+  const quota = holderOf([render.retryCard(1, { message: "The model service has reached its daily limit. Please try again later.", retry: false }, () => {}, () => {})]);
+  assert.doesNotMatch(quota.textContent, /Retry this step/);
+  assert.match(quota.textContent, /daily limit\. Please try again later\./);
+}
+
+// The OUR COMMITMENT tag and its legend.
+{
+  const claims = [{ id: "C1", section: "risks", text: "Personal data is encrypted at rest.", origin: "commitment" }];
+  const text = holderOf(render.proposal(claims)).textContent;
+  assert.match(text, /Personal data is encrypted at rest\. OUR COMMITMENT/);
+  assert.match(text, /OUR COMMITMENT: a promise Lumen Works makes; check it before sending\./);
 }
 
 process.stdout.write("shell: all checks passed\n");
