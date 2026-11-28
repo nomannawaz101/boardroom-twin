@@ -556,3 +556,12 @@ def test_the_headline_names_the_open_pricing_decision_when_the_score_did_not_ris
     )
     no_decision = [t.model_copy(update={"decision": False}) for t in run.tracker]
     assert headline(run.rounds, len(run.revisions), no_decision) == start
+
+
+def test_brightwater_options_never_fall_back_to_the_current_model() -> None:
+    from domain.requirements import contract_type_from_brief
+    from domain.tracker import pricing_options
+
+    run = state("brightwater-run.json")
+    options = pricing_options(contract_type_from_brief(run.brief), run.estimate)
+    assert options[0] == "Keep time and materials"

@@ -9,6 +9,7 @@ from domain.board_composer import compose_board
 from domain.errors import NotABrief, StepFailed
 from domain.requirements import (
     checked_peak,
+    contract_type_from_brief,
     merged_case_file,
     numbered,
     thin_problems,
@@ -67,6 +68,11 @@ async def discover(
                 len([s for s in found.systems if contains_quote(s.quote, checked.brief)]),
             )
         )
+    if case_file.flags.contract_type is None:  # the brief's billing phrase, when it has one
+        flags = case_file.flags.model_copy(
+            update={"contract_type": contract_type_from_brief(checked.brief)}
+        )
+        case_file = case_file.model_copy(update={"flags": flags})
     kept, dropped = split_signals(case_file.warnings, checked.brief)
     quoted = quoted_requirements(case_file, checked.brief)
     systems = [s for s in case_file.systems if contains_quote(s.quote, checked.brief)]

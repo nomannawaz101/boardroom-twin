@@ -1,5 +1,7 @@
 """Requirements from the brief: numbered by code, covered by statements, gaps kept honest."""
 
+import pytest
+
 from domain.requirements import checked_peak, coverage_line, numbered, requirement_gaps, with_peak
 from schemas.case_file import Requirement
 from schemas.claims import Claim
@@ -114,3 +116,28 @@ def test_two_answers_merge_without_repeats_and_keep_known_flags() -> None:
     assert [r.quote for r in merged.requirements] == ["A", "B"]
     assert merged.flags.contract_type == "tm" and merged.flags.personal_data is True
     assert [s.name for s in merged.systems] == ["web portal"]
+
+
+@pytest.mark.parametrize(
+    ("brief", "expected"),
+    [
+        (
+            BRIGHTWATER,
+            "tm",
+        ),  # "billed time-and-materials at $540"; asks about a fixed price, unbilled
+        ("Planned: 2 engineers, billed time-and-materials at $600 per engineer-day.", "tm"),
+        ("Work is billing on a T&M basis.", "tm"),
+        ("We are in month 3 of a fixed-price portal modernisation (contract $180,000).", "fixed"),
+        ("A fixed fee, priced per phase.", "fixed"),
+        (
+            "Time and materials suits us. The quarterly report says how the work is billed.",
+            None,
+        ),
+        ("Billed time and materials, or a fixed price contract.", None),  # both: stays unclear
+        ("No contract words here.", None),
+    ],
+)
+def test_contract_type_from_a_billing_phrase(brief: str, expected: str | None) -> None:
+    from domain.requirements import contract_type_from_brief
+
+    assert contract_type_from_brief(brief) == expected

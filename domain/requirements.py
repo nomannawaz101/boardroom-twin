@@ -32,6 +32,28 @@ class Covering(Protocol):
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 
 
+def near(first: str, second: str) -> re.Pattern[str]:
+    """Either phrase within config.BILLING_PHRASE_WINDOW characters of the other."""
+    gap = rf".{{0,{config.BILLING_PHRASE_WINDOW}}}?"
+    return re.compile(rf"(?:{first}){gap}(?:{second})|(?:{second}){gap}(?:{first})", re.I | re.S)
+
+
+TM_TERMS = r"time[- ]and[- ]materials|\bt&m\b"
+FIXED_TERMS = r"fixed[- ]price|fixed fee"
+TM_BILLING = near(r"\bbilled\b|\bbilling\b|\bpriced\b", TM_TERMS)
+FIXED_BILLING = near(FIXED_TERMS, r"\bbilled\b|\bpriced\b|\bcontract\b")
+
+
+def contract_type_from_brief(brief: str) -> str | None:
+    """The contract type a billing phrase in the brief states, or None. Used only when the
+    Business Analyst left it unclear; both kinds stated stays unclear."""
+    tm = TM_BILLING.search(brief) is not None
+    fixed = FIXED_BILLING.search(brief) is not None
+    if tm == fixed:
+        return None
+    return "tm" if tm else "fixed"
+
+
 def plain(text: str) -> str:
     return " ".join(text.lower().split())
 

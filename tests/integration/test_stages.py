@@ -665,3 +665,11 @@ def test_the_extra_pass_quotes_are_checked_too(scripted: Scripted) -> None:
     assert all(
         r["quote"] != "words the brief never says" for r in body["case_file"]["requirements"]
     )
+
+
+def test_an_unclear_contract_type_comes_from_the_brief_billing_phrase(scripted: Scripted) -> None:
+    unclear = RICH | {"flags": {**RICH["flags"], "contract_type": None}}
+    scripted.load([reply_json(unclear)])
+    body = client.post("/api/discover", json=brightwater_form()).json()
+    assert body["case_file"]["flags"]["contract_type"] == "tm"
+    assert body["flags"]["contract_type"] == "tm"

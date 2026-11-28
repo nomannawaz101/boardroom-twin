@@ -202,6 +202,8 @@ DUPLICATE_STOPWORDS = ("the", "a", "an", "to", "is", "are", "be", "will")
 NEAR_DUPLICATE_SIMILARITY = 0.8
 MAX_REQUIREMENTS = 10
 MIN_REQUIREMENTS = 3  # fewer quoted requirements than this is a thin answer: retried once
+# Characters allowed between a billing word and a contract type in the brief.
+BILLING_PHRASE_WINDOW = 40
 # Phrases that mark a requirement area in a brief. When the brief uses one and no requirement
 # quotes that sentence, the Business Analyst is asked once more. A cue never creates a
 # requirement by itself.
