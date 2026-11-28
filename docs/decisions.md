@@ -233,3 +233,13 @@ A short record of each choice, including ones still unconfirmed.
 - Takeaway sentences are built in the browser by `static/js/takeaways.js` from run data only. A clause whose data is missing is left out. The board's "biggest gap" is the scoring reviewer furthest below its needed score, else the first Blocked sign-off check.
 - The Presales Lead and prototype placeholders are hidden, not removed, so Phase 8 can switch them back on. One muted line replaces them.
 - The footer links to the project's GitHub source. `tests/unit/test_static_page.py` allows that single URL next to the SVG namespace; the page still fetches nothing from outside, and the favicon is an inline data URI.
+
+### Phase 4b follow-up 3
+
+- **Duplicate content removed; each fact shows once.**
+  - A reviewer's reason for being on the board is a scoreboard column.
+  - The fix-first order is a column in the objections log, built by the same `fixOrder()` used before.
+  - The Revisions tracker and the objections table are one table.
+- **Vote split from run data.** `voteCounts()` counts seats that can approve, those rejected or blocked, and those that did not answer, and leaves out any clause whose count is 0. The report banner replaces only the first sentence of the server's summary with this split.
+- **Print layout.** Headings never end a page (`break-after: avoid`). A 12 mm page margin, smaller card padding and a 0.92 scale on the report keep print at 4 pages with nothing hidden.
+- **"Dark round buttons" in long screenshots of the preview:** the app has no fixed-position element. Viewport-only screenshots at 1280 and 390 show none. They come from the capture of the preview deployment, not from the page.

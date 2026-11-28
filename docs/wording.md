@@ -105,3 +105,23 @@ Every screen, including the activity rail, names a reviewer by its seat title fr
 | Coming in the full build: meeting questions and a prototype preview. | the Meeting prep and prototype cards |
 
 Takeaway lines under each stage title and the Brief intro line and five steps are also in `labels.js` or built in `static/js/takeaways.js` from run data.
+
+## Follow-up 3 additions
+
+| Shown | Replaces |
+|---|---|
+| Did not answer in this round. | "Did not answer, so this seat is not reviewed. Retry the seat." and "This reviewer did not answer. Retry the reviewer." (where no retry button is shown) |
+| — (memo score of a scoring reviewer that did not answer) | sign-off |
+| Signs off (memo score of a sign-off check) | sign-off |
+| Every total and verdict is decided by fixed rules. AI writes the ratings and reasons. | Every number is decided by code, not by AI. |
+| Of 5 reviewers: 1 can approve, 2 rejected or blocked, 2 did not answer. | 1 of 5 reviewers can approve (this draft) |
+| Why on the board (scoreboard column) | the "Board for this brief" tiles |
+| Fix first (objections log column, 1 to 3) | the "What to fix first" list |
+| Objection tracker (one table on Revisions) | the tracker list and "Objections and what changed" |
+| the full model name the server reports, never cut | the name cut to 14 characters with "…" |
+| estimate | est. |
+| (estimate) | (estimate from tokens) |
+| Not applied: this figure is fixed by code and cannot be changed | Refused by code: a calculated statement is locked |
+| Not applied: … (every refused change) | Refused by code: … |
+| Answered only some questions | Partial answer |
+| Stopped by fixed rules | Stopped by code |

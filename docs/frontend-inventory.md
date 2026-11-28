@@ -145,3 +145,14 @@ No existing assertion in `tests/js` had to change: every class, attribute and te
 - Meeting prep and the prototype card are hidden behind one "Coming in the full build" line. Their code, the disabled button and the hints are kept for Phase 8. "Nothing is waiting for the client." now appears in the Report takeaway when both lists are empty.
 - Jargon labels reworded through the labels file. Kept as they are: "est." on the stage stat chips, because a unit test pins it; tooltips explain it.
 - Tab title per stage, a meta description, an inline SVG favicon, and a footer link to the source on GitHub (new tab, `rel="noopener"`).
+
+## Follow-up 3 (duplicates removed, all content kept)
+
+- Client board: the "Board for this brief" tiles are gone after the vote. Each reviewer's reason is the scoreboard's "Why on the board" column, and the not-invited reviewers and the 3-to-5 rule sit under the scoreboard. While the board is still voting, a one-line list of who sits on it is shown.
+- Client board: the "What to fix first" list became the "Fix first" column (1 to 3) in the Objections log, ordered the same way.
+- Client board: "Verdict so far" shows the vote split (can approve, rejected or blocked, did not answer).
+- Revisions: the tracker list and the objections table are one "Objection tracker" table, with the tracker's note under it. Round cards stay collapsible, the latest open.
+- Revisions: the loop path keeps each arrow with its step and is a vertical list below 900 px.
+- Report: the memo shows "—" for a scoring reviewer that did not answer; "What changed" rows carry the full objection text, trimmed by CSS.
+- Model chips and rail rows show the full model name on their own line.
+- Print: headings stay with their content; tighter print spacing keeps the report at 4 pages.
