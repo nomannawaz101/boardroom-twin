@@ -50,3 +50,5 @@ class StepRecord(BaseModel):
     attempts: int = 0  # model calls made, every retry included
     rate_limit_waits: int = 0  # waits after a per-minute rate limit
     validation_retries: int = 0  # retries of an answer that failed its check or was cut off
+    # Why those answers failed: field paths and rule messages, never the reply's text.
+    validation_errors: list[str] = []

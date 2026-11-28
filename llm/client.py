@@ -39,6 +39,7 @@ JSON_REMINDER = (
     "Your last reply was not valid JSON in the requested shape. Reply with only that JSON."
 )
 TOOL_RESULT_TAG = "tool_result"
+NOT_JSON = "reply: not a JSON object"
 
 
 @dataclass(frozen=True)
@@ -142,6 +143,16 @@ class CallState:
     answered_by: str = ""
     rate_limit_waits: int = 0
     validation_retries: int = 0
+    validation_errors: list[str] = field(default_factory=list)
+
+    def failed_check(self, problems: list[str]) -> None:
+        """Why an answer failed its check: field paths and rule messages only, never the
+        reply's own text. Kept once each, at most config.MAX_REPLY_PROBLEMS."""
+        for problem in problems or [NOT_JSON]:
+            if problem not in self.validation_errors:
+                self.validation_errors.append(problem)
+        del self.validation_errors[config.MAX_REPLY_PROBLEMS :]
+
     flags: list[StepFlag] = field(default_factory=list)
     tool_records: list[ToolCallRecord] = field(default_factory=list)
     error: str | None = None  # error class and a short message, set when no answer is usable
@@ -372,6 +383,7 @@ async def answer_loop[T: BaseModel](
         if parsed.answer is not None:
             return parsed.answer, "retried" if "retried" in state.flags else "ok", None
         unchecked = parsed.unchecked or unchecked
+        state.failed_check(parsed.problems)
         json_failures += 1
         if json_failures > config.JSON_RETRIES:
             state.error = "invalid_answer: no answer matched the required shape after the retries"
@@ -438,6 +450,7 @@ async def run_agent[T: BaseModel](
         attempts=state.attempts,
         rate_limit_waits=state.rate_limit_waits,
         validation_retries=state.validation_retries,
+        validation_errors=state.validation_errors,
         error=state.error,
     )
     return AgentResult(answer=answer, step=step, unchecked=unchecked)

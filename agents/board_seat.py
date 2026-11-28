@@ -46,10 +46,14 @@ def proposal_lines(claims: list[Claim]) -> list[dict[str, str]]:
 
 
 FIRST_ROUND_RULE = "an empty list (this is the first round)."
+# Live re-votes left out "state" in each entry (the example showed only an empty list, and the
+# checklist uses "status"), so every round-2 and round-3 answer failed its first check.
 REVOTE_RULE = (
-    'for every item in "your_open_items", re-read the new proposal and give its id with '
-    '"resolved", "partly" or "open". Only "resolved" closes it, so say resolved only if the new '
-    "text really answers it. Raise new objections only for problems not already in that list."
+    'for every item in "your_open_items", re-read the new proposal and give one entry with '
+    'exactly two keys, "id" and "state", where state is "resolved", "partly" or "open", for '
+    'example {"id": "O1", "state": "partly"}. Use the key "state", not "status". Only '
+    '"resolved" closes it, so say resolved only if the new text really answers it. Raise new '
+    "objections only for problems not already in that list."
 )
 
 
