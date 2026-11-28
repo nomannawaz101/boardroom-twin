@@ -243,3 +243,48 @@ A short record of each choice, including ones still unconfirmed.
 - **Vote split from run data.** `voteCounts()` counts seats that can approve, those rejected or blocked, and those that did not answer, and leaves out any clause whose count is 0. The report banner replaces only the first sentence of the server's summary with this split.
 - **Print layout.** Headings never end a page (`break-after: avoid`). A 12 mm page margin, smaller card padding and a 0.92 scale on the report keep print at 4 pages with nothing hidden.
 - **"Dark round buttons" in long screenshots of the preview:** the app has no fixed-position element. Viewport-only screenshots at 1280 and 390 show none. They come from the capture of the preview deployment, not from the page.
+
+## Phase 4c: content and rule fixes (two real Brightwater runs)
+
+Regression fixtures: `tests/fixtures/brightwater-run.json` and `brightwater-run-2.json`, two real runs of one brief. The model name in their step records is replaced with `fixture-model`, because the secret scan treats every `.env.local` value as private. They hold what the screens showed, not the raw model answers, so `tests/unit/test_brightwater_regressions.py` feeds their recorded objections and Bid Manager changes through today's code and checks the outcome.
+
+- **Pricing is a decision (`config.PRICING_PHRASES`).** An objection whose text or hint names a pricing model (fixed price, price cap, capped at, not-to-exceed, cost ceiling, time and materials) is a Lumen Works decision, whatever its kind or seat.
+  - The Bid Manager never receives it; a change naming it is refused as "this is Lumen Works' decision".
+  - A re-read never resolves it.
+  - Any Bid Manager statement or assumption that names a pricing model is refused. Code's own contract-type statement is never a Bid Manager change.
+  - The earlier wider rule (discount, a lower rate) is replaced by this list.
+- **Repeated objections merge.** A new objection is compared with every item, of any kind, status or seat.
+  - All pricing objections are one item.
+  - A seat's own checklist line is its item, and two different checklist lines never merge.
+  - Otherwise, a match needs at least `MIN_SHARED_WORDS` (2) shared content words, covering at least `SIMILAR_TEXT_OVERLAP` (0.5) of the shorter text.
+  - A match keeps its id. Another seat is added to `also_raised_by`, a blocker stays a blocker, and a resolved item raised again is open again.
+- **Decision options** are written by code from the contract type and the estimate total, for example "Keep time and materials", "Time and materials with a not-to-exceed cap at $81,000", "Fixed price for the same scope". They go on the item (`options`) and in the new `report.decision_details`; `report.decisions` stays a list of strings.
+- **Lists show the action.** "Confirm with the client" and "Decisions for you" show the item's resolve hint, falling back to its text.
+  - Every checklist line has a code-written `fix_hint` in `domain/seats.py`. A gate-made objection uses it as its text and hint.
+  - The seat's own words are kept as the item's `quote`.
+- **Requirements from the brief.**
+  - The Business Analyst lists up to 10 (`MAX_REQUIREMENTS`), each with an exact quote; code drops unquoted ones and numbers the rest R1...
+  - The Proposal Manager tags each claim with `covers`. Code retries it once naming the uncovered ids, and keeps the retry only if it covers at least as many.
+  - Whatever is still uncovered is a gap, shown on Proposal team, as a Report tile, and under "Not addressed in the proposal yet".
+- **Peak.** `peak` must name a time; `peak_quote` holds its exact words. A peak without a date word takes its quote when the quote is in the brief and names a time; otherwise there is no peak. A dated peak with a quote also becomes a risk requirement.
+- **Sections for our own commitments (`config.ITEM_SECTIONS`).** An answer to a checklist-line objection goes to that line's section, whatever the model chose, still tagged TO CONFIRM.
+- **One objection, one statement.** Bid Manager statements record the objection they answer (`answers`). A later change for the same objection edits that statement, with the same id, section and tag. Such a statement stays editable in Team and cost.
+- **Near-duplicates.** After lowercasing, dropping punctuation and dropping `DUPLICATE_STOPWORDS`, a new or edited statement whose word set overlaps an existing one by `NEAR_DUPLICATE_SIMILARITY` (0.8, shared words over all words) or more is refused as a duplicate.
+- **No invented status or facts.**
+  - Revision text with a `STATUS_PHRASES` phrase ("is established", "already", "formally verified", ...) is refused; the prompt asks for "We will ..." commitments.
+  - Any item whose change code refused gets the one retry with the reason, client items included.
+  - "read-only" is allowed only when the brief says it: refused in revisions, dropped from draft statements, and unset on integrations.
+  - The case file lists the brief's named systems with quotes. The design keeps only integrations with those names and never a generic "Existing Systems".
+- **Prompt examples** are neutral: no claim number, secure link or department from a sample. `tests/unit/test_prompt_examples.py` keeps them that way.
+- **Report.**
+  - With more than one phase, the cost tile is "Cost" with the total, and its note lists each phase.
+  - When the like-for-like average, as shown to one decimal, did not rise and a pricing decision is open, the headline adds: "The score did not improve; the open pricing decision is what holds it back."
+- **Front end.**
+  - The report's top sentence leads with an open decision's hint, then the count of client items. Nothing is cut with "…" in JavaScript; CSS clamps long text, with a tooltip.
+  - The model chip has its own row on the board cards and never wraps.
+  - Each arrow in "Sign-off checks by round" stays with the chip it leads to.
+  - "What changed since draft 1" groups by objection.
+  - The full draft panel closes at the start of each run.
+- **Only what runs today.**
+  - The Brief steps and the stats box describe the current run. `/api/health` adds `active_agents`, the agents whose feature switch is on, seats excluded. The stats box shows "N agents and a board of 3 to 5 reviewers, with 3 code calculations".
+  - The "coming in the full build" line is gone; the hidden meeting-prep and prototype cards stay in code for Phase 8.
