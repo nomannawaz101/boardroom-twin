@@ -628,3 +628,18 @@ def test_a_client_item_changed_another_way_is_retried_then_refused(
         ("O2", "locked"),
         ("C1", "client_only"),
     ]
+
+
+def test_a_re_vote_that_fails_keeps_the_run_with_the_plain_reason(
+    scripted: Scripted, round_one: dict[str, Any]
+) -> None:
+    # A live Northwind run: the free key rate-limited every seat's re-vote. Timeouts give the
+    # same plain cause without the long rate-limit waits.
+    script = [reply_json(BID_ROUND_ONE), reply_json(NO_MORE)] + [fail("timeout")] * 80
+    body = revise(scripted, round_one, 1, script)
+    assert body["failed"]["cause"] == "service_busy"
+    assert body["stop"]["lines"] == [
+        "Revision round 1 did not complete: The model service was busy or timed out."
+    ]
+    kept = [(c["id"], c["text"]) for c in body["claims"]]
+    assert kept == [(c["id"], c["text"]) for c in round_one["claims"]] and body["draft_no"] == 1

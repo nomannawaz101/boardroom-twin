@@ -63,12 +63,10 @@ def guard_changed(
 class RoundFailed(Exception):
     """A revision round that could not complete; the steps it made are kept."""
 
-    def __init__(
-        self, cause: FailureCause, steps: list[StepRecord], reason: str | None = None
-    ) -> None:
+    def __init__(self, cause: FailureCause, steps: list[StepRecord]) -> None:
         super().__init__(cause)
         self.cause = cause
-        self.reason = reason or PLAIN_REASONS[cause]
+        self.reason = PLAIN_REASONS[cause]
         self.steps = steps
 
 
@@ -140,7 +138,8 @@ async def run_round(
     try:
         board_round, tracker, seat_steps = await vote(state, draft, tracker, round_no + 1, runtime)
     except StepFailed as error:  # too few seats answered: the round did not complete
-        raise RoundFailed(error.cause or "service_busy", [step], error.message) from error
+        # The plain reason, not the stage message: the reader sees why, in the same words.
+        raise RoundFailed(error.cause or "service_busy", [step]) from error
     steps = [bid_manager.describe(step, changes, round_no, missing), *seat_steps]
     return RevisionResponse(
         bid_round=BidRound(
