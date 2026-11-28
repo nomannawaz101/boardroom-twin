@@ -91,8 +91,9 @@ def thin_problems(requirements: list[Requirement], flags: BoardFlags, brief: str
 
 def merged_case_file(first: CaseFile, second: CaseFile) -> CaseFile:
     """Two answers for one brief, combined by code: requirements and systems from both (each
-    quote or name once), each flag from the first answer that is not unclear, and the richer
-    goals, warnings and peak."""
+    quote or name once, the second answer's first since it was asked for what the first
+    missed, within the caps), each flag from the first answer that is not unclear, and the
+    richer goals, warnings and peak."""
 
     def by_key(items: list, key) -> list:  # noqa: ANN001 - requirements or systems
         seen, out = set(), []
@@ -112,9 +113,11 @@ def merged_case_file(first: CaseFile, second: CaseFile) -> CaseFile:
     return first.model_copy(
         update={
             "requirements": by_key(
-                [*first.requirements, *second.requirements], lambda r: plain(r.quote)
-            ),
-            "systems": by_key([*first.systems, *second.systems], lambda s: plain(s.name)),
+                [*second.requirements, *first.requirements], lambda r: plain(r.quote)
+            )[: config.MAX_REQUIREMENTS],
+            "systems": by_key([*second.systems, *first.systems], lambda s: plain(s.name))[
+                : config.LIST_CAP_MEDIUM
+            ],
             "flags": BoardFlags.model_validate(flags),
             "goals": first.goals if len(first.goals) >= len(second.goals) else second.goals,
             "warnings": first.warnings
@@ -157,7 +160,8 @@ def with_peak(
         quote.lower() in r.quote.lower() or r.quote.lower() in quote.lower() for r in requirements
     ):
         return requirements
-    return [*requirements, Requirement(text=PEAK_TEXT.format(peak=peak), kind="risk", quote=quote)]
+    peak_requirement = Requirement(text=PEAK_TEXT.format(peak=peak), kind="risk", quote=quote)
+    return [*requirements[: config.MAX_REQUIREMENTS - 1], peak_requirement]  # still within the cap
 
 
 def numbered(requirements: list[Requirement]) -> list[Requirement]:

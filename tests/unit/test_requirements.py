@@ -113,7 +113,7 @@ def test_two_answers_merge_without_repeats_and_keep_known_flags() -> None:
         flags=BoardFlags(contract_type="fixed", personal_data=True),
     )
     merged = merged_case_file(first, second)
-    assert [r.quote for r in merged.requirements] == ["A", "B"]
+    assert [r.quote for r in merged.requirements] == ["A", "B"]  # the retry's list first
     assert merged.flags.contract_type == "tm" and merged.flags.personal_data is True
     assert [s.name for s in merged.systems] == ["web portal"]
 
@@ -141,3 +141,18 @@ def test_contract_type_from_a_billing_phrase(brief: str, expected: str | None) -
     from domain.requirements import contract_type_from_brief
 
     assert contract_type_from_brief(brief) == expected
+
+
+def test_merged_requirements_and_the_peak_stay_within_the_cap() -> None:
+    # A live Brightwater run merged 13 requirements past the cap of 10.
+    from config import MAX_REQUIREMENTS
+    from domain.requirements import merged_case_file
+    from schemas.case_file import CaseFile
+
+    first = CaseFile(is_brief=True, requirements=[req(f"first {n}") for n in range(4)])
+    second = CaseFile(is_brief=True, requirements=[req(f"second {n}") for n in range(10)])
+    merged = merged_case_file(first, second)
+    assert len(merged.requirements) == MAX_REQUIREMENTS
+    assert merged.requirements[0].quote == "second 0"
+    with_the_peak = with_peak(merged.requirements, "last week of February", FEBRUARY)
+    assert len(with_the_peak) == MAX_REQUIREMENTS and with_the_peak[-1].kind == "risk"
