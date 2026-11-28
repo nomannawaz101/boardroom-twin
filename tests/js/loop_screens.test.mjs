@@ -48,7 +48,7 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
   assert.match(text, /Revision Editor · round 1/);
   assert.match(text, /answered Q1, #1/);
   assert.equal(byTag(card, "del")[0].textContent, "One payment.");
-  assert.match(text, /Refused by code: a calculated statement is locked \(S3\)\./);
+  assert.match(text, /Not applied: this figure is fixed by code and cannot be changed \(S3\)\./);
   assert.match(text, /5\.3 → 8\.0 ▲/);
   assert.match(text, /Confirm the peak \(#2, #3\)/);
   assert.match(text, /sign-off/);
@@ -148,7 +148,7 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
     changes: [{ objection_id: "O2", action: "add", claim_id: "C3", old_text: null, new_text: null, outcome: "protected" }],
   };
   const text = loop.bidRoundCard(round, step, roundOne, roundTwo, tracker, false).textContent;
-  assert.match(text, /Refused by code: commercial facts, dates and brief statements can only change through an assumption \(S3\)\./);
+  assert.match(text, /Not applied: commercial facts, dates and brief statements can only change through an assumption \(S3\)\./);
   assert.match(text, /#3Not answered by the Revision Editor\./);
   const plain = loop.bidRoundCard(bidRound, step, roundOne, roundTwo, tracker, false).textContent;
   assert.doesNotMatch(plain, /Not answered/);

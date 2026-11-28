@@ -133,7 +133,7 @@ const gate = {
   holder.append(...render.boardStats(steps, { able: 2, total: 5 }));
   assert.match(holder.textContent, /2 reviewers/);
   assert.match(holder.textContent, /2 of 5 reviewers can approve/);
-  assert.match(holder.textContent, /9 s · \$0\.02 est\./);
+  assert.match(holder.textContent, /9 s · \$0\.02 estimate/);
   assert.equal(holder.children.length, 3); // no empty slot when there is no verdict yet
   // The verdict so far is shown once, in its box, never as a header chip.
   assert.doesNotMatch(holder.textContent, /Verdict so far/);
@@ -154,7 +154,7 @@ const gate = {
   const card = render.gateCard(partial, { ...step, agent: "security", tier: "haiku", badge: "Haiku" }, () => { retried = true; });
   const text = card.textContent;
   assert.match(text, /Not reviewed/);
-  assert.match(text, /partial answer/);
+  assert.match(text, /answered only some questions/);
   assert.match(text, /never counted as met or not met/);
   assert.match(text, /Not answered: Not answered by the seat\./);
   assert.deepEqual(byClass(card, "ic").map((n) => n.attrs["aria-label"]), ["Met", "Not answered", "Met"]);

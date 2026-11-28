@@ -67,7 +67,7 @@ export function idleRail(facts) {
 export function stageRail(steps, { parallel = false, running = null } = {}) {
   const items = steps.map(stepItem);
   const live = running ? runningItem(running) : null;
-  const total = `Stage: ${Math.round(stageSeconds(steps, parallel))} s · about $${cost(steps).toFixed(2)} (estimate from tokens)`;
+  const total = `Stage: ${Math.round(stageSeconds(steps, parallel))} s · about $${cost(steps).toFixed(2)} (${WORDS.estimate})`;
   const parts = [
     h("section", { class: "rail-block" },
       h("h3", {}, "Agent activity"),
@@ -86,13 +86,14 @@ export function runSummary(steps) {
     [WORDS.aiSteps, String(steps.length)],
     ["Time", `${Math.round(stageSeconds(steps, false))} s of agent work`],
     [WORDS.tokens, `${tokensIn.toLocaleString("en-US")} in · ${tokensOut.toLocaleString("en-US")} out`],
-    ["Cost", `about $${cost(steps).toFixed(2)} (estimate from tokens)`],
+    ["Cost", `about $${cost(steps).toFixed(2)} (${WORDS.estimate})`],
   ];
   return [
     h("section", { class: "rail-block" },
       h("h3", {}, "Run summary"),
-      h("p", { class: "rail-note" }, "Counted and measured, except cost (estimate from tokens)."),
-      h("dl", { class: "facts" }, ...rows.flatMap(([label, value]) => [h("dt", {}, label), h("dd", { class: "num" }, value)]))),
+      h("p", { class: "rail-note" }, "Counted and measured, except cost (an estimate)."),
+      h("dl", { class: "facts" }, ...rows.flatMap(([label, value]) => [
+        h("dt", label === WORDS.tokens ? { title: WORDS.tokensHelp } : {}, label), h("dd", { class: "num" }, value)]))),
   ];
 }
 

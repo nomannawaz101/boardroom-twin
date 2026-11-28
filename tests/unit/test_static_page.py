@@ -51,4 +51,6 @@ def test_sample_buttons_carry_the_appendix_b_briefs_and_valid_countries() -> Non
 
 def test_stage_cost_is_labelled_as_an_estimate() -> None:
     render_js = (STATIC / "js" / "render.js").read_text(encoding="utf-8")
-    assert "toFixed(2)} est.`" in render_js
+    labels_js = (STATIC / "js" / "labels.js").read_text(encoding="utf-8")
+    assert "toFixed(2)} ${WORDS.estimate}`" in render_js
+    assert 'estimate: "estimate"' in labels_js

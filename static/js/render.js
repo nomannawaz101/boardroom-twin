@@ -34,7 +34,7 @@ const FLAG_NOTES = {
   fallback_fast: "The main model kept failing, so this step ran once on Haiku.",
   skipped: "The answer could not be used, so a safe default was used and marked.",
   fixed_order: "Tool choice was not available, so tools ran in a fixed order.",
-  partial: "Partial answer.",
+  partial: `${WORDS.partial}.`,
 };
 const CONTRACT = { fixed: "fixed price", tm: "time and materials", other: "other contract", none: "no contract" };
 const LEVEL = { large: "VP (large deal)", small: "Director (small change)" };
@@ -367,7 +367,7 @@ export function stats(steps) {
     h(
       "span",
       { class: "num", title: "Estimated from token counts at list prices. It is not a bill." },
-      `${Math.round(ms / 1000)} s · $${cost.toFixed(2)} est.`,
+      `${Math.round(ms / 1000)} s · $${cost.toFixed(2)} ${WORDS.estimate}`,
     ),
   ];
 }
@@ -450,7 +450,7 @@ export function boardPlan(plan) {
 
 function notReviewedText(result) {
   if (result.partial) {
-    return `${WORDS.notAnswered} The ${result.title} did not answer every checklist item, even after retries, so this ${WORDS.signOff} is not reviewed (partial answer). A missing item is never counted as met or not met.`;
+    return `${WORDS.notAnswered} The ${result.title} did not answer every checklist item, even after retries, so this ${WORDS.signOff} is not reviewed (${WORDS.partial.toLowerCase()}). A missing item is never counted as met or not met.`;
   }
   return result.kind === "scoring"
     ? `${WORDS.notAnswered} The ${result.title} is shown as not reviewed. The other reviewers' votes still count.`
@@ -493,7 +493,7 @@ export function scoreCard(result, step, onRetry) {
     h("p", { class: "threshold" }, `The black tick is the score the ${result.title} needs. Below it means Rejected.`),
     quoteLine(result),
     result.condition ? h("p", { class: "seat-note" }, `Condition: ${result.condition}`) : null,
-    result.partial ? h("p", { class: "seat-note" }, "Partial answer: a criterion was not rated, so code counted it as 0.") : null,
+    result.partial ? h("p", { class: "seat-note" }, `${WORDS.partial}: a criterion was not rated, so code counted it as 0.`) : null,
     h("details", { class: "ratings" },
       h("summary", {}, "Ratings and reasons"),
       h("div", { class: "crit-list" }, ...criteria)));
@@ -519,7 +519,7 @@ export function gateCard(result, step, onRetry) {
   return h("article", { class: "card seat-card" },
     head,
     checklist(result.items),
-    result.partial ? h("p", { class: "seat-note" }, "Partial answer: an item was still not answered after the retries. A required item it answered Not met blocks anyway.") : null,
+    result.partial ? h("p", { class: "seat-note" }, `${WORDS.partial}: an item was still not answered after the retries. A required item it answered Not met blocks anyway.`) : null,
     quoteLine(result));
 }
 
@@ -640,6 +640,6 @@ export function boardStats(steps, progress) {
     h("span", {}, reviewerCount(steps.length)),
     h("span", {}, `${progress.able} of ${reviewerCount(progress.total)} can approve`),
     h("span", { class: "num", title: "Time from the first reviewer starting to the last one finishing. Cost is estimated from token counts at list prices; it is not a bill." },
-      `${Math.round(spanMs / 1000)} s · $${cost.toFixed(2)} est.`),
+      `${Math.round(spanMs / 1000)} s · $${cost.toFixed(2)} ${WORDS.estimate}`),
   ].filter(Boolean); // replaceChildren would print an empty slot as the word "null"
 }

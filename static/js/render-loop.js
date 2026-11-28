@@ -16,7 +16,7 @@ const VERDICT_CLASSES = {
 };
 const ACTION_WORDS = { replace: "Changed", remove: "Removed", add: "Added", assume: "Assumption" };
 const REFUSAL_WORDS = {
-  locked: "a calculated statement is locked",
+  locked: "this figure is fixed by code and cannot be changed",
   unknown_claim: "no such statement",
   unknown_objection: "no open objection with that id",
   empty: "no text",
@@ -56,7 +56,7 @@ function changeRow(change) {
   if (change.outcome !== "applied") {
     return h("div", { class: "change refused" },
       h("span", { class: "num change-id" }, objectionId(change.objection_id)),
-      h("span", { class: "muted" }, `Refused by code: ${REFUSAL_WORDS[change.outcome]}${change.claim_id ? ` (${statementId(change.claim_id)})` : ""}.`));
+      h("span", { class: "muted" }, `${W.notApplied}: ${REFUSAL_WORDS[change.outcome]}${change.claim_id ? ` (${statementId(change.claim_id)})` : ""}.`));
   }
   const old = change.old_text ? h("del", { class: "old-text" }, change.old_text) : null;
   const next = change.new_text ? h("span", {}, change.new_text) : h("span", { class: "muted" }, "Removed.");
@@ -244,7 +244,7 @@ export function loopStats(steps) {
   return [
     h("span", {}, plural(steps.length, "AI step", "AI steps")),
     h("span", { class: "num", title: "Agent time added up. Cost is estimated from token counts at list prices; it is not a bill." },
-      `${Math.round(ms / 1000)} s · $${cost.toFixed(2)} est.`),
+      `${Math.round(ms / 1000)} s · $${cost.toFixed(2)} ${W.estimate}`),
   ];
 }
 
