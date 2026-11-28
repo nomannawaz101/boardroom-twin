@@ -62,6 +62,11 @@ const step = (fields) => ({
   assert.equal(shell.railChip([], "x"), "Running");
   assert.equal(shell.railChip([], null), "Idle");
   assert.equal(shell.railChip(steps, null), "2 steps · 9 s");
+  // A failed step says why in plain words, never the error details.
+  const failed = holderOf(shell.stageRail([step({ status: "failed", error: "timeout: the model service did not answer after every retry" })]));
+  assert.match(failed.textContent, /Failed, 3\.1 sHaikuThe model service was busy or timed out\./);
+  const unusable = holderOf(shell.stageRail([step({ status: "skipped", error: "invalid_answer: no answer matched" })]));
+  assert.match(unusable.textContent, /The model returned an answer the checks could not use\./);
 }
 
 // Run summary on the Report: counted values and the cost marked as an estimate.

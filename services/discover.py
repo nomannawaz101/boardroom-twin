@@ -6,7 +6,7 @@ from datetime import date
 from agents import bid_manager, business_analyst
 from config import RunMode
 from domain.board_composer import compose_board
-from domain.errors import NotABrief, StepFailed
+from domain.errors import NotABrief, StepFailed, cause_of
 from domain.requirements import (
     checked_peak,
     contract_type_from_brief,
@@ -37,7 +37,7 @@ async def discover(
     log_step(run_id, result.step)
     case_file = result.answer
     if case_file is None:
-        raise StepFailed()
+        raise StepFailed(cause=cause_of(result.step.error))
     if not case_file.is_brief:
         raise NotABrief()
     step = result.step

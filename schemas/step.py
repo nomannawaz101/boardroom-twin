@@ -44,4 +44,7 @@ class StepRecord(BaseModel):
     handoff_out: str = ""
     summary: str = ""
     status: StepStatus = "ok"
+    # Why the step failed or fell back: an error class and a short code-written message. Never
+    # a reply, a key or any secret.
+    error: str | None = None
     attempts: int = 0

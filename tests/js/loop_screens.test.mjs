@@ -74,6 +74,11 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
   const why = holderOf(loop.whyStopped({ stopped: true, reasons: ["all_proceed"], lines: ["Every seat on the board can proceed."] }));
   assert.match(why.textContent, /Why the loop stopped/);
   assert.match(why.textContent, /Every reviewer can approve\./);
+  // A round that did not complete is a warning, with the plain reason.
+  const line = "Revision round 1 did not complete: The model service was busy or timed out.";
+  const failed = holderOf(loop.whyStopped({ stopped: true, reasons: ["failed"], lines: [line] }));
+  assert.match(failed.textContent, /Revision round 1 did not complete: The model service was busy or timed out\./);
+  assert.equal(byClass(failed, "m-warn").length, 1);
 }
 
 // Scores and gates by round, with the needed-score tick.

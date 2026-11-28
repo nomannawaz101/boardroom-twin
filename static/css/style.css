@@ -96,6 +96,7 @@ a:hover { color: var(--primary-ink); }
 .rail-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .rail-list li { display: flex; flex-direction: column; gap: 2px; font-size: 13px; padding-bottom: 10px; border-bottom: 1px solid #f2f4f7; min-width: 0; }
 .rail-st { font-size: 12px; color: var(--text-2); }
+.rail-why { font-size: 12px; color: #5c3a06; }
 .rail-model { display: block; font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
 .rail-running .rail-name { font-weight: 600; }
 .rail-total { margin: 4px 0 0; font-size: 12px; color: var(--text-2); font-family: var(--font); }
@@ -466,7 +467,7 @@ a:hover { color: var(--primary-ink); }
 .btn-ghost { background: transparent; color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.6); }
 .key-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 #report-body { display: flex; flex-direction: column; gap: 16px; }
-#report-status:empty, #board-verdict:empty, #board-next:empty, #loop-next:empty { display: none; }
+#report-status:empty, #report-failed:empty, #board-verdict:empty, #board-next:empty, #loop-next:empty { display: none; }
 .memo-card td:nth-child(3) { white-space: nowrap; }
 .activity-rail .facts dd.num { font-family: var(--font); }
 .key-number { padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }

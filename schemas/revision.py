@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-StopReason = Literal["all_proceed", "no_gain", "max_rounds", "guard"]
+StopReason = Literal["all_proceed", "no_gain", "max_rounds", "guard", "failed"]
 ChangeOutcome = Literal[
     "applied",
     "locked",

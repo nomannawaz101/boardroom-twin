@@ -372,11 +372,12 @@ def test_a_round_number_out_of_order_is_refused(
     assert body["error"] == "input_blocked" and model.requests == []
 
 
-def test_a_failed_bid_manager_fails_the_stage_and_keeps_the_board(
+def test_a_failed_bid_manager_no_longer_fails_the_stage(
     scripted: Scripted, round_one: dict[str, Any]
 ) -> None:
+    # Since Phase 4c the round fails, not the stage: the run keeps its last board round.
     body = revise(scripted, round_one, 1, [reply_text("nope")] * 4)
-    assert body["error"] == "step_failed"
+    assert "error" not in body and body["failed"]["round"] == 1
 
 
 # --- Appendix B failure tests F1 to F4 ---
@@ -567,3 +568,40 @@ def test_a_full_answer_needs_no_retry(scripted: Scripted, round_one: dict[str, A
     assert body["bid_round"]["not_answered"] == []
     assert body["steps"][0]["status"] == "ok"
     assert len(scripted.model.requests) == 1 + len(REVOTE_ONE)
+
+
+# --- A revision round that fails keeps the run (Phase 4c follow-up, B) ---
+
+
+def test_a_failed_revision_round_stops_the_loop_and_keeps_the_run(
+    scripted: Scripted, round_one: dict[str, Any]
+) -> None:
+    body = revise(scripted, round_one, 1, [fail("server")] * 8)
+    assert body["failed"] == {
+        "round": 1,
+        "cause": "service_busy",
+        "reason": "The model service was busy or timed out.",
+    }
+    assert body["bid_round"] is None and body["round"] is None
+    assert body["stop"] == {
+        "stopped": True,
+        "reasons": ["failed"],
+        "lines": ["Revision round 1 did not complete: The model service was busy or timed out."],
+    }
+    [manager] = body["steps"]
+    assert manager["status"] == "failed"
+    assert manager["error"] == "server: the model service did not answer after every retry"
+    current = round_one | {"stop": body["stop"], "steps": round_one["steps"] + body["steps"]}
+    report = report_of(current)
+    assert report["stop"]["reasons"] == ["failed"]
+    assert report["headline"].startswith("Draft 1 scored")
+    again = client.post("/api/revise", json={"state": current, "round_no": 1}).json()
+    assert again["error"] == "input_blocked"
+
+
+def test_an_unusable_answer_gives_its_own_plain_reason(
+    scripted: Scripted, round_one: dict[str, Any]
+) -> None:
+    body = revise(scripted, round_one, 1, [reply_text("nope")] * 4)
+    assert body["failed"]["cause"] == "invalid_answer"
+    assert body["failed"]["reason"] == "The model returned an answer the checks could not use."

@@ -184,6 +184,10 @@ export function gatesByRound(rounds) {
 
 export function whyStopped(stop) {
   if (!stop || !stop.stopped) return [h("h2", {}, "The loop is still running")];
+  if (stop.reasons.includes("failed")) {
+    // A round that did not complete: a warning, not a normal stop.
+    return [h("h2", {}, "Why the loop stopped"), ...stop.lines.map((line) => h("p", { class: "msg m-warn" }, line))];
+  }
   return [
     h("h2", {}, "Why the loop stopped"),
     h("div", { class: "msg m-info" }, h("ul", { class: "why-list" }, ...stop.lines.map((line) => h("li", {}, codeText(line))))),

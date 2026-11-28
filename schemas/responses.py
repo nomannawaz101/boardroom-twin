@@ -57,17 +57,28 @@ class DraftResponse(BaseModel):
     steps: list[StepRecord]
 
 
-class RevisionResponse(BaseModel):
-    """One Bid Manager round and one re-vote of every selected seat (plan section 7.1)."""
+class RoundFailure(BaseModel):
+    """A revision round that did not complete, and why, in plain words."""
 
-    bid_round: BidRound
-    round: BoardRound
+    round: int
+    cause: str
+    reason: str
+
+
+class RevisionResponse(BaseModel):
+    """One Bid Manager round and one re-vote of every selected seat (plan section 7.1). When the
+    round fails, bid_round and round are empty, `failed` says why, and the run keeps everything
+    from the last completed board round."""
+
+    bid_round: BidRound | None
+    round: BoardRound | None
     claims: list[Claim]
     draft_no: int
     tracker: list[TrackerItem]
     verdict: Verdict
     stop: StopDecision
     steps: list[StepRecord]
+    failed: RoundFailure | None = None
 
 
 class ReportResponse(BaseModel):

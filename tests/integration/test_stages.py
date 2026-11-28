@@ -673,3 +673,12 @@ def test_an_unclear_contract_type_comes_from_the_brief_billing_phrase(scripted: 
     body = client.post("/api/discover", json=brightwater_form()).json()
     assert body["case_file"]["flags"]["contract_type"] == "tm"
     assert body["flags"]["contract_type"] == "tm"
+
+
+def test_a_failed_stage_says_why_in_plain_words(scripted: Scripted) -> None:
+    from llm.fake import fail
+
+    scripted.load([fail("timeout")] * 8)
+    body = client.post("/api/discover", json=form()).json()
+    assert body["error"] == "step_failed" and body["cause"] == "service_busy"
+    assert body["message"] == "The model service was busy or timed out. Please retry."

@@ -12,7 +12,7 @@ from agents import bid_manager, delivery_manager, proposal_manager, solution_arc
 from domain.claims import assemble_claims, honest_commercial_model
 from domain.cost import choose_efforts, choose_rate, estimate_cost, weeks_to_days
 from domain.design import checked_design, without_unsupported_read_only
-from domain.errors import StepFailed
+from domain.errors import StepFailed, cause_of
 from domain.requirements import requirement_gaps
 from domain.timeline import choose_start, plan_schedule
 from guards.input import recheck_brief
@@ -33,7 +33,7 @@ def require[T: BaseModel](result: AgentResult[T], run_id: str) -> T:
     """An agent that failed after every retry fails the stage, so the page offers a Retry card."""
     log_step(run_id, result.step)
     if result.answer is None:
-        raise StepFailed()
+        raise StepFailed(cause=cause_of(result.step.error))
     return result.answer
 
 

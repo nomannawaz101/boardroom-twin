@@ -506,6 +506,14 @@ async function nextRound() {
     holder.replaceChildren(retryCard(roundNo, result.message, () => { holder.remove(); nextRound(); }, () => showView(3)));
     return;
   }
+  if (result.failed) {
+    // The round did not complete: keep the run as it was, stop the loop, say why.
+    run.data = { ...run.data, stop: result.stop, steps: [...run.data.steps, ...result.steps] };
+    holder.remove();
+    renderLoop(false);
+    showView(4);
+    return;
+  }
   addRevision(result);
   renderLoop(!loopStopped());
   showView(4);
@@ -529,6 +537,8 @@ function renderReport() {
   syncLabels();
   const report = run.data.report;
   setTakeaway("report-takeaway", reportTakeaway(report));
+  const failed = (report.stop && report.stop.reasons.includes("failed")) ? report.stop.lines : [];
+  $("report-failed").replaceChildren(...failed.map((line) => message("m-warn", null, line)));
   els.verdictBanner.replaceChildren(verdictBanner(report, () => window.print(), downloadRun, run.data.rounds.at(-1)));
   els.keyNumbers.replaceChildren(...keyNumbers(report.numbers));
   const moves = scoreMoves(run.data.rounds);

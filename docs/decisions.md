@@ -288,3 +288,10 @@ Regression fixtures: `tests/fixtures/brightwater-run.json` and `brightwater-run-
 - **Only what runs today.**
   - The Brief steps and the stats box describe the current run. `/api/health` adds `active_agents`, the agents whose feature switch is on, seats excluded. The stats box shows "N agents and a board of 3 to 5 reviewers, with 3 code calculations".
   - The "coming in the full build" line is gone; the hidden meeting-prep and prototype cards stay in code for Phase 8.
+
+## Phase 4c follow-up
+
+- **Thin Business Analyst answers.** Fewer than `MIN_REQUIREMENTS` (3) quoted requirements, every flag unclear, or a `REQUIREMENT_CUES` phrase in the brief with no requirement quoting its sentence: the analyst is retried once, told exactly what was thin. A cue never creates a requirement. If the merged answer is still short, one focused "extra requirements pass" lists only requirements and named systems, with the same quote check; its step is shown separately.
+- **Contract type from the billing phrase.** When the analyst leaves it unclear, code reads it from a billing word within `BILLING_PHRASE_WINDOW` (40) characters of a contract type ("billed time-and-materials" is tm; "fixed-price ... contract" is fixed). Both kinds, or neither, stays unclear.
+- **Step failures say why.** A step record has an additive `error` (error class and a short code-written message, never a reply or secret). Readers see one of two plain reasons: "The model returned an answer the checks could not use." or "The model service was busy or timed out." A failed stage's error body adds `cause`.
+- **A failed revision round keeps the run.** The loop stops with reason `failed`, the run keeps its last completed board round, and Revisions and the Report show "Revision round N did not complete: {reason}". The report is built from the last completed round.

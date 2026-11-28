@@ -145,3 +145,12 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | The score did not improve; the open pricing decision is what holds it back. | Report headline, when it applies |
 | First, make this decision: {hint}. Then confirm N items with the client. | Report top sentence |
 | N agents and a board of 3 to 5 reviewers, with N code calculations | This run (Brief), replacing "14, with 3 tools so far" |
+
+## Phase 4c follow-up
+
+| Shown | Where |
+|---|---|
+| Business Analyst (extra requirements pass) | Step label, when the focused requirements call ran |
+| The model returned an answer the checks could not use. | A failed or skipped step (run rail), a failed stage's retry card |
+| The model service was busy or timed out. | Same places, when the service rate-limited, timed out or errored |
+| Revision round N did not complete: {reason} | Why the loop stopped (Revisions) and the top of the Report |

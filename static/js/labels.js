@@ -265,6 +265,15 @@ export function setClientIds(tracker) {
   clientIds = new Set((tracker || []).filter((t) => t.kind === "C").map((t) => t.id));
 }
 
+// Why a step failed, in plain words, from its error class (mirrors the server's plain reasons).
+const BUSY_KINDS = ["rate_limit", "timeout", "server"];
+export function failureReason(error) {
+  if (!error) return "";
+  return BUSY_KINDS.includes(error.split(":")[0])
+    ? "The model service was busy or timed out."
+    : "The model returned an answer the checks could not use.";
+}
+
 export function codeText(text) {
   const words = CODE_TEXT.reduce((out, [pattern, to]) => out.replace(pattern, to), String(text || ""));
   return words.replace(/\bC(\d+)\b/g, (id, n) => (clientIds.has(id) ? `Q${n}` : id));
