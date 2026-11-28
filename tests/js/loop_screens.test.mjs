@@ -83,7 +83,7 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
 
 // Tracker: fixed only after the seat agreed; answered is not fixed.
 {
-  const list = holderOf(loop.trackerList(tracker));
+  const list = holderOf(loop.objectionsTable(tracker, roundOne.seats, [bidRound]));
   const pills = byClass(list, "pill").map((p) => p.textContent);
   assert.deepEqual(pills, ["Resolved in round 1", "Changed, awaiting re-read", "Open", "Ask the client"]);
 }
@@ -117,15 +117,16 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
   assert.match(memo, /Blocked/);
   assert.match(memo, /Signs off/);
   assert.match(memo, /8\.0 of 10, needs 7\.0/);
-  assert.match(holderOf(loop.changesSince(report.changes, [], tracker)).textContent, /Smaller first step #1Changed, round 1Two phases\./);
+  assert.match(holderOf(loop.changesSince(report.changes, [], tracker)).textContent, /Smaller first step#1Changed, round 1Two phases\./);
   const long = [{ id: "O1", text: "A time and materials model does not provide a fixed cost ceiling, which is risky given our tight budget this year." }];
   const cut = byClass(holderOf(loop.changesSince(report.changes, [], long)), "change-obj")[0];
   assert.equal(cut.attrs.title, long[0].text);
-  assert.match(cut.textContent, /^A time and materials model does not provide a fixed cost ceiling, which is risky given…\s#1$/);
+  assert.equal(cut.textContent, `${long[0].text}#1`); // the full text; CSS trims it to two lines
+  assert.equal(byClass(cut, "clamp2").length, 1);
   assert.doesNotMatch(holderOf(loop.changesSince(report.changes)).textContent, /Not answered/);
   const skipped = holderOf(loop.changesSince(report.changes, [{ objection_id: "O3", round: 1, action: "Not answered by the Bid Manager", text: "Access control: no single sign-on." }], tracker)).textContent;
   assert.match(skipped, /Not answered by the Revision Editor/);
-  assert.match(skipped, /Nobody answered this #3round 1Access control: no single sign-on\./);
+  assert.match(skipped, /Nobody answered this#3round 1Access control: no single sign-on\./);
   const prep = holderOf(loop.meetingPrep(report.confirm_with_client)).textContent;
   assert.match(prep, /arrive in a later build/);
   assert.doesNotMatch(prep, /Retention rule/); // the list is in "What to do next" only
@@ -151,7 +152,7 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
 // Follow-up 2: a terms change is a decision for Lumen Works, in the tracker and the report.
 {
   const decided = [{ id: "O4", seat: "cfo", kind: "O", severity: "blocker", text: "A firm fixed price", status: "open", decision: true, answered_in: [], history: [], claim_ids: [] }];
-  assert.match(holderOf(loop.trackerList(decided)).textContent, /#4A firm fixed priceNeeds your decision/);
+  assert.match(holderOf(loop.objectionsTable(decided, roundOne.seats, [])).textContent, /#4CFOA firm fixed priceNot changed by the Revision EditorNeeds your decision/);
   const next = holderOf(loop.whatNext(["Retention rule"], ["A firm fixed price"])).textContent;
   assert.match(next, /Decisions for you/);
   assert.match(next, /A firm fixed price/);
@@ -170,8 +171,10 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
   assert.equal(rows[3][3], "AssumptionConfirm with the client: the retention rule.");
   assert.equal(byClass(table, "one-line")[0].attrs.title, "A later, longer answer.");
   const decided = [{ id: "O4", seat: "cfo", kind: "O", severity: "blocker", text: "A firm fixed price", status: "open", decision: true, answered_in: [], history: [], claim_ids: [] }];
-  const item = byClass(holderOf(loop.trackerList(decided)), "tracker-row")[0];
-  assert.deepEqual(item.children.map((c) => c.className), ["num tracker-id", "tracker-text", "tracker-status"]);
+  const merged = holderOf(loop.objectionsTable(decided, roundOne.seats, []));
+  assert.match(merged.textContent, /^Objection tracker/);
+  assert.match(merged.textContent, /counts as resolved only after the reviewer who raised it/);
+  assert.equal(byClass(merged, "status-cell").length, 1);
 }
 
 // v12: the score ring reads the report's own average (F); "Close these items" (G).

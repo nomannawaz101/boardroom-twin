@@ -369,12 +369,17 @@ a:hover { color: var(--primary-ink); }
 .move-list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid #f2f4f7; font-size: 14px; }
 .scoreboard { min-width: 620px; }
 .scoreboard td:last-child { color: var(--text-2); }
-#loop-objections th:nth-child(1), .objections-table th:nth-child(1) { width: 40px; }
+#loop-objections th:nth-child(1) { width: 40px; }
 #loop-objections th:nth-child(2) { width: 104px; }
 #loop-objections th:nth-child(5) { width: 124px; }
 .objections-table { table-layout: fixed; }
-.objections-table th:nth-child(2) { width: 112px; }
-.objections-table th:nth-child(4) { width: 124px; }
+.objections-table th:nth-child(1) { width: 64px; }
+.objections-table th:nth-child(2) { width: 40px; }
+.objections-table th:nth-child(3) { width: 112px; }
+.objections-table th:nth-child(5) { width: 124px; }
+.fix-no { font-weight: 700; color: var(--primary); text-align: center; }
+.why-cell { color: var(--text-2); font-size: 13px; }
+.scoreboard { min-width: 760px; }
 /* Long text: two lines at most, the full text in the title tooltip. */
 .clamp2 { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #loop-objections .pill { white-space: normal; display: inline-block; }
@@ -468,7 +473,7 @@ a:hover { color: var(--primary-ink); }
 .report-card h2, .prototype-card h2, .prep-card h2 { margin: 0; font-size: 18px; }
 .changes-list { margin: 0; padding: 0; list-style: none; }
 .change-line { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 130px) minmax(0, 1fr); gap: 4px 14px; padding: 10px 0; border-top: 1px solid #eef1f6; font-size: 14px; }
-.change-obj { color: var(--text-3); }
+.change-obj { color: var(--text-3); display: flex; flex-direction: column; gap: 2px; }
 .change-obj .change-id { margin-left: 4px; }
 .legend-line { margin: 0; font-size: 12.5px; color: var(--text-2); }
 .takeaway { margin: 2px 0 0; font-size: 18px; line-height: 1.45; font-weight: 400; color: var(--text); max-width: 760px; }

@@ -99,14 +99,17 @@ const gate = {
   holder.append(...parts);
   const rows = byTag(holder, "tr");
   assert.equal(rows.length, 4); // header + 3 rows
-  assert.deepEqual(rows.slice(1).map((r) => r.children[0].textContent), ["#1", "#2", "Q1"]);
+  assert.deepEqual(rows.slice(1).map((r) => r.children[1].textContent), ["#1", "#2", "Q1"]);
+  // Fix first: the top open objections the proposal can fix, numbered; C items get no number.
+  assert.deepEqual(rows.slice(1).map((r) => r.children[0].textContent), ["1", "2", ""]);
   const text = holder.textContent;
   for (const word of ["Blocker", "Condition", "Ask the client", "3 open", "(S7)", "Security Officer"]) {
     assert.ok(text.includes(word), `missing: ${word}`);
   }
 }
 
-// Board for this brief: joined and skipped seats with their reasons.
+// Board for this brief while it votes: the names in one line, skipped seats with their reason,
+// and the rule line. The reason each reviewer sits on the board is in the scoreboard.
 {
   const plan = {
     seats: [{ id: "cfo", kind: "scoring", title: "CFO", why: "Always on the board: owns the budget." }],
@@ -114,8 +117,9 @@ const gate = {
   };
   const holder = new FakeNode("section");
   holder.append(...render.boardPlan(plan));
-  assert.match(holder.textContent, /Why: Always on the board/);
-  assert.match(holder.textContent, /Why not: No personal data/);
+  assert.match(holder.textContent, /CFO/);
+  assert.match(holder.textContent, /why not: No personal data/);
+  assert.match(holder.textContent, /Fixed rules choose 3 to 5 reviewers per brief\./);
   assert.equal(byClass(holder, "skipped").length, 1);
 }
 
@@ -177,22 +181,15 @@ const gate = {
   assert.equal(byTag(card, "button").length, 0);
 }
 
-// v12: the seats strip shows each seat's vote once voted; the threshold line; gate chips.
+// The threshold line and gate chips.
 {
-  const plan = { seats: [{ id: "cfo", kind: "scoring", title: "CFO", why: "Owns the budget." }], skipped: [] };
-  const before = new FakeNode("section");
-  before.append(...render.boardPlan(plan));
-  assert.equal(byClass(before, "pill").length, 0); // no vote chip before the vote
-  const after = new FakeNode("section");
-  after.append(...render.boardPlan(plan, { seats: [answered] }));
-  assert.match(after.textContent, /Why: Owns the budget\.Rejected/);
   assert.match(render.scoreCard(answered, step, () => {}).textContent, /The black tick is the score the CFO needs\. Below it means Rejected\./);
   const chips = byClass(render.gateCard(gate, undefined, () => {}), "chk-chip").map((n) => n.textContent);
   assert.deepEqual(chips, ["Partly", "Not met", "Met"]);
 }
 
-// What to fix first: blockers, then seats below their needed score, then the rest; C items
-// and fixed items are left out; a Lumen Works decision says so.
+// Fix-first order: blockers, then reviewers below their needed score, then the rest; C items
+// and fixed items are left out.
 {
   const seats = [
     { seat_id: "cfo", title: "CFO", score: 5.3, needed: 7.0 },
@@ -206,15 +203,8 @@ const gate = {
     { id: "O4", seat: "cfo", kind: "O", severity: "blocker", text: "Done", status: "fixed" },
     { id: "C1", seat: "security", kind: "C", severity: "condition", text: "Retention", status: "open" },
   ];
-  const list = new FakeNode("section");
-  list.append(...render.fixFirst(tracker, seats));
-  const items = byTag(list, "li").map((li) => li.textContent);
-  assert.deepEqual(items, [
-    "#3 (Security Officer, blocker): Access control",
-    "#2 (CFO, reviewer below its needed score, needs your decision): Smaller step",
-    "#1 (VP): Peak week",
-  ]);
-  assert.equal(render.fixFirst([], seats).length, 0);
+  assert.deepEqual(render.fixOrder(tracker, seats), ["O3", "O2", "O1"]);
+  assert.deepEqual(render.fixOrder([], seats), []);
 }
 
 // The verdict so far, in a message box by verdict.
@@ -240,11 +230,14 @@ const gate = {
   assert.equal(render.biggestIssue(tracker, "cfo").id, "O3");
   assert.equal(render.biggestIssue(tracker, "security"), null);
   const table = new FakeNode("section");
-  table.append(...render.scoreboard({ seats: [answered, gate] }, tracker));
+  const plan = { seats: [{ id: "cfo", why: "Owns the budget." }, { id: "security", why: "Personal data." }], skipped: [] };
+  table.append(...render.scoreboard({ seats: [answered, gate] }, tracker, plan));
   const rows = byTag(table, "tr").slice(1).map((r) => r.children.map((c) => c.textContent));
   assert.deepEqual(rows[0].slice(0, 4), ["CFO", "Scores", "5.3 of 10 (needs 7.0)", "Rejected"]);
   assert.equal(rows[0][4], `${"x".repeat(80)}…`);
-  assert.deepEqual(rows[1], ["Security Officer", "Signs off", "—", "Blocked", "No open objections"]);
+  assert.deepEqual(rows[1], ["Security Officer", "Signs off", "—", "Blocked", "No open objections", "Personal data."]);
+  assert.equal(rows[0][5], "Owns the budget.");
+  assert.match(table.textContent, /Fixed rules choose 3 to 5 reviewers per brief\./);
 }
 
 process.stdout.write("board screen: all checks passed\n");

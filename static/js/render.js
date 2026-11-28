@@ -2,7 +2,7 @@
 // no HTML string is ever parsed (guard G12).
 
 import {
-  BOARD_SUBTITLE, ISSUE_TEXT_MAX, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, KINDS, NO_OPEN, trimmed, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
+  BOARD_SUBTITLE, ISSUE_TEXT_MAX, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, NO_OPEN, trimmed, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
   statementCount, statementId,
 } from "./labels.js";
 
@@ -427,26 +427,28 @@ function seatHead(result, step) {
     decisionPill(result));
 }
 
-export function boardPlan(plan, round = null) {
-  const voted = Object.fromEntries((round ? round.seats : []).map((s) => [s.seat_id, s]));
-  const joined = plan.seats.map((s) => h("div", { class: "plan-seat" },
-    h("strong", {}, s.title),
-    h("span", { class: "muted" }, KINDS[s.kind] || KINDS.gate),
-    h("span", { class: "why" }, `Why: ${s.why}`),
-    voted[s.id] ? decisionPill(voted[s.id]) : null));
-  const skipped = plan.skipped.map((s) => h("div", { class: "plan-seat skipped" },
-    h("strong", {}, s.title),
-    h("span", { class: "muted" }, "Not invited"),
-    h("span", { class: "why" }, `Why not: ${s.why_not}`)));
+const BOARD_RULE = "Fixed rules choose 3 to 5 reviewers per brief. Unclear facts make a reviewer join rather than skip.";
+
+function notInvited(plan) {
+  return plan.skipped.length
+    ? h("p", { class: "muted small" }, "Not invited: ",
+        ...plan.skipped.flatMap((s, i) => [i ? "; " : "", h("span", { class: "skipped" }, `${s.title} (why not: ${s.why_not})`)]))
+    : null;
+}
+
+// While the board is voting: who sits on it, in one line. After the vote the scoreboard shows
+// each reviewer's reason for being on the board.
+export function boardPlan(plan) {
   return [
     h("div", { class: "card-title-row" },
       h("div", { class: "stack-8" },
         h("h2", { id: "plan-h" }, "Board for this brief"),
         h("span", { class: "muted small" }, BOARD_SUBTITLE)),
       codeChip()),
-    h("div", { class: "plan-grid" }, ...joined, ...skipped),
-    h("span", { class: "muted small" }, "Fixed rules choose 3 to 5 reviewers per brief. Unclear facts make a reviewer join rather than skip."),
-  ];
+    h("p", { class: "board-line" }, plan.seats.map((s) => s.title).join(", ")),
+    notInvited(plan),
+    h("span", { class: "muted small" }, BOARD_RULE),
+  ].filter(Boolean);
 }
 
 function notReviewedText(result) {
@@ -543,7 +545,9 @@ function trackerPill(item) {
 export function objectionsLog(tracker, seats, next = null) {
   const titles = Object.fromEntries(seats.map((s) => [s.seat_id, s.title]));
   const open = tracker.filter((t) => t.status === "open");
+  const first = fixOrder(tracker, seats).slice(0, FIX_FIRST_COUNT);
   const rows = [...tracker].sort(byTrackerOrder).map((t) => h("tr", {},
+    h("td", { class: "num fix-no" }, first.includes(t.id) ? String(first.indexOf(t.id) + 1) : ""),
     h("td", { class: "num" }, objectionId(t.id)),
     h("td", {}, titles[t.seat] || t.seat),
     h("td", {}, h("span", { class: "clamp2", title: t.text }, t.text,
@@ -551,7 +555,7 @@ export function objectionsLog(tracker, seats, next = null) {
     h("td", {}, trackerPill(t))));
   const table = rows.length
     ? h("div", { class: "table-wrap" }, h("table", { class: "objections-table" },
-        h("thead", {}, h("tr", {}, ...["ID", "Raised by", "Challenge", "Status"].map((c) => h("th", { scope: "col" }, c)))),
+        h("thead", {}, h("tr", {}, ...["Fix first", "ID", "Raised by", "Challenge", "Status"].map((c) => h("th", { scope: "col" }, c)))),
         h("tbody", {}, ...rows)))
     : h("p", { class: "log-foot muted" }, "No objections were raised.");
   return [
@@ -567,28 +571,19 @@ export function objectionsLog(tracker, seats, next = null) {
   ];
 }
 
-// What to fix first, ordered by code from the open objections: blockers first, then the
-// objections of seats below their needed score, then the rest.
-export function fixFirst(tracker, seats) {
+// The fix-first order, by code: open objections the proposal can fix, blockers first, then those
+// of reviewers below their needed score, then the rest. The objections log numbers the top three.
+export const FIX_FIRST_COUNT = 3;
+export function fixOrder(tracker, seats) {
   const bySeat = Object.fromEntries(seats.map((s) => [s.seat_id, s]));
   const below = (t) => {
     const seat = bySeat[t.seat];
     return Boolean(seat && seat.score !== null && seat.score !== undefined && seat.score < seat.needed);
   };
   const rank = (t) => (t.severity === "blocker" ? 0 : below(t) ? 1 : 2);
-  const open = tracker.filter((t) => t.kind === "O" && t.status === "open")
-    .sort((a, b) => rank(a) - rank(b) || byTrackerOrder(a, b));
-  if (!open.length) return [];
-  const why = ["blocker", "reviewer below its needed score", null];
-  return [
-    h("h2", {}, "What to fix first"),
-    h("p", { class: "muted small" }, "Ordered by fixed rules: blockers first, then objections from reviewers below their needed score, then the rest."),
-    h("ol", { class: "fix-list" }, ...open.map((t) => {
-      const seat = bySeat[t.seat] ? bySeat[t.seat].title : t.seat;
-      const notes = [why[rank(t)], t.decision ? STATUS.decision.toLowerCase() : null].filter(Boolean);
-      return h("li", {}, h("strong", { class: "num" }, objectionId(t.id)), ` (${[seat, ...notes].join(", ")}): `, t.text);
-    })),
-  ];
+  return tracker.filter((t) => t.kind === "O" && t.status === "open")
+    .sort((a, b) => rank(a) - rank(b) || byTrackerOrder(a, b))
+    .map((t) => t.id);
 }
 
 // The reviewer's biggest open issue, chosen by code: a blocker before a condition, an objection
@@ -601,7 +596,8 @@ export function biggestIssue(tracker, seatId) {
 }
 
 // Board scoreboard: one row per reviewer of the latest vote.
-export function scoreboard(round, tracker) {
+export function scoreboard(round, tracker, plan = { seats: [], skipped: [] }) {
+  const why = Object.fromEntries(plan.seats.map((s) => [s.id, s.why]));
   const rows = round.seats.map((s) => {
     const issue = biggestIssue(tracker, s.seat_id);
     const score = s.kind === "gate"
@@ -612,14 +608,16 @@ export function scoreboard(round, tracker) {
       h("td", { class: "nowrap" }, KIND_SHORT[s.kind] || KIND_SHORT.gate),
       h("td", { class: "num nowrap" }, score),
       h("td", {}, decisionPill(s)),
-      h("td", issue ? { title: issue.text } : {}, issue ? trimmed(issue.text, ISSUE_TEXT_MAX) : h("span", { class: "muted" }, NO_OPEN)));
+      h("td", issue ? { title: issue.text } : {}, issue ? trimmed(issue.text, ISSUE_TEXT_MAX) : h("span", { class: "muted" }, NO_OPEN)),
+      h("td", { class: "why-cell" }, why[s.seat_id] || ""));
   });
   return [
     h("div", { class: "log-head" }, h("h2", {}, "Board scoreboard"),
       h("span", { class: "muted small" }, "Scores out of 10, with the score each reviewer needs; biggest open issue picked by fixed rules")),
     h("div", { class: "table-wrap" }, h("table", { class: "scoreboard" },
-      h("thead", {}, h("tr", {}, ...["Reviewer", "Role", "Score", "Result", "Biggest issue"].map((c) => h("th", { scope: "col" }, c)))),
+      h("thead", {}, h("tr", {}, ...["Reviewer", "Role", "Score", "Result", "Biggest issue", "Why on the board"].map((c) => h("th", { scope: "col" }, c)))),
       h("tbody", {}, ...rows))),
+    h("div", { class: "log-foot stack-8" }, notInvited(plan), h("span", { class: "muted small" }, BOARD_RULE)),
   ];
 }
 

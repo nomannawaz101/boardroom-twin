@@ -219,7 +219,6 @@
       <p class="code-note"><strong>Decided by fixed rules, not AI:</strong> <span data-text="gates-rule">"Not met" on a required item → Blocked. Any "Partly", or "Not met" on another item → Signed off, with conditions. All "Met" → Signed off.</span></p>
     </section>
     <section class="card log-card" id="objections" aria-labelledby="obj-h" hidden></section>
-    <section class="card fix-card" id="fix-first" hidden></section>
     <div id="board-next"></div>
     <p class="legend-line colour-legend" data-text="legend-colours">Red = rejected or blocked. Amber = conditions or to confirm. Green = met or resolved. Purple = AI. Grey = fixed rules.</p>
   </main>
@@ -240,12 +239,8 @@
       <section class="card side-card" id="why-stopped"></section>
       <section class="card side-card" id="scores-by-round"></section>
     </div>
-    <section class="card side-card tracker-card" id="tracker-list"></section>
+    <section class="card log-card" id="loop-objections"></section>
     <div class="loop-rounds" id="loop-rounds"></div>
-    <details class="card log-card objections-details">
-      <summary class="proposal-toggle">Objections and what changed, in one table</summary>
-      <section id="loop-objections"></section>
-    </details>
     <div id="loop-next"></div>
     <p class="legend-line colour-legend" data-text="legend-colours">Red = rejected or blocked. Amber = conditions or to confirm. Green = met or resolved. Purple = AI. Grey = fixed rules.</p>
   </main>

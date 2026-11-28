@@ -6,7 +6,7 @@ import {
   button, decisionPill, decisionText, h, handLine, modelChip, proposal, scoreText, seconds,
 } from "./render.js";
 import {
-  CHANGE_TEXT_MAX, KIND_SHORT, voteCounts, SCORES_MOVE, keyLabel, keyNote, notAnsweredText, needsText, outOf10, WEEKDAYS, OUTCOMES, ROLES, WORDS as W, trimmed, STATUS, WORDS, codeText, objectionId, reviewerCount, statementId,
+  KIND_SHORT, voteCounts, SCORES_MOVE, keyLabel, keyNote, notAnsweredText, needsText, outOf10, WEEKDAYS, OUTCOMES, ROLES, WORDS as W, STATUS, WORDS, codeText, objectionId, reviewerCount, statementId,
 } from "./labels.js";
 
 const GATE_CLASSES = { pass: "pill-good", pass_with_conditions: "pill-cond", blocked: "pill-bad" };
@@ -202,18 +202,6 @@ function trackerStatus(item) {
   return h("span", { class: "pill pill-bad" }, STATUS.open);
 }
 
-export function trackerList(tracker) {
-  const ordered = [...tracker].sort((a, b) => (a.kind !== b.kind ? (a.kind === "O" ? -1 : 1) : Number(a.id.slice(1)) - Number(b.id.slice(1))));
-  return [
-    h("h2", {}, "Objection tracker"),
-    h("div", { class: "tracker-list" }, ...ordered.map((t) => h("div", { class: "tracker-row" },
-      h("span", { class: "num tracker-id" }, objectionId(t.id)),
-      h("span", { class: "tracker-text" }, t.text),
-      h("span", { class: "tracker-status" }, trackerStatus(t))))),
-    h("p", { class: "muted small" }, `An objection counts as resolved only after the reviewer who raised it has read the new text and agreed. "${STATUS.awaiting}" means the ${ROLES.bid_manager} changed the proposal; the reviewer has not agreed yet.`),
-  ];
-}
-
 // The latest change code applied for an objection, across every Bid Manager round.
 function lastChange(revisions, id) {
   const applied = revisions.flatMap((r) => r.changes)
@@ -240,15 +228,16 @@ export function objectionsTable(tracker, seats, revisions) {
       h("td", {}, h("span", { class: "clamp2", title: t.text }, t.text,
         t.claim_ids.length ? h("span", { class: "num claim-id" }, ` ${t.claim_ids.map(statementId).join(", ")}`) : null)),
       h("td", {}, what),
-      h("td", {}, trackerStatus(t)));
+      h("td", { class: "status-cell" }, trackerStatus(t)));
   });
   return [
     h("div", { class: "log-head" },
-      h("h2", {}, "Objections and what changed"),
+      h("h2", {}, "Objection tracker"),
       h("span", { class: "muted small" }, "The latest change code applied for each objection; full text in the tooltip.")),
     h("div", { class: "table-wrap" }, h("table", {},
       h("thead", {}, h("tr", {}, ...["ID", "Raised by", "Challenge", "What changed", "Status"].map((c) => h("th", { scope: "col" }, c)))),
       h("tbody", {}, ...rows))),
+    h("p", { class: "log-foot muted small" }, `An objection counts as resolved only after the reviewer who raised it has read the new text and agreed. "${STATUS.awaiting}" means the ${ROLES.bid_manager} changed the proposal; the reviewer has not agreed yet.`),
   ];
 }
 
@@ -338,7 +327,7 @@ function objectionWords(id, tracker) {
   const item = tracker.find((t) => t.id === id);
   if (!item) return h("span", { class: "change-obj" }, h("span", { class: "num change-id" }, objectionId(id)));
   return h("span", { class: "change-obj", title: item.text },
-    trimmed(item.text, CHANGE_TEXT_MAX), " ", h("span", { class: "num change-id" }, objectionId(id)));
+    h("span", { class: "clamp2" }, item.text), h("span", { class: "num change-id" }, objectionId(id)));
 }
 
 export function changesSince(changes, notAnswered = [], tracker = []) {

@@ -1,11 +1,11 @@
 import { callApi, getJson } from "./api.js";
 import {
-  analystCard, architectCard, boardPlan, fixFirst, scoreboard, ranTogether, togetherMarker, verdictSoFar, boardStats, button, deliveryCard, draftSummary, gateCard, h,
+  analystCard, architectCard, boardPlan, scoreboard, ranTogether, togetherMarker, verdictSoFar, boardStats, button, deliveryCard, draftSummary, gateCard, h,
   managerCard, message, objectionsLog, proposal, retryCard, scoreCard, stats, workingCard,
 } from "./render.js";
 import {
   bidRoundCard, changesSince, decisionMemo, finalProposal, gatesByRound, keyNumbers, loopChips,
-  loopStats, meetingPrep, objectionsTable, scoreMoves, whatNext, prototypeCard, scoresByRound, trackerList, verdictBanner, whyStopped,
+  loopStats, meetingPrep, objectionsTable, scoreMoves, whatNext, prototypeCard, scoresByRound, verdictBanner, whyStopped,
 } from "./render-loop.js";
 import { MODES, PAGE_TEXT, ROLES, WORDS, reviewerCount, setClientIds, stepName, tabTitle } from "./labels.js";
 import { boardTakeaway, loopTakeaway, reportTakeaway, teamTakeaway } from "./takeaways.js";
@@ -48,10 +48,10 @@ const els = {
   boardPlan: $("board-plan"), boardStatus: $("board-status"),
   scoreBlock: $("score-block"), scoreCards: $("score-cards"),
   gateBlock: $("gate-block"), gateCards: $("gate-cards"), objections: $("objections"),
-  boardVerdict: $("board-verdict"), fixFirst: $("fix-first"), boardNext: $("board-next"), scoreboard: $("board-scoreboard"),
+  boardVerdict: $("board-verdict"), boardNext: $("board-next"), scoreboard: $("board-scoreboard"),
   loopTitle: $("loop-title"), loopStats: $("loop-stats"), loopChips: $("loop-chips"),
   loopRounds: $("loop-rounds"), scoresByRound: $("scores-by-round"), whyStopped: $("why-stopped"),
-  trackerList: $("tracker-list"), loopNext: $("loop-next"), loopObjections: $("loop-objections"),
+  loopNext: $("loop-next"), loopObjections: $("loop-objections"),
   reportStatus: $("report-status"), reportBody: $("report-body"), verdictBanner: $("verdict-banner"),
   keyNumbers: $("key-numbers"), reportChanges: $("report-changes"), reportProposal: $("report-proposal"),
   reportMemo: $("report-memo"), reportPrep: $("report-prep"), reportNext: $("report-next"), reportMoves: $("report-moves"), reportPrototype: $("report-prototype"),
@@ -359,7 +359,7 @@ function setBoardLoading() {
   els.objections.hidden = true;
   els.boardVerdict.replaceChildren();
   els.scoreboard.hidden = true;
-  els.fixFirst.hidden = true;
+  els.boardPlan.hidden = false;
   els.boardNext.replaceChildren();
 }
 
@@ -398,9 +398,9 @@ function showBoard() {
   els.boardIntro.textContent = boardIntro(round);
   els.boardStats.replaceChildren(...boardStats(boardSteps(), round.progress));
   els.boardVerdict.replaceChildren(run.data.verdictLabel ? verdictSoFar(run.data.verdictLabel, round.progress, round) : "");
-  els.scoreboard.replaceChildren(...scoreboard(round, run.data.tracker));
+  els.scoreboard.replaceChildren(...scoreboard(round, run.data.tracker, run.data.board_plan));
   els.scoreboard.hidden = false;
-  els.boardPlan.replaceChildren(...boardPlan(run.data.board_plan, round));
+  els.boardPlan.hidden = true;
   els.scoreCards.replaceChildren(...scoring.map(card));
   els.gateCards.replaceChildren(...gates.map(card));
   els.scoreBlock.hidden = scoring.length === 0;
@@ -410,9 +410,6 @@ function showBoard() {
     : { label: `Next: the ${ROLES.bid_manager} answers the objections →`, onClick: startLoop };
   els.objections.replaceChildren(...objectionsLog(run.data.tracker, round.seats, { stopped: next.stopped }));
   els.objections.hidden = false;
-  const fix = fixFirst(run.data.tracker, round.seats);
-  els.fixFirst.replaceChildren(...fix);
-  els.fixFirst.hidden = !fix.length;
   els.boardNext.replaceChildren(button(next.label, "btn btn-primary", next.onClick));
   showView(3);
 }
@@ -466,7 +463,6 @@ function renderLoop(running) {
     bidRoundCard(rev, steps[i], rounds[i], rounds[i + 1], tracker, loopStopped() && i === revisions.length - 1, i === revisions.length - 1)));
   els.scoresByRound.replaceChildren(...scoresByRound(rounds));
   els.whyStopped.replaceChildren(...whyStopped(stop), ...gatesByRound(rounds));
-  els.trackerList.replaceChildren(...trackerList(tracker));
   els.loopObjections.replaceChildren(...objectionsTable(tracker, rounds[0].seats, revisions));
   els.loopNext.replaceChildren(loopStopped() ? button("Next: the final report →", "btn btn-primary wide-btn", showReport) : "");
 }
