@@ -173,6 +173,15 @@ PRICING_PHRASES = (
     "time-and-materials",
 )
 SIMILAR_TEXT_OVERLAP = 0.5  # share of the shorter text's content words two objections share
+# Where the Bid Manager's answer to a checklist-line objection goes: our own commitments sit in
+# their section, not in Assumptions. The model's section choice is ignored for these lines.
+ITEM_SECTIONS = {
+    "change_control": "team_cost",
+    "acceptance_payment": "team_cost",
+    "data_protection": "risks",
+    "access_control": "risks",
+    "data_rules_fit": "assumptions",
+}
 MAX_REQUIREMENTS = 10  # the Business Analyst lists at most this many brief requirements
 MIN_SHARED_WORDS = 2  # two objections must share at least this many content words to merge
 CONTENT_WORD_MIN = 4  # shorter words do not count when comparing objection texts

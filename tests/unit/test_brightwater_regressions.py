@@ -256,3 +256,42 @@ def test_the_report_shows_the_coverage_tile_and_lists_the_gaps() -> None:
     tile = next(n for n in report.numbers if n.label == "Requirements from the brief")
     assert tile.value == "1 of 5 covered"
     assert report.requirement_gaps == [t for t, _, _ in MISSED[1:]]
+
+
+# --- Item 7: our own commitments go to their section ---
+
+SECTION_CASES = [
+    ("change_control", "add", "assumptions", "team_cost"),
+    ("acceptance_payment", "assume", "assumptions", "team_cost"),
+    ("data_protection", "add", "assumptions", "risks"),
+    ("access_control", "add", "proposed_solution", "risks"),
+    ("data_rules_fit", "assume", "risks", "assumptions"),
+]
+
+
+@pytest.mark.parametrize(("line", "action", "chosen", "expected"), SECTION_CASES)
+def test_answers_to_checklist_lines_go_to_their_section_tagged_to_confirm(
+    line: str, action: str, chosen: str, expected: str
+) -> None:
+    run = state("brightwater-run.json")
+    tracker = [
+        TrackerItem(id="O9", seat="security", kind="O", text="x", item_id=line, raised_round=1)
+    ]
+    text = "We will document every scope change in a written change request."
+    if action == "assume":
+        text = "Confirm with the client: the acceptance milestones the finance team will sign."
+    change = Change(objection_id="O9", action=action, text=text, section=chosen)
+    claims, applied, _ = apply_bid_changes(run.claims, tracker, [change], 1)
+    assert applied[0].outcome == "applied"
+    added = claims[-1]
+    assert (added.section, added.origin) == (expected, "assumption")
+
+
+def test_an_objection_without_a_checklist_line_keeps_the_model_section() -> None:
+    run = state("brightwater-run.json")
+    tracker = [TrackerItem(id="O9", seat="cfo", kind="O", text="x", raised_round=1)]
+    change = Change(
+        objection_id="O9", action="add", text="We will hold a weekly review.", section="scope"
+    )
+    claims, _, _ = apply_bid_changes(run.claims, tracker, [change], 1)
+    assert claims[-1].section == "scope"

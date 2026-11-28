@@ -7,6 +7,9 @@ Manager's work shows as "answered"; an item is fixed only later, when the seat t
 re-reads the new text and agrees.
 """
 
+from typing import cast, get_args
+
+import config
 from domain.claims import apply_change, find_claim
 from domain.tracker import mark_answered
 from schemas.answers import Change
@@ -45,8 +48,9 @@ def apply_bid_changes(
             continue
         edits = change.action in ("replace", "remove")
         before = find_claim(current, change.claim_id) if edits else None
+        item = open_now[change.objection_id]
         result = apply_change(
-            current, change, objection_section(current, open_now[change.objection_id])
+            current, change, objection_section(current, item), forced_section(item, change)
         )
         if result.refused is not None:
             applied.append(record(change, before, None, result.refused))
@@ -55,6 +59,15 @@ def apply_bid_changes(
         current = result.claims
         applied.append(record(change, before, after, "applied"))
     return current, applied, mark_answered(tracker, set(answered_ids(applied)), bid_round)
+
+
+def forced_section(item: TrackerItem, change: Change) -> Section | None:
+    """For an answer to a checklist-line objection, the section from config.ITEM_SECTIONS: our
+    own commitments go to their section, not to Assumptions, whatever the model chose."""
+    if change.action not in ("add", "assume") or not item.item_id:
+        return None
+    section = config.ITEM_SECTIONS.get(item.item_id)
+    return cast(Section, section) if section in get_args(Section) else None
 
 
 def objection_section(claims: list[Claim], item: TrackerItem) -> Section | None:

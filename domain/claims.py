@@ -354,7 +354,10 @@ def has_assumption(claims: list[Claim], text: str) -> bool:
 
 
 def apply_change(
-    claims: list[Claim], change: Change, fallback: Section | None = None
+    claims: list[Claim],
+    change: Change,
+    fallback: Section | None = None,
+    forced: Section | None = None,
 ) -> ChangeOutcome:
     """Apply one Bid Manager change. Locked, protected and unknown claims are refused, never
     edited; commercial facts can only arrive as an assumption ("Confirm with the client: ...").
@@ -383,12 +386,21 @@ def apply_change(
         return ChangeOutcome([updated if c.id == target.id else c for c in claims])
     if change.action == "assume" and has_assumption(claims, change.text):
         return ChangeOutcome(claims, refused="duplicate")
-    return ChangeOutcome([*claims, new_claim(claims, change, None, fallback)])
+    return ChangeOutcome([*claims, new_claim(claims, change, None, fallback, forced)])
 
 
 def new_claim(
-    claims: list[Claim], change: Change, near: Claim | None, fallback: Section | None = None
+    claims: list[Claim],
+    change: Change,
+    near: Claim | None,
+    fallback: Section | None = None,
+    forced: Section | None = None,
 ) -> Claim:
+    if forced is not None:
+        # An answer to a checklist line: the section code chose, still tagged TO CONFIRM.
+        return Claim(
+            id=next_claim_id(claims), section=forced, text=change.text, origin="assumption"
+        )
     if change.action == "assume":
         text = change.text.removeprefix(ASSUMPTION_PREFIX)
         return Claim(
