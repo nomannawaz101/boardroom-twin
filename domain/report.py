@@ -5,7 +5,7 @@ working-day schedule. The verdict follows section 4.7.
 """
 
 import config
-from domain.claims import format_date, format_money, same_client_action
+from domain.claims import format_date, format_money, normalize_text, same_client_action
 from domain.loop import average_score, final_verdict
 from domain.requirements import coverage_line, requirement_gaps
 from domain.tracker import checklist_text, decision_title
@@ -96,12 +96,27 @@ def headline(
     return line
 
 
-def open_conditions(tracker: list[TrackerItem]) -> list[str]:
-    """Items only the client can confirm, still open: they go to the meeting, each once."""
+CONFIRM_LEADS = ("confirm with the client:", "confirm that", "confirm")
+
+
+def restates_brief(action: str, brief: str | None) -> bool:
+    """A client item that only repeats a fact the brief states ("Budget is tight this year")
+    is a client note, not something to confirm."""
+    body = normalize_text(action)
+    for lead in CONFIRM_LEADS:
+        body = body.removeprefix(normalize_text(lead)).strip()
+    return bool(brief) and len(body.split()) >= 3 and body in normalize_text(brief or "")
+
+
+def open_conditions(tracker: list[TrackerItem], brief: str | None = None) -> list[str]:
+    """Items only the client can confirm, still open: they go to the meeting, each once. A
+    note that only repeats the brief is left out."""
     actions: list[str] = []
     for item in tracker:
         if item.kind == "C" and item.status == "open" and not item.decision:
             action = item.resolve_hint or item.text  # what to do, not the complaint
+            if restates_brief(action, brief):
+                continue
             if not any(same_client_action(action, kept) for kept in actions):
                 actions.append(action)
     return actions
@@ -126,10 +141,10 @@ def score_number(rounds: list[BoardRound]) -> KeyNumber:
     return KeyNumber(label=AVERAGE_LABEL, value=value, note=note)
 
 
-def fixed_number(tracker: list[TrackerItem]) -> KeyNumber:
+def fixed_number(tracker: list[TrackerItem], brief: str | None = None) -> KeyNumber:
     objections = [t for t in tracker if t.kind == "O"]
     fixed = sum(t.status == "fixed" for t in objections)
-    confirm = len(open_conditions(tracker))
+    confirm = len(open_conditions(tracker, brief))
     note = f"+{plural(confirm, 'condition')} to confirm" if confirm else ""
     return KeyNumber(label="Objections fixed", value=f"{fixed} of {len(objections)}", note=note)
 
@@ -277,7 +292,7 @@ def build_report(state: RunState) -> Report:
     rounds, tracker = state.rounds, state.tracker
     latest = rounds[-1]
     verdict = final_verdict(latest, tracker)
-    confirm = open_conditions(tracker)
+    confirm = open_conditions(tracker, state.brief)
     client = state.case_file.client if state.case_file else "the client"
     return Report(
         verdict_code=verdict.code,
@@ -286,7 +301,7 @@ def build_report(state: RunState) -> Report:
         summary=summary(latest, client, confirm),
         numbers=[
             score_number(rounds),
-            fixed_number(tracker),
+            fixed_number(tracker, state.brief),
             cost_number(state),
             go_live_number(state),
             *requirements_number(state),

@@ -271,3 +271,40 @@ def test_brightwater_decision_lines_are_titles_not_reviewer_hints() -> None:
     hints = {t.resolve_hint for t in run.tracker}
     assert not hints & set(report.decisions)
     assert [d.title for d in report.decision_details] == report.decisions
+
+
+# --- 11. A client-situation note from the brief is not a Confirm item ---
+
+
+def test_northwind_budget_is_tight_becomes_a_client_note_not_to_confirm() -> None:
+    from guards.output import brief_facts_as_notes
+
+    run = state("northwind-run-2.json")
+    c9 = next(c for c in run.claims if c.id == "C9")
+    # The live run: "Confirm with the client: Budget is tight this year." tagged TO CONFIRM.
+    assert c9.origin == "assumption"
+    [note] = brief_facts_as_notes([c9], run.brief)
+    assert (note.section, note.origin, note.text) == (
+        "client_situation",
+        "brief",
+        "Budget is tight this year.",
+    )
+    unknown = c9.model_copy(update={"text": "Confirm with the client: who joins the pilot."})
+    assert brief_facts_as_notes([unknown], run.brief)[0].origin == "assumption"
+
+
+def test_a_client_item_that_restates_the_brief_is_left_off_the_confirm_list() -> None:
+    from domain.report import open_conditions
+
+    run = state("northwind-run-2.json")
+    note = run.tracker[0].model_copy(
+        update={
+            "id": "C9",
+            "kind": "C",
+            "decision": False,
+            "status": "open",
+            "resolve_hint": "Confirm that budget is tight this year.",
+        }
+    )
+    assert "Confirm that budget is tight this year." not in open_conditions([note], run.brief)
+    assert open_conditions([note], None) == ["Confirm that budget is tight this year."]
