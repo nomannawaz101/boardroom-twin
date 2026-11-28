@@ -11,6 +11,15 @@ function sentence(parts) {
   return parts.filter(Boolean).join("");
 }
 
+// "Requirements from the brief: 7 of 8 covered": built from the case file and the statements.
+export function requirementsLine(caseFile, claims) {
+  const requirements = (caseFile && caseFile.requirements) || [];
+  if (!requirements.length) return null;
+  const covered = new Set((claims || []).flatMap((c) => c.covers || []));
+  const done = requirements.filter((r) => covered.has(r.id)).length;
+  return `Requirements from the brief: ${done} of ${requirements.length} covered`;
+}
+
 export function teamTakeaway(data) {
   const claims = data.claims || [];
   const cost = data.estimate ? money(data.estimate.total, data.estimate.currency) : null;

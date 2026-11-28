@@ -29,6 +29,7 @@ def describe(step: StepRecord, case_file: CaseFile, dropped: int, brief_chars: i
     summary = (
         f"Read the brief once. Wrote a case file with {plural(len(case_file.goals), 'goal')} "
         f"and {plural(len(case_file.warnings), 'warning sign')}, each backed by an exact quote, "
+        f"listed {plural(len(case_file.requirements), 'requirement')} from the brief, "
         f"and set {FLAG_COUNT} context flags."
     )
     if dropped:

@@ -242,7 +242,13 @@ export function analystCard(data) {
       h("span", {}, w.text), h("span", { class: "quote-line" }, `"${w.quote}"`)))),
   ];
   const columns = h("div", { class: "two-cols" }, h("div", {}, ...wants), h("div", {}, ...keyFacts(data.flags)));
-  return agentCard(1, step, [top, columns, inputChecks(data.checks), boardLine(data.board_plan)]);
+  const requirements = caseFile.requirements || [];
+  const listed = requirements.length
+    ? [h("h3", { class: "block-h" }, "Requirements from the brief"),
+      h("ul", { class: "plain-list req-list" }, ...requirements.map((r) => h("li", {},
+        h("span", { class: "num claim-id" }, r.id), r.text, " ", h("span", { class: "muted small" }, `(${r.kind || "constraint"})`))))]
+    : [];
+  return agentCard(1, step, [top, columns, ...listed, inputChecks(data.checks), boardLine(data.board_plan)]);
 }
 
 // --- Stage 2: Solution Architect, Delivery Manager, Proposal Manager ---

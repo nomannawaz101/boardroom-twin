@@ -7,8 +7,9 @@ from agents import business_analyst
 from config import RunMode
 from domain.board_composer import compose_board
 from domain.errors import NotABrief, StepFailed
+from domain.requirements import numbered
 from guards.input import check_discover_request
-from guards.output import split_signals
+from guards.output import contains_quote, split_signals
 from llm.client import Runtime
 from schemas.requests import DiscoverRequest
 from schemas.responses import DiscoverResponse, InputChecks
@@ -28,10 +29,20 @@ async def discover(
     if not case_file.is_brief:
         raise NotABrief()
     kept, dropped = split_signals(case_file.warnings, checked.brief)
+    quoted = [r for r in case_file.requirements if contains_quote(r.quote, checked.brief)]
+    unquoted = len(case_file.requirements) - len(quoted)
+    requirements = numbered(quoted)
     case_file = case_file.model_copy(
-        update={"client": checked.client, "country": checked.country, "warnings": kept}
+        update={
+            "client": checked.client,
+            "country": checked.country,
+            "warnings": kept,
+            "requirements": requirements,
+        }
     )
-    step = business_analyst.describe(result.step, case_file, len(dropped), len(checked.brief))
+    step = business_analyst.describe(
+        result.step, case_file, len(dropped) + unquoted, len(checked.brief)
+    )
     return DiscoverResponse(
         run_id=run_id,
         mode=mode,

@@ -258,4 +258,10 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
   assert.equal(byClass(table, "option-list").length, 1);
 }
 
+// What to do next lists the requirements no statement covers.
+{
+  const box = holderOf(loop.whatNext([], [], [], ["Customer data stays in the EU"])).textContent;
+  assert.match(box, /Not addressed in the proposal yetCustomer data stays in the EU/);
+}
+
 process.stdout.write("loop screens: all checks passed\n");

@@ -38,6 +38,7 @@ class Claim(BaseModel):
     origin: SafeOrigin = DEFAULT_ORIGIN
     locked: bool = False
     quote: str | None = None
+    covers: list[str] = []  # ids of the brief requirements this statement addresses
 
 
 class DraftClaim(BaseModel):
@@ -47,3 +48,4 @@ class DraftClaim(BaseModel):
     text: Annotated[str, max_words(CLAIM_MAX_WORDS)]
     origin: SafeOrigin = DEFAULT_ORIGIN
     quote: str | None = None
+    covers: list[str] = []  # requirement ids (R1, R2, ...) this claim addresses

@@ -27,6 +27,20 @@ class Signal(BaseModel):
     quote: str
 
 
+RequirementKind = Literal["goal", "constraint", "deadline", "risk", "later_phase"]
+
+
+class Requirement(BaseModel):
+    """Something the brief asks for or rules out, with its exact words. Code assigns the id."""
+
+    id: str = ""
+    text: str
+    kind: Annotated[RequirementKind | None, none_if_not_in(get_args(RequirementKind))] = (
+        "constraint"
+    )
+    quote: str
+
+
 class Rate(BaseModel):
     amount: float
     currency: str = "USD"
@@ -49,3 +63,4 @@ class CaseFile(BaseModel):
     start: date | None = None
     peak: str | None = None
     flags: BoardFlags = BoardFlags()
+    requirements: Annotated[list[Requirement], capped(config.MAX_REQUIREMENTS)] = []

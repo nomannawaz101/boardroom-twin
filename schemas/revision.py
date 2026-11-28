@@ -92,3 +92,4 @@ class Report(BaseModel):
     not_answered: list[ReportChange] = []  # still open, never answered by the Bid Manager
     decisions: list[str] = []  # open objections that ask to change our commercial terms
     decision_details: list[ReportDecision] = []  # the same decisions, with their options
+    requirement_gaps: list[str] = []  # brief requirements no statement covers

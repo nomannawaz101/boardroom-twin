@@ -434,3 +434,56 @@ def test_no_section_is_empty_even_when_the_proposal_manager_is_skipped(
     body = client.post("/api/draft", json=state).json()
     assert body["steps"][2]["status"] == "skipped"
     assert sections_of(body) == SECTIONS
+
+
+# --- Requirements from the brief (Phase 4c, item 5) ---
+
+REQUIREMENTS = [
+    {"text": "Fewer status calls", "kind": "goal", "quote": "Customers phone the contact centre"},
+    {"text": "Budget is tight", "kind": "constraint", "quote": "Budget is tight this year"},
+    {"text": "Invented need", "kind": "risk", "quote": "the board wants a mobile app"},
+]
+
+
+def test_discover_keeps_quoted_requirements_and_numbers_them(scripted: Scripted) -> None:
+    scripted.load([reply_json(NORTHWIND_CASE | {"requirements": REQUIREMENTS})])
+    body = client.post("/api/discover", json=form()).json()
+    requirements = body["case_file"]["requirements"]
+    assert [(r["id"], r["text"]) for r in requirements] == [
+        ("R1", "Fewer status calls"),
+        ("R2", "Budget is tight"),
+    ]
+    assert "listed 2 requirements from the brief" in body["steps"][0]["summary"]
+
+
+def with_requirements(scripted: Scripted) -> dict[str, Any]:
+    scripted.load([reply_json(NORTHWIND_CASE | {"requirements": REQUIREMENTS[:2]})])
+    return state_from(client.post("/api/discover", json=form()).json())
+
+
+def covered(claims: dict[str, Any], ids: list[str]) -> dict[str, Any]:
+    first = {**claims["claims"][0], "covers": ids}
+    return {"claims": [first, *claims["claims"][1:]]}
+
+
+def test_an_uncovered_requirement_gets_one_retry_naming_it(scripted: Scripted) -> None:
+    state = with_requirements(scripted)
+    script = draft_script()
+    script[-1] = reply_json(covered(CLAIMS, ["R1"]))  # first draft leaves R2 uncovered
+    model = scripted.load([*script, reply_json(covered(CLAIMS, ["R1", "R2"]))])
+    body = client.post("/api/draft", json=state).json()
+    retry_user = model.requests[-1].messages[1]["content"]
+    assert '"cover_these_requirements": [{"id": "R2"' in retry_user
+    covers = {rid for c in body["claims"] for rid in c.get("covers", [])}
+    assert covers == {"R1", "R2"}
+    assert body["steps"][2]["status"] == "retried"
+
+
+def test_a_requirement_still_uncovered_after_the_retry_stays_a_gap(scripted: Scripted) -> None:
+    state = with_requirements(scripted)
+    script = draft_script()
+    script[-1] = reply_json(covered(CLAIMS, ["R1"]))
+    scripted.load([*script, reply_json(covered(CLAIMS, ["R1"]))])
+    body = client.post("/api/draft", json=state).json()
+    covers = {rid for c in body["claims"] for rid in c.get("covers", [])}
+    assert covers == {"R1"}  # R2 is a gap, kept honest

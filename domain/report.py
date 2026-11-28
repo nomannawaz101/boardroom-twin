@@ -7,8 +7,10 @@ working-day schedule. The verdict follows section 4.7.
 import config
 from domain.claims import format_date, format_money, normalize_text
 from domain.loop import average_score, final_verdict
+from domain.requirements import coverage_line, requirement_gaps
 from domain.tracker import checklist_text
 from schemas.board import BoardRound, SeatResult
+from schemas.case_file import Requirement
 from schemas.revision import (
     KeyNumber,
     MemoRow,
@@ -25,6 +27,7 @@ NO_STOP = StopDecision(stopped=False, reasons=[], lines=[])
 
 NOT_ANSWERED = "Not answered by the Bid Manager"
 AVERAGE_LABEL = "Average score, scoring seats"
+REQUIREMENTS_LABEL = "Requirements from the brief"
 NO_COMMON_REVIEWER = "No reviewer answered in both rounds"
 
 
@@ -206,6 +209,18 @@ def not_answered(state: RunState) -> list[ReportChange]:
     return list(rows.values())
 
 
+def gaps_of(state: RunState) -> list[Requirement]:
+    requirements = state.case_file.requirements if state.case_file else []
+    return requirement_gaps(requirements, state.claims)
+
+
+def requirements_number(state: RunState) -> list[KeyNumber]:
+    """ "Requirements from the brief: 7 of 8 covered", only when the brief listed any."""
+    requirements = state.case_file.requirements if state.case_file else []
+    line = coverage_line(requirements, state.claims)
+    return [KeyNumber(label=REQUIREMENTS_LABEL, value=line)] if line else []
+
+
 def build_report(state: RunState) -> Report:
     rounds, tracker = state.rounds, state.tracker
     latest = rounds[-1]
@@ -222,6 +237,7 @@ def build_report(state: RunState) -> Report:
             fixed_number(tracker),
             cost_number(state),
             go_live_number(state),
+            *requirements_number(state),
         ],
         changes=report_changes(state),
         memo=memo(latest, tracker),
@@ -230,4 +246,5 @@ def build_report(state: RunState) -> Report:
         not_answered=not_answered(state),
         decisions=decisions(tracker),
         decision_details=decision_details(tracker),
+        requirement_gaps=[r.text for r in gaps_of(state)],
     )

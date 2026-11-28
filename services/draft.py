@@ -8,10 +8,11 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from agents import delivery_manager, proposal_manager, solution_architect
+from agents import bid_manager, delivery_manager, proposal_manager, solution_architect
 from domain.claims import assemble_claims, honest_commercial_model
 from domain.cost import choose_efforts, choose_rate, estimate_cost, weeks_to_days
 from domain.errors import StepFailed
+from domain.requirements import requirement_gaps
 from domain.timeline import choose_start, plan_schedule
 from guards.input import recheck_brief
 from guards.output import known_numbers, number_guard, numbers_in, quote_guard
@@ -79,6 +80,17 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
 
     pm = await proposal_manager.run(case_file, design, estimate, schedule, efforts, runtime)
     written = require(pm, state.run_id)
+    pm_step = pm.step
+    missing = requirement_gaps(case_file.requirements, written.claims)
+    if missing:  # one retry naming the requirements no statement covers; what stays is a gap
+        retry = await proposal_manager.run(
+            case_file, design, estimate, schedule, efforts, runtime, uncovered=missing
+        )
+        log_step(state.run_id, retry.step)
+        if retry.answer is not None and retry.answer.claims:
+            if len(requirement_gaps(case_file.requirements, retry.answer.claims)) <= len(missing):
+                written = retry.answer
+        pm_step = bid_manager.merge_steps(pm_step, retry.step)
     tool_results = [call.result for call in dm.step.tool_calls] + code_results(estimate, schedule)
     contract = case_file.flags.contract_type if case_file.flags else None
     assembled = assemble_claims(written.claims, estimate, schedule, efforts)
@@ -96,6 +108,6 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
         steps=[
             solution_architect.describe(sa.step, design),
             delivery_manager.describe(dm.step, efforts, estimate),
-            proposal_manager.describe(pm.step, claims, len(retagged)),
+            proposal_manager.describe(pm_step, claims, len(retagged)),
         ],
     )

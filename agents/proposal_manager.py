@@ -6,7 +6,7 @@ from config import CLAIM_MAX_WORDS, PM_TARGET_CLAIMS
 from domain.claims import calculated_texts
 from llm.client import AgentResult, Runtime, run_agent
 from schemas.answers import ProposalManagerAnswer, SolutionArchitectAnswer
-from schemas.case_file import CaseFile
+from schemas.case_file import CaseFile, Requirement
 from schemas.claims import Claim
 from schemas.cost import CostEstimate, PhaseEffort
 from schemas.step import StepRecord
@@ -22,12 +22,17 @@ async def run(
     schedule: Schedule | None,
     efforts: list[PhaseEffort],
     runtime: Runtime,
+    uncovered: list[Requirement] | None = None,
 ) -> AgentResult[ProposalManagerAnswer]:
-    payload = {
+    """`uncovered` names the requirements a first draft left without a statement: the retry
+    must cover them."""
+    payload: dict[str, object] = {
         "case_file": dump(case_file),
         "design": dump(design),
         "locked_by_code": [text for _, text in calculated_texts(estimate, schedule, efforts)],
     }
+    if uncovered:
+        payload["cover_these_requirements"] = [{"id": r.id, "text": r.text} for r in uncovered]
     system = system_prompt(
         AGENT_ID,
         min_claims=PM_TARGET_CLAIMS[0],

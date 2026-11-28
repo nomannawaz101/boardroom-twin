@@ -483,6 +483,7 @@ a:hover { color: var(--primary-ink); }
 .prep-card { min-width: 0; }
 .close-box { background: #fef0d7; border: 1px solid #f3d49b; border-left: 4px solid #d98e1f; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
 .close-title { margin: 0; font-size: 16px; color: var(--warn); }
+.req-line { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--text-3); }
 .option-list { margin: 4px 0 2px; padding-left: 18px; font-size: 13px; color: var(--text-2); list-style: circle; }
 .next-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 28px; }
 .close-box h3 { margin: 8px 0 2px; font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--warn); }

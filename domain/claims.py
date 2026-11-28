@@ -242,6 +242,7 @@ def assemble_claims(
                 text=draft.text,
                 origin=origin,
                 quote=draft.quote,
+                covers=list(draft.covers),
             )
         )
         if claim.origin == "assumption" and has_assumption(claims, claim.text):

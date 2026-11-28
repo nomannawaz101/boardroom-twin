@@ -75,4 +75,13 @@ const take = await import(pathToFileURL(path.join(here, "..", "..", "static", "j
   assert.equal(voteCounts({ progress: { able: 2, total: 2 }, seats: [{ status: "answered" }, { status: "answered" }] }), "Of 2 reviewers: 2 can approve.");
 }
 
+// Requirements from the brief: covered by the statements' covers lists; no line without any.
+{
+  const caseFile = { requirements: [{ id: "R1" }, { id: "R2" }, { id: "R3" }] };
+  const claims = [{ covers: ["R1"] }, { covers: ["R3", "R9"] }, {}];
+  assert.equal(take.requirementsLine(caseFile, claims), "Requirements from the brief: 2 of 3 covered");
+  assert.equal(take.requirementsLine({ requirements: [] }, claims), null);
+  assert.equal(take.requirementsLine(null, claims), null);
+}
+
 process.stdout.write("takeaways: all checks passed\n");

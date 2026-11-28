@@ -8,7 +8,7 @@ import {
   loopStats, meetingPrep, objectionsTable, scoreMoves, whatNext, prototypeCard, scoresByRound, verdictBanner, whyStopped,
 } from "./render-loop.js";
 import { MODES, PAGE_TEXT, ROLES, WORDS, reviewerCount, setClientIds, stepName, tabTitle } from "./labels.js";
-import { boardTakeaway, loopTakeaway, reportTakeaway, teamTakeaway } from "./takeaways.js";
+import { boardTakeaway, loopTakeaway, reportTakeaway, requirementsLine, teamTakeaway } from "./takeaways.js";
 import {
   idleRail, railChip, readActivity, runSummary, stageRail, stageState, writeActivity,
 } from "./render-shell.js";
@@ -257,6 +257,7 @@ async function startLive() {
   els.notices.replaceChildren();
   els.title.textContent = "The proposal team is writing draft 1";
   setTakeaway("team-takeaway", null);
+  setTakeaway("team-requirements", null);
   showView(2);
   await discover(body);
 }
@@ -324,6 +325,7 @@ function showDraft(result) {
   });
   els.title.textContent = "The proposal team wrote draft 1";
   setTakeaway("team-takeaway", teamTakeaway(run.data));
+  setTakeaway("team-requirements", requirementsLine(run.data.case_file, run.data.claims));
   els.stats.replaceChildren(...stats(run.data.steps.filter((s) => s.stage <= 2)));
   els.summary.replaceChildren(...draftSummary(run.data, board));
   els.summary.hidden = false;
@@ -527,7 +529,7 @@ function renderReport() {
   els.reportChanges.replaceChildren(...changesSince(report.changes, report.not_answered || [], run.data.tracker));
   els.reportProposal.replaceChildren(...finalProposal(run.data.claims, run.data.draft_no, run.data.case_file.client));
   els.reportMemo.replaceChildren(...decisionMemo(report.memo));
-  const next = whatNext(report.confirm_with_client, report.decisions || [], report.decision_details || []);
+  const next = whatNext(report.confirm_with_client, report.decisions || [], report.decision_details || [], report.requirement_gaps || []);
   els.reportNext.replaceChildren(...next);
   els.reportNext.hidden = !next.length;
   els.reportPrep.replaceChildren(...meetingPrep(report.confirm_with_client));

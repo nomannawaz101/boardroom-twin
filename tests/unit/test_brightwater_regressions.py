@@ -202,3 +202,57 @@ def test_report_lists_show_the_action_not_the_complaint(name: str) -> None:
     assert decisions(tracker) == [
         t.resolve_hint for t in tracker if t.decision and t.status == "open"
     ]
+
+
+# --- Item 5: requirements from the brief ---
+
+# What the brief asks for that neither run's proposal mentions, each with its exact words.
+MISSED = [
+    ("Customer data stays in the EU", "constraint", "requires all customer data to stay in the EU"),
+    (
+        "Production access only for named people",
+        "constraint",
+        "access to production limited to named people",
+    ),
+    (
+        "Hand over with documentation and a runbook",
+        "goal",
+        "handed over with documentation and a runbook",
+    ),
+    (
+        "Winter billing peak in late February",
+        "risk",
+        "Winter bills go out in the last week of February",
+    ),
+    ("Phase 2 decision in March", "later_phase", "will be taken in March"),
+]
+
+
+@pytest.mark.parametrize("name", RUNS)
+def test_the_requirements_the_runs_missed_are_quoted_and_show_as_gaps(name: str) -> None:
+    from domain.requirements import coverage_line, numbered, requirement_gaps
+    from guards.output import contains_quote
+    from schemas.case_file import Requirement
+
+    run = state(name)
+    assert all(contains_quote(quote, run.brief) for _, _, quote in MISSED)
+    reqs = numbered([Requirement(text=t, kind=k, quote=q) for t, k, q in MISSED])
+    # The recorded claims have no covers: every requirement is a gap, and the line says so.
+    assert [r.id for r in requirement_gaps(reqs, run.claims)] == ["R1", "R2", "R3", "R4", "R5"]
+    assert coverage_line(reqs, run.claims) == "0 of 5 covered"
+
+
+def test_the_report_shows_the_coverage_tile_and_lists_the_gaps() -> None:
+    from domain.report import build_report
+    from schemas.case_file import Requirement
+
+    run = state("brightwater-run-2.json")
+    reqs = [
+        Requirement(id=f"R{i}", text=t, kind=k, quote=q) for i, (t, k, q) in enumerate(MISSED, 1)
+    ]
+    claims = [c.model_copy(update={"covers": ["R1"]}) if c.id == "C3" else c for c in run.claims]
+    case_file = run.case_file.model_copy(update={"requirements": reqs})
+    report = build_report(run.model_copy(update={"case_file": case_file, "claims": claims}))
+    tile = next(n for n in report.numbers if n.label == "Requirements from the brief")
+    assert tile.value == "1 of 5 covered"
+    assert report.requirement_gaps == [t for t, _, _ in MISSED[1:]]
