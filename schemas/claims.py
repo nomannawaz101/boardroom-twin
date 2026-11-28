@@ -39,6 +39,7 @@ class Claim(BaseModel):
     locked: bool = False
     quote: str | None = None
     covers: list[str] = []  # ids of the brief requirements this statement addresses
+    answers: str | None = None  # the objection a Bid Manager statement answers (one per objection)
 
 
 class DraftClaim(BaseModel):

@@ -295,3 +295,104 @@ def test_an_objection_without_a_checklist_line_keeps_the_model_section() -> None
     )
     claims, _, _ = apply_bid_changes(run.claims, tracker, [change], 1)
     assert claims[-1].section == "scope"
+
+
+# --- Item 8: one objection, one statement ---
+
+
+def draft_one(name: str) -> list[Claim]:
+    """The fixture's draft 1: every claim no Bid Manager change created."""
+    made = {
+        c.get("claim_id")
+        for r in load(name)["revisions"]
+        for c in r["changes"]
+        if c["action"] in ("add", "assume")
+    }
+    return [c for c in state(name).claims if c.id not in made]
+
+
+@pytest.mark.parametrize("name", RUNS)
+def test_an_objection_answered_twice_edits_its_one_statement(name: str) -> None:
+    run = state(name)
+    tracker = [t.model_copy(update={"status": "open", "decision": False}) for t in run.tracker]
+    tracker = flag_decisions(tracker, "tm", run.estimate)
+    claims = draft_one(name)
+    for bid_round in load(name)["revisions"]:
+        changes = [
+            Change.model_validate(
+                {
+                    "objection_id": c["objection_id"],
+                    "action": c["action"],
+                    "claim_id": c.get("claim_id"),
+                    "text": c.get("new_text") or "",
+                }
+            )
+            for c in bid_round["changes"]
+            if c["outcome"] == "applied"
+        ]
+        claims, _, tracker = apply_bid_changes(claims, tracker, changes, bid_round["no"])
+    answered = [c.answers for c in claims if c.answers]
+    assert answered and len(answered) == len(
+        set(answered)
+    )  # never two statements for one objection
+
+
+def test_the_second_answer_replaces_the_first_text_under_the_same_id() -> None:
+    claims = [Claim(id="C1", section="scope", text="Support.", origin="proposal")]
+    tracker = [
+        TrackerItem(
+            id="O6",
+            seat="security",
+            kind="O",
+            text="Data rules",
+            item_id="data_rules_fit",
+            raised_round=1,
+        )
+    ]
+    first = Change(
+        objection_id="O6", action="assume", text="Confirm with the client: which data rules apply."
+    )
+    claims, _, _ = apply_bid_changes(claims, tracker, [first], 1)
+    second = Change(
+        objection_id="O6",
+        action="add",
+        text="We will follow the client's data rules in every change.",
+    )
+    claims, applied, _ = apply_bid_changes(claims, tracker, [second], 2)
+    assert [c.id for c in claims] == ["C1", "C2"]
+    assert claims[1].text == "We will follow the client's data rules in every change."
+    assert (applied[0].action, applied[0].claim_id, applied[0].outcome) == (
+        "replace",
+        "C2",
+        "applied",
+    )
+
+
+def test_a_statement_in_team_and_cost_that_answers_an_objection_stays_editable() -> None:
+    claims = [
+        Claim(
+            id="C1",
+            section="team_cost",
+            text="Changes go through a written request.",
+            origin="assumption",
+            answers="O4",
+        )
+    ]
+    tracker = [
+        TrackerItem(
+            id="O4",
+            seat="procurement",
+            kind="O",
+            text="x",
+            item_id="change_control",
+            raised_round=1,
+        )
+    ]
+    change = Change(
+        objection_id="O4",
+        action="add",
+        text="We will agree each scope change in writing before work starts.",
+    )
+    new, applied, _ = apply_bid_changes(claims, tracker, [change], 2)
+    assert applied[0].outcome == "applied" and len(new) == 1
+    assert (new[0].section, new[0].origin) == ("team_cost", "assumption")

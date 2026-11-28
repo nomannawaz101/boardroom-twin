@@ -301,7 +301,10 @@ def states_commercial_fact(text: str) -> bool:
 
 def is_protected(claim: Claim) -> bool:
     """Claims the Bid Manager may never replace or remove: the client's own facts, code's
-    numbers, and anything about the commercial terms or the dates."""
+    numbers, and anything about the commercial terms or the dates. A statement the Bid Manager
+    wrote to answer an objection stays its own to edit, wherever its section is."""
+    if claim.answers:
+        return claim.locked or states_commercial_fact(claim.text)
     return (
         claim.locked
         or claim.origin in PROTECTED_ORIGINS
@@ -379,6 +382,10 @@ def apply_change(
         return ChangeOutcome(claims, refused="protected")
     if change.action == "remove" and target is not None:
         return ChangeOutcome([c for c in claims if c.id != target.id])
+    if change.action == "replace" and target is not None and target.answers:
+        # Its own answer, edited in place: same id, section and tag.
+        updated = target.model_copy(update={"text": change.text})
+        return ChangeOutcome([updated if c.id == target.id else c for c in claims])
     if change.action == "replace" and target is not None:
         updated = tagged(
             target.model_copy(update={"text": change.text, "origin": "proposal", "quote": None})
@@ -396,10 +403,15 @@ def new_claim(
     fallback: Section | None = None,
     forced: Section | None = None,
 ) -> Claim:
+    answers = change.objection_id or None
     if forced is not None:
         # An answer to a checklist line: the section code chose, still tagged TO CONFIRM.
         return Claim(
-            id=next_claim_id(claims), section=forced, text=change.text, origin="assumption"
+            id=next_claim_id(claims),
+            section=forced,
+            text=change.text,
+            origin="assumption",
+            answers=answers,
         )
     if change.action == "assume":
         text = change.text.removeprefix(ASSUMPTION_PREFIX)
@@ -408,8 +420,15 @@ def new_claim(
             section="assumptions",
             text=ASSUMPTION_PREFIX + text,
             origin="assumption",
+            answers=answers,
         )
     near_section = near.section if near is not None else None
     section = change.section or fallback or near_section or DEFAULT_ADD_SECTION
-    claim = Claim(id=next_claim_id(claims), section=section, text=change.text, origin="proposal")
+    claim = Claim(
+        id=next_claim_id(claims),
+        section=section,
+        text=change.text,
+        origin="proposal",
+        answers=answers,
+    )
     return tagged(claim)

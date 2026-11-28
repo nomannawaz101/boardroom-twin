@@ -13,7 +13,7 @@ import config
 from domain.claims import apply_change, find_claim
 from domain.tracker import mark_answered
 from schemas.answers import Change
-from schemas.claims import Claim, Section
+from schemas.claims import ASSUMPTION_PREFIX, Claim, Section
 from schemas.revision import AppliedChange, ChangeOutcome
 from schemas.state import TrackerItem
 
@@ -46,6 +46,7 @@ def apply_bid_changes(
         if refusal is not None:
             applied.append(record(change, None, None, refusal))
             continue
+        change = one_statement(current, change)
         edits = change.action in ("replace", "remove")
         before = find_claim(current, change.claim_id) if edits else None
         item = open_now[change.objection_id]
@@ -59,6 +60,20 @@ def apply_bid_changes(
         current = result.claims
         applied.append(record(change, before, after, "applied"))
     return current, applied, mark_answered(tracker, set(answered_ids(applied)), bid_round)
+
+
+def one_statement(claims: list[Claim], change: Change) -> Change:
+    """One objection, one statement: an objection that already has a statement from an earlier
+    change gets that statement edited (same claim id) instead of a second one."""
+    if change.action not in ("add", "assume"):
+        return change
+    own = next((c for c in claims if c.answers == change.objection_id), None)
+    if own is None:
+        return change
+    text = change.text
+    if change.action == "assume" and not text.startswith(ASSUMPTION_PREFIX):
+        text = ASSUMPTION_PREFIX + text
+    return change.model_copy(update={"action": "replace", "claim_id": own.id, "text": text})
 
 
 def forced_section(item: TrackerItem, change: Change) -> Section | None:
