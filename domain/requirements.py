@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from typing import Protocol
 
 import config
+from domain.claims import normalize_text
 from schemas.case_file import BoardFlags, CaseFile, Requirement
 
 REQUIREMENT_PREFIX = "R"
@@ -172,6 +173,37 @@ def numbered(requirements: list[Requirement]) -> list[Requirement]:
     ]
 
 
+def requirement_words(text: str) -> set[str]:
+    return {w for w in normalize_text(text).split() if w not in config.DUPLICATE_STOPWORDS}
+
+
+def overlap(first: str, second: str) -> float:
+    one, two = requirement_words(first), requirement_words(second)
+    return len(one & two) / len(one | two) if one and two else 0.0
+
+
+def same_requirement(first: Requirement, second: Requirement) -> bool:
+    """The same requirement listed twice: the same quote, or text or quote whose word sets
+    overlap by at least config.NEAR_DUPLICATE_SIMILARITY (shared words over all words)."""
+    if normalize_text(first.quote) == normalize_text(second.quote):
+        return True
+    limit = config.NEAR_DUPLICATE_SIMILARITY
+    return overlap(first.text, second.text) >= limit or overlap(first.quote, second.quote) >= limit
+
+
+def distinct(requirements: list[Requirement]) -> tuple[list[Requirement], dict[str, str]]:
+    """Each requirement once, the first listing kept, and which id each repeat stands for."""
+    kept: list[Requirement] = []
+    alias: dict[str, str] = {}
+    for requirement in requirements:
+        first = next((k for k in kept if same_requirement(k, requirement)), None)
+        if first is None:
+            kept.append(requirement)
+        elif requirement.id and first.id:
+            alias[requirement.id] = first.id
+    return kept, alias
+
+
 def covered_ids(statements: Sequence[Covering]) -> set[str]:
     return {rid for s in statements for rid in s.covers}
 
@@ -179,14 +211,18 @@ def covered_ids(statements: Sequence[Covering]) -> set[str]:
 def requirement_gaps(
     requirements: list[Requirement], statements: Sequence[Covering]
 ) -> list[Requirement]:
-    """Requirements no statement covers, in order."""
-    covered = covered_ids(statements)
-    return [r for r in requirements if r.id not in covered]
+    """Requirements no statement covers, in order, each once: a statement that covers a
+    repeat covers the requirement it repeats."""
+    kept, alias = distinct(requirements)
+    covered = {alias.get(rid, rid) for rid in covered_ids(statements)}
+    return [r for r in kept if r.id not in covered]
 
 
 def coverage_line(requirements: list[Requirement], statements: Sequence[Covering]) -> str:
-    """The coverage, such as "7 of 8 covered"; empty when the brief listed none."""
-    if not requirements:
+    """The coverage of the distinct requirements, such as "7 of 8 covered"; empty when the
+    brief listed none."""
+    kept, _ = distinct(requirements)
+    if not kept:
         return ""
-    covered = len(requirements) - len(requirement_gaps(requirements, statements))
-    return f"{covered} of {len(requirements)} covered"
+    covered = len(kept) - len(requirement_gaps(requirements, statements))
+    return f"{covered} of {len(kept)} covered"

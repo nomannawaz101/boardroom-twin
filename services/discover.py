@@ -10,6 +10,7 @@ from domain.errors import NotABrief, StepFailed, cause_of
 from domain.requirements import (
     checked_peak,
     contract_type_from_brief,
+    distinct,
     merged_case_file,
     numbered,
     thin_problems,
@@ -83,7 +84,9 @@ async def discover(
         case_file.peak_quote,
         contains_quote(case_file.peak_quote, checked.brief),
     )
-    requirements = numbered(with_peak(quoted, peak, peak_quote))
+    # Each requirement once (the main answer and the extra pass can list the same one), then
+    # numbered R1, R2, ...
+    requirements = numbered(with_peak(distinct(quoted)[0], peak, peak_quote))
     case_file = case_file.model_copy(
         update={
             "client": checked.client,

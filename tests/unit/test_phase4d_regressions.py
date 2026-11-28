@@ -206,3 +206,29 @@ def test_a_different_seat_or_target_stays_its_own_item() -> None:
     assert len(add_items(tracker, [other_claim], 2)) == 2
     assert len(add_items(tracker, [same_claim], 2)) == 1
     assert [t.also_raised_by for t in add_items(tracker, [other_seat], 2)] == [["cfo"]]
+
+
+# --- 9. Each requirement once: repeats from the two answers are dropped, then renumbered ---
+
+
+def test_brightwater_repeated_requirements_are_dropped_and_coverage_counts_each_once() -> None:
+    from domain.requirements import coverage_line, distinct, numbered, requirement_gaps
+
+    run = state("brightwater-run-3.json")
+    requirements = run.case_file.requirements  # type: ignore[union-attr]
+    kept, alias = distinct(requirements)
+    # R9 repeats R2 (the dashboard) and R10 repeats R5 (data stays in the EU).
+    assert alias == {"R9": "R2", "R10": "R5"}
+    assert [r.id for r in kept] == [f"R{n}" for n in range(1, 9)]
+    assert coverage_line(requirements, run.claims) == "8 of 8 covered"
+    assert requirement_gaps(requirements, run.claims) == []
+    renumbered = numbered([r.model_copy(update={"id": ""}) for r in kept])
+    assert [r.id for r in renumbered] == [f"R{n}" for n in range(1, 9)]
+
+
+def test_the_report_tile_counts_distinct_requirements() -> None:
+    from domain.report import build_report
+
+    run = state("brightwater-run-3.json")
+    tile = next(n for n in build_report(run).numbers if n.label == "Requirements from the brief")
+    assert tile.value == "8 of 8 covered"
