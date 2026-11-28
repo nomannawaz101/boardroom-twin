@@ -33,6 +33,7 @@ async def discover(
 ) -> DiscoverResponse:
     checked = check_discover_request(request)  # raises before any AI call
     run_id = uuid.uuid4().hex
+    runtime.join_run(run_id, [])
     result = await business_analyst.run(checked, today, runtime)
     log_step(run_id, result.step)
     case_file = result.answer

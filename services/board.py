@@ -142,6 +142,7 @@ def contract_type(state: RunState) -> str | None:
 
 async def review(state: RunState, runtime: Runtime) -> BoardResponse:
     """Board round 1 on draft 1. The tracker starts here."""
+    runtime.join_run(state.run_id, state.steps)
     require_draft(state)
     draft = Draft(claims=state.claims, draft_no=state.draft_no, changes=[])
     board_round, tracker, steps = await vote(state, draft, [], FIRST_ROUND, runtime)
@@ -157,6 +158,7 @@ async def review(state: RunState, runtime: Runtime) -> BoardResponse:
 async def retry_seat(state: RunState, seat_id: str, runtime: Runtime) -> BoardResponse:
     """Run one Not reviewed seat of the latest vote again; its re-reads and new items join the
     tracker and the round is recomputed from all seats."""
+    runtime.join_run(state.run_id, state.steps)
     case_file, plan = require_draft(state)
     seat = next((s for s in plan.seats if s.id == seat_id), None)
     latest = state.rounds[-1] if state.rounds else None

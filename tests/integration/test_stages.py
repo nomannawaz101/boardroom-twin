@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from app import app
 from llm.client import Runtime
-from llm.fake import FakeChatModel, FakeStep, fail, reply_json, reply_text, reply_tool
+from llm.fake import FakeChatModel, FakeClock, FakeStep, fail, reply_json, reply_text, reply_tool
 from services import runtime as wiring
 from tests.fixtures import briefs
 
@@ -115,12 +115,16 @@ async def no_wait(seconds: float) -> None:
     return None
 
 
+def fake_runtime(model: FakeChatModel) -> Runtime:
+    """The fake model on a fake clock: waits and pacing take no real time."""
+    clock = FakeClock()
+    return Runtime(model=model, sleep=clock.sleep, clock=clock)
+
+
 @pytest.fixture
 def scripted() -> Iterator[Scripted]:
     holder = Scripted()
-    app.dependency_overrides[wiring.make_runtime] = lambda: Runtime(
-        model=holder.model, sleep=no_wait
-    )
+    app.dependency_overrides[wiring.make_runtime] = lambda: fake_runtime(holder.model)
     app.dependency_overrides[wiring.today] = lambda: TODAY
     app.dependency_overrides[wiring.current_mode] = lambda: "full"
     yield holder
@@ -681,4 +685,23 @@ def test_a_failed_stage_says_why_in_plain_words(scripted: Scripted) -> None:
     scripted.load([fail("timeout")] * 8)
     body = client.post("/api/discover", json=form()).json()
     assert body["error"] == "step_failed" and body["cause"] == "service_busy"
-    assert body["message"] == "The model service was busy or timed out. Please retry."
+    assert body["message"] == "The model service was busy. Please retry."
+
+
+def test_the_daily_quota_fails_the_stage_at_once_with_no_retry(scripted: Scripted) -> None:
+    scripted.load([fail("quota_exhausted")])
+    body = client.post("/api/discover", json=form()).json()
+    assert body == {
+        "error": "step_failed",
+        "message": "The model service has reached its daily limit. Please try again later.",
+        "cause": "quota_exhausted",
+        "retry": False,
+    }
+    assert len(scripted.model.requests) == 1
+
+
+def test_a_busy_service_fails_the_stage_with_a_retry(scripted: Scripted) -> None:
+    scripted.load([fail("rate_limit", 1.0)] * 3)
+    body = client.post("/api/discover", json=form()).json()
+    assert body["message"] == "The model service was busy. Please retry."
+    assert (body["cause"], body["retry"]) == ("service_busy", True)

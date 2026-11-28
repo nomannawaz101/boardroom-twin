@@ -2,19 +2,39 @@
 
 from typing import Literal
 
-FailureCause = Literal["invalid_answer", "service_busy"]
+FailureCause = Literal["invalid_answer", "service_busy", "quota_exhausted", "call_cap"]
 # What a reader sees when a step fails: plain words, chosen by code from the step's error class.
 PLAIN_REASONS: dict[FailureCause, str] = {
     "invalid_answer": "The model returned an answer the checks could not use.",
-    "service_busy": "The model service was busy or timed out.",
+    "service_busy": "The model service was busy.",
+    "quota_exhausted": "The model service has reached its daily limit.",
+    "call_cap": "This run reached its limit of model calls.",
 }
+# What follows the reason: a Retry suggestion only where retrying now can help.
+NEXT_STEPS: dict[FailureCause, str] = {
+    "invalid_answer": "Please retry.",
+    "service_busy": "Please retry.",
+    "quota_exhausted": "Please try again later.",
+    "call_cap": "The run so far is kept.",
+}
+RETRYABLE: tuple[FailureCause, ...] = ("invalid_answer", "service_busy")
 BUSY_KINDS = ("rate_limit", "timeout", "server")
+CAUSE_KINDS: dict[str, FailureCause] = {
+    "quota_exhausted": "quota_exhausted",
+    "call_cap": "call_cap",
+}
 
 
 def cause_of(error: str | None) -> FailureCause:
-    """The plain cause of a step error: the service was busy, or its answer was unusable."""
+    """The plain cause of a step error, from its error class (the text before the colon)."""
     kind = (error or "").split(":", 1)[0]
+    if kind in CAUSE_KINDS:
+        return CAUSE_KINDS[kind]
     return "service_busy" if kind in BUSY_KINDS else "invalid_answer"
+
+
+def plain_message(cause: FailureCause) -> str:
+    return f"{PLAIN_REASONS[cause]} {NEXT_STEPS[cause]}"
 
 
 class AppError(Exception):
@@ -34,8 +54,22 @@ class StepFailed(AppError):
     def __init__(self, message: str | None = None, cause: FailureCause | None = None) -> None:
         self.cause = cause
         if message is None and cause is not None:
-            message = f"{PLAIN_REASONS[cause]} Please retry."
+            message = plain_message(cause)
         super().__init__(message)
+
+
+class QuotaExhausted(StepFailed):
+    """The service's daily quota is used up: never retried, the reader tries again later."""
+
+    def __init__(self) -> None:
+        super().__init__(cause="quota_exhausted")
+
+
+class CallCapReached(StepFailed):
+    """The run made config.MODEL_MAX_CALLS_PER_RUN model calls: it stops, keeping what it has."""
+
+    def __init__(self) -> None:
+        super().__init__(cause="call_cap")
 
 
 class RateLimited(AppError):

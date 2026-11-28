@@ -152,8 +152,17 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 |---|---|
 | Business Analyst (extra requirements pass) | Step label, when the focused requirements call ran |
 | The model returned an answer the checks could not use. | A failed or skipped step (run rail), a failed stage's retry card |
-| The model service was busy or timed out. | Same places, when the service rate-limited, timed out or errored |
+| The model service was busy. | Same places, when the service rate-limited, timed out or errored |
 | Revision round N did not complete: {reason} | Why the loop stopped (Revisions) and the top of the Report |
 | (hidden) Or upload a client document · PDF, Word and text upload arrives in a later build. | Brief: the upload control and its hint are hidden until upload is built; the disabled control stays in the page |
 | (hidden) Passcode for live runs · Passcodes for live runs arrive in a later build. | Brief: the passcode field and its hint are hidden until passcodes are built; "Start a live run with my brief" stays |
 | Watch the sample run · The recorded sample run arrives in a later build. | Brief: unchanged, button and hint both shown |
+
+## Phase 4d
+
+| Shown | Where |
+|---|---|
+| The model service was busy. Please retry. | A failed stage after rate limits, timeouts or service errors (replaces "busy or timed out") |
+| The model service has reached its daily limit. Please try again later. | A failed stage on the daily quota; no Retry button |
+| This run reached its limit of model calls. The run so far is kept. | A stage stopped by the run's call cap; no Retry button |
+| Revision round N did not complete: {reason} | As before; quota and call cap add their next step |

@@ -581,13 +581,13 @@ def test_a_failed_revision_round_stops_the_loop_and_keeps_the_run(
     assert body["failed"] == {
         "round": 1,
         "cause": "service_busy",
-        "reason": "The model service was busy or timed out.",
+        "reason": "The model service was busy.",
     }
     assert body["bid_round"] is None and body["round"] is None
     assert body["stop"] == {
         "stopped": True,
         "reasons": ["failed"],
-        "lines": ["Revision round 1 did not complete: The model service was busy or timed out."],
+        "lines": ["Revision round 1 did not complete: The model service was busy."],
     }
     [manager] = body["steps"]
     assert manager["status"] == "failed"
@@ -639,7 +639,40 @@ def test_a_re_vote_that_fails_keeps_the_run_with_the_plain_reason(
     body = revise(scripted, round_one, 1, script)
     assert body["failed"]["cause"] == "service_busy"
     assert body["stop"]["lines"] == [
-        "Revision round 1 did not complete: The model service was busy or timed out."
+        "Revision round 1 did not complete: The model service was busy."
     ]
     kept = [(c["id"], c["text"]) for c in body["claims"]]
     assert kept == [(c["id"], c["text"]) for c in round_one["claims"]] and body["draft_no"] == 1
+
+
+# --- The daily quota and the run's call cap stop the loop and keep the run (Phase 4d, A) ---
+
+
+def test_the_daily_quota_in_a_revision_round_keeps_the_run_without_a_retry(
+    scripted: Scripted, round_one: dict[str, Any]
+) -> None:
+    body = revise(scripted, round_one, 1, [fail("quota_exhausted")])
+    assert body["failed"]["cause"] == "quota_exhausted"
+    assert body["stop"]["lines"] == [
+        "Revision round 1 did not complete: "
+        "The model service has reached its daily limit. Please try again later."
+    ]
+    assert len(scripted.model.requests) == 1
+
+
+def test_the_run_call_cap_in_a_revision_round_keeps_the_run(
+    scripted: Scripted, round_one: dict[str, Any]
+) -> None:
+    import config
+
+    used = sum(s["attempts"] for s in round_one["steps"])
+    spent = [s | {"attempts": 0} for s in round_one["steps"]]
+    spent[0] = spent[0] | {"attempts": config.MODEL_MAX_CALLS_PER_RUN}
+    assert used < config.MODEL_MAX_CALLS_PER_RUN
+    body = revise(scripted, round_one | {"steps": spent}, 1, [])
+    assert body["failed"]["cause"] == "call_cap"
+    assert body["stop"]["lines"] == [
+        "Revision round 1 did not complete: "
+        "This run reached its limit of model calls. The run so far is kept."
+    ]
+    assert scripted.model.requests == []

@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 import config
-from domain.errors import AppError, InputBlocked, StepFailed
+from domain.errors import RETRYABLE, AppError, InputBlocked, StepFailed
 from routers import board, discover, draft, health, report, revise, version
 
 STATIC_DIR = config.PROJECT_ROOT / "static"
@@ -29,6 +29,7 @@ def error_response(error: AppError) -> JSONResponse:
     cause = getattr(error, "cause", None)
     if cause:
         body["cause"] = cause  # the plain cause of a failed step, never its details
+        body["retry"] = cause in RETRYABLE
     return JSONResponse(body, status_code=error.status)
 
 

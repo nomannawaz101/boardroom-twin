@@ -8,10 +8,14 @@ stopped, so there are never more than 3 board votes.
 from agents import bid_manager
 from domain.errors import (
     PLAIN_REASONS,
+    RETRYABLE,
+    CallCapReached,
     FailureCause,
     InputBlocked,
+    QuotaExhausted,
     StepFailed,
     cause_of,
+    plain_message,
 )
 from domain.loop import final_verdict
 from domain.revision import answered_ids, apply_bid_changes
@@ -66,7 +70,8 @@ class RoundFailed(Exception):
     def __init__(self, cause: FailureCause, steps: list[StepRecord]) -> None:
         super().__init__(cause)
         self.cause = cause
-        self.reason = PLAIN_REASONS[cause]
+        # A cause that retrying cannot fix says what happens next ("Please try again later.").
+        self.reason = PLAIN_REASONS[cause] if cause in RETRYABLE else plain_message(cause)
         self.steps = steps
 
 
@@ -92,10 +97,13 @@ async def revise(state: RunState, round_no: int, runtime: Runtime) -> RevisionRe
     case_file, plan = require_draft(state)
     check_round(state, round_no)
     brief = recheck_brief(state.brief)
+    runtime.join_run(state.run_id, state.steps)
     try:
         return await run_round(state, round_no, runtime, case_file, plan, brief)
     except RoundFailed as failure:
         return failed_round(state, round_no, failure)
+    except (QuotaExhausted, CallCapReached) as stop:  # the run so far is kept; no retry
+        return failed_round(state, round_no, RoundFailed(stop.cause or "service_busy", []))
 
 
 async def run_round(

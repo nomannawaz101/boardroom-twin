@@ -285,7 +285,7 @@ async function discover(body) {
     return;
   }
   if (result.error) {
-    els.relay.replaceChildren(retryCard(1, result.message, () => discover(body), () => showView(1)));
+    els.relay.replaceChildren(retryCard(1, result, () => discover(body), () => showView(1)));
     return;
   }
   startRun(result);
@@ -309,7 +309,7 @@ async function draft() {
   setBusy(false);
   renderRail();
   if (result.error) {
-    els.relay.append(retryCard(2, result.message, () => {
+    els.relay.append(retryCard(2, result, () => {
       els.relay.lastChild.remove();
       draft();
     }, () => showView(1)));
@@ -388,7 +388,7 @@ async function board() {
   setBusy(false);
   renderRail();
   if (result.error) {
-    els.boardStatus.replaceChildren(h("ol", { class: "relay" }, retryCard(1, result.message, board, () => showView(2))));
+    els.boardStatus.replaceChildren(h("ol", { class: "relay" }, retryCard(1, result, board, () => showView(2))));
     return;
   }
   addBoard(result);
@@ -503,7 +503,7 @@ async function nextRound() {
   renderRail();
   if (result.error) {
     els.loopChips.replaceChildren(...loopChips(run.data.rounds, run.data.stop, false));
-    holder.replaceChildren(retryCard(roundNo, result.message, () => { holder.remove(); nextRound(); }, () => showView(3)));
+    holder.replaceChildren(retryCard(roundNo, result, () => { holder.remove(); nextRound(); }, () => showView(3)));
     return;
   }
   if (result.failed) {
@@ -572,7 +572,7 @@ async function showReport() {
   setBusy(false);
   renderRail();
   if (result.error) {
-    els.reportStatus.replaceChildren(h("ol", { class: "relay" }, retryCard(1, result.message, showReport, () => showView(4))));
+    els.reportStatus.replaceChildren(h("ol", { class: "relay" }, retryCard(1, result, showReport, () => showView(4))));
     return;
   }
   els.reportStatus.replaceChildren();

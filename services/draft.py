@@ -62,6 +62,7 @@ def code_results(estimate: CostEstimate | None, schedule: Schedule | None) -> li
 
 
 async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse:
+    runtime.join_run(state.run_id, state.steps)
     case_file = state.case_file
     if case_file is None or not case_file.is_brief:
         raise StepFailed(STALE_STATE)

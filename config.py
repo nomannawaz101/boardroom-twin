@@ -79,8 +79,22 @@ TRUNCATION_CAP_FACTOR = 2  # a cut-off answer is retried once with this many tim
 
 # --- Retries (plan section 10). ---
 JSON_RETRIES = 3  # invalid JSON is retried this many times, then a safe default marked skipped
-RATE_LIMIT_RETRIES = 3
-RATE_LIMIT_BASE_WAIT_S = 2.0  # doubles on each retry
+RATE_LIMIT_RETRIES = 2  # a per-minute 429 is retried at most this many times
+RATE_LIMIT_BASE_WAIT_S = 2.0  # doubles on each retry, when the service names no delay
+RATE_LIMIT_MAX_WAIT_S = 20.0  # the longest wait for the service's own retry delay
+# A 429 that says "per day", or asks to wait longer than this, is the daily quota: never retried.
+QUOTA_DELAY_S = 60.0
+RATE_LIMIT_STREAK = 3  # rate limits in a row, from any steps of a run, before the shared pause
+RATE_LIMIT_PAUSE_S = 5.0  # every new call of the run waits this long after such a streak
+# Pacing for one run (llm/pacing.py). The free key allows 15 calls a minute; a paid key more.
+CALLS_PER_MINUTE_VAR = "MODEL_CALLS_PER_MINUTE"
+MAX_CALLS_PER_RUN_VAR = "MODEL_MAX_CALLS_PER_RUN"
+DEFAULT_CALLS_PER_MINUTE = 12
+DEFAULT_MAX_CALLS_PER_RUN = 60
+# One request never runs longer than this (Vercel allows 300 s). Each call's timeout is cut to
+# the time left, and a call with less than MIN_CALL_S left is not started.
+REQUEST_DEADLINE_S = 240.0
+MIN_CALL_S = 5.0
 MODEL_ERROR_RETRIES = 1  # on the routed model, before one last try on the fast model
 MODEL_ERROR_BASE_WAIT_S = 1.0
 MAX_TOOL_ROUNDS = 5
@@ -233,6 +247,16 @@ MIN_SHARED_WORDS = 2  # two objections must share at least this many content wor
 CONTENT_WORD_MIN = 4  # shorter words do not count when comparing objection texts
 MIN_GAIN = 0.2  # a round that raises the average scoring-seat score less, and no seat, stops
 RUN_COST_CAP_USD = 0.25  # soft per-run guard (plan section 9.4); the gateway budget is the hard one
+
+
+def positive_int(var: str, default: int) -> int:
+    """A whole number from the environment; anything else falls back to the default."""
+    value = os.getenv(var, "").strip()
+    return int(value) if value.isdigit() and int(value) > 0 else default
+
+
+MODEL_CALLS_PER_MINUTE = positive_int(CALLS_PER_MINUTE_VAR, DEFAULT_CALLS_PER_MINUTE)
+MODEL_MAX_CALLS_PER_RUN = positive_int(MAX_CALLS_PER_RUN_VAR, DEFAULT_MAX_CALLS_PER_RUN)
 
 
 def run_mode() -> RunMode:

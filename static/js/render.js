@@ -293,13 +293,16 @@ export function workingCard(index, text) {
   return item;
 }
 
-export function retryCard(index, message, onRetry, onBack) {
+// A failed stage. The server says when retrying cannot help (the daily limit, the run's call
+// cap): then there is no Retry button, only the way back.
+export function retryCard(index, result, onRetry, onBack) {
+  const canRetry = result.retry !== false;
   const card = h(
     "div", { class: "card agent-card", role: "alert" },
     h("div", { class: "agent-head" }, h("strong", {}, "This step did not finish")),
-    h("p", { class: "msg m-err" }, message, " Earlier stages are kept; nothing else is lost."),
+    h("p", { class: "msg m-err" }, result.message, " Earlier stages are kept; nothing else is lost."),
     h("div", { class: "retry-row" },
-      button("Retry this step", "btn btn-primary small-btn", onRetry),
+      canRetry ? button("Retry this step", "btn btn-primary small-btn", onRetry) : null,
       button("Back to the brief", "btn btn-plain small-btn", onBack)),
   );
   return h("li", {}, rail(index, true, true), card);
