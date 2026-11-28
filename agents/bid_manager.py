@@ -31,6 +31,8 @@ REFUSALS = {
     "status": "it states something as already done or in place",
     "unsupported": "the brief does not say this",
     "no_change": "the new text is the same as the old",
+    "no_deliverable": "it does not name the deliverable the objection asks for",
+    "invented": "it names a rule, standard or figure the objection and brief do not",
 }
 
 
@@ -53,6 +55,10 @@ FIXES = {
     "status": 'Write a commitment as a "We will ..." sentence; never say it is already done.',
     "unsupported": "Say only what the brief states; leave out read-only unless the brief says it.",
     "no_change": "Write text that changes what the claim says, or leave the objection open.",
+    "no_deliverable": '"add" one commitment naming the deliverable and when, such as "Lumen '
+    'Works will deliver a data-flow diagram in Stage 1." Do not restate the scope.',
+    "invented": "Use only terms from the objection, the brief or the case file; name no rule, "
+    "standard or figure they do not.",
 }
 
 

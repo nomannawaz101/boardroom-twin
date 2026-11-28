@@ -256,6 +256,19 @@ COMMITMENT_PHRASES = (
 )
 DUPLICATE_STOPWORDS = ("the", "a", "an", "to", "is", "are", "be", "will")
 NEAR_DUPLICATE_SIMILARITY = 0.8
+# An objection that asks for one of these is answered with a commitment that names the
+# deliverable and how it is handed over (DELIVERY_VERBS), never by restating the scope.
+DELIVERABLE_WORDS = (
+    "design", "plan", "document", "documentation", "spec", "specification", "diagram",
+    "architecture", "runbook",
+)  # fmt: skip
+DELIVERY_VERBS = ("deliver", "provide", "hand over", "share", "submit")
+# Terms an assumption may use only when the objection or the brief uses them: rules, standards
+# and named regimes. Numbers and acronyms are checked the same way.
+INVENTED_TERMS = (
+    "regulation", "rule", "law", "act", "standard", "compliance", "certified", "certification",
+    "retention", "gdpr", "hipaa", "iso", "sox", "pci", "soc", "nist",
+)  # fmt: skip
 # A new statement that restates an existing claim: their word stems overlap at least this much
 # (shared over all), with at least RESTATED_MIN_WORDS stems in common.
 RESTATED_SIMILARITY = 0.6

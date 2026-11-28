@@ -68,13 +68,17 @@ def test_northwind_same_text_replaces_are_refused_and_answer_nothing() -> None:
     _, applied, tracker = apply_bid_changes(claims, reopened(run.tracker), changes, 2)
     outcomes = {(c.objection_id, c.claim_id): c.outcome for c in applied}
     # Round 2 of the live run "changed" four statements to the words they already had.
-    for key in (("O3", "C4"), ("C1", "C22"), ("C2", "C23")):
+    for key in (("C1", "C22"), ("C2", "C23")):
         assert outcomes[key] == "no_change"
+    # Phase 4e: O3 asks for specifications, so rewriting C4 is refused before the same-text check.
+    assert outcomes[("O3", "C4")] == "no_deliverable"
     # O2's first change hit the locked go-live: O2 is now a decision (item 7), not an edit.
     assert outcomes[("O2", "C24")] == "decision"
-    assert outcomes[("O8", "C4")] == "applied"  # a real rewrite still applies
+    # Phase 4e: O8 asks for specifications too, so rewriting someone else's claim is refused;
+    # it needs an added commitment naming the deliverable.
+    assert outcomes[("O8", "C4")] == "no_deliverable"
     answered = {t.id for t in tracker if 2 in t.answered_in}
-    assert not answered & {"O3", "C1", "C2"} and "O8" in answered
+    assert answered == set()  # every round-2 change was a repeat, a decision or a rewrite
 
 
 # --- 7. An objection about a locked claim is a decision, with code-written options ---

@@ -7,6 +7,7 @@ Manager's work shows as "answered"; an item is fixed only later, when the seat t
 re-reads the new text and agrees.
 """
 
+import re
 from typing import cast, get_args
 
 import config
@@ -57,6 +58,10 @@ def apply_bid_changes(
         edits = change.action in ("replace", "remove")
         before = find_claim(current, change.claim_id) if edits else None
         item = open_now[change.objection_id]
+        discipline = editor_refusal(change, item, before, brief)
+        if discipline is not None:
+            applied.append(record(change, before, None, discipline))
+            continue
         result = apply_change(
             current,
             change,
@@ -71,11 +76,64 @@ def apply_bid_changes(
                 open_now[item.id] = as_decision(item, kind, decision_options(kind, None, None))
             continue
         after = None if change.action == "remove" else changed_claim(result.claims, change, before)
-        current = result.claims
+        if after is not None and asks_for_deliverable(item) and after.origin != "assumption":
+            # A deliverable Lumen Works promises: OUR COMMITMENT, checked before sending.
+            after = after.model_copy(update={"origin": "commitment"})
+            current = [after if c.id == after.id else c for c in result.claims]
+        else:
+            current = result.claims
         applied.append(record(change, before, after, "applied"))
     decided = {i: t for i, t in open_now.items() if t.decision}
     tracker = [decided.get(t.id, t) if t.status == "open" else t for t in tracker]
     return current, applied, mark_answered(tracker, set(answered_ids(applied)), bid_round)
+
+
+DELIVERABLE = re.compile(
+    r"\b(?:" + "|".join(re.escape(w) for w in config.DELIVERABLE_WORDS) + r")s?\b", re.IGNORECASE
+)
+DELIVERY = re.compile("|".join(re.escape(v) for v in config.DELIVERY_VERBS), re.IGNORECASE)
+INVENTED = re.compile(
+    r"\b(?:" + "|".join(re.escape(w) for w in config.INVENTED_TERMS) + r")s?\b", re.IGNORECASE
+)
+WORD_START = r"\b"
+ACRONYM_OR_NUMBER = re.compile(r"\b(?:[A-Z]{2,}[A-Z0-9]*|\d[\d,.%]*)\b")
+
+
+def asks_for_deliverable(item: TrackerItem) -> bool:
+    """The objection asks for a design, plan, document or specification."""
+    return bool(DELIVERABLE.search(f"{item.text} {item.resolve_hint}"))
+
+
+def names_deliverable(text: str) -> bool:
+    return bool(DELIVERABLE.search(text)) and bool(DELIVERY.search(text))
+
+
+def invented_terms(text: str, item: TrackerItem, brief: str | None) -> list[str]:
+    """Rules, standards, figures and acronyms an assumption names that neither the objection
+    nor the brief uses."""
+    source = f"{item.text} {item.resolve_hint} {item.quote} {brief or ''}".lower()
+    body = text.removeprefix(ASSUMPTION_PREFIX)
+    found = [m.group(0) for m in INVENTED.finditer(body)]
+    found += [m.group(0) for m in ACRONYM_OR_NUMBER.finditer(body)]
+    stems = [term.lower().rstrip("s") for term in found]
+    return [s for s in stems if not re.search(WORD_START + re.escape(s), source)]
+
+
+def editor_refusal(
+    change: Change, item: TrackerItem, before: Claim | None, brief: str | None
+) -> ChangeOutcome | None:
+    """Editor discipline. An objection asking for a deliverable gets a commitment naming one,
+    never a rewritten scope; an assumption invents no rule, standard or figure."""
+    if change.action == "assume" and brief is not None and invented_terms(change.text, item, brief):
+        return "invented"
+    if not asks_for_deliverable(item) or change.action == "remove":
+        return None
+    own = before is not None and before.answers == item.id
+    if change.action == "assume" or (change.action == "replace" and not own):
+        return "no_deliverable"
+    if not names_deliverable(change.text):
+        return "no_deliverable"
+    return None
 
 
 def one_statement(claims: list[Claim], change: Change) -> Change:

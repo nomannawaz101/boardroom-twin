@@ -179,3 +179,61 @@ def test_brightwater_restating_the_brief_fix_is_refused_as_a_duplicate() -> None
     assert apply_change(before, change).refused == "duplicate"
     extends = "The data feed may be late, so the page shows when it was last updated."
     assert not restates([c19.model_copy(update={"text": "The data feed may be late."})], extends)
+
+
+# --- 7. A request for a design, plan, document or spec gets a named deliverable ---
+
+
+def test_brightwater_a_design_request_gets_a_deliverable_not_a_restated_scope() -> None:
+    from domain.revision import apply_bid_changes
+    from schemas.answers import Change
+
+    run = state("brightwater-run-4.json")
+    claims = [c for c in run.claims if c.id != "C19"]
+    o3 = next(t for t in run.tracker if t.id == "O3")  # "lacks a concrete technical design"
+    tracker = [o3.model_copy(update={"status": "open", "answered_in": []})]
+    restated = Change(
+        objection_id="O3",
+        action="add",
+        text="We will fix the billing pipeline with duplicate detection and safe replay logic.",
+    )
+    deliverable = Change(
+        objection_id="O3",
+        action="add",
+        text="Lumen Works will deliver a technical design document for message replay in Stage 1.",
+    )
+    rewrite = Change(objection_id="O3", action="replace", claim_id="C4", text=deliverable.text)
+    new_claims, applied, _ = apply_bid_changes(
+        claims, tracker, [restated, rewrite, deliverable], 1, run.brief
+    )
+    assert [c.outcome for c in applied] == ["no_deliverable", "no_deliverable", "applied"]
+    added = new_claims[-1]
+    assert (added.text, added.origin) == (deliverable.text, "commitment")
+
+
+# --- 8. An assumption invents no rule, standard or figure ---
+
+
+def test_brightwater_an_invented_data_retention_rule_is_refused() -> None:
+    from domain.revision import apply_bid_changes, invented_terms
+    from schemas.answers import Change
+
+    run = state("brightwater-run-4.json")
+    c2 = next(t for t in run.tracker if t.id == "C2")  # "Confirm which data rules apply..."
+    tracker = [c2.model_copy(update={"status": "open", "answered_in": []})]
+    # The live run's assumption: "EU data retention rules" appear in neither the objection nor
+    # the brief.
+    invented = next(c.text for c in run.claims if c.id == "C20")
+    assert "retention" in invented_terms(invented, c2, run.brief)
+    plain = "Confirm with the client: which data rules apply to customer data in the EU."
+    _, applied, _ = apply_bid_changes(
+        [c for c in run.claims if c.id != "C20"],
+        tracker,
+        [
+            Change(objection_id="C2", action="assume", text=invented),
+            Change(objection_id="C2", action="assume", text=plain),
+        ],
+        2,
+        run.brief,
+    )
+    assert [c.outcome for c in applied] == ["invented", "applied"]

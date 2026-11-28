@@ -86,7 +86,7 @@ BID_ROUND_ONE = {
             "objection_id": "O3",
             "action": "add",
             "claim_id": "C1",
-            "text": "One switch turns the page off within a minute.",
+            "text": "Lumen Works will deliver a rollback plan: one switch turns the page off.",
         },
         {"objection_id": "O2", "action": "replace", "claim_id": "C3", "text": "Go-live: Jan 18."},
         {

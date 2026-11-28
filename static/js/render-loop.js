@@ -27,6 +27,8 @@ const REFUSAL_WORDS = {
   status: "it states something as already done or in place",
   unsupported: "the brief does not say this",
   no_change: "the new text is the same as the old",
+  no_deliverable: "it does not name the deliverable the objection asks for",
+  invented: "it names a rule, standard or figure the objection and brief do not",
 };
 
 function notAnsweredRow(id) {

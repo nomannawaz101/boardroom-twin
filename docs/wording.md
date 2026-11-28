@@ -177,3 +177,11 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | Stage 1: 3 engineers x 25 days x $540 = $40,500. | Calculated cost and timeline lines (was "Phase 1: ...") |
 | Cost · $24,000 · 40 engineer-days | Report tile with one stage (was "Phase 1 cost" with "Total $24,000") |
 | Cost · $81,000 · Stage 1 $40,500, Stage 2 $40,500 | Report tile with more than one stage |
+
+## Phase 4e
+
+| Shown | Where |
+|---|---|
+| Not applied: it does not name the deliverable the objection asks for | A change to a design, plan, document or spec objection that names no deliverable |
+| Not applied: it names a rule, standard or figure the objection and brief do not | An assumption with an invented term |
+| Which dates does the approved budget period cover? | Ask the client, for a budget-period objection |

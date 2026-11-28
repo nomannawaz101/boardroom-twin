@@ -19,6 +19,8 @@ ChangeOutcome = Literal[
     "status",
     "unsupported",
     "no_change",
+    "no_deliverable",
+    "invented",
 ]
 
 
