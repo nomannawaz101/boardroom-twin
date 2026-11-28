@@ -228,6 +228,19 @@ STATUS_PHRASES = (
 )
 # Generic names a design may not use for an integration: the case file names the real systems.
 GENERIC_SYSTEM_NAMES = ("existing systems", "existing system", "legacy systems", "client systems")
+# A statement that promises one of our own terms carries the OUR COMMITMENT tag: something
+# Lumen Works must check before sending, not a fact the client must confirm.
+COMMITMENT_PHRASES = (
+    "change request",
+    "change control",
+    "encrypt",
+    "access control",
+    "role-based",
+    "named people",
+    "acceptance criteria",
+    "acceptance and payment",
+    "payment milestone",
+)
 DUPLICATE_STOPWORDS = ("the", "a", "an", "to", "is", "are", "be", "will")
 NEAR_DUPLICATE_SIMILARITY = 0.8
 # Client items: two actions whose word sets, after dropping these words, overlap at least this

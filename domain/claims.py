@@ -22,7 +22,11 @@ ORIGIN_TAGS: dict[str, str] = {
     "brief": "FROM BRIEF",
     "calculated": "CALCULATED",
     "assumption": "TO CONFIRM",
+    "commitment": "OUR COMMITMENT",
 }
+COMMITMENT = re.compile("|".join(re.escape(p) for p in config.COMMITMENT_PHRASES), re.IGNORECASE)
+# Origins a promise of our own terms can be re-tagged from: never the client's facts or code's.
+PROMISE_ORIGINS = ("proposal", "derived", "architect")
 COST_SECTION: Section = "team_cost"
 TIMELINE_SECTION: Section = "timeline"
 DEFAULT_ADD_SECTION: Section = "proposed_solution"
@@ -334,15 +338,25 @@ def is_protected(claim: Claim) -> bool:
     )
 
 
+def promises_our_terms(text: str) -> bool:
+    """True when a statement promises one of our own terms (config.COMMITMENT_PHRASES)."""
+    return COMMITMENT.search(text or "") is not None
+
+
 def tagged(claim: Claim) -> Claim:
     """A claim in Assumptions, or starting "Confirm with the client:", is an assumption and
-    shows the TO CONFIRM tag. Calculated claims never change."""
+    shows the TO CONFIRM tag. A statement that promises our own terms (change requests,
+    encryption, access, acceptance) shows OUR COMMITMENT. Calculated claims never change."""
     is_assumption = claim.section == "assumptions" or claim.text.strip().lower().startswith(
         ASSUMPTION_PREFIX.strip().lower()
     )
-    if claim.locked or claim.origin == "assumption" or not is_assumption:
+    if claim.locked or claim.origin in ("assumption", "commitment"):
         return claim
-    return claim.model_copy(update={"origin": "assumption", "quote": None})
+    if is_assumption:
+        return claim.model_copy(update={"origin": "assumption", "quote": None})
+    if claim.origin in PROMISE_ORIGINS and promises_our_terms(claim.text):
+        return claim.model_copy(update={"origin": "commitment", "quote": None})
+    return claim
 
 
 def honest_commercial_model(
@@ -489,12 +503,14 @@ def new_claim(
 ) -> Claim:
     answers = change.objection_id or None
     if forced is not None:
-        # An answer to a checklist line: the section code chose, still tagged TO CONFIRM.
+        # An answer to a checklist line, in the section code chose: our own term is OUR
+        # COMMITMENT; what the client must settle (an "assume", or Assumptions) is TO CONFIRM.
+        client_must_settle = forced == "assumptions" or change.action == "assume"
         return Claim(
             id=next_claim_id(claims),
             section=forced,
             text=change.text,
-            origin="assumption",
+            origin="assumption" if client_must_settle else "commitment",
             answers=answers,
         )
     if change.action == "assume":

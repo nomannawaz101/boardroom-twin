@@ -287,6 +287,8 @@ a:hover { color: var(--primary-ink); }
 .t-brief { color: var(--goal); background: var(--brief-bg); }
 .t-calc { color: var(--ok); background: var(--ok-bg); }
 .t-conf { color: var(--warn); background: #fef0d7; }
+.t-commit { color: #1f4e8c; background: #e6eefb; }
+.legend-note { flex-basis: 100%; }
 .sec { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 6px 24px; padding: 16px 0; border-top: 1px solid #eef1f6; }
 .sec h3 { margin: 0; font-size: 14.5px; color: var(--text-3); }
 .sec ul { margin: 0; padding-left: 18px; font-size: 14.5px; line-height: 1.6; }

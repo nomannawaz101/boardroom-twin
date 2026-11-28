@@ -274,5 +274,6 @@ def build_report(state: RunState) -> Report:
         not_answered=not_answered(state),
         decisions=decisions(tracker),
         decision_details=decision_details(tracker),
+        check_before_sending=[c.text for c in state.claims if c.origin == "commitment"],
         requirement_gaps=[r.text for r in gaps_of(state)],
     )

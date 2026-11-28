@@ -270,7 +270,7 @@ SECTION_CASES = [
 
 
 @pytest.mark.parametrize(("line", "action", "chosen", "expected"), SECTION_CASES)
-def test_answers_to_checklist_lines_go_to_their_section_tagged_to_confirm(
+def test_answers_to_checklist_lines_go_to_their_section_as_our_commitment(
     line: str, action: str, chosen: str, expected: str
 ) -> None:
     run = state("brightwater-run.json")
@@ -284,7 +284,9 @@ def test_answers_to_checklist_lines_go_to_their_section_tagged_to_confirm(
     claims, applied, _ = apply_bid_changes(run.claims, tracker, [change], 1)
     assert applied[0].outcome == "applied"
     added = claims[-1]
-    assert (added.section, added.origin) == (expected, "assumption")
+    # Phase 4d: our own term is OUR COMMITMENT; an "assume" for the client stays TO CONFIRM.
+    origin = "assumption" if action == "assume" else "commitment"
+    assert (added.section, added.origin) == (expected, origin)
 
 
 def test_an_objection_without_a_checklist_line_keeps_the_model_section() -> None:

@@ -547,7 +547,7 @@ function renderReport() {
   els.reportChanges.replaceChildren(...changesSince(report.changes, report.not_answered || [], run.data.tracker));
   els.reportProposal.replaceChildren(...finalProposal(run.data.claims, run.data.draft_no, run.data.case_file.client));
   els.reportMemo.replaceChildren(...decisionMemo(report.memo));
-  const next = whatNext(report.confirm_with_client, report.decisions || [], report.decision_details || [], report.requirement_gaps || []);
+  const next = whatNext(report.confirm_with_client, report.decisions || [], report.decision_details || [], report.requirement_gaps || [], report.check_before_sending || []);
   els.reportNext.replaceChildren(...next);
   els.reportNext.hidden = !next.length;
   els.reportPrep.replaceChildren(...meetingPrep(report.confirm_with_client));

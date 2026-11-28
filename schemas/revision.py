@@ -97,3 +97,4 @@ class Report(BaseModel):
     decisions: list[str] = []  # open objections that ask to change our commercial terms
     decision_details: list[ReportDecision] = []  # the same decisions, with their options
     requirement_gaps: list[str] = []  # brief requirements no statement covers
+    check_before_sending: list[str] = []  # OUR COMMITMENT statements Lumen Works must check

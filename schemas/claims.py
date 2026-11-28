@@ -18,7 +18,9 @@ Section = Literal[
     "assumptions",
     "next_steps",
 ]
-Origin = Literal["brief", "calculated", "architect", "proposal", "derived", "assumption"]
+Origin = Literal[
+    "brief", "calculated", "architect", "proposal", "derived", "assumption", "commitment"
+]
 DEFAULT_ORIGIN: Origin = "derived"
 ASSUMPTION_PREFIX = "Confirm with the client: "
 

@@ -247,3 +247,51 @@ def test_brightwater_stated_constraints_covered_only_by_assumptions_are_found() 
     assert [r.id for r in found] == ["R5", "R6"]
     # The runbook (R7) was a commitment in Next steps: not flagged.
     assert "R7" not in [r.id for r in found]
+
+
+# --- 11. OUR COMMITMENT: promises of our own terms, checked before sending ---
+
+
+def test_northwind_our_own_terms_are_commitments_not_to_confirm() -> None:
+    run = state("northwind-run.json")
+    claims = claims_before(run, 1)
+    tracker = [t for t in reopened(run.tracker) if t.raised_round == 1]
+    claims, applied, _ = apply_bid_changes(claims, tracker, recorded_changes(run, 1), 1)
+    by_answer = {c.answers: c for c in claims if c.answers}
+    # The live run tagged the change request, encryption and access lines TO CONFIRM.
+    for item_id in ("O4", "O5", "O6"):
+        assert by_answer[item_id].origin == "commitment"
+    # What only the client can settle stays TO CONFIRM.
+    assert by_answer["C1"].origin == "assumption" and by_answer["C2"].origin == "assumption"
+
+
+def test_the_report_lists_commitments_to_check_before_sending() -> None:
+    from domain.claims import ORIGIN_TAGS
+    from domain.report import build_report
+
+    run = state("northwind-run.json")
+    promised = [
+        c.model_copy(update={"origin": "commitment"}) if c.id in ("C19", "C20") else c
+        for c in run.claims
+    ]
+    report = build_report(run.model_copy(update={"claims": promised}))
+    assert report.check_before_sending == [c.text for c in run.claims if c.id in ("C19", "C20")]
+    assert ORIGIN_TAGS["commitment"] == "OUR COMMITMENT"
+
+
+def test_a_drafted_promise_of_our_terms_is_tagged_a_commitment() -> None:
+    from domain.claims import tagged
+    from schemas.claims import Claim
+
+    promise = Claim(id="C1", section="risks", text="Personal data is encrypted at rest.")
+    assert tagged(promise.model_copy(update={"origin": "proposal"})).origin == "commitment"
+    fact = Claim(id="C2", section="risks", text="Data is encrypted.", origin="brief")
+    assert tagged(fact).origin == "brief"  # the client's own words stay theirs
+    ask = Claim(id="C3", section="assumptions", text="Confirm with the client: encryption keys.")
+    assert tagged(ask).origin == "assumption"
+
+
+def test_sign_off_reviewers_are_told_a_commitment_counts_as_stated() -> None:
+    from agents.common import read_prompt
+
+    assert "OUR COMMITMENT is a term Lumen Works states" in read_prompt("gate_seat")

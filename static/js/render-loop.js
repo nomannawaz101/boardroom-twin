@@ -413,7 +413,7 @@ function decisionItem(text, options = []) {
     : null);
 }
 
-export function whatNext(confirm, decisions = [], details = [], gaps = []) {
+export function whatNext(confirm, decisions = [], details = [], gaps = [], check = []) {
   const decided = details.length
     ? details.map((d) => decisionItem(d.title ? `${d.title}: ${d.hint || d.text}` : d.hint || d.text, d.options))
     : decisions.map((d) => decisionItem(d));
@@ -421,6 +421,7 @@ export function whatNext(confirm, decisions = [], details = [], gaps = []) {
     confirm.length ? h("div", {}, h("h3", {}, W.confirmWithClient), h("ol", { class: "confirm-list" }, ...confirm.map((c) => h("li", {}, c)))) : null,
     decided.length ? h("div", {}, h("h3", {}, W.decisionsForYou), h("ol", { class: "confirm-list" }, ...decided)) : null,
     gaps.length ? h("div", {}, h("h3", {}, "Not addressed in the proposal yet"), h("ol", { class: "confirm-list" }, ...gaps.map((g) => h("li", {}, g)))) : null,
+    check.length ? h("div", {}, h("h3", {}, "Check before sending"), h("ol", { class: "confirm-list" }, ...check.map((c) => h("li", {}, c)))) : null,
   ].filter(Boolean);
   if (!lists.length) return [];
   return [h("h2", { class: "close-title" }, W.whatToDoNext), h("div", { class: "next-cols" }, ...lists)];

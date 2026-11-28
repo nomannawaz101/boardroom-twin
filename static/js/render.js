@@ -23,7 +23,9 @@ const TAGS = {
   brief: ["FROM BRIEF", "t-brief"],
   calculated: ["CALCULATED", "t-calc"],
   assumption: ["TO CONFIRM", "t-conf"],
+  commitment: ["OUR COMMITMENT", "t-commit"],
 };
+const COMMITMENT_LEGEND = "OUR COMMITMENT: a promise Lumen Works makes; check it before sending.";
 const TOOL_NAMES = {
   cost_calculator: "Cost calculator",
   quote_checker: "Quote checker",
@@ -356,7 +358,7 @@ export function tagFor(origin) {
 export function proposal(claims, title = "Proposal, draft 1", headingId = "proposal-h") {
   const legend = h("div", { class: "legend" }, "Tags:",
     ...Object.values(TAGS).map(([text, cls]) => h("span", { class: `tag ${cls}` }, text)),
-    "Recommendations carry no tag.");
+    "Recommendations carry no tag.", h("span", { class: "legend-note" }, COMMITMENT_LEGEND));
   const sections = Object.entries(SECTION_TITLES).map(([id, title], i) => {
     // The server fills every section (code adds a TO CONFIRM line for any gap).
     const items = claims.filter((c) => c.section === id);

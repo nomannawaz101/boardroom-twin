@@ -102,4 +102,12 @@ const step = (fields) => ({
   assert.match(quota.textContent, /daily limit\. Please try again later\./);
 }
 
+// The OUR COMMITMENT tag and its legend.
+{
+  const claims = [{ id: "C1", section: "risks", text: "Personal data is encrypted at rest.", origin: "commitment" }];
+  const text = holderOf(render.proposal(claims)).textContent;
+  assert.match(text, /Personal data is encrypted at rest\. OUR COMMITMENT/);
+  assert.match(text, /OUR COMMITMENT: a promise Lumen Works makes; check it before sending\./);
+}
+
 process.stdout.write("shell: all checks passed\n");

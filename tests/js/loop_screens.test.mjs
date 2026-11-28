@@ -293,4 +293,12 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
   ]);
 }
 
+// What to do next: a third group lists our commitments to check before sending.
+{
+  const next = loop.whatNext([], [], [], [], ["Scope changes go through a written change request."]);
+  const text = holderOf(next).textContent;
+  assert.match(text, /Check before sending/);
+  assert.match(text, /Scope changes go through a written change request\./);
+}
+
 process.stdout.write("loop screens: all checks passed\n");

@@ -171,3 +171,6 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | Keep as planned · Change the plan (Lumen Works decides) | Options under a decision on another locked fact |
 | {verdict}. First, choose the commercial model. / First, choose how to handle the dates. / First, make this decision. | Report top sentence, when a decision is open |
 | Choose how to handle the dates: {hint} | Decisions for you (Report) |
+| OUR COMMITMENT | Tag on a statement Lumen Works promises (change requests, encryption, access, acceptance terms) |
+| OUR COMMITMENT: a promise Lumen Works makes; check it before sending. | Tag legend under each proposal |
+| Check before sending | Third group in What to do next (Report) |

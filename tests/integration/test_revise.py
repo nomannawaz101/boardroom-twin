@@ -545,8 +545,8 @@ def test_a_skipped_objection_gets_one_retry_then_shows_as_not_answered(
     assert body["bid_round"]["not_answered"] == still_missing
     added = next(c for c in body["claims"] if c["text"] == "Staff sign in.")
     # O4 is a checklist-line objection: code picks its section from config.ITEM_SECTIONS, not
-    # the model's "risks", and keeps the TO CONFIRM tag.
-    assert (added["section"], added["origin"]) == ("team_cost", "assumption")
+    # the model's "risks", and tags it OUR COMMITMENT (Phase 4d: our own term, not the client's).
+    assert (added["section"], added["origin"]) == ("team_cost", "commitment")
     assert not any("fixed price" in c["text"] for c in body["claims"])
     manager = body["steps"][0]
     assert manager["status"] == "retried" and manager["attempts"] == 2
