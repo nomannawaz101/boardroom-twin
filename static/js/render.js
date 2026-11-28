@@ -2,7 +2,7 @@
 // no HTML string is ever parsed (guard G12).
 
 import {
-  BOARD_SUBTITLE, ISSUE_TEXT_MAX, raisedBy, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, NO_OPEN, trimmed, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
+  BOARD_SUBTITLE, raisedBy, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, NO_OPEN, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
   statementCount, statementId,
 } from "./labels.js";
 
@@ -613,7 +613,7 @@ export function scoreboard(round, tracker, plan = { seats: [], skipped: [] }) {
       h("td", { class: "nowrap" }, KIND_SHORT[s.kind] || KIND_SHORT.gate),
       h("td", { class: "num nowrap" }, score),
       h("td", {}, decisionPill(s)),
-      h("td", issue ? { title: issue.text } : {}, issue ? trimmed(issue.text, ISSUE_TEXT_MAX) : h("span", { class: "muted" }, NO_OPEN)),
+      h("td", {}, issue ? h("span", { class: "clamp2", title: issue.text }, issue.text) : h("span", { class: "muted" }, NO_OPEN)),
       h("td", { class: "why-cell" }, why[s.seat_id] || ""));
   });
   return [

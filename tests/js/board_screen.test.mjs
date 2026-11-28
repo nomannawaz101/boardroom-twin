@@ -234,7 +234,7 @@ const gate = {
   table.append(...render.scoreboard({ seats: [answered, gate] }, tracker, plan));
   const rows = byTag(table, "tr").slice(1).map((r) => r.children.map((c) => c.textContent));
   assert.deepEqual(rows[0].slice(0, 4), ["CFO", "Scores", "5.3 of 10 (needs 7.0)", "Rejected"]);
-  assert.equal(rows[0][4], `${"x".repeat(80)}…`);
+  assert.equal(rows[0][4], "x".repeat(100)); // never cut in JS: CSS clamps it, the title holds it all
   assert.deepEqual(rows[1], ["Security Officer", "Signs off", "—", "Blocked", "No open objections", "Personal data."]);
   assert.equal(rows[0][5], "Owns the budget.");
   assert.match(table.textContent, /Fixed rules choose 3 to 5 reviewers per brief\./);

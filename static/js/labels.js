@@ -89,8 +89,6 @@ export const MODES = { Full: "Live run", Lite: "Lite run", Sample: "Sample run" 
 export const LEGEND_AI = "AI = written by a model. Fixed rules = decided by code, the same every time.";
 export const LEGEND_COLOURS = "Red = rejected or blocked. Amber = conditions or to confirm. Green = met or resolved. Purple = AI. Grey = fixed rules.";
 export const BOARD_SUBTITLE = "Reviewers picked by fixed rules from the key facts in the brief.";
-export const CHANGE_TEXT_MAX = 90;
-export const ISSUE_TEXT_MAX = 80;
 export const NO_OPEN = "No open objections";
 
 // Scores always carry their scale; weights read as percentages.
@@ -123,14 +121,8 @@ export function keyNote(note) {
 export const SCORES_MOVE = "Scores can move either way: each reviewer re-reads the whole draft from scratch, and AI ratings vary between reads.";
 export const WEEKDAYS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
 
-// Long text cut at a word boundary, with "…"; the full text goes in the title.
-export function trimmed(text, max) {
-  const value = String(text || "");
-  if (value.length <= max) return value;
-  const cut = value.slice(0, max);
-  const space = cut.lastIndexOf(" ");
-  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,.;:]+$/, "")}…`;
-}
+// Text is never cut in JavaScript: long text is clamped by CSS (class "clamp2") with the full
+// text in a title tooltip.
 
 
 // Static page texts, filled into every [data-text] element when the page starts.
