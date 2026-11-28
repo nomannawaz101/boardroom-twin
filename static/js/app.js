@@ -71,7 +71,7 @@ const VIEWS = {
 let loopStart = 0;
 let currentStage = 1;
 // The Brief screen's "This run" facts: placeholders until /api/health answers.
-const facts = { agents: "14", mode: null };
+const facts = { agents: "A proposal team, a board of 3 to 5 reviewers and a Revision Editor", mode: null };
 let railParts = [];
 const NARROW = "(max-width: 1100px)";
 
@@ -119,10 +119,17 @@ function showView(stage) {
 
 // --- Agent activity rail ---
 
+// From /api/health: the agents a run uses today and the code calculations, never planned ones.
+function agentsText(health) {
+  const active = health.active_agents || 0;
+  const agents = active ? `${active} agents and a board of 3 to 5 reviewers` : "A board of 3 to 5 reviewers";
+  return `${agents}, with ${health.tools} code ${health.tools === 1 ? "calculation" : "calculations"}`;
+}
+
 function factRows() {
   const mode = facts.mode || "Full";
   return [
-    ["Agent roles", facts.agents],
+    ["Agents", facts.agents],
     ["Board", "3 to 5 reviewers, chosen from your brief"],
     ["Time", "About 2 to 3 minutes for a full run"],
     ["Cost", "≈ $0.16 per run (estimate)"],
@@ -605,7 +612,7 @@ async function init() {
   if (health) {
     Object.assign(configured, health.models);
     setMode(health.mode);
-    facts.agents = `${health.agents}, with ${health.tools} tools so far`;
+    facts.agents = agentsText(health);
     renderRail();
   }
   await loadSamples();

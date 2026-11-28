@@ -129,12 +129,13 @@ export const WEEKDAYS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: 
 export const PAGE_TEXT = {
   "legend-ai": LEGEND_AI,
   "footer-rule": "Every total and verdict is decided by fixed rules. AI writes the ratings and reasons.",
-  "coming-soon": "Coming in the full build: meeting questions and a prototype preview.",
   "legend-colours": LEGEND_COLOURS,
   "hero-title": "Know what the client's board will challenge, before the meeting.",
   "hero-text": `A proposal team of AI agents writes the proposal. An AI copy of the client's evaluation board reviews it: executives who score it, and ${WORDS.signOffReviewers} who can block it. A ${ROLES.bid_manager} fixes what they object to, up to two rounds.`,
-  "step-1": `Business Analyst, Solution Architect, Delivery Manager, Risk & Compliance Analyst and ${ROLES.proposal_manager} hand work to each other`,
-  "step-2": "3 to 5 reviewers chosen from your brief. CFO, VP or Director, Enterprise Architect, Procurement and Security vote at the same time",
+  // What a run does today, and nothing more: each phase that adds an agent or feature updates
+  // these lines and the stats box (docs/wording.md).
+  "step-1": `Business Analyst, Solution Architect, Delivery Manager and ${ROLES.proposal_manager} draft the proposal`,
+  "step-2": "A board of 3 to 5 reviewers chosen by fixed rules: executives who score it and sign-off reviewers who check it",
   "intro": "You are the bid team at Lumen Works, a fictional services firm. Paste a client brief or try a sample.",
   "how-1": "Brief",
   "how-1-sub": "Paste a client brief or pick a sample. Code checks it before any AI call.",
@@ -142,8 +143,8 @@ export const PAGE_TEXT = {
   "how-3": "The client's board challenges it",
   "how-4": `The ${ROLES.bid_manager} answers each objection`,
   "how-5": "You get a report you can act on",
-  "how-5-sub": "Proposal, board decision memo, meeting prep, optional prototype",
-  "step-3": `Up to two rounds. A ${ROLES.qa_reviewer} blocks invented statements. The board votes again`,
+  "how-5-sub": "The verdict, the decisions for you, the items for the client and the changed proposal",
+  "step-3": "Up to two rounds. The whole board votes again after each round",
   "full-draft": "Read the full draft 1, statement by statement, with tags",
   "board-intro": "Fixed rules picked the board from the brief. Every reviewer reads the draft at the same time, and fixed rules turn their answers into votes.",
   "gates-title": `Round 1 · ${WORDS.signOffTitle.toLowerCase()}`,

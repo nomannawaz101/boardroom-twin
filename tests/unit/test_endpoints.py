@@ -27,6 +27,7 @@ def test_health_reports_mode_features_and_version(monkeypatch: pytest.MonkeyPatc
         "version": config.APP_VERSION,
         "agents": 14,
         "tools": 3,
+        "active_agents": 5,  # Business Analyst, Solution Architect, Delivery Manager, PM, BM
         "models": {"main": "fake-main", "fast": "fake-fast"},
     }
 
@@ -50,3 +51,10 @@ def test_version_uses_deployed_commit(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_version_without_commit_says_local(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv(config.COMMIT_ENV_VAR, raising=False)
     assert client.get("/api/version").json() == {"commit": config.UNKNOWN_COMMIT}
+
+
+def test_health_counts_only_the_agents_a_run_uses_today() -> None:
+    from agents.registry import active_agent_count, registered_count
+
+    body = client.get("/api/health").json()
+    assert body["active_agents"] == active_agent_count() < registered_count()

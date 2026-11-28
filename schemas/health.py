@@ -10,6 +10,7 @@ class HealthResponse(BaseModel):
     version: str
     agents: int
     tools: int
+    active_agents: int = 0  # agents a run uses today (switched-off ones are not counted)
     models: dict[str, str]  # badges of the configured main and fast models
 
 

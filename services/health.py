@@ -1,5 +1,5 @@
 import config
-from agents.registry import registered_count
+from agents.registry import active_agent_count, registered_count
 from domain.status import health_summary
 from llm.client import model_badge
 from schemas.health import HealthResponse
@@ -17,6 +17,11 @@ def configured_badges() -> dict[str, str]:
 def health() -> HealthResponse:
     """Never calls a model, so an uptime monitor can ping it for free."""
     summary = health_summary(
-        config.run_mode(), config.FEATURES, config.APP_VERSION, registered_count(), len(TOOLS)
+        config.run_mode(),
+        config.FEATURES,
+        config.APP_VERSION,
+        registered_count(),
+        len(TOOLS),
+        active_agent_count(),
     )
     return HealthResponse.model_validate(summary | {"models": configured_badges()})

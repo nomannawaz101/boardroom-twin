@@ -105,6 +105,12 @@ def registered_count() -> int:
     return len(AGENTS)
 
 
+def active_agent_count() -> int:
+    """Agents a run really uses today: every agent whose feature switch is on (board seats are
+    counted apart, as the board)."""
+    return sum(1 for agent in PROPOSAL_AGENTS if is_active(agent.id))
+
+
 def is_active(node_id: str) -> bool:
     """Non-agent nodes are always active; an agent behind a switch is active only when it is on."""
     agent = AGENTS.get(node_id)

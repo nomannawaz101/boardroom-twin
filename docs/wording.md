@@ -1,5 +1,7 @@
 # Wording: what the user sees
 
+> Each phase that adds an agent or feature also updates the Brief page text and the stats box. Until then, no planned agent or feature (Risk & Compliance Analyst, Fact Checker, Presales Lead, UX Designer, meeting prep, prototype) is named on the page.
+
 Every display name for an internal code, id or role lives in `static/js/labels.js`. A rename is one edit there and one line here. Internal codes, ids, API fields and the run JSON never change.
 
 ## Roles
