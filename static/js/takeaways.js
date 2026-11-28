@@ -1,11 +1,14 @@
 // One takeaway sentence per stage, built by code from data already in the run (never by an AI
 // call) and shown as plain text. A clause whose data is missing is left out, never left blank.
 
-import { STATUS, WORDS, plural, statementCount, trimmed, voteCounts } from "./labels.js";
+import { STATUS, plural, statementCount, voteCounts } from "./labels.js";
 import { longDate, money, scoreText, teamText } from "./render.js";
 
-const DECISION_TEXT_MAX = 90;
-const NEXT_TEXT_MAX = 140;
+
+// A hint as the end of a sentence: no trailing full stop of its own, never cut.
+function clause(text) {
+  return String(text || "").trim().replace(/[.\s]+$/, "");
+}
 
 function sentence(parts) {
   return parts.filter(Boolean).join("");
@@ -58,20 +61,25 @@ export function loopTakeaway(revisions, tracker, seats) {
   const lead = rounds
     ? `After ${plural(rounds, "round", "rounds")}, ${resolved} of ${plural(objections.length, "objection", "objections")} ${resolved === 1 ? "is" : "are"} resolved.`
     : `No revision round ran: ${resolved} of ${plural(objections.length, "objection", "objections")} resolved.`;
-  const decision = tracker.find((t) => t.kind === "O" && t.status === "open" && t.decision);
+  const decision = tracker.find((t) => t.status === "open" && t.decision);
   if (!decision) return lead;
   const seat = seats.find((s) => s.seat_id === decision.seat);
   const who = seat ? `The ${seat.title}` : "A reviewer";
-  return `${lead} ${who} still raises a point that is ${STATUS.decision.replace(/^Needs /, "").toLowerCase()}: ${trimmed(decision.text, DECISION_TEXT_MAX)}`;
+  // The action (resolve hint), never the raw objection text.
+  return `${lead} ${who} still raises a point that is ${STATUS.decision.replace(/^Needs /, "").toLowerCase()}: ${clause(decision.resolve_hint || decision.text)}.`;
 }
 
+// The Report's top sentence: an open decision leads, then the client items; otherwise the first
+// client item. Built from the lists' actions (hints), never raw objection text, never cut.
 export function reportTakeaway(report) {
   const confirm = report.confirm_with_client || [];
-  const decisions = report.decisions || [];
-  const next = confirm.length
-    ? `First, ${WORDS.confirmWithClient.toLowerCase()}: ${trimmed(confirm[0], NEXT_TEXT_MAX)}`
-    : decisions.length
-      ? `First, decide: ${trimmed(decisions[0], NEXT_TEXT_MAX)}`
-      : "Nothing is waiting for the client.";
-  return `${report.verdict}. ${next}`;
+  const details = report.decision_details || [];
+  const decision = details.length ? details[0].hint || details[0].text : (report.decisions || [])[0];
+  const items = plural(confirm.length, "item", "items");
+  if (decision) {
+    const then = confirm.length ? ` Then confirm ${items} with the client.` : "";
+    return `${report.verdict}. First, make this decision: ${clause(decision)}.${then}`;
+  }
+  if (confirm.length) return `${report.verdict}. First, confirm with the client: ${clause(confirm[0])}.`;
+  return `${report.verdict}. Nothing is waiting for the client.`;
 }
