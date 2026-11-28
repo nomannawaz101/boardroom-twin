@@ -15,6 +15,7 @@ ChangeOutcome = Literal[
     "client_only",
     "protected",
     "duplicate",
+    "decision",
 ]
 
 

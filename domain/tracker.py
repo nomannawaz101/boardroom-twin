@@ -6,12 +6,11 @@ become tracker items too. Unknown claim ids from a model are dropped from the it
 Items start open; Phase 4 marks one fixed only when the seat that raised it re-reads and agrees.
 """
 
-import re
 from dataclasses import dataclass
 from typing import Literal
 
 import config
-from domain.claims import normalize_text
+from domain.claims import mentions_pricing, normalize_text
 from schemas.answers import GateObjection, PreviousState, ScoringObjection
 from schemas.board import ChecklistResult
 from schemas.common import match_key as criterion_key
@@ -20,20 +19,6 @@ from schemas.state import HistoryEntry, TrackerItem
 Kind = Literal["O", "C"]
 Severity = Literal["blocker", "condition"]
 STATUS_WORDS = {"not_met": "not met", "partly": "partly met"}
-# An objection that asks to change our commercial terms: a cap or ceiling, a discount, a lower
-# rate or price, or the other contract type. Only Lumen Works can decide that.
-TERMS_CHANGE = re.compile(
-    r"\b(?:cap|capped|ceiling)\b|not[- ]to[- ]exceed|\bdiscount"
-    r"|\b(?:lower|reduce[ds]?|cut)\s+(?:the\s+)?(?:day\s+)?(?:rate|price|fee)",
-    re.IGNORECASE,
-)
-OTHER_CONTRACT = {
-    "tm": re.compile(r"fixed[- ]price|firm price|fixed fee", re.IGNORECASE),
-    "fixed": re.compile(r"time[- ]and[- ]materials|\bt&m\b", re.IGNORECASE),
-}
-EITHER_CONTRACT = re.compile(
-    r"fixed[- ]price|firm price|fixed fee|time[- ]and[- ]materials|\bt&m\b", re.IGNORECASE
-)
 
 
 @dataclass(frozen=True)
@@ -130,21 +115,19 @@ def add_items(
     return added
 
 
-def asks_terms_change(item: TrackerItem, contract_type: str | None) -> bool:
-    text = f"{item.text} {item.resolve_hint}"
-    other = OTHER_CONTRACT.get(contract_type or "", EITHER_CONTRACT)
-    return bool(TERMS_CHANGE.search(text) or other.search(text))
+def asks_terms_change(item: TrackerItem) -> bool:
+    """The objection names a pricing model (config.PRICING_PHRASES) in its text or hint."""
+    return mentions_pricing(item.text) or mentions_pricing(item.resolve_hint)
 
 
 def flag_decisions(tracker: list[TrackerItem], contract_type: str | None) -> list[TrackerItem]:
-    """Open fixable objections that ask to change our commercial terms become decisions for
-    Lumen Works: the Bid Manager must not change the contract model to answer them."""
+    """Objections about the pricing model become decisions for Lumen Works, whatever their kind
+    (O or C) and whichever seat raised them. The Bid Manager never gets them to change, and a
+    decision is never resolved by an assumption: it stays open until Lumen Works decides."""
+    del contract_type  # pricing phrases decide, whatever the contract type
     return [
-        t.model_copy(update={"decision": True})
-        if t.kind == "O"
-        and t.status == "open"
-        and not t.decision
-        and asks_terms_change(t, contract_type)
+        t.model_copy(update={"decision": True, "status": "open"})
+        if not t.decision and asks_terms_change(t)
         else t
         for t in tracker
     ]
@@ -274,7 +257,8 @@ def apply_reread(
             updated.append(item)
             continue
         history = [*item.history, HistoryEntry(round=round_no, state=state)]  # type: ignore[arg-type]
-        status = "fixed" if state == "resolved" else "open"
+        # A decision stays open: only Lumen Works can settle it, never a re-read of the draft.
+        status = "fixed" if state == "resolved" and not item.decision else "open"
         updated.append(item.model_copy(update={"history": history, "status": status}))
     return updated
 

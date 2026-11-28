@@ -23,6 +23,8 @@ def outcome_of(change: Change, open_items: dict[str, TrackerItem]) -> ChangeOutc
     item = open_items.get(change.objection_id)
     if item is None:
         return "unknown_objection"
+    if item.decision:
+        return "decision"  # pricing is Lumen Works' decision, never the Bid Manager's change
     if item.kind == "C" and change.action != "assume":
         return "client_only"
     if change.action in NEEDS_TEXT and not change.text.strip():

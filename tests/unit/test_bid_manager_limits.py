@@ -69,29 +69,28 @@ def test_brief_and_commercial_claims_cannot_be_replaced_or_removed(
 
 
 @pytest.mark.parametrize(
-    "text",
+    ("text", "reason"),
     [
-        "Lumen Works offers a fixed price of $24,000.",
-        "A not-to-exceed cap on top of time and materials.",
-        "Three engineers instead of two.",
-        "Go-live moves to Jan 18.",
-        "The rate drops to 550 per day.",
+        ("Lumen Works offers a fixed price of $24,000.", "decision"),
+        ("A not-to-exceed cap on top of time and materials.", "decision"),
+        ("Three engineers instead of two.", "protected"),
+        ("Go-live moves to Jan 18.", "protected"),
+        ("The rate drops to 550 per day.", "protected"),
     ],
 )
-def test_a_statement_about_terms_people_or_dates_is_refused(text: str) -> None:
-    assert apply_change(CLAIMS, change("replace", "C2", text)).refused == "protected"
-    assert apply_change(CLAIMS, change("add", "C2", text)).refused == "protected"
+def test_a_statement_about_terms_people_or_dates_is_refused(text: str, reason: str) -> None:
+    # Pricing-model phrases are Lumen Works' decision; other commercial facts are protected.
+    assert apply_change(CLAIMS, change("replace", "C2", text)).refused == reason
+    assert apply_change(CLAIMS, change("add", "C2", text)).refused == reason
 
 
-def test_the_same_request_as_an_assumption_is_allowed() -> None:
+def test_a_pricing_assumption_is_refused_too() -> None:
     text = (
         "Confirm with the client: Lumen Works could offer a not-to-exceed cap of $24,000 "
         "on top of time and materials."
     )
     result = apply_change(CLAIMS, change("assume", None, text))
-    assert result.refused is None
-    added = result.claims[-1]
-    assert (added.section, added.origin, added.text) == ("assumptions", "assumption", text)
+    assert result.refused == "decision" and result.claims == CLAIMS
 
 
 def test_ordinary_proposal_text_can_still_change() -> None:
@@ -328,7 +327,7 @@ def test_an_add_ignores_the_claim_id_and_keeps_the_refused_text() -> None:
     tracker = [item("O2", seat="procurement")]
     sent = answer("O2", "add", "C5", "A fixed price of $24,000.")
     claims, applied_now, marked = apply_bid_changes(CLAIMS, tracker, [sent], 1)
-    assert claims == CLAIMS and applied_now[0].outcome == "protected"
+    assert claims == CLAIMS and applied_now[0].outcome == "decision"
     assert applied_now[0].old_text is None
     assert applied_now[0].proposed_text == "A fixed price of $24,000."
     assert marked[0].answered_in == []  # refused: not answered
@@ -458,9 +457,10 @@ def test_an_invented_cap_becomes_the_plain_contract_type(
     [
         ("We need a firm fixed price before we sign.", "tm", True),
         ("Add a not-to-exceed cap on the total.", "tm", True),
-        ("The fixed price has no breakdown by phase.", "fixed", False),
+        ("The fixed price has no breakdown by phase.", "fixed", True),
         ("Change control is missing.", "tm", False),
-        ("Lower the day rate for phase 2.", "fixed", True),
+        ("Lower the day rate for phase 2.", "fixed", False),
+        ("Agree a binding cost ceiling.", "tm", True),
     ],
 )
 def test_terms_changes_are_decisions_for_lumen_works(

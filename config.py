@@ -160,6 +160,18 @@ MIN_SEATS_ANSWERED = 2  # fewer seats answering stops the run with a Retry card 
 # --- Revision loop (plan section 4.6). ---
 MAX_BID_ROUNDS = 2  # so at most 3 board votes
 LITE_MAX_BID_ROUNDS = 1
+# Pricing-model phrases: an objection that uses one is a Lumen Works decision, and no statement
+# or assumption may use one (the code-made contract-type statement is the only exception).
+PRICING_PHRASES = (
+    "fixed price",
+    "fixed-price",
+    "price cap",
+    "capped at",
+    "not-to-exceed",
+    "cost ceiling",
+    "time and materials",
+    "time-and-materials",
+)
 SIMILAR_TEXT_OVERLAP = 0.5  # share of the shorter text's content words two objections share
 CONTENT_WORD_MIN = 4  # shorter words do not count when comparing objection texts
 MIN_GAIN = 0.2  # a round that raises the average scoring-seat score less, and no seat, stops

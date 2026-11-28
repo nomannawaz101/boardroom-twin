@@ -66,7 +66,7 @@ def open_conditions(tracker: list[TrackerItem]) -> list[str]:
     """Items only the client can confirm, still open: they go to the meeting, each once."""
     texts: dict[str, str] = {}
     for item in tracker:
-        if item.kind == "C" and item.status == "open":
+        if item.kind == "C" and item.status == "open" and not item.decision:
             texts.setdefault(normalize_text(item.text), item.text)
     return list(texts.values())
 
@@ -171,7 +171,7 @@ def memo(latest: BoardRound, tracker: list[TrackerItem]) -> list[MemoRow]:
 
 def decisions(tracker: list[TrackerItem]) -> list[str]:
     """Open objections that ask to change our commercial terms: Lumen Works decides."""
-    return [t.text for t in tracker if t.kind == "O" and t.status == "open" and t.decision]
+    return [t.text for t in tracker if t.status == "open" and t.decision]
 
 
 def not_answered(state: RunState) -> list[ReportChange]:

@@ -533,6 +533,7 @@ function byTrackerOrder(a, b) {
 }
 
 function trackerPill(item) {
+  if (item.decision) return h("span", { class: "pill pill-bad" }, STATUS.decision);
   if (item.kind === "C") return h("span", { class: "pill pill-cond" }, STATUS.askClient);
   return item.severity === "blocker"
     ? h("span", { class: "pill pill-bad" }, STATUS.blocker)

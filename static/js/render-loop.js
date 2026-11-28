@@ -23,6 +23,7 @@ const REFUSAL_WORDS = {
   client_only: "only the client can settle this, so it can only be an assumption",
   protected: "commercial facts, dates and brief statements can only change through an assumption",
   duplicate: "the same assumption is already in the proposal",
+  decision: "this is Lumen Works' decision",
 };
 
 function notAnsweredRow(id) {
@@ -193,8 +194,8 @@ function trackerStatus(item) {
     const bid = fixedIn ? fixedIn.round - 1 : null;
     return h("span", { class: "pill pill-good" }, bid ? STATUS.resolvedIn(bid) : STATUS.resolved);
   }
-  if (item.kind === "C") return h("span", { class: "pill pill-cond" }, STATUS.askClient);
   if (item.decision) return h("span", { class: "pill pill-bad" }, STATUS.decision);
+  if (item.kind === "C") return h("span", { class: "pill pill-cond" }, STATUS.askClient);
   if (item.answered_in.length) return h("span", { class: "pill pill-cond" }, STATUS.awaiting);
   return h("span", { class: "pill pill-bad" }, STATUS.open);
 }

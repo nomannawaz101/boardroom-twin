@@ -27,6 +27,7 @@ REFUSALS = {
     "client_only": "a client item can only be an assumption",
     "protected": "commercial facts, dates and brief claims can only change through an assumption",
     "duplicate": "the same assumption is already in the proposal",
+    "decision": "this is Lumen Works' decision",
 }
 
 
@@ -45,6 +46,7 @@ FIXES = {
     "unknown_objection": "Use an open objection id from the inputs.",
     "client_only": 'Answer an objection whose id starts with C only with "assume".',
     "duplicate": "That assumption is already in the proposal; write a commitment instead.",
+    "decision": "Leave pricing and the contract model alone: they are Lumen Works' decision.",
 }
 
 
@@ -103,7 +105,6 @@ def objection_lines(open_items: list[TrackerItem], plan: BoardPlan) -> list[dict
             "text": t.text,
             "resolve_hint": t.resolve_hint,
             "claim_ids": t.claim_ids,
-            "lumen_works_decision": t.decision,
         }
         for t in open_items
     ]
@@ -121,7 +122,8 @@ async def run(
     """`missing` names the objections a first answer left unanswered, `refused` the changes
     code refused for them, with why and how to fix: the retry answers those."""
     payload: dict[str, object] = {
-        "open_objections": objection_lines(open_items, plan),
+        # Decisions for Lumen Works are never offered as something to change.
+        "open_objections": objection_lines([i for i in open_items if not i.decision], plan),
         "proposal": [
             line | {"locked": claim.locked}
             for line, claim in zip(proposal_lines(claims), claims, strict=True)

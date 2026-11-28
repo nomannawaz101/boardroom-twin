@@ -523,7 +523,7 @@ def test_a_skipped_objection_gets_one_retry_then_shows_as_not_answered(
     assert outcomes == [
         ("O1", "applied"),
         ("O3", "applied"),
-        ("O2", "protected"),
+        ("O2", "decision"),
         ("O4", "applied"),
     ]
     still_missing = [i for i in left_out if i != "O4"]  # O2's change was refused
@@ -534,7 +534,7 @@ def test_a_skipped_objection_gets_one_retry_then_shows_as_not_answered(
     manager = body["steps"][0]
     assert manager["status"] == "retried" and manager["attempts"] == 2
     assert f"Not answered by the Bid Manager: {', '.join(still_missing)}." in manager["summary"]
-    assert "commercial facts, dates and brief claims" in manager["summary"]
+    assert "this is Lumen Works' decision" in manager["summary"]
 
 
 def test_a_full_answer_needs_no_retry(scripted: Scripted, round_one: dict[str, Any]) -> None:

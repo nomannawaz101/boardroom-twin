@@ -1,0 +1,102 @@
+"""Regressions from two real Brightwater runs (tests/fixtures/brightwater-run*.json).
+
+The fixtures hold what the screens showed, not the raw model answers, so each test feeds their
+recorded objections and Bid Manager changes through today's code and checks what it does now.
+"""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from domain.claims import apply_change
+from domain.revision import apply_bid_changes
+from domain.tracker import apply_reread, flag_decisions
+from schemas.answers import Change
+from schemas.claims import Claim
+from schemas.state import RunState, TrackerItem
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
+RUNS = ("brightwater-run.json", "brightwater-run-2.json")
+
+
+def load(name: str) -> dict:
+    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+
+
+def state(name: str) -> RunState:
+    data = load(name)
+    return RunState.model_validate({k: v for k, v in data.items() if k != "report"})
+
+
+def recorded_changes(name: str) -> list[tuple[str, Change]]:
+    """Every applied Bid Manager change in a fixture, as the change the model sent."""
+    out = []
+    for bid_round in load(name)["revisions"]:
+        for c in bid_round["changes"]:
+            if c["outcome"] != "applied":
+                continue
+            change = Change.model_validate(
+                {
+                    "objection_id": c["objection_id"],
+                    "action": c["action"],
+                    "claim_id": c.get("claim_id"),
+                    "text": c.get("new_text") or "",
+                }
+            )
+            out.append((c.get("new_text") or "", change))
+    return out
+
+
+# --- Item 1: pricing is a decision ---
+
+PRICING_ASSUMPTIONS = {
+    "brightwater-run.json": ["fixed-price arrangement"],
+    "brightwater-run-2.json": ["not-to-exceed cap", "binding cost ceiling"],
+}
+
+
+@pytest.mark.parametrize("name", RUNS)
+def test_pricing_assumptions_from_the_runs_are_refused(name: str) -> None:
+    run = state(name)
+    claims = [c for c in run.claims if c.origin != "assumption" or "Confirm" not in c.text]
+    refused = []
+    for text, change in recorded_changes(name):
+        if change.action in ("assume", "add", "replace"):
+            outcome = apply_change(claims, change)
+            if outcome.refused == "decision":
+                refused.append(text)
+    for phrase in PRICING_ASSUMPTIONS[name]:
+        assert any(phrase in t for t in refused), phrase
+
+
+@pytest.mark.parametrize("name", RUNS)
+def test_every_pricing_objection_is_a_decision_whatever_its_kind_or_seat(name: str) -> None:
+    run = state(name)
+    reset = [t.model_copy(update={"decision": False}) for t in run.tracker]
+    flagged = flag_decisions(reset, "tm")
+    pricing = [t for t in flagged if "time and materials" in (t.text + t.resolve_hint).lower()]
+    assert pricing and all(t.decision and t.status == "open" for t in pricing)
+    assert {t.kind for t in pricing} == {"O", "C"}
+
+
+def test_a_decision_is_never_resolved_by_a_re_read_or_answered_by_a_change() -> None:
+    item = TrackerItem(
+        id="C5",
+        seat="cfo",
+        kind="C",
+        text="T&M has no cap",
+        resolve_hint="Agree a not-to-exceed cap.",
+        raised_round=1,
+    )
+    [decision] = flag_decisions([item], "tm")
+    [still] = apply_reread([decision], {"C5": "resolved"}, 2)
+    assert (still.status, still.decision) == ("open", True)
+    claims = [Claim(id="C1", section="scope", text="Support.", origin="proposal")]
+    change = Change(
+        objection_id="C5",
+        action="assume",
+        text="Confirm with the client: the budget owner signs off.",
+    )
+    _, applied, marked = apply_bid_changes(claims, [decision], [change], 1)
+    assert applied[0].outcome == "decision" and marked[0].answered_in == []

@@ -48,6 +48,7 @@ COMMERCIAL_FACT = re.compile(
     r"|\b\d{4}-\d{2}-\d{2}\b",
     re.IGNORECASE,
 )
+PRICING = re.compile("|".join(re.escape(p) for p in config.PRICING_PHRASES), re.IGNORECASE)
 CAP_TERMS = re.compile(r"\b(?:cap|capped|ceiling)\b|not[- ]to[- ]exceed", re.IGNORECASE)
 CONTRACT_WORDS = {"fixed": "fixed price", "tm": "time and materials"}
 COMMERCIAL_MODEL_TEXT = "The commercial model is {kind}."
@@ -72,7 +73,7 @@ SECTION_TITLES: dict[Section, str] = {
     "next_steps": "Next steps",
 }
 
-RefusalReason = Literal["locked", "unknown_claim", "protected", "duplicate"]
+RefusalReason = Literal["locked", "unknown_claim", "protected", "duplicate", "decision"]
 CalculatedText = tuple[Section, str]
 
 
@@ -287,6 +288,11 @@ def normalize_text(text: str) -> str:
     return " ".join(NOT_WORD_OR_SPACE.sub(" ", plain).split())
 
 
+def mentions_pricing(text: str) -> bool:
+    """True when a text names a pricing model: fixed price, a cap or ceiling, time and materials."""
+    return PRICING.search(text or "") is not None
+
+
 def states_commercial_fact(text: str) -> bool:
     """True when a sentence is about contract type, rate, price, cost, team size or dates."""
     return COMMERCIAL_FACT.search(text) is not None
@@ -361,6 +367,10 @@ def apply_change(
             return ChangeOutcome(claims, refused="locked")
         if is_protected(target):
             return ChangeOutcome(claims, refused="protected")
+    # Pricing is Lumen Works' decision: no statement or assumption from the Bid Manager may name
+    # a pricing model. The contract-type statement code writes is never a Bid Manager change.
+    if change.action in ("replace", "add", "assume") and mentions_pricing(change.text):
+        return ChangeOutcome(claims, refused="decision")
     if change.action in ("replace", "add") and states_commercial_fact(change.text):
         return ChangeOutcome(claims, refused="protected")
     if change.action == "remove" and target is not None:
