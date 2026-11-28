@@ -535,15 +535,15 @@ def test_the_same_client_action_in_other_words_is_one_item() -> None:
         seat="cfo",
         kind="C",
         severity="condition",
-        text="The start date is unclear.",
-        resolve_hint="Confirm the exact project start date.",
+        text="The pilot owner is unclear.",
+        resolve_hint="Confirm the exact pilot group owner.",
     )
     second = ItemDraft(
         seat="vp_director",
         kind="C",
         severity="condition",
-        text="We do not know when work can begin.",
-        resolve_hint="Confirm the exact project start date with the client.",
+        text="We do not know who runs the pilot.",
+        resolve_hint="Confirm the exact pilot group owner with the client.",
     )
     merged = add_items([], [first, second], 1)
     assert [(t.id, t.seat, t.also_raised_by) for t in merged] == [("C1", "cfo", ["vp_director"])]
@@ -552,7 +552,7 @@ def test_the_same_client_action_in_other_words_is_one_item() -> None:
         kind="C",
         severity="condition",
         text="x",
-        resolve_hint="Confirm the go-live date.",
+        resolve_hint="Confirm the data owner.",
     )
     assert [t.id for t in add_items(merged, [other], 1)] == ["C1", "C2"]
 

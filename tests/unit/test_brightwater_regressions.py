@@ -144,7 +144,8 @@ def test_the_repeated_time_and_materials_objections_become_one_item(name: str) -
 def test_the_pricing_decision_carries_options_from_the_estimate(name: str) -> None:
     run = state(name)
     tracker = flag_decisions(replay(name), "tm", run.estimate)
-    [decision] = [t for t in tracker if t.decision]
+    # Phase 4e: a dates objection is a decision too; this test is about the pricing one.
+    [decision] = [t for t in tracker if t.decision_kind == "pricing"]
     assert decision.options == [
         "Keep time and materials",
         "Time and materials with a not-to-exceed cap at $81,000",
@@ -152,6 +153,7 @@ def test_the_pricing_decision_carries_options_from_the_estimate(name: str) -> No
     ]
     others = [t for t in tracker if not t.decision]
     assert all(t.options == [] for t in others)
+    assert all(t.decision_kind == "schedule" for t in tracker if t.decision and t is not decision)
 
 
 def test_report_decision_details_list_each_decision_once_with_options() -> None:
@@ -159,8 +161,9 @@ def test_report_decision_details_list_each_decision_once_with_options() -> None:
 
     run = state("brightwater-run-2.json")
     tracker = flag_decisions(replay("brightwater-run-2.json"), "tm", run.estimate)
-    [detail] = decision_details(tracker)
-    assert len(detail.options) == 3 and detail.hint
+    details = decision_details(tracker)
+    assert [d.title for d in details].count("Choose the commercial model") == 1
+    assert all(len(d.options) == 3 for d in details)
 
 
 # --- Item 4: lists show the action, gate items read as code-written fixes ---

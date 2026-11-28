@@ -50,3 +50,114 @@ def test_the_revote_rule_shows_the_entry_shape() -> None:
     assert '{"id": "O1", "state": "partly"}' in REVOTE_RULE and 'not "status"' in REVOTE_RULE
     for prompt in ("scoring_seat", "gate_seat"):
         assert '"previous": [{"id": "O1", "state": "open"}]' in read_prompt(prompt)
+
+
+def drafts_by_round(run: RunState) -> dict[int, list]:
+    """The fixture's objections as the board raised them, round by round."""
+    from domain.tracker import ItemDraft
+
+    rounds: dict[int, list] = {}
+    for t in run.tracker:
+        rounds.setdefault(t.raised_round, []).append(
+            ItemDraft(
+                seat=t.seat,
+                kind=t.kind,
+                severity=t.severity,
+                text=t.text,
+                item_id=t.item_id,
+                claim_ids=tuple(t.claim_ids),
+                resolve_hint=t.resolve_hint,
+            )
+        )
+    return rounds
+
+
+def replayed(name: str) -> list:
+    """The fixture's objections through today's tracker and decision code."""
+    from domain.tracker import add_items, flag_decisions
+
+    run = state(name)
+    tracker: list = []
+    for round_no, drafts in sorted(drafts_by_round(run).items()):
+        tracker = add_items(tracker, drafts, round_no)
+    return flag_decisions(tracker, "tm", run.estimate, run.claims)
+
+
+# --- 1. Our own terms are always fixable by the proposal (kind O) ---
+
+
+def test_northwind_own_terms_gate_items_are_kind_o_whatever_the_seat_said() -> None:
+    from domain.tracker import gate_drafts
+    from schemas.answers import GateObjection
+    from schemas.board import ChecklistResult
+
+    # The live run made data protection, access control and the pricing model client items.
+    ids = ["data_protection", "access_control", "pricing_model", "data_rules_fit"]
+    items = [ChecklistResult(id=i, label=i, must=True, status="not_met") for i in ids]
+    said = [GateObjection(item_id=i, text="x", needs_client=True) for i in ids]
+    kinds = {d.item_id: d.kind for d in gate_drafts("security", items, said)}
+    assert kinds == {
+        "data_protection": "O",
+        "access_control": "O",
+        "pricing_model": "O",
+        "data_rules_fit": "C",  # the client's own data rules can still be the client's
+    }
+
+
+# --- 2. Every dates objection is one decision, whatever kind the seat gave ---
+
+
+def test_brightwater_dates_objections_are_one_decision() -> None:
+    tracker = replayed("brightwater-run-4.json")
+    dates = [t for t in tracker if t.decision_kind == "schedule"]
+    assert len(dates) == 1
+    assert dates[0].options == [
+        "Keep the dates",
+        "Start later, after the peak",
+        "Start earlier, so go-live is before the peak",
+    ]
+
+
+def test_northwind_a_client_kind_peak_objection_is_still_a_dates_decision() -> None:
+    tracker = {t.seat: t for t in replayed("northwind-run-2.json") if t.decision}
+    # The VP's December-to-January timeline objection was a C item in the live run.
+    assert tracker["vp_director"].decision_kind == "schedule"
+
+
+def test_the_report_shows_one_dates_decision_for_a_stored_run() -> None:
+    from domain.report import decision_details
+    from domain.tracker import flag_decisions
+
+    run = state("brightwater-run-4.json")
+    flagged = flag_decisions(run.tracker, "tm", run.estimate, run.claims)
+    titles = [d.title for d in decision_details(flagged)]
+    assert titles.count("Choose how to handle the dates") == 1
+
+
+# --- 3. A budget-period objection is a question for the client, not a dates decision ---
+
+
+def test_brightwater_quarter_budget_objection_asks_the_client_which_dates() -> None:
+    budget = next(t for t in replayed("brightwater-run-4.json") if "budget" in t.text.lower())
+    # The live run made the CFO's "budget approved for this quarter only" a dates decision.
+    assert (budget.seat, budget.kind, budget.decision, budget.options) == ("cfo", "C", False, [])
+    assert budget.resolve_hint == "Which dates does the approved budget period cover?"
+
+
+# --- 4. The brief's commercial model is never re-tagged TO CONFIRM ---
+
+
+def test_northwind_the_commercial_model_statement_stays_untagged() -> None:
+    from domain.claims import honest_commercial_model
+    from guards.output import quote_guard
+
+    run = state("northwind-run-2.json")
+    statement = next(
+        c for c in run.claims if c.text == "The commercial model is time and materials."
+    )
+    # The live run: marked FROM BRIEF with a quote not word for word in the brief, so the quote
+    # check made it TO CONFIRM, and Procurement then objected that no pricing model was stated.
+    written = statement.model_copy(update={"origin": "brief", "quote": "billed on time"})
+    honest = honest_commercial_model([written], "tm", run.brief)
+    checked = quote_guard(honest, run.brief)
+    assert checked.claims[0].origin == "derived" and checked.flagged_ids == []

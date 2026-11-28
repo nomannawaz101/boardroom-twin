@@ -365,13 +365,17 @@ def honest_commercial_model(
     claims: list[Claim], contract_type: str | None, brief: str
 ) -> list[Claim]:
     """A cap, ceiling or not-to-exceed the brief never mentions is invented: such a claim
-    becomes the plain contract type from the brief's flag, or an assumption if it is unclear."""
-    if CAP_TERMS.search(brief):
-        return claims
+    becomes the plain contract type from the brief's flag, or an assumption if it is unclear.
+    The plain contract-type statement itself is code-checked, so it is never re-tagged."""
     kind = CONTRACT_WORDS.get(contract_type or "")
+    plain = normalize_text(COMMERCIAL_MODEL_TEXT.format(kind=kind)) if kind else None
     honest = []
     for claim in claims:
-        if claim.locked or not CAP_TERMS.search(claim.text):
+        if plain and not claim.locked and normalize_text(claim.text) == plain:
+            # The contract type code read from the brief, stated plainly: never TO CONFIRM,
+            # even when the writer marked it FROM BRIEF with a quote that is not word for word.
+            honest.append(claim.model_copy(update={"origin": "derived", "quote": None}))
+        elif CAP_TERMS.search(brief) or claim.locked or not CAP_TERMS.search(claim.text):
             honest.append(claim)
         elif kind is not None:
             text = COMMERCIAL_MODEL_TEXT.format(kind=kind)

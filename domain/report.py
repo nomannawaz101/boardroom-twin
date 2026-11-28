@@ -200,6 +200,22 @@ def memo(latest: BoardRound, tracker: list[TrackerItem]) -> list[MemoRow]:
     ]
 
 
+def open_decisions(tracker: list[TrackerItem]) -> list[TrackerItem]:
+    """Each open decision once; all dates decisions are one (runs stored before they merged
+    can hold several)."""
+    seen_schedule = False
+    kept = []
+    for t in tracker:
+        if t.status != "open" or not t.decision:
+            continue
+        if t.decision_kind == "schedule":
+            if seen_schedule:
+                continue
+            seen_schedule = True
+        kept.append(t)
+    return kept
+
+
 def decision_details(tracker: list[TrackerItem]) -> list[ReportDecision]:
     """Each open decision once: what to decide, the hint, and the options code wrote."""
     return [
@@ -210,14 +226,13 @@ def decision_details(tracker: list[TrackerItem]) -> list[ReportDecision]:
             hint=t.resolve_hint,
             options=list(t.options),
         )
-        for t in tracker
-        if t.status == "open" and t.decision
+        for t in open_decisions(tracker)
     ]
 
 
 def decisions(tracker: list[TrackerItem]) -> list[str]:
     """Open objections that ask to change our commercial terms: Lumen Works decides."""
-    return [t.resolve_hint or t.text for t in tracker if t.status == "open" and t.decision]
+    return [t.resolve_hint or t.text for t in open_decisions(tracker)]
 
 
 def not_answered(state: RunState) -> list[ReportChange]:

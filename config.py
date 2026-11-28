@@ -195,6 +195,10 @@ SCHEDULE_OPTIONS = (
     "Start earlier, so go-live is before the peak",
 )
 # Any other locked fact (team size, cost) that a seat objects to.
+# A budget-period objection ("approved for this quarter only") is the client's to answer, not
+# a dates decision: it needs one of these words next to "budget".
+BUDGET_PERIOD_WORDS = ("quarter", "fiscal", "financial year", "budget period", "budget year")
+BUDGET_PERIOD_QUESTION = "Which dates does the approved budget period cover?"
 LOCKED_OPTIONS = ("Keep as planned", "Change the plan (Lumen Works decides)")
 # The code-written title that leads the Report for each kind of decision.
 DECISION_TITLES = {
@@ -212,6 +216,15 @@ ITEM_SECTIONS = {
     "access_control": "risks",
     "data_rules_fit": "assumptions",
 }
+# Checklist lines about our own terms: the proposal can always fix them, so their items are
+# kind O whatever the seat said. Only the client's own data rules can be a client item.
+OWN_TERMS_ITEMS = (
+    "data_protection",
+    "access_control",
+    "pricing_model",
+    "change_control",
+    "acceptance_payment",
+)
 # Near-duplicate statements: after dropping these words, two statements whose word sets overlap
 # at least this much (shared words / all words) are the same statement.
 # Revision text that states something as already done or in place: refused, then retried once.

@@ -89,6 +89,19 @@ def same_seat_same_target(item: TrackerItem, draft: ItemDraft) -> bool:
     return len(one & two) / min(len(one), len(two)) >= config.SAME_TARGET_SIMILARITY
 
 
+def about_budget_period(text: str, hint: str) -> bool:
+    """The objection is about the client's budget period ("approved for this quarter only"):
+    the client says which dates it covers."""
+    words = f"{text} {hint}".lower()
+    return "budget" in words and any(w in words for w in config.BUDGET_PERIOD_WORDS)
+
+
+def about_schedule(text: str, hint: str) -> bool:
+    """The objection is about the dates (schedule, peak, go-live), not a budget period."""
+    dated = mentions_schedule(text) or mentions_schedule(hint)
+    return dated and not about_budget_period(text, hint)
+
+
 def draft_is_pricing(draft: ItemDraft) -> bool:
     return mentions_pricing(draft.text) or mentions_pricing(draft.resolve_hint)
 
@@ -101,9 +114,14 @@ def repeated_item(tracker: list[TrackerItem], draft: ItemDraft) -> TrackerItem |
     `similar_text` overlap) is a match. Client-only items with the same normalized text match too.
     """
     pricing = draft_is_pricing(draft)
+    schedule = about_schedule(draft.text, draft.resolve_hint) and not pricing
     for item in tracker:
-        if pricing and (item.decision or asks_terms_change(item)):
+        if pricing and (item.decision_kind == "pricing" or asks_terms_change(item)):
             return item
+        if schedule and (
+            item.decision_kind == "schedule" or about_schedule(item.text, item.resolve_hint)
+        ):
+            return item  # every dates objection is one decision
         if draft.item_id and item.item_id and draft.item_id != item.item_id:
             continue  # two different checklist lines are never the same objection
         own_line = bool(draft.item_id) and item.item_id == draft.item_id
@@ -250,12 +268,29 @@ def flag_decisions(
         kind: DecisionKind | None = None
         if asks_terms_change(t):
             kind = "pricing"
+        elif about_budget_period(t.text, t.resolve_hint):
+            t = budget_question(t)  # the client answers it: never a dates decision
+        elif about_schedule(t.text, t.resolve_hint):
+            kind = "schedule"  # whatever kind the seat gave
         elif claims is not None and all_locked(t, claims):
             kind = locked_kind(t, claims)
         if kind is not None and (not t.decision or not t.options or t.decision_kind != kind):
             t = as_decision(t, kind, decision_options(kind, contract_type, estimate))
         flagged.append(t)
     return flagged
+
+
+def budget_question(item: TrackerItem) -> TrackerItem:
+    """A budget-period objection stays "Ask the client", with the question code writes."""
+    return item.model_copy(
+        update={
+            "kind": "C",
+            "decision": False,
+            "decision_kind": None,
+            "options": [],
+            "resolve_hint": config.BUDGET_PERIOD_QUESTION,
+        }
+    )
 
 
 def unaddressed_blockers(tracker: list[TrackerItem]) -> list[str]:
@@ -293,6 +328,14 @@ def scoring_drafts(
     ]
 
 
+def gate_kind(item_id: str, objection: GateObjection | None) -> Kind:
+    """Our own terms (config.OWN_TERMS_ITEMS) are always fixable by the proposal: kind O,
+    whatever the seat said. Other lines follow the seat's needs_client."""
+    if item_id in config.OWN_TERMS_ITEMS:
+        return "O"
+    return kind_of(objection.needs_client if objection else False)
+
+
 def gate_drafts(
     seat_id: str,
     items: list[ChecklistResult],
@@ -317,7 +360,7 @@ def gate_drafts(
         drafts.append(
             ItemDraft(
                 seat=seat_id,
-                kind=kind_of(objection.needs_client if objection else False),
+                kind=gate_kind(item.id, objection),
                 severity="blocker" if item.must and item.status == "not_met" else "condition",
                 text=f"{fix}." if fix else (said or checklist_text(item)),
                 item_id=item.id,

@@ -119,7 +119,9 @@ def test_brightwater_the_locked_go_live_is_a_dates_decision() -> None:
 
     run = state("brightwater-run-3.json")
     flagged = {t.id: t for t in flag_decisions(run.tracker, "tm", run.estimate, run.claims)}
-    assert flagged["C1"].decision_kind == "schedule"  # the go-live claim C21 is locked
+    # Phase 4e: C1 says the go-live exceeds the single-quarter budget: a budget-period question
+    # for the client, not a dates decision.
+    assert (flagged["C1"].kind, flagged["C1"].decision) == ("C", False)
 
 
 def test_a_locked_cost_or_team_size_gets_the_keep_or_change_options() -> None:
@@ -194,12 +196,13 @@ def test_a_different_seat_or_target_stays_its_own_item() -> None:
     from domain.tracker import ItemDraft, add_items
 
     first = ItemDraft(
-        seat="vp_director", kind="O", severity="blocker", text="Go-live hits our peak.",
-        claim_ids=("C17",), resolve_hint="Move the go-live outside the peak.",
+        seat="vp_director", kind="O", severity="blocker", text="Support ends too early.",
+        claim_ids=("C17",), resolve_hint="Add evening cover.",
     )  # fmt: skip
     other_seat = ItemDraft(**{**first.__dict__, "seat": "cfo"})
     # Reworded enough that only this rule could match it: shared words, no shared phrase.
-    reworded = {"text": "Go-live sits in the busy weeks.", "resolve_hint": "Move the go-live."}
+    # Not about dates (those all merge into one decision since Phase 4e).
+    reworded = {"text": "Cover stops at five.", "resolve_hint": "Add evening cover."}
     other_claim = ItemDraft(**{**first.__dict__, **reworded, "claim_ids": ("C18",)})
     same_claim = ItemDraft(**{**first.__dict__, **reworded})
     tracker = add_items([], [first], 1)
