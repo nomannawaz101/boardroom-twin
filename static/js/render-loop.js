@@ -26,6 +26,7 @@ const REFUSAL_WORDS = {
   decision: "this is Lumen Works' decision",
   status: "it states something as already done or in place",
   unsupported: "the brief does not say this",
+  no_change: "the new text is the same as the old",
 };
 
 function notAnsweredRow(id) {

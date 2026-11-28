@@ -404,6 +404,17 @@ def has_assumption(claims: list[Claim], text: str) -> bool:
     return any(c.origin == "assumption" and normalize_text(c.text) == wanted for c in claims)
 
 
+def same_text(old: str, new: str) -> bool:
+    """A replace that says the same thing: equal after trimming and case folding (an
+    assumption's "Confirm with the client:" prefix aside)."""
+
+    def plain(text: str) -> str:
+        folded = text.strip().casefold()
+        return folded.removeprefix(ASSUMPTION_PREFIX.strip().casefold()).strip()
+
+    return plain(old) == plain(new)
+
+
 def apply_change(
     claims: list[Claim],
     change: Change,
@@ -423,6 +434,8 @@ def apply_change(
             return ChangeOutcome(claims, refused="locked")
         if is_protected(target):
             return ChangeOutcome(claims, refused="protected")
+    if change.action == "replace" and target is not None and same_text(target.text, change.text):
+        return ChangeOutcome(claims, refused="no_change")  # never counts as an answer
     # Pricing is Lumen Works' decision: no statement or assumption from the Bid Manager may name
     # a pricing model. The contract-type statement code writes is never a Bid Manager change.
     if change.action in ("replace", "add", "assume") and mentions_pricing(change.text):

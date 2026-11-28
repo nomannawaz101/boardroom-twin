@@ -18,6 +18,7 @@ ChangeOutcome = Literal[
     "decision",
     "status",
     "unsupported",
+    "no_change",
 ]
 
 
