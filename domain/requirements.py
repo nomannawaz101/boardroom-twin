@@ -220,6 +220,15 @@ def requirement_gaps(
 
 class Tagged(Covering, Protocol):
     origin: str
+    section: str
+    text: str
+
+
+def shown_as_assumption(statement: Tagged) -> bool:
+    """TO CONFIRM as the screens will show it: code tags anything in Assumptions, or starting
+    "Confirm with the client:", as an assumption, whatever origin the model gave."""
+    asks = statement.text.strip().lower().startswith("confirm with the client")
+    return statement.origin == "assumption" or statement.section == "assumptions" or asks
 
 
 ASSUMED_CONSTRAINT = (
@@ -235,16 +244,12 @@ def assumed_constraints(
     handover runbook) that only a TO CONFIRM assumption covers. A stated constraint is a
     commitment; only unknowns are assumptions."""
     kept, alias = distinct(requirements)
-    covering: dict[str, list[str]] = {}
+    covering: dict[str, list[bool]] = {}
     for statement in statements:
         for rid in statement.covers:
-            covering.setdefault(alias.get(rid, rid), []).append(statement.origin)
+            covering.setdefault(alias.get(rid, rid), []).append(shown_as_assumption(statement))
     return [
-        r
-        for r in kept
-        if r.kind == "constraint"
-        and covering.get(r.id)
-        and all(origin == "assumption" for origin in covering[r.id])
+        r for r in kept if r.kind == "constraint" and covering.get(r.id) and all(covering[r.id])
     ]
 
 

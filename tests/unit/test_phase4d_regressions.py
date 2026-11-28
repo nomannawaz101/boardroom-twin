@@ -295,3 +295,18 @@ def test_sign_off_reviewers_are_told_a_commitment_counts_as_stated() -> None:
     from agents.common import read_prompt
 
     assert "OUR COMMITMENT is a term Lumen Works states" in read_prompt("gate_seat")
+
+
+def test_a_constraint_in_assumptions_counts_as_assumed_whatever_origin_the_model_gave() -> None:
+    # The live Brightwater run: the writer put a stated constraint in Assumptions marked
+    # "proposal"; code tagged it TO CONFIRM afterwards, so the retry never ran.
+    from domain.requirements import assumed_constraints
+    from schemas.case_file import Requirement
+    from schemas.claims import DraftClaim
+
+    rule = Requirement(id="R1", text="Data stays in the EU", kind="constraint", quote="in the EU")
+    draft = DraftClaim(section="assumptions", text="Data stays in the EU.", origin="proposal")
+    draft = draft.model_copy(update={"covers": ["R1"]})
+    assert [r.id for r in assumed_constraints([rule], [draft])] == ["R1"]
+    scope = draft.model_copy(update={"section": "scope"})
+    assert assumed_constraints([rule], [scope]) == []
