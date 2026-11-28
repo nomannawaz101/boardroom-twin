@@ -70,6 +70,7 @@ const VIEWS = {
 // Steps made before the loop started, so the loop's own calls can be counted.
 let loopStart = 0;
 let currentStage = 1;
+let starting = false; // a run started from the brief is still working through its stages
 // The Brief screen's "This run" facts: placeholders until /api/health answers.
 const facts = { agents: "A proposal team, a board of 3 to 5 reviewers and a Revision Editor", mode: null };
 let railParts = [];
@@ -207,6 +208,7 @@ function pickSample(sample, buttonNode) {
   els.brief.value = sample.brief;
   for (const b of els.samples.querySelectorAll(".sample")) b.setAttribute("aria-pressed", String(b === buttonNode));
   updateCounter();
+  showStartMessage(null); // the fields changed: an old problem no longer applies
 }
 
 async function loadSamples() {
@@ -243,11 +245,22 @@ function precheck(body) {
 
 function setBusy(busy) {
   run.busy = busy;
-  els.start.disabled = busy;
+  els.start.disabled = busy || starting; // no second run while one is still running
 }
 
 async function startLive() {
-  if (run.busy) return;
+  if (run.busy || starting) return;
+  starting = true;
+  els.start.disabled = true;
+  try {
+    await startRunFromBrief();
+  } finally {
+    starting = false;
+    els.start.disabled = run.busy;
+  }
+}
+
+async function startRunFromBrief() {
   const body = formBody();
   const problem = precheck(body);
   if (problem) {
@@ -599,6 +612,11 @@ function applyPageText() {
 async function init() {
   applyPageText();
   els.brief.addEventListener("input", updateCounter);
+  // A problem shown under Start goes as soon as the box is ticked or any field changes.
+  for (const field of [els.brief, els.client, els.country, els.confirmed]) {
+    field.addEventListener("input", () => showStartMessage(null));
+    field.addEventListener("change", () => showStartMessage(null));
+  }
   els.start.addEventListener("click", startLive);
   $("start-with-brief").addEventListener("click", () => {
     $("brief-card").scrollIntoView({ behavior: "smooth", block: "start" });
