@@ -335,12 +335,28 @@ function objectionWords(id, tracker) {
     h("span", { class: "clamp2" }, item.text), h("span", { class: "num change-id" }, objectionId(id)));
 }
 
+// One row per objection: its latest change (type and text), and every round that answered it.
+export function groupedChanges(changes) {
+  const byId = new Map();
+  for (const c of changes) {
+    const seen = byId.get(c.objection_id);
+    const rounds = seen ? [...new Set([...seen.rounds, c.round])].sort((a, b) => a - b) : [c.round];
+    const latest = !seen || c.round >= seen.latest.round ? c : seen.latest;
+    byId.set(c.objection_id, { latest, rounds });
+  }
+  return [...byId.values()];
+}
+
+function roundsText(rounds) {
+  return rounds.length > 1 ? `rounds ${rounds.join(", ")}` : `round ${rounds[0]}`;
+}
+
 export function changesSince(changes, notAnswered = [], tracker = []) {
   const rows = changes.length
-    ? changes.map((c) => h("li", { class: "change-line" },
-        objectionWords(c.objection_id, tracker),
-        h("span", { class: "change-action" }, `${c.action}, round ${c.round}`),
-        h("span", {}, c.text)))
+    ? groupedChanges(changes).map(({ latest, rounds }) => h("li", { class: "change-line" },
+        objectionWords(latest.objection_id, tracker),
+        h("span", { class: "change-action" }, `${latest.action}, ${roundsText(rounds)}`),
+        h("span", {}, latest.text)))
     : [h("li", { class: "muted" }, `No change was made: the loop stopped before a ${ROLES.bid_manager} round.`)];
   return [
     h("div", { class: "card-title-row" }, h("h2", {}, "What changed since draft 1"),

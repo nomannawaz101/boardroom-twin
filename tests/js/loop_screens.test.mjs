@@ -274,4 +274,18 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
   assert.equal(byClass(holder, "loop-arrow").every((a) => steps.some((s) => s.children.includes(a))), true);
 }
 
+// What changed since draft 1: one row per objection, the latest text, every round named.
+{
+  const changes = [
+    { objection_id: "O1", round: 1, action: "Assumption", text: "First answer." },
+    { objection_id: "O2", round: 1, action: "Added", text: "Only answer." },
+    { objection_id: "O1", round: 2, action: "Changed", text: "Latest answer." },
+  ];
+  const rows = byClass(holderOf(loop.changesSince(changes, [], tracker)), "change-line").map((r) => r.textContent);
+  assert.deepEqual(rows, [
+    "Smaller first step#1Changed, rounds 1, 2Latest answer.",
+    "January peak#2Added, round 1Only answer.",
+  ]);
+}
+
 process.stdout.write("loop screens: all checks passed\n");
