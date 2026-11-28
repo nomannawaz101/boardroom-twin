@@ -11,6 +11,7 @@ from typing import Literal
 
 import config
 from domain.claims import format_money, mentions_pricing, normalize_text
+from domain.seats import FIX_HINTS
 from schemas.answers import GateObjection, PreviousState, ScoringObjection
 from schemas.board import ChecklistResult
 from schemas.common import match_key as criterion_key
@@ -34,6 +35,7 @@ class ItemDraft:
     claim_ids: tuple[str, ...] = ()
     resolve_hint: str = ""
     must: bool = False
+    quote: str = ""
 
 
 def next_tracker_id(tracker: list[TrackerItem], kind: Kind) -> str:
@@ -131,6 +133,7 @@ def add_items(
                 text=draft.text,
                 resolve_hint=draft.resolve_hint,
                 must=draft.must,
+                quote=draft.quote,
                 raised_round=round_no,
             )
         )
@@ -228,17 +231,19 @@ def gate_drafts(
         if item.status in ("met", "missing") or item.id in already_open:
             continue
         objection = by_item.get(item.id) or by_item.get(criterion_key(item.label))
-        text = objection.text.strip() if objection and objection.text.strip() else ""
-        hint = objection.resolve_hint.strip() if objection else ""
+        said = objection.text.strip() if objection and objection.text.strip() else ""
+        fix = FIX_HINTS.get(item.id, "")
+        # The registry's fix is what the item says and asks for; the seat's words stay as the quote.
         drafts.append(
             ItemDraft(
                 seat=seat_id,
                 kind=kind_of(objection.needs_client if objection else False),
                 severity="blocker" if item.must and item.status == "not_met" else "condition",
-                text=text or checklist_text(item),
+                text=f"{fix}." if fix else (said or checklist_text(item)),
                 item_id=item.id,
-                resolve_hint=hint or checklist_hint(item),
+                resolve_hint=f"{fix}." if fix else checklist_hint(item),
                 must=item.must,
+                quote=said or item.reason.strip(),
             )
         )
     return drafts

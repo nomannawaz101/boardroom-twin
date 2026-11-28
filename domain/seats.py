@@ -20,6 +20,7 @@ class ChecklistItem:
     id: str
     label: str
     must: bool
+    fix_hint: str = ""  # what to do, written by code: the text and hint of a gate-made objection
 
 
 @dataclass(frozen=True)
@@ -93,9 +94,24 @@ SEATS: tuple[SeatSpec, ...] = (
         title="Procurement & Contracts",
         join_rule="contract",
         checklist=(
-            ChecklistItem("pricing_model", "Pricing model stated", must=True),
-            ChecklistItem("change_control", "Change control", must=True),
-            ChecklistItem("acceptance_payment", "Acceptance and payment terms", must=False),
+            ChecklistItem(
+                "pricing_model",
+                "Pricing model stated",
+                must=True,
+                fix_hint="State the pricing model",
+            ),
+            ChecklistItem(
+                "change_control",
+                "Change control",
+                must=True,
+                fix_hint="State how scope changes are handled",
+            ),
+            ChecklistItem(
+                "acceptance_payment",
+                "Acceptance and payment terms",
+                must=False,
+                fix_hint="State acceptance criteria and payment milestones",
+            ),
         ),
     ),
     SeatSpec(
@@ -108,11 +124,32 @@ SEATS: tuple[SeatSpec, ...] = (
         title="Security Officer",
         join_rule="personal_data",
         checklist=(
-            ChecklistItem("data_protection", "Data protection", must=True),
-            ChecklistItem("access_control", "Access control", must=True),
-            ChecklistItem("data_rules_fit", "Fit with the client's data rules", must=False),
+            ChecklistItem(
+                "data_protection",
+                "Data protection",
+                must=True,
+                fix_hint="State how personal data is protected",
+            ),
+            ChecklistItem(
+                "access_control",
+                "Access control",
+                must=True,
+                fix_hint="State who can access which systems",
+            ),
+            ChecklistItem(
+                "data_rules_fit",
+                "Fit with the client's data rules",
+                must=False,
+                fix_hint="Confirm which data rules apply and how the work meets them",
+            ),
         ),
     ),
 )
 
 SEATS_BY_ID: dict[str, SeatSpec] = {s.id: s for s in SEATS}
+
+
+# Each checklist line's code-written fix: the text and hint of an objection a gate raises on it.
+FIX_HINTS: dict[str, str] = {
+    item.id: item.fix_hint for seat in SEATS for item in seat.checklist if item.fix_hint
+}

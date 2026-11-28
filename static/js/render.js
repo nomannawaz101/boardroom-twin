@@ -549,7 +549,8 @@ export function objectionsLog(tracker, seats, next = null) {
     h("td", { class: "num" }, objectionId(t.id)),
     h("td", {}, raisedBy(t, titles)),
     h("td", {}, h("span", { class: "clamp2", title: t.text }, t.text,
-      t.claim_ids.length ? h("span", { class: "num claim-id" }, ` (${t.claim_ids.map(statementId).join(", ")})`) : null)),
+      t.claim_ids.length ? h("span", { class: "num claim-id" }, ` (${t.claim_ids.map(statementId).join(", ")})`) : null),
+      t.quote ? h("span", { class: "quote-line clamp2", title: t.quote }, `"${t.quote}"`) : null),
     h("td", {}, trackerPill(t))));
   const table = rows.length
     ? h("div", { class: "table-wrap" }, h("table", { class: "objections-table" },

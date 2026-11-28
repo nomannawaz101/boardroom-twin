@@ -74,7 +74,8 @@ def open_conditions(tracker: list[TrackerItem]) -> list[str]:
     texts: dict[str, str] = {}
     for item in tracker:
         if item.kind == "C" and item.status == "open" and not item.decision:
-            texts.setdefault(normalize_text(item.text), item.text)
+            action = item.resolve_hint or item.text  # what to do, not the complaint
+            texts.setdefault(normalize_text(action), action)
     return list(texts.values())
 
 
@@ -187,7 +188,7 @@ def decision_details(tracker: list[TrackerItem]) -> list[ReportDecision]:
 
 def decisions(tracker: list[TrackerItem]) -> list[str]:
     """Open objections that ask to change our commercial terms: Lumen Works decides."""
-    return [t.text for t in tracker if t.status == "open" and t.decision]
+    return [t.resolve_hint or t.text for t in tracker if t.status == "open" and t.decision]
 
 
 def not_answered(state: RunState) -> list[ReportChange]:

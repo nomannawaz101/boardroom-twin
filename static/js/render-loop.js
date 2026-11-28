@@ -225,6 +225,7 @@ export function objectionsTable(tracker, seats, revisions) {
       h("td", {}, raisedBy(t, titles)),
       h("td", {}, h("span", { class: "clamp2", title: t.text }, t.text,
         t.claim_ids.length ? h("span", { class: "num claim-id" }, ` ${t.claim_ids.map(statementId).join(", ")}`) : null),
+        t.quote ? h("span", { class: "quote-line clamp2", title: t.quote }, `"${t.quote}"`) : null,
         t.decision && t.options && t.options.length
           ? h("ul", { class: "option-list" }, ...t.options.map((o) => h("li", {}, o)))
           : null),

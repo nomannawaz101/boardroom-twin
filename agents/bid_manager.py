@@ -104,6 +104,7 @@ def objection_lines(open_items: list[TrackerItem], plan: BoardPlan) -> list[dict
             "severity": t.severity,
             "text": t.text,
             "resolve_hint": t.resolve_hint,
+            "seat_said": t.quote or None,
             "claim_ids": t.claim_ids,
         }
         for t in open_items

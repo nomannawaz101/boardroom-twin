@@ -38,6 +38,7 @@ class TrackerItem(BaseModel):
     decision: bool = False  # asks to change our commercial terms: a Lumen Works decision
     also_raised_by: list[str] = []  # other seats that raised the same objection
     options: list[str] = []  # a pricing decision's options, written by code from the estimate
+    quote: str = ""  # a gate seat's own reason, kept as the quote under the code-written text
     status: Literal["open", "fixed"] = "open"
     answered_in: list[int] = []  # Bid Manager rounds that answered it ("answered", never "fixed")
     raised_round: int

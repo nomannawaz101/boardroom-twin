@@ -161,3 +161,44 @@ def test_report_decision_details_list_each_decision_once_with_options() -> None:
     tracker = flag_decisions(replay("brightwater-run-2.json"), "tm", run.estimate)
     [detail] = decision_details(tracker)
     assert len(detail.options) == 3 and detail.hint
+
+
+# --- Item 4: lists show the action, gate items read as code-written fixes ---
+
+
+def test_gate_items_use_the_registry_fix_and_keep_the_seat_words_as_the_quote() -> None:
+    from domain.tracker import gate_drafts
+    from schemas.answers import GateObjection
+    from schemas.board import ChecklistResult
+
+    reason = "The proposal does not address compliance with Brightwater Utilities' data rules."
+    items = [
+        ChecklistResult(
+            id="data_rules_fit",
+            label="Fit with the client's data rules",
+            must=False,
+            status="partly",
+            reason=reason,
+        )
+    ]
+    [draft] = gate_drafts(
+        "security", items, [GateObjection(item_id="data_rules_fit", text="", needs_client=True)]
+    )
+    assert draft.text == "Confirm which data rules apply and how the work meets them."
+    assert draft.resolve_hint == draft.text and draft.quote == reason
+    assert "as the seat described" not in draft.resolve_hint
+
+
+@pytest.mark.parametrize("name", RUNS)
+def test_report_lists_show_the_action_not_the_complaint(name: str) -> None:
+    from domain.report import decisions, open_conditions
+
+    run = state(name)
+    tracker = flag_decisions(replay(name), "tm", run.estimate)
+    for line in open_conditions(tracker) + decisions(tracker):
+        assert any(line in (t.resolve_hint, t.text) for t in tracker)
+    hints = {t.resolve_hint for t in tracker if t.resolve_hint}
+    assert set(open_conditions(tracker)) <= hints | {t.text for t in tracker}
+    assert decisions(tracker) == [
+        t.resolve_hint for t in tracker if t.decision and t.status == "open"
+    ]
