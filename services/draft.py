@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from agents import bid_manager, delivery_manager, proposal_manager, solution_architect
 from domain.claims import assemble_claims, honest_commercial_model
 from domain.cost import choose_efforts, choose_rate, estimate_cost, weeks_to_days
+from domain.design import checked_design, without_unsupported_read_only
 from domain.errors import StepFailed
 from domain.requirements import requirement_gaps
 from domain.timeline import choose_start, plan_schedule
@@ -68,7 +69,7 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
     brief_numbers = numbers_in(brief)
 
     sa = await solution_architect.run(case_file, runtime)
-    design = require(sa, state.run_id)
+    design = checked_design(require(sa, state.run_id), case_file.systems, brief)
 
     dm = await delivery_manager.run(case_file, design, runtime)
     sizing = require(dm, state.run_id)
@@ -94,7 +95,9 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
     tool_results = [call.result for call in dm.step.tool_calls] + code_results(estimate, schedule)
     contract = case_file.flags.contract_type if case_file.flags else None
     assembled = assemble_claims(written.claims, estimate, schedule, efforts)
-    honest = honest_commercial_model(assembled, contract, brief)
+    honest = without_unsupported_read_only(
+        honest_commercial_model(assembled, contract, brief), brief
+    )
     claims, retagged = checked_claims(honest, brief, tool_results, efforts)
 
     return DraftResponse(

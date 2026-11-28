@@ -62,7 +62,7 @@ async def revise(state: RunState, round_no: int, runtime: Runtime) -> RevisionRe
         raise StepFailed()
     step = manager.step
     claims, changes, tracker = apply_bid_changes(
-        state.claims, state.tracker, manager.answer.changes, round_no
+        state.claims, state.tracker, manager.answer.changes, round_no, brief
     )
     missing = bid_manager.missing_ids(open_now, changes)
     if missing:  # one retry: the unanswered objections, blockers first, and why code refused
@@ -73,7 +73,7 @@ async def revise(state: RunState, round_no: int, runtime: Runtime) -> RevisionRe
         log_step(state.run_id, retry.step)
         extra = retry.answer.changes if retry.answer is not None else []
         claims, more, tracker = apply_bid_changes(
-            claims, tracker, [c for c in extra if c.objection_id in missing], round_no
+            claims, tracker, [c for c in extra if c.objection_id in missing], round_no, brief
         )
         changes = [*changes, *more]
         step = bid_manager.merge_steps(step, retry.step)

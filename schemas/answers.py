@@ -32,7 +32,7 @@ class Part(BaseModel):
 class Integration(BaseModel):
     system: str
     how: str
-    read_only: bool = True
+    read_only: bool | None = None  # true only when the brief says so; otherwise unset
 
 
 class DesignPhase(BaseModel):

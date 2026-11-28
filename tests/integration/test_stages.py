@@ -499,3 +499,13 @@ def test_the_peak_keeps_its_date_and_becomes_a_requirement(scripted: Scripted) -
     assert body["case_file"]["peak"] == "Claim calls peak in early January"
     [peak] = [r for r in body["case_file"]["requirements"] if r["kind"] == "risk"]
     assert peak["quote"] == "Claim calls peak in early January"
+
+
+def test_discover_keeps_named_systems_with_a_real_quote(scripted: Scripted) -> None:
+    systems = [
+        {"name": "claims system", "quote": "Customers phone the contact centre"},
+        {"name": "Existing Systems", "quote": "our whole estate"},
+    ]
+    scripted.load([reply_json(NORTHWIND_CASE | {"systems": systems})])
+    body = client.post("/api/discover", json=form()).json()
+    assert [s["name"] for s in body["case_file"]["systems"]] == ["claims system"]

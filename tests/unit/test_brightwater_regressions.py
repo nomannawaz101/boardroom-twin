@@ -428,3 +428,84 @@ def test_a_different_statement_is_not_a_near_duplicate() -> None:
     assert not near_duplicate(
         claims, "personal data will be encrypted in transit and at rest", skip="C1"
     )
+
+
+# --- Item 10: no invented status or facts ---
+
+STATUS_TEXTS = {
+    "brightwater-run.json": ["C25"],  # "fully integrated into our operational procedures"
+    "brightwater-run-2.json": ["C13", "C34"],  # "formally verified ... read-only", "is established"
+}
+
+
+@pytest.mark.parametrize("name", RUNS)
+def test_revision_text_that_states_a_status_is_refused(name: str) -> None:
+    run = state(name)
+    texts = {c.id: c.text for c in run.claims}
+    for claim_id in STATUS_TEXTS[name]:
+        change = Change(objection_id="O9", action="add", text=texts[claim_id])
+        assert apply_change(draft_one(name), change).refused == "status", texts[claim_id]
+
+
+def test_read_only_needs_the_brief_to_say_so() -> None:
+    run = state("brightwater-run-2.json")
+    tracker = [
+        TrackerItem(id="O7", seat="enterprise_architect", kind="O", text="x", raised_round=1)
+    ]
+    change = Change(
+        objection_id="O7", action="add", text="We will keep the billing integration read-only."
+    )
+    _, applied, _ = apply_bid_changes(
+        draft_one("brightwater-run-2.json"), tracker, [change], 2, run.brief
+    )
+    assert applied[0].outcome == "unsupported"
+    _, allowed, _ = apply_bid_changes(
+        draft_one("brightwater-run-2.json"), tracker, [change], 2, "A read-only copy."
+    )
+    assert allowed[0].outcome == "applied"
+
+
+def test_a_refused_client_item_change_gets_the_retry() -> None:
+    from agents.bid_manager import missing_ids
+    from schemas.revision import AppliedChange
+
+    item = TrackerItem(id="C4", seat="security", kind="C", text="Data rules", raised_round=1)
+    refused = AppliedChange(
+        objection_id="C4", action="assume", outcome="status", proposed_text="x is established."
+    )
+    assert missing_ids([item], [refused]) == ["C4"]
+    assert missing_ids([item], []) == []  # a client item nobody answered needs no retry
+
+
+def test_the_design_uses_named_systems_and_no_invented_read_only() -> None:
+    from domain.design import checked_design
+    from schemas.answers import SolutionArchitectAnswer
+    from schemas.case_file import NamedSystem
+
+    run = state("brightwater-run-2.json")
+    design = SolutionArchitectAnswer.model_validate(load("brightwater-run-2.json")["design"])
+    assert design.integrations[0].system == "Existing Systems" and design.integrations[0].read_only
+    systems = [NamedSystem(name="legacy billing system", quote="A legacy billing system")]
+    checked = checked_design(design, systems, run.brief)
+    assert checked.integrations == []  # the generic "Existing Systems" is dropped
+    named = design.model_copy(
+        update={
+            "integrations": [
+                design.integrations[0].model_copy(update={"system": "Legacy billing system"})
+            ]
+        }
+    )
+    [kept] = checked_design(named, systems, run.brief).integrations
+    assert kept.read_only is None  # the brief never says read-only
+
+
+def test_a_draft_statement_saying_read_only_is_left_out_unless_the_brief_says_it() -> None:
+    from domain.design import without_unsupported_read_only
+
+    claims = [
+        Claim(id="C1", section="scope", text="The integration stays read-only."),
+        Claim(id="C2", section="scope", text="We fix the billing pipeline."),
+    ]
+    kept = without_unsupported_read_only(claims, "Fix the pipeline.")
+    assert [c.id for c in kept if c.section == "scope"] == ["C2"]
+    assert without_unsupported_read_only(claims, "A read-only copy is fine.") == claims

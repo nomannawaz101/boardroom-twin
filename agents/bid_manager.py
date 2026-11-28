@@ -28,6 +28,8 @@ REFUSALS = {
     "protected": "commercial facts, dates and brief claims can only change through an assumption",
     "duplicate": "the proposal already says the same",
     "decision": "this is Lumen Works' decision",
+    "status": "it states something as already done or in place",
+    "unsupported": "the brief does not say this",
 }
 
 
@@ -47,6 +49,8 @@ FIXES = {
     "client_only": 'Answer an objection whose id starts with C only with "assume".',
     "duplicate": "The proposal already says this; answer with something it does not say yet.",
     "decision": "Leave pricing and the contract model alone: they are Lumen Works' decision.",
+    "status": 'Write a commitment as a "We will ..." sentence; never say it is already done.',
+    "unsupported": "Say only what the brief states; leave out read-only unless the brief says it.",
 }
 
 
@@ -54,10 +58,13 @@ def missing_ids(open_items: list[TrackerItem], changes: list[AppliedChange]) -> 
     """Open fixable objections without an applied change, blockers first. A refused change
     does not answer anything. Decisions for Lumen Works are not the Bid Manager's to answer."""
     answered = {c.objection_id for c in changes if c.outcome == "applied"}
+    refused = {c.objection_id for c in changes if c.outcome != "applied"}
+    # Every open objection the proposal can fix, and any item whose change code refused: the
+    # retry gets the reason and one more try.
     return [
         t.id
         for t in order_open(open_items)
-        if t.kind == "O" and not t.decision and t.id not in answered
+        if not t.decision and t.id not in answered and (t.kind == "O" or t.id in refused)
     ]
 
 

@@ -24,6 +24,8 @@ const REFUSAL_WORDS = {
   protected: "commercial facts, dates and brief statements can only change through an assumption",
   duplicate: "the proposal already says the same",
   decision: "this is Lumen Works' decision",
+  status: "it states something as already done or in place",
+  unsupported: "the brief does not say this",
 };
 
 function notAnsweredRow(id) {

@@ -10,7 +10,7 @@ re-reads the new text and agrees.
 from typing import cast, get_args
 
 import config
-from domain.claims import apply_change, find_claim
+from domain.claims import apply_change, find_claim, says_read_only
 from domain.tracker import mark_answered
 from schemas.answers import Change
 from schemas.claims import ASSUMPTION_PREFIX, Claim, Section
@@ -36,8 +36,15 @@ def outcome_of(change: Change, open_items: dict[str, TrackerItem]) -> ChangeOutc
 
 
 def apply_bid_changes(
-    claims: list[Claim], tracker: list[TrackerItem], changes: list[Change], bid_round: int
+    claims: list[Claim],
+    tracker: list[TrackerItem],
+    changes: list[Change],
+    bid_round: int,
+    brief: str | None = None,
 ) -> tuple[list[Claim], list[AppliedChange], list[TrackerItem]]:
+    """Apply one round's changes. With the brief, a statement may say "read-only" only when the
+    brief does."""
+    read_only_allowed = brief is None or says_read_only(brief)
     open_now = {t.id: t for t in tracker if t.status == "open"}
     current = claims
     applied: list[AppliedChange] = []
@@ -51,7 +58,11 @@ def apply_bid_changes(
         before = find_claim(current, change.claim_id) if edits else None
         item = open_now[change.objection_id]
         result = apply_change(
-            current, change, objection_section(current, item), forced_section(item, change)
+            current,
+            change,
+            objection_section(current, item),
+            forced_section(item, change),
+            read_only_allowed,
         )
         if result.refused is not None:
             applied.append(record(change, before, None, result.refused))

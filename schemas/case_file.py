@@ -41,6 +41,13 @@ class Requirement(BaseModel):
     quote: str
 
 
+class NamedSystem(BaseModel):
+    """A system the brief names, with its exact words."""
+
+    name: str
+    quote: str
+
+
 class Rate(BaseModel):
     amount: float
     currency: str = "USD"
@@ -65,3 +72,4 @@ class CaseFile(BaseModel):
     peak_quote: str | None = None  # the exact words from the brief that state the peak
     flags: BoardFlags = BoardFlags()
     requirements: Annotated[list[Requirement], capped(config.MAX_REQUIREMENTS)] = []
+    systems: Annotated[list[NamedSystem], capped(config.LIST_CAP_MEDIUM)] = []

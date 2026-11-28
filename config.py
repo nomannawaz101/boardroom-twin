@@ -184,6 +184,20 @@ ITEM_SECTIONS = {
 }
 # Near-duplicate statements: after dropping these words, two statements whose word sets overlap
 # at least this much (shared words / all words) are the same statement.
+# Revision text that states something as already done or in place: refused, then retried once.
+STATUS_PHRASES = (
+    "is established",
+    "are established",
+    "fully integrated",
+    "already",
+    "in place",
+    "has been implemented",
+    "formally verified",
+    "has been verified",
+    "have been verified",
+)
+# Generic names a design may not use for an integration: the case file names the real systems.
+GENERIC_SYSTEM_NAMES = ("existing systems", "existing system", "legacy systems", "client systems")
 DUPLICATE_STOPWORDS = ("the", "a", "an", "to", "is", "are", "be", "will")
 NEAR_DUPLICATE_SIMILARITY = 0.8
 MAX_REQUIREMENTS = 10  # the Business Analyst lists at most this many brief requirements

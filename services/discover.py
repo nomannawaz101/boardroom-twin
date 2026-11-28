@@ -30,7 +30,8 @@ async def discover(
         raise NotABrief()
     kept, dropped = split_signals(case_file.warnings, checked.brief)
     quoted = [r for r in case_file.requirements if contains_quote(r.quote, checked.brief)]
-    unquoted = len(case_file.requirements) - len(quoted)
+    systems = [s for s in case_file.systems if contains_quote(s.quote, checked.brief)]
+    unquoted = len(case_file.requirements) - len(quoted) + len(case_file.systems) - len(systems)
     peak, peak_quote = checked_peak(
         case_file.peak,
         case_file.peak_quote,
@@ -45,6 +46,7 @@ async def discover(
             "requirements": requirements,
             "peak": peak,
             "peak_quote": peak_quote,
+            "systems": systems,
         }
     )
     step = business_analyst.describe(

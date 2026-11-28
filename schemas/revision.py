@@ -16,6 +16,8 @@ ChangeOutcome = Literal[
     "protected",
     "duplicate",
     "decision",
+    "status",
+    "unsupported",
 ]
 
 

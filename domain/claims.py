@@ -48,6 +48,8 @@ COMMERCIAL_FACT = re.compile(
     r"|\b\d{4}-\d{2}-\d{2}\b",
     re.IGNORECASE,
 )
+STATUS = re.compile("|".join(rf"\b{re.escape(p)}\b" for p in config.STATUS_PHRASES), re.IGNORECASE)
+READ_ONLY = re.compile(r"\bread[- ]only\b", re.IGNORECASE)
 PRICING = re.compile("|".join(re.escape(p) for p in config.PRICING_PHRASES), re.IGNORECASE)
 CAP_TERMS = re.compile(r"\b(?:cap|capped|ceiling)\b|not[- ]to[- ]exceed", re.IGNORECASE)
 CONTRACT_WORDS = {"fixed": "fixed price", "tm": "time and materials"}
@@ -73,7 +75,9 @@ SECTION_TITLES: dict[Section, str] = {
     "next_steps": "Next steps",
 }
 
-RefusalReason = Literal["locked", "unknown_claim", "protected", "duplicate", "decision"]
+RefusalReason = Literal[
+    "locked", "unknown_claim", "protected", "duplicate", "decision", "status", "unsupported"
+]
 CalculatedText = tuple[Section, str]
 
 
@@ -289,6 +293,15 @@ def normalize_text(text: str) -> str:
     return " ".join(NOT_WORD_OR_SPACE.sub(" ", plain).split())
 
 
+def states_status(text: str) -> bool:
+    """True when a text says something is already done or in place (config.STATUS_PHRASES)."""
+    return STATUS.search(text or "") is not None
+
+
+def says_read_only(text: str) -> bool:
+    return READ_ONLY.search(text or "") is not None
+
+
 def mentions_pricing(text: str) -> bool:
     """True when a text names a pricing model: fixed price, a cap or ceiling, time and materials."""
     return PRICING.search(text or "") is not None
@@ -381,6 +394,7 @@ def apply_change(
     change: Change,
     fallback: Section | None = None,
     forced: Section | None = None,
+    read_only_allowed: bool = True,
 ) -> ChangeOutcome:
     """Apply one Bid Manager change. Locked, protected and unknown claims are refused, never
     edited; commercial facts can only arrive as an assumption ("Confirm with the client: ...").
@@ -398,6 +412,12 @@ def apply_change(
     # a pricing model. The contract-type statement code writes is never a Bid Manager change.
     if change.action in ("replace", "add", "assume") and mentions_pricing(change.text):
         return ChangeOutcome(claims, refused="decision")
+    # No invented status: a revision never states that work or a system is already done.
+    if change.action in ("replace", "add", "assume") and states_status(change.text):
+        return ChangeOutcome(claims, refused="status")
+    if change.action in ("replace", "add", "assume") and says_read_only(change.text):
+        if not read_only_allowed:
+            return ChangeOutcome(claims, refused="unsupported")
     if change.action in ("replace", "add") and states_commercial_fact(change.text):
         return ChangeOutcome(claims, refused="protected")
     if change.action == "remove" and target is not None:
