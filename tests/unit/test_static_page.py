@@ -54,3 +54,11 @@ def test_stage_cost_is_labelled_as_an_estimate() -> None:
     labels_js = (STATIC / "js" / "labels.js").read_text(encoding="utf-8")
     assert "toFixed(2)} ${WORDS.estimate}`" in render_js
     assert 'estimate: "estimate"' in labels_js
+
+
+def test_the_full_draft_panel_is_closed_on_load_and_on_each_new_run() -> None:
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    tag = re.search(r'<details[^>]*id="proposal-details"[^>]*>', html)
+    assert tag is not None and " open" not in tag.group(0)
+    app_js = (STATIC / "js" / "app.js").read_text(encoding="utf-8")
+    assert "els.proposalDetails.open = false" in app_js

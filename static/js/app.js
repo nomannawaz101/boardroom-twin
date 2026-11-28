@@ -253,6 +253,7 @@ async function startLive() {
   els.summary.hidden = true;
   els.proposal.hidden = true;
   els.proposalDetails.hidden = true;
+  els.proposalDetails.open = false; // a new run starts with the full draft closed
   els.stats.replaceChildren();
   els.notices.replaceChildren();
   els.title.textContent = "The proposal team is writing draft 1";
