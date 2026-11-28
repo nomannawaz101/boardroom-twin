@@ -121,8 +121,8 @@ export function keyNote(note) {
 export const SCORES_MOVE = "Scores can move either way: each reviewer re-reads the whole draft from scratch, and AI ratings vary between reads.";
 export const WEEKDAYS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
 
-// Text is never cut in JavaScript: long text is clamped by CSS (class "clamp2") with the full
-// text in a title tooltip.
+// Text is never cut, in JavaScript or CSS: long text wraps in full (class "wrap-text"), so no
+// tooltip is the only place to read it.
 
 
 // Static page texts, filled into every [data-text] element when the page starts.

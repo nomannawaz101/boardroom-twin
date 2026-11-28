@@ -130,9 +130,10 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
   assert.match(holderOf(loop.changesSince(report.changes, [], tracker)).textContent, /Smaller first step#1Changed, round 1Two phases\./);
   const long = [{ id: "O1", text: "A time and materials model does not provide a fixed cost ceiling, which is risky given our tight budget this year." }];
   const cut = byClass(holderOf(loop.changesSince(report.changes, [], long)), "change-obj")[0];
-  assert.equal(cut.attrs.title, long[0].text);
-  assert.equal(cut.textContent, `${long[0].text}#1`); // the full text; CSS trims it to two lines
-  assert.equal(byClass(cut, "clamp2").length, 1);
+  // Phase 4d: the full text, wrapped; no clamp and no tooltip as the only place to read it.
+  assert.equal(cut.textContent, `${long[0].text}#1`);
+  assert.equal(byClass(cut, "wrap-text").length, 1);
+  assert.equal(cut.attrs.title, undefined);
   assert.doesNotMatch(holderOf(loop.changesSince(report.changes)).textContent, /Not answered/);
   const skipped = holderOf(loop.changesSince(report.changes, [{ objection_id: "O3", round: 1, action: "Not answered by the Bid Manager", text: "Access control: no single sign-on." }], tracker)).textContent;
   assert.match(skipped, /Not answered by the Revision Editor/);
@@ -179,7 +180,7 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
   assert.deepEqual(rows[0], ["#1", "CFO", "Smaller first step", "AddedA later, longer answer.", "Resolved in round 1"]);
   assert.equal(rows[1][3], "Not changed by the Revision Editor"); // O2's change was refused
   assert.equal(rows[3][3], "AssumptionConfirm with the client: the retention rule.");
-  assert.equal(byClass(table, "one-line")[0].attrs.title, "A later, longer answer.");
+  assert.equal(byClass(table, "one-line")[0].textContent, "A later, longer answer.");
   const decided = [{ id: "O4", seat: "cfo", kind: "O", severity: "blocker", text: "A firm fixed price", status: "open", decision: true, answered_in: [], history: [], claim_ids: [] }];
   const merged = holderOf(loop.objectionsTable(decided, roundOne.seats, []));
   assert.match(merged.textContent, /^Objection tracker/);

@@ -563,9 +563,9 @@ export function objectionsLog(tracker, seats, next = null) {
     h("td", { class: "num fix-no" }, first.includes(t.id) ? String(first.indexOf(t.id) + 1) : ""),
     h("td", { class: "num" }, objectionId(t.id)),
     h("td", {}, raisedBy(t, titles)),
-    h("td", {}, h("span", { class: "clamp2", title: t.text }, t.text,
+    h("td", {}, h("span", { class: "wrap-text" }, t.text,
       t.claim_ids.length ? h("span", { class: "num claim-id" }, ` (${t.claim_ids.map(statementId).join(", ")})`) : null),
-      t.quote ? h("span", { class: "quote-line clamp2", title: t.quote }, `"${t.quote}"`) : null),
+      t.quote ? h("span", { class: "quote-line wrap-text" }, `"${t.quote}"`) : null),
     h("td", {}, trackerPill(t))));
   const table = rows.length
     ? h("div", { class: "table-wrap" }, h("table", { class: "objections-table" },
@@ -622,7 +622,7 @@ export function scoreboard(round, tracker, plan = { seats: [], skipped: [] }) {
       h("td", { class: "nowrap" }, KIND_SHORT[s.kind] || KIND_SHORT.gate),
       h("td", { class: "num nowrap" }, score),
       h("td", {}, decisionPill(s)),
-      h("td", {}, issue ? h("span", { class: "clamp2", title: issue.text }, issue.text) : h("span", { class: "muted" }, NO_OPEN)),
+      h("td", {}, issue ? h("span", { class: "wrap-text" }, issue.text) : h("span", { class: "muted" }, NO_OPEN)),
       h("td", { class: "why-cell" }, why[s.seat_id] || ""));
   });
   return [

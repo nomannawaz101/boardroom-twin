@@ -226,14 +226,14 @@ export function objectionsTable(tracker, seats, revisions) {
     const what = change
       ? h("div", { class: "what-changed" },
           h("span", { class: `chk-chip ${CHANGE_CHIPS[change.action]}` }, ACTION_WORDS[change.action]),
-          h("span", { class: "one-line clamp2", title: text }, text))
+          h("span", { class: "one-line wrap-text" }, text))
       : h("span", { class: "muted" }, `Not changed by the ${ROLES.bid_manager}`);
     return h("tr", {},
       h("td", { class: "num" }, h("strong", {}, objectionId(t.id))),
       h("td", {}, raisedBy(t, titles)),
-      h("td", {}, h("span", { class: "clamp2", title: t.text }, t.text,
+      h("td", {}, h("span", { class: "wrap-text" }, t.text,
         t.claim_ids.length ? h("span", { class: "num claim-id" }, ` ${t.claim_ids.map(statementId).join(", ")}`) : null),
-        t.quote ? h("span", { class: "quote-line clamp2", title: t.quote }, `"${t.quote}"`) : null,
+        t.quote ? h("span", { class: "quote-line wrap-text" }, `"${t.quote}"`) : null,
         t.decision && t.options && t.options.length
           ? h("ul", { class: "option-list" }, ...t.options.map((o) => h("li", {}, o)))
           : null),
@@ -336,8 +336,8 @@ export function scoreMoves(rounds) {
 function objectionWords(id, tracker) {
   const item = tracker.find((t) => t.id === id);
   if (!item) return h("span", { class: "change-obj" }, h("span", { class: "num change-id" }, objectionId(id)));
-  return h("span", { class: "change-obj", title: item.text },
-    h("span", { class: "clamp2" }, item.text), h("span", { class: "num change-id" }, objectionId(id)));
+  return h("span", { class: "change-obj" },
+    h("span", { class: "wrap-text" }, item.text), h("span", { class: "num change-id" }, objectionId(id)));
 }
 
 // One row per objection: its latest change (type and text), and every round that answered it.

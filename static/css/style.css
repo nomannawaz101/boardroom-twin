@@ -385,8 +385,14 @@ a:hover { color: var(--primary-ink); }
 .why-cell { color: var(--text-2); font-size: 13px; }
 .scoreboard { min-width: 760px; }
 /* Long text: two lines at most, the full text in the title tooltip. */
-.clamp2 { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* Long text is never cut: it wraps in full, even a long word or link. */
+.wrap-text { overflow-wrap: anywhere; }
 #loop-objections .pill { white-space: normal; display: inline-block; }
+/* The board's objections log fits a laptop-width card: no sideways scroll, the status chip wraps. */
+.log-card table.objections-table { min-width: 0; }
+.objections-table .pill { white-space: normal; display: inline-block; }
+.objections-table th:last-child, .objections-table td:last-child { width: 8.5rem; }
+.objections-table td:nth-child(3) { overflow-wrap: anywhere; }
 .what-changed { max-width: 100%; }
 .log-card th, .log-card td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #eef1f6; font-size: 14px; vertical-align: top; }
 .log-card th { font-size: 12.5px; color: var(--muted); font-weight: 600; background: #fafbfc; }
