@@ -62,5 +62,6 @@ class CaseFile(BaseModel):
     team: Team | None = None
     start: date | None = None
     peak: str | None = None
+    peak_quote: str | None = None  # the exact words from the brief that state the peak
     flags: BoardFlags = BoardFlags()
     requirements: Annotated[list[Requirement], capped(config.MAX_REQUIREMENTS)] = []

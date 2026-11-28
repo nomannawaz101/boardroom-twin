@@ -487,3 +487,15 @@ def test_a_requirement_still_uncovered_after_the_retry_stays_a_gap(scripted: Scr
     body = client.post("/api/draft", json=state).json()
     covers = {rid for c in body["claims"] for rid in c.get("covers", [])}
     assert covers == {"R1"}  # R2 is a gap, kept honest
+
+
+def test_the_peak_keeps_its_date_and_becomes_a_requirement(scripted: Scripted) -> None:
+    answer = NORTHWIND_CASE | {
+        "peak": "calls peak",
+        "peak_quote": "Claim calls peak in early January",
+    }
+    scripted.load([reply_json(answer)])
+    body = client.post("/api/discover", json=form()).json()
+    assert body["case_file"]["peak"] == "Claim calls peak in early January"
+    [peak] = [r for r in body["case_file"]["requirements"] if r["kind"] == "risk"]
+    assert peak["quote"] == "Claim calls peak in early January"

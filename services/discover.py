@@ -7,7 +7,7 @@ from agents import business_analyst
 from config import RunMode
 from domain.board_composer import compose_board
 from domain.errors import NotABrief, StepFailed
-from domain.requirements import numbered
+from domain.requirements import checked_peak, numbered, with_peak
 from guards.input import check_discover_request
 from guards.output import contains_quote, split_signals
 from llm.client import Runtime
@@ -31,13 +31,20 @@ async def discover(
     kept, dropped = split_signals(case_file.warnings, checked.brief)
     quoted = [r for r in case_file.requirements if contains_quote(r.quote, checked.brief)]
     unquoted = len(case_file.requirements) - len(quoted)
-    requirements = numbered(quoted)
+    peak, peak_quote = checked_peak(
+        case_file.peak,
+        case_file.peak_quote,
+        contains_quote(case_file.peak_quote, checked.brief),
+    )
+    requirements = numbered(with_peak(quoted, peak, peak_quote))
     case_file = case_file.model_copy(
         update={
             "client": checked.client,
             "country": checked.country,
             "warnings": kept,
             "requirements": requirements,
+            "peak": peak,
+            "peak_quote": peak_quote,
         }
     )
     step = business_analyst.describe(
