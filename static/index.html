@@ -125,7 +125,8 @@
           </div>
         </div>
 
-        <div class="upload-box" aria-disabled="true">
+        <!-- Upload arrives in a later build: kept disabled and hidden until then. -->
+        <div class="upload-box" aria-disabled="true" hidden>
           <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5D6675" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"></path></svg>
           <div class="upload-text">
             <label for="file" class="upload-title">Or upload a client document</label>
@@ -159,13 +160,14 @@
           <span class="muted small" id="sample-note-2">The recorded sample run arrives in a later build.</span>
         </div>
         <div class="pass-row">
-          <div class="pass-field">
+          <!-- Passcodes arrive in a later build: kept disabled and hidden until then. -->
+          <div class="pass-field" hidden>
             <label class="label" for="passcode">Passcode for live runs</label>
             <input class="field" id="passcode" type="password" autocomplete="off" disabled aria-describedby="passcode-note">
           </div>
           <button type="button" class="btn btn-primary" id="start-live">Start a live run with my brief</button>
         </div>
-        <span class="hint" id="passcode-note">Passcodes for live runs arrive in a later build. Live runs need none for now.</span>
+        <span class="hint" id="passcode-note" hidden>Passcodes for live runs arrive in a later build. Live runs need none for now.</span>
         <div id="start-message" role="alert"></div>
       </section>
     </div>
