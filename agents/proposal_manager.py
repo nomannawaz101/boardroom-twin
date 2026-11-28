@@ -4,6 +4,7 @@ from agents.common import dump, inputs_block, plural, system_prompt, with_text
 from agents.registry import passed_line, received_line
 from config import CLAIM_MAX_WORDS, PM_TARGET_CLAIMS
 from domain.claims import calculated_texts
+from domain.requirements import ASSUMED_CONSTRAINT
 from llm.client import AgentResult, Runtime, run_agent
 from schemas.answers import ProposalManagerAnswer, SolutionArchitectAnswer
 from schemas.case_file import CaseFile, Requirement
@@ -23,9 +24,10 @@ async def run(
     efforts: list[PhaseEffort],
     runtime: Runtime,
     uncovered: list[Requirement] | None = None,
+    assumed: list[Requirement] | None = None,
 ) -> AgentResult[ProposalManagerAnswer]:
-    """`uncovered` names the requirements a first draft left without a statement: the retry
-    must cover them."""
+    """`uncovered` names the requirements a first draft left without a statement, `assumed`
+    the stated constraints it covered only with an assumption: the retry fixes both."""
     payload: dict[str, object] = {
         "case_file": dump(case_file),
         "design": dump(design),
@@ -33,6 +35,10 @@ async def run(
     }
     if uncovered:
         payload["cover_these_requirements"] = [{"id": r.id, "text": r.text} for r in uncovered]
+    if assumed:
+        payload["commit_to_these_constraints"] = [
+            {"id": r.id, "text": r.text, "problem": ASSUMED_CONSTRAINT} for r in assumed
+        ]
     system = system_prompt(
         AGENT_ID,
         min_claims=PM_TARGET_CLAIMS[0],

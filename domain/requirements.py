@@ -218,6 +218,36 @@ def requirement_gaps(
     return [r for r in kept if r.id not in covered]
 
 
+class Tagged(Covering, Protocol):
+    origin: str
+
+
+ASSUMED_CONSTRAINT = (
+    'covered only by a "Confirm with the client" assumption, but the brief states it: write '
+    "it as our commitment in scope, risks or next_steps"
+)
+
+
+def assumed_constraints(
+    requirements: list[Requirement], statements: Sequence[Tagged]
+) -> list[Requirement]:
+    """Constraints the client stated (data stays in the EU, named production access, a
+    handover runbook) that only a TO CONFIRM assumption covers. A stated constraint is a
+    commitment; only unknowns are assumptions."""
+    kept, alias = distinct(requirements)
+    covering: dict[str, list[str]] = {}
+    for statement in statements:
+        for rid in statement.covers:
+            covering.setdefault(alias.get(rid, rid), []).append(statement.origin)
+    return [
+        r
+        for r in kept
+        if r.kind == "constraint"
+        and covering.get(r.id)
+        and all(origin == "assumption" for origin in covering[r.id])
+    ]
+
+
 def coverage_line(requirements: list[Requirement], statements: Sequence[Covering]) -> str:
     """The coverage of the distinct requirements, such as "7 of 8 covered"; empty when the
     brief listed none."""

@@ -705,3 +705,28 @@ def test_a_busy_service_fails_the_stage_with_a_retry(scripted: Scripted) -> None
     body = client.post("/api/discover", json=form()).json()
     assert body["message"] == "The model service was busy. Please retry."
     assert (body["cause"], body["retry"]) == ("service_busy", True)
+
+
+def test_a_stated_constraint_covered_only_by_an_assumption_gets_one_retry(
+    scripted: Scripted,
+) -> None:
+    state = with_requirements(scripted)  # R2 "Budget is tight" is a constraint
+    assumed = {
+        "section": "assumptions",
+        "text": "Confirm with the client: the budget is tight.",
+        "origin": "assumption",
+        "covers": ["R2"],
+    }
+    first = covered(CLAIMS, ["R1", "R3"])
+    script = draft_script()
+    script[-1] = reply_json({"claims": [*first["claims"], assumed]})
+    committed = {**assumed, "section": "scope", "text": "We will keep the work within budget."}
+    committed["origin"] = "proposal"
+    model = scripted.load([*script, reply_json({"claims": [*first["claims"], committed]})])
+    body = client.post("/api/draft", json=state).json()
+    retry_user = model.requests[-1].messages[1]["content"]
+    assert '"commit_to_these_constraints": [{"id": "R2"' in retry_user
+    assert '"cover_these_requirements"' not in retry_user
+    texts = [c["text"] for c in body["claims"]]
+    assert "We will keep the work within budget." in texts
+    assert "Confirm with the client: the budget is tight." not in texts

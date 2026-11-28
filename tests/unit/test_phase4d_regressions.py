@@ -232,3 +232,18 @@ def test_the_report_tile_counts_distinct_requirements() -> None:
     run = state("brightwater-run-3.json")
     tile = next(n for n in build_report(run).numbers if n.label == "Requirements from the brief")
     assert tile.value == "8 of 8 covered"
+
+
+# --- 10. A constraint the client stated is a commitment, not a TO CONFIRM assumption ---
+
+
+def test_brightwater_stated_constraints_covered_only_by_assumptions_are_found() -> None:
+    from domain.requirements import assumed_constraints
+
+    run = state("brightwater-run-3.json")
+    found = assumed_constraints(run.case_file.requirements, run.claims)  # type: ignore[union-attr]
+    # "Confirm with the client: All customer data must stay in the EU." and the named-people
+    # access line were TO CONFIRM, though the brief states both.
+    assert [r.id for r in found] == ["R5", "R6"]
+    # The runbook (R7) was a commitment in Next steps: not flagged.
+    assert "R7" not in [r.id for r in found]

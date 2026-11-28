@@ -13,7 +13,7 @@ from domain.claims import assemble_claims, honest_commercial_model
 from domain.cost import choose_efforts, choose_rate, estimate_cost, weeks_to_days
 from domain.design import checked_design, without_unsupported_read_only
 from domain.errors import StepFailed, cause_of
-from domain.requirements import requirement_gaps
+from domain.requirements import assumed_constraints, requirement_gaps
 from domain.timeline import choose_start, plan_schedule
 from guards.input import recheck_brief
 from guards.output import known_numbers, number_guard, numbers_in, quote_guard
@@ -84,13 +84,25 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
     written = require(pm, state.run_id)
     pm_step = pm.step
     missing = requirement_gaps(case_file.requirements, written.claims)
-    if missing:  # one retry naming the requirements no statement covers; what stays is a gap
+    assumed = assumed_constraints(case_file.requirements, written.claims)
+    # One retry naming the requirements no statement covers and the stated constraints only an
+    # assumption covers. It is kept only if it is no worse on either; what stays is shown.
+    if missing or assumed:
         retry = await proposal_manager.run(
-            case_file, design, estimate, schedule, efforts, runtime, uncovered=missing
+            case_file,
+            design,
+            estimate,
+            schedule,
+            efforts,
+            runtime,
+            uncovered=missing,
+            assumed=assumed,
         )
         log_step(state.run_id, retry.step)
         if retry.answer is not None and retry.answer.claims:
-            if len(requirement_gaps(case_file.requirements, retry.answer.claims)) <= len(missing):
+            gaps = requirement_gaps(case_file.requirements, retry.answer.claims)
+            still = assumed_constraints(case_file.requirements, retry.answer.claims)
+            if len(gaps) <= len(missing) and len(still) <= len(assumed):
                 written = retry.answer
         pm_step = bid_manager.merge_steps(pm_step, retry.step)
     tool_results = [call.result for call in dm.step.tool_calls] + code_results(estimate, schedule)
