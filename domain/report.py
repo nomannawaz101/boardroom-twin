@@ -9,7 +9,14 @@ from domain.claims import format_date, format_money, normalize_text
 from domain.loop import average_score, final_verdict
 from domain.tracker import checklist_text
 from schemas.board import BoardRound, SeatResult
-from schemas.revision import KeyNumber, MemoRow, Report, ReportChange, StopDecision
+from schemas.revision import (
+    KeyNumber,
+    MemoRow,
+    Report,
+    ReportChange,
+    ReportDecision,
+    StopDecision,
+)
 from schemas.state import RunState, TrackerItem
 
 TO_CONFIRM = "To confirm"
@@ -169,6 +176,15 @@ def memo(latest: BoardRound, tracker: list[TrackerItem]) -> list[MemoRow]:
     ]
 
 
+def decision_details(tracker: list[TrackerItem]) -> list[ReportDecision]:
+    """Each open decision once: what to decide, the hint, and the options code wrote."""
+    return [
+        ReportDecision(id=t.id, text=t.text, hint=t.resolve_hint, options=list(t.options))
+        for t in tracker
+        if t.status == "open" and t.decision
+    ]
+
+
 def decisions(tracker: list[TrackerItem]) -> list[str]:
     """Open objections that ask to change our commercial terms: Lumen Works decides."""
     return [t.text for t in tracker if t.status == "open" and t.decision]
@@ -212,4 +228,5 @@ def build_report(state: RunState) -> Report:
         stop=state.stop or NO_STOP,
         not_answered=not_answered(state),
         decisions=decisions(tracker),
+        decision_details=decision_details(tracker),
     )

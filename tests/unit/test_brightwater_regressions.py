@@ -135,3 +135,29 @@ def test_the_repeated_time_and_materials_objections_become_one_item(name: str) -
     old_seats = {t.seat for t in state(name).tracker if t.id in PRICING_IDS[name]}
     assert seats == old_seats
     assert len(tracker) < len(state(name).tracker)
+
+
+# --- Item 3: one decision, with options written by code ---
+
+
+@pytest.mark.parametrize("name", RUNS)
+def test_the_pricing_decision_carries_options_from_the_estimate(name: str) -> None:
+    run = state(name)
+    tracker = flag_decisions(replay(name), "tm", run.estimate)
+    [decision] = [t for t in tracker if t.decision]
+    assert decision.options == [
+        "Keep time and materials",
+        "Time and materials with a not-to-exceed cap at $81,000",
+        "Fixed price for the same scope",
+    ]
+    others = [t for t in tracker if not t.decision]
+    assert all(t.options == [] for t in others)
+
+
+def test_report_decision_details_list_each_decision_once_with_options() -> None:
+    from domain.report import decision_details
+
+    run = state("brightwater-run-2.json")
+    tracker = flag_decisions(replay("brightwater-run-2.json"), "tm", run.estimate)
+    [detail] = decision_details(tracker)
+    assert len(detail.options) == 3 and detail.hint

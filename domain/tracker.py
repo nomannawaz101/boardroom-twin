@@ -10,10 +10,11 @@ from dataclasses import dataclass
 from typing import Literal
 
 import config
-from domain.claims import mentions_pricing, normalize_text
+from domain.claims import format_money, mentions_pricing, normalize_text
 from schemas.answers import GateObjection, PreviousState, ScoringObjection
 from schemas.board import ChecklistResult
 from schemas.common import match_key as criterion_key
+from schemas.cost import CostEstimate
 from schemas.state import HistoryEntry, TrackerItem
 
 Kind = Literal["O", "C"]
@@ -141,14 +142,34 @@ def asks_terms_change(item: TrackerItem) -> bool:
     return mentions_pricing(item.text) or mentions_pricing(item.resolve_hint)
 
 
-def flag_decisions(tracker: list[TrackerItem], contract_type: str | None) -> list[TrackerItem]:
+def pricing_options(contract_type: str | None, estimate: CostEstimate | None) -> list[str]:
+    """The options for a pricing decision, written by code from the contract type and the locked
+    estimate. No model writes them."""
+    amount = (
+        f"at {format_money(estimate.total, estimate.currency)}"
+        if estimate is not None
+        else "(amount to agree)"
+    )
+    cap = f"Time and materials with a not-to-exceed cap {amount}"
+    if contract_type == "fixed":
+        return ["Keep the fixed price", cap]
+    keep = (
+        "Keep time and materials" if contract_type == "tm" else "Keep the current commercial model"
+    )
+    return [keep, cap, "Fixed price for the same scope"]
+
+
+def flag_decisions(
+    tracker: list[TrackerItem], contract_type: str | None, estimate: CostEstimate | None = None
+) -> list[TrackerItem]:
     """Objections about the pricing model become decisions for Lumen Works, whatever their kind
     (O or C) and whichever seat raised them. The Bid Manager never gets them to change, and a
-    decision is never resolved by an assumption: it stays open until Lumen Works decides."""
-    del contract_type  # pricing phrases decide, whatever the contract type
+    decision is never resolved by an assumption: it stays open until Lumen Works decides. Each
+    pricing decision carries the options code writes from the contract type and the estimate."""
+    options = pricing_options(contract_type, estimate)
     return [
-        t.model_copy(update={"decision": True, "status": "open"})
-        if not t.decision and asks_terms_change(t)
+        t.model_copy(update={"decision": True, "status": "open", "options": options})
+        if asks_terms_change(t) and (not t.decision or not t.options)
         else t
         for t in tracker
     ]

@@ -224,7 +224,10 @@ export function objectionsTable(tracker, seats, revisions) {
       h("td", { class: "num" }, h("strong", {}, objectionId(t.id))),
       h("td", {}, raisedBy(t, titles)),
       h("td", {}, h("span", { class: "clamp2", title: t.text }, t.text,
-        t.claim_ids.length ? h("span", { class: "num claim-id" }, ` ${t.claim_ids.map(statementId).join(", ")}`) : null)),
+        t.claim_ids.length ? h("span", { class: "num claim-id" }, ` ${t.claim_ids.map(statementId).join(", ")}`) : null),
+        t.decision && t.options && t.options.length
+          ? h("ul", { class: "option-list" }, ...t.options.map((o) => h("li", {}, o)))
+          : null),
       h("td", {}, what),
       h("td", { class: "status-cell" }, trackerStatus(t)));
   });
@@ -378,10 +381,20 @@ export function decisionMemo(memo) {
 
 // "What to do next", right under the verdict: the two lists the run already has, shown only
 // here. An empty list is hidden; the whole box is hidden when both are empty.
-export function whatNext(confirm, decisions = []) {
+// A decision with the options code wrote for it, as a short list under it.
+function decisionItem(text, options = []) {
+  return h("li", {}, text, options.length
+    ? h("ul", { class: "option-list" }, ...options.map((o) => h("li", {}, o)))
+    : null);
+}
+
+export function whatNext(confirm, decisions = [], details = []) {
+  const decided = details.length
+    ? details.map((d) => decisionItem(d.hint || d.text, d.options))
+    : decisions.map((d) => decisionItem(d));
   const lists = [
     confirm.length ? h("div", {}, h("h3", {}, W.confirmWithClient), h("ol", { class: "confirm-list" }, ...confirm.map((c) => h("li", {}, c)))) : null,
-    decisions.length ? h("div", {}, h("h3", {}, W.decisionsForYou), h("ol", { class: "confirm-list" }, ...decisions.map((d) => h("li", {}, d)))) : null,
+    decided.length ? h("div", {}, h("h3", {}, W.decisionsForYou), h("ol", { class: "confirm-list" }, ...decided)) : null,
   ].filter(Boolean);
   if (!lists.length) return [];
   return [h("h2", { class: "close-title" }, W.whatToDoNext), h("div", { class: "next-cols" }, ...lists)];

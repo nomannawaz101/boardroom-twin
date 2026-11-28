@@ -70,6 +70,15 @@ class ReportChange(BaseModel):
     text: str
 
 
+class ReportDecision(BaseModel):
+    """One open decision for Lumen Works: what to decide, and the options code wrote for it."""
+
+    id: str
+    text: str
+    hint: str = ""
+    options: list[str] = []
+
+
 class Report(BaseModel):
     verdict_code: str
     verdict: str
@@ -82,3 +91,4 @@ class Report(BaseModel):
     stop: StopDecision
     not_answered: list[ReportChange] = []  # still open, never answered by the Bid Manager
     decisions: list[str] = []  # open objections that ask to change our commercial terms
+    decision_details: list[ReportDecision] = []  # the same decisions, with their options

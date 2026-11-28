@@ -116,7 +116,8 @@ async def vote(
         steps.append(described(state.run_id, agent, result, draft))
     if answered_count(results) < MIN_SEATS_ANSWERED:
         raise StepFailed(TOO_FEW)
-    return build_round(round_no, results), flag_decisions(tracker, contract_type(state)), steps
+    flagged = flag_decisions(tracker, contract_type(state), state.estimate)
+    return build_round(round_no, results), flagged, steps
 
 
 def run_cost(steps: list[StepRecord]) -> float:
@@ -167,7 +168,7 @@ async def retry_seat(state: RunState, seat_id: str, runtime: Runtime) -> BoardRe
     agent = await board_seat.run(seat, review_for(seat, case_file, draft, state.tracker), runtime)
     claim_ids = {c.id for c in state.claims}
     result, tracker = assess(seat, agent, claim_ids, state.tracker, latest.no)
-    tracker = flag_decisions(tracker, contract_type(state))
+    tracker = flag_decisions(tracker, contract_type(state), state.estimate)
     step = described(state.run_id, agent, result, draft)
     board_round = replace_seat(latest, result)
     rounds = [*state.rounds[:-1], board_round]
