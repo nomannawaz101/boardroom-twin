@@ -68,8 +68,85 @@ def test_northwind_same_text_replaces_are_refused_and_answer_nothing() -> None:
     _, applied, tracker = apply_bid_changes(claims, reopened(run.tracker), changes, 2)
     outcomes = {(c.objection_id, c.claim_id): c.outcome for c in applied}
     # Round 2 of the live run "changed" four statements to the words they already had.
-    for key in (("O3", "C4"), ("C1", "C22"), ("C2", "C23"), ("O2", "C24")):
+    for key in (("O3", "C4"), ("C1", "C22"), ("C2", "C23")):
         assert outcomes[key] == "no_change"
+    # O2's first change hit the locked go-live: O2 is now a decision (item 7), not an edit.
+    assert outcomes[("O2", "C24")] == "decision"
     assert outcomes[("O8", "C4")] == "applied"  # a real rewrite still applies
     answered = {t.id for t in tracker if 2 in t.answered_in}
     assert not answered & {"O3", "C1", "C2"} and "O8" in answered
+
+
+# --- 7. An objection about a locked claim is a decision, with code-written options ---
+
+
+def test_northwind_a_locked_refusal_makes_the_objection_a_dates_decision() -> None:
+    run = state("northwind-run.json")
+    first = run.revisions[0]
+    claims = claims_before(run, 1)
+    tracker = [t for t in reopened(run.tracker) if t.raised_round == 1]
+    _, applied, tracker = apply_bid_changes(claims, tracker, recorded_changes(run, 1), 1)
+    outcomes = [(c.objection_id, c.outcome) for c in applied]
+    # The live run refused O2's replace of the locked timeline, then let an added statement
+    # "answer" it. Now the added statement is refused: O2 is a decision for Lumen Works.
+    assert ("O2", "locked") in outcomes and ("O2", "decision") in outcomes
+    assert ("O2", "applied") not in outcomes
+    o2 = next(t for t in tracker if t.id == "O2")
+    assert (o2.decision, o2.decision_kind) == (True, "schedule")
+    assert o2.options == [
+        "Keep the dates",
+        "Start later, after the peak",
+        "Start earlier, so go-live is before the peak",
+    ]
+    assert 1 not in o2.answered_in
+    assert first.no == 1
+
+
+def test_objections_on_locked_claims_only_are_decisions_from_the_board() -> None:
+    from domain.tracker import flag_decisions
+
+    run = state("northwind-run.json")
+    plain = [t.model_copy(update={"decision": False, "options": []}) for t in run.tracker]
+    flagged = {t.id: t for t in flag_decisions(plain, "tm", run.estimate, run.claims)}
+    for item_id in ("O2", "O7", "O9"):  # all on the locked timeline C17
+        assert (flagged[item_id].decision, flagged[item_id].decision_kind) == (True, "schedule")
+    assert flagged["O1"].decision_kind == "pricing"
+    assert not flagged["O3"].decision  # C4 is an ordinary statement
+
+
+def test_brightwater_the_locked_go_live_is_a_dates_decision() -> None:
+    from domain.tracker import flag_decisions
+
+    run = state("brightwater-run-3.json")
+    flagged = {t.id: t for t in flag_decisions(run.tracker, "tm", run.estimate, run.claims)}
+    assert flagged["C1"].decision_kind == "schedule"  # the go-live claim C21 is locked
+
+
+def test_a_locked_cost_or_team_size_gets_the_keep_or_change_options() -> None:
+    from domain.tracker import flag_decisions
+
+    run = state("northwind-run.json")
+    item = run.tracker[0].model_copy(
+        update={
+            "id": "O99",
+            "text": "Three engineers are too many.",
+            "resolve_hint": "Use two engineers.",
+            "claim_ids": ["C15"],
+            "decision": False,
+            "options": [],
+        }
+    )
+    [flagged] = flag_decisions([item], "tm", run.estimate, run.claims)
+    assert flagged.decision_kind == "locked"
+    assert flagged.options == ["Keep as planned", "Change the plan (Lumen Works decides)"]
+
+
+def test_the_report_leads_with_a_code_written_decision_title() -> None:
+    from domain.report import decision_details
+    from domain.tracker import flag_decisions
+
+    run = state("northwind-run.json")
+    tracker = flag_decisions(run.tracker, "tm", run.estimate, run.claims)
+    titles = {d.id: d.title for d in decision_details(tracker)}
+    assert titles["O1"] == "Choose the commercial model"
+    assert titles["O2"] == "Choose how to handle the dates"

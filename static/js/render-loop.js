@@ -415,7 +415,7 @@ function decisionItem(text, options = []) {
 
 export function whatNext(confirm, decisions = [], details = [], gaps = []) {
   const decided = details.length
-    ? details.map((d) => decisionItem(d.hint || d.text, d.options))
+    ? details.map((d) => decisionItem(d.title ? `${d.title}: ${d.hint || d.text}` : d.hint || d.text, d.options))
     : decisions.map((d) => decisionItem(d));
   const lists = [
     confirm.length ? h("div", {}, h("h3", {}, W.confirmWithClient), h("ol", { class: "confirm-list" }, ...confirm.map((c) => h("li", {}, c)))) : null,

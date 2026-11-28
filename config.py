@@ -186,6 +186,22 @@ PRICING_PHRASES = (
     "time and materials",
     "time-and-materials",
 )
+# Schedule phrases: an objection about a locked date that uses one is a decision about the
+# dates for Lumen Works, with the options below.
+SCHEDULE_PHRASES = ("go-live", "go live", "timeline", "start date", "peak", "deadline", "dates")
+SCHEDULE_OPTIONS = (
+    "Keep the dates",
+    "Start later, after the peak",
+    "Start earlier, so go-live is before the peak",
+)
+# Any other locked fact (team size, cost) that a seat objects to.
+LOCKED_OPTIONS = ("Keep as planned", "Change the plan (Lumen Works decides)")
+# The code-written title that leads the Report for each kind of decision.
+DECISION_TITLES = {
+    "pricing": "Choose the commercial model",
+    "schedule": "Choose how to handle the dates",
+    "locked": "Make this decision",
+}
 SIMILAR_TEXT_OVERLAP = 0.5  # share of the shorter text's content words two objections share
 # Where the Bid Manager's answer to a checklist-line objection goes: our own commitments sit in
 # their section, not in Assumptions. The model's section choice is ignored for these lines.

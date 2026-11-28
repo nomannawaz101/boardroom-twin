@@ -302,6 +302,14 @@ def says_read_only(text: str) -> bool:
     return READ_ONLY.search(text or "") is not None
 
 
+SCHEDULE = re.compile("|".join(re.escape(p) for p in config.SCHEDULE_PHRASES), re.IGNORECASE)
+
+
+def mentions_schedule(text: str) -> bool:
+    """True when a text is about the dates (config.SCHEDULE_PHRASES)."""
+    return SCHEDULE.search(text or "") is not None
+
+
 def mentions_pricing(text: str) -> bool:
     """True when a text names a pricing model: fixed price, a cap or ceiling, time and materials."""
     return PRICING.search(text or "") is not None

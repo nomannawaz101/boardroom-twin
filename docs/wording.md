@@ -166,3 +166,8 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | The model service has reached its daily limit. Please try again later. | A failed stage on the daily quota; no Retry button |
 | This run reached its limit of model calls. The run so far is kept. | A stage stopped by the run's call cap; no Retry button |
 | Revision round N did not complete: {reason} | As before; quota and call cap add their next step |
+| Not applied: the new text is the same as the old | A replace that changes nothing |
+| Keep the dates · Start later, after the peak · Start earlier, so go-live is before the peak | Options under a dates decision |
+| Keep as planned · Change the plan (Lumen Works decides) | Options under a decision on another locked fact |
+| {verdict}. First, choose the commercial model. / First, choose how to handle the dates. / First, make this decision. | Report top sentence, when a decision is open |
+| Choose how to handle the dates: {hint} | Decisions for you (Report) |

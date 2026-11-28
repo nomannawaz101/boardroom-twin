@@ -8,7 +8,7 @@ import config
 from domain.claims import format_date, format_money, same_client_action
 from domain.loop import average_score, final_verdict
 from domain.requirements import coverage_line, requirement_gaps
-from domain.tracker import checklist_text
+from domain.tracker import checklist_text, decision_title
 from schemas.board import BoardRound, SeatResult
 from schemas.case_file import Requirement
 from schemas.revision import (
@@ -205,7 +205,13 @@ def memo(latest: BoardRound, tracker: list[TrackerItem]) -> list[MemoRow]:
 def decision_details(tracker: list[TrackerItem]) -> list[ReportDecision]:
     """Each open decision once: what to decide, the hint, and the options code wrote."""
     return [
-        ReportDecision(id=t.id, text=t.text, hint=t.resolve_hint, options=list(t.options))
+        ReportDecision(
+            id=t.id,
+            title=decision_title(t),
+            text=t.text,
+            hint=t.resolve_hint,
+            options=list(t.options),
+        )
         for t in tracker
         if t.status == "open" and t.decision
     ]

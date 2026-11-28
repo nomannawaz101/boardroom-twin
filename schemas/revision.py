@@ -77,6 +77,7 @@ class ReportDecision(BaseModel):
     """One open decision for Lumen Works: what to decide, and the options code wrote for it."""
 
     id: str
+    title: str = ""  # code-written: "Choose the commercial model", "Choose how to handle the dates"
     text: str
     hint: str = ""
     options: list[str] = []

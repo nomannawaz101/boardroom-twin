@@ -38,7 +38,7 @@ CFO = {
     ],
     "objections": [
         {
-            "claim_id": "C2",
+            "claim_id": "C1",  # an editable claim: an objection on a locked one is a decision
             "text": "No smaller first step",
             "severity": "blocker",
             "resolve_hint": "Split into two phases",
@@ -61,7 +61,7 @@ VP = {
         {"criterion": "timing", "rating": 5},
         {"criterion": "disruption", "rating": 7},
     ],
-    "objections": [{"claim_id": "C3", "text": "January peak", "severity": "condition"}],
+    "objections": [{"claim_id": "C1", "text": "January peak", "severity": "condition"}],
     "quote": "Not in our busiest week.",
 }
 PROCUREMENT = {
@@ -161,8 +161,8 @@ def test_northwind_round_one_is_decided_by_code(scripted: Scripted) -> None:
     assert seats[1]["title"] == "VP, Claims Operations"
     tracker = [(t["id"], t["seat"], t["severity"], t["claim_ids"]) for t in body["tracker"]]
     assert tracker == [
-        ("O1", "cfo", "blocker", ["C2"]),
-        ("O2", "vp_director", "condition", ["C3"]),
+        ("O1", "cfo", "blocker", ["C1"]),
+        ("O2", "vp_director", "condition", ["C1"]),
         ("O3", "enterprise_architect", "blocker", []),  # unknown claim id C99 dropped
         ("O4", "procurement", "condition", []),
         ("O5", "procurement", "condition", []),
