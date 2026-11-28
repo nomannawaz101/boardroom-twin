@@ -509,3 +509,24 @@ def test_a_draft_statement_saying_read_only_is_left_out_unless_the_brief_says_it
     kept = without_unsupported_read_only(claims, "Fix the pipeline.")
     assert [c.id for c in kept if c.section == "scope"] == ["C2"]
     assert without_unsupported_read_only(claims, "A read-only copy is fine.") == claims
+
+
+# --- Item 12: the cost tile ---
+
+
+def test_a_two_phase_estimate_shows_the_total_with_each_phase_in_the_note() -> None:
+    from domain.report import cost_number
+
+    tile = cost_number(state("brightwater-run-2.json"))
+    assert (tile.label, tile.value, tile.note) == (
+        "Cost",
+        "$81,000",
+        "Phase 1 $40,500, Phase 2 $40,500",
+    )
+
+
+def test_a_one_phase_estimate_keeps_the_phase_one_tile() -> None:
+    from domain.report import cost_number
+
+    tile = cost_number(state("brightwater-run.json"))
+    assert (tile.label, tile.value, tile.note) == ("Phase 1 cost", "$81,000", "Total $81,000")
