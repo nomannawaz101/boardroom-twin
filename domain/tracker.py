@@ -72,6 +72,23 @@ def same_target(item: TrackerItem, draft: ItemDraft) -> bool:
     return same_claim or same_line
 
 
+def objection_words(text: str, hint: str) -> set[str]:
+    words = normalize_text(f"{text} {hint}").split()
+    return {w for w in words if w not in config.OBJECTION_STOPWORDS}
+
+
+def same_seat_same_target(item: TrackerItem, draft: ItemDraft) -> bool:
+    """One seat raising its objection on the same claims again, in other words: their words
+    share at least config.SAME_TARGET_SIMILARITY of the smaller word set."""
+    if item.seat != draft.seat or not draft.claim_ids or item.claim_ids != list(draft.claim_ids):
+        return False
+    one = objection_words(item.text, item.resolve_hint)
+    two = objection_words(draft.text, draft.resolve_hint)
+    if not one or not two:
+        return False
+    return len(one & two) / min(len(one), len(two)) >= config.SAME_TARGET_SIMILARITY
+
+
 def draft_is_pricing(draft: ItemDraft) -> bool:
     return mentions_pricing(draft.text) or mentions_pricing(draft.resolve_hint)
 
@@ -93,6 +110,8 @@ def repeated_item(tracker: list[TrackerItem], draft: ItemDraft) -> TrackerItem |
         own_client_claim = draft.kind == "C" and same_target(item, draft)
         if item.seat == draft.seat and (own_line or own_client_claim):
             return item
+        if same_seat_same_target(item, draft):
+            return item  # the same seat's objection on the same claims, reworded
         if normalize_text(item.text) == normalize_text(draft.text) or similar_text(
             item.text, draft.text
         ):

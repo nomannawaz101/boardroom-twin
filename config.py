@@ -259,6 +259,15 @@ REQUIREMENT_CUES = (
 # What the Revision Editor may do for each objection kind (the id's first letter): a client
 # item can only become an assumption the client confirms.
 ALLOWED_ACTIONS: dict[str, tuple[str, ...]] = {"O": ("add", "replace", "assume"), "C": ("assume",)}
+# One seat's objection on the same claims, raised again in other words: the same objection when
+# its words (text and hint, without these function words) share at least this share of the
+# smaller word set (a token-set match).
+OBJECTION_STOPWORDS = (
+    "the", "a", "an", "to", "is", "are", "be", "will", "of", "in", "on", "at", "by", "our",
+    "we", "with", "and", "or", "so", "that", "which", "from", "for", "this", "it", "its",
+    "into", "when", "during", "no", "not", "any",
+)  # fmt: skip
+SAME_TARGET_SIMILARITY = 0.4
 MIN_SHARED_WORDS = 2  # two objections must share at least this many content words to merge
 CONTENT_WORD_MIN = 4  # shorter words do not count when comparing objection texts
 MIN_GAIN = 0.2  # a round that raises the average scoring-seat score less, and no seat, stops

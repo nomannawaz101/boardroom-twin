@@ -150,3 +150,59 @@ def test_the_report_leads_with_a_code_written_decision_title() -> None:
     titles = {d.id: d.title for d in decision_details(tracker)}
     assert titles["O1"] == "Choose the commercial model"
     assert titles["O2"] == "Choose how to handle the dates"
+
+
+# --- 8. The same seat's objection on the same claims, reworded in a later round, is one item ---
+
+
+def drafts_by_round(run: RunState) -> dict[int, list]:
+    """The fixture's objections as the board raised them, round by round."""
+    from domain.tracker import ItemDraft
+
+    rounds: dict[int, list] = {}
+    for t in run.tracker:
+        draft = ItemDraft(
+            seat=t.seat,
+            kind=t.kind,
+            severity=t.severity,
+            text=t.text,
+            item_id=t.item_id,
+            claim_ids=tuple(t.claim_ids),
+            resolve_hint=t.resolve_hint,
+        )
+        rounds.setdefault(t.raised_round, []).append(draft)
+    return rounds
+
+
+def test_northwind_the_vp_timeline_objection_is_one_item_across_rounds() -> None:
+    from domain.tracker import add_items
+
+    run = state("northwind-run.json")
+    tracker: list[TrackerItem] = []
+    for round_no, drafts in sorted(drafts_by_round(run).items()):
+        tracker = add_items(tracker, drafts, round_no)
+    on_timeline = [t for t in tracker if t.seat == "vp_director" and t.claim_ids == ["C17"]]
+    # The live run had O2, O7 and O9 for the same VP objection on the locked timeline.
+    assert [t.id for t in on_timeline] == ["O2"]
+    assert on_timeline[0].text.startswith("The scheduled timeline still runs")  # newest words
+    ids = [t.id for t in tracker]
+    assert len(ids) == len(run.tracker) - 3  # O7, O9, and O8 (the architect's C4 point again)
+    assert "O8" not in ids and "O3" in ids
+
+
+def test_a_different_seat_or_target_stays_its_own_item() -> None:
+    from domain.tracker import ItemDraft, add_items
+
+    first = ItemDraft(
+        seat="vp_director", kind="O", severity="blocker", text="Go-live hits our peak.",
+        claim_ids=("C17",), resolve_hint="Move the go-live outside the peak.",
+    )  # fmt: skip
+    other_seat = ItemDraft(**{**first.__dict__, "seat": "cfo"})
+    # Reworded enough that only this rule could match it: shared words, no shared phrase.
+    reworded = {"text": "Go-live sits in the busy weeks.", "resolve_hint": "Move the go-live."}
+    other_claim = ItemDraft(**{**first.__dict__, **reworded, "claim_ids": ("C18",)})
+    same_claim = ItemDraft(**{**first.__dict__, **reworded})
+    tracker = add_items([], [first], 1)
+    assert len(add_items(tracker, [other_claim], 2)) == 2
+    assert len(add_items(tracker, [same_claim], 2)) == 1
+    assert [t.also_raised_by for t in add_items(tracker, [other_seat], 2)] == [["cfo"]]
