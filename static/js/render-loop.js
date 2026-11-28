@@ -437,7 +437,7 @@ export function meetingPrep(confirm) {
 
 export function prototypeCard() {
   return [
-    h("div", {}, h("h2", {}, "See what Phase 1 could look like"),
+    h("div", {}, h("h2", {}, "See what Stage 1 could look like"),
       h("p", { class: "muted small" }, "The UX Designer's concept screen arrives in a later build.")),
     button("Show prototype preview", "btn btn-primary small-btn no-print", null, true),
   ];

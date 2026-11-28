@@ -174,3 +174,6 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | OUR COMMITMENT | Tag on a statement Lumen Works promises (change requests, encryption, access, acceptance terms) |
 | OUR COMMITMENT: a promise Lumen Works makes; check it before sending. | Tag legend under each proposal |
 | Check before sending | Third group in What to do next (Report) |
+| Stage 1: 3 engineers x 25 days x $540 = $40,500. | Calculated cost and timeline lines (was "Phase 1: ...") |
+| Cost · $24,000 · 40 engineer-days | Report tile with one stage (was "Phase 1 cost" with "Total $24,000") |
+| Cost · $81,000 · Stage 1 $40,500, Stage 2 $40,500 | Report tile with more than one stage |

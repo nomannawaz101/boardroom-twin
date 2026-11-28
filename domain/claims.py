@@ -115,12 +115,14 @@ def format_date(day: date) -> str:
 
 
 def cost_texts(estimate: CostEstimate) -> list[CalculatedText]:
-    """One sentence per phase plus the total, all built from code-computed numbers."""
+    """One sentence per stage plus the total, all built from code-computed numbers. Our
+    delivery phases are called stages in every text, because a client's own "second phase"
+    means something else."""
     money = estimate.currency
     texts: list[CalculatedText] = [
         (
             COST_SECTION,
-            f"Phase {p.no}: {p.engineers} engineers x {format_number(p.days)} days x "
+            f"Stage {p.no}: {p.engineers} engineers x {format_number(p.days)} days x "
             f"{format_money(p.rate, money)} = {format_money(p.cost, money)}.",
         )
         for p in estimate.phases
@@ -136,7 +138,7 @@ def schedule_texts(schedule: Schedule) -> list[CalculatedText]:
     texts: list[CalculatedText] = [
         (
             TIMELINE_SECTION,
-            f"Phase {p.no}: {format_date(p.start)} to {format_date(p.end)} "
+            f"Stage {p.no}: {format_date(p.start)} to {format_date(p.end)} "
             f"({p.working_days} working days).",
         )
         for p in schedule.phases
@@ -169,7 +171,7 @@ def duration_texts(days: list[float]) -> list[CalculatedText]:
 def effort_texts(efforts: list[PhaseEffort]) -> list[CalculatedText]:
     """Without a day rate the cost stays TO CONFIRM, but the effort is still known."""
     engineer_days = sum(e.engineers * weeks_to_days(e.weeks) for e in efforts)
-    phases = f"{len(efforts)} phase" + ("" if len(efforts) == 1 else "s")
+    phases = f"{len(efforts)} stage" + ("" if len(efforts) == 1 else "s")
     text = EFFORT_TEXT.format(engineer_days=format_number(engineer_days), phases=phases)
     return [(COST_SECTION, text)]
 

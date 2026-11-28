@@ -27,7 +27,7 @@ def test_cost_and_go_live_from_code() -> None:
     assert (cost.label, cost.value, cost.note) == (
         "Cost",
         "$24,000",
-        "Phase 1 $12,000, Phase 2 $12,000",
+        "Stage 1 $12,000, Stage 2 $12,000",
     )
     assert (go_live.value, go_live.note) == (
         "Mon Jan 4, 2027",

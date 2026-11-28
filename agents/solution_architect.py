@@ -34,7 +34,7 @@ def describe(step: StepRecord, design: SolutionArchitectAnswer) -> StepRecord:
     parts = plural(len(design.parts), "part")
     summary = (
         f"Designed the solution in {parts}, with {plural(len(design.integrations), 'integration')} "
-        f"and {plural(len(design.phases), 'delivery phase')}."
+        f"and {plural(len(design.phases), 'delivery stage')}."
     )
     return with_text(
         step,

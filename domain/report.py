@@ -126,18 +126,16 @@ def fixed_number(tracker: list[TrackerItem]) -> KeyNumber:
 def cost_number(state: RunState) -> KeyNumber:
     estimate = state.estimate
     if estimate is None or not estimate.phases:
-        return KeyNumber(label="Phase 1 cost", value=TO_CONFIRM, note="No day rate is stated")
+        return KeyNumber(label="Cost", value=TO_CONFIRM, note="No day rate is stated")
+    total = format_money(estimate.total, estimate.currency)
     if len(estimate.phases) > 1:
-        # Several phases: the tile is the total, and its note lists each phase.
-        phases = ", ".join(
-            f"Phase {p.no} {format_money(p.cost, estimate.currency)}" for p in estimate.phases
+        # Several stages: the tile is the total, and its note lists each stage.
+        stages = ", ".join(
+            f"Stage {p.no} {format_money(p.cost, estimate.currency)}" for p in estimate.phases
         )
-        return KeyNumber(
-            label="Cost", value=format_money(estimate.total, estimate.currency), note=phases
-        )
-    phase_one = format_money(estimate.phases[0].cost, estimate.currency)
-    note = f"Total {format_money(estimate.total, estimate.currency)}"
-    return KeyNumber(label="Phase 1 cost", value=phase_one, note=note)
+        return KeyNumber(label="Cost", value=total, note=stages)
+    # One stage: just the cost, with no stage name and no total repeated.
+    return KeyNumber(label="Cost", value=total, note=f"{estimate.engineer_days:g} engineer-days")
 
 
 def go_live_number(state: RunState) -> KeyNumber:
