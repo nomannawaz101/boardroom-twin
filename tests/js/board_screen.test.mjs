@@ -240,4 +240,13 @@ const gate = {
   assert.match(table.textContent, /Fixed rules choose 3 to 5 reviewers per brief\./);
 }
 
+// The model chip sits on its own row under the title, never inside the title column.
+{
+  const card = render.scoreCard(answered, { ...step, badge: "a-very-long-model-name-preview" }, () => {});
+  const [top] = byClass(card, "seat-top");
+  assert.deepEqual(top.children.map((c) => c.className), ["seat-head", "seat-meta"]);
+  assert.equal(byClass(byClass(top, "seat-head")[0], "m-sonnet").length, 0);
+  assert.equal(byClass(top, "m-sonnet")[0].textContent, "a-very-long-model-name-preview");
+}
+
 process.stdout.write("board screen: all checks passed\n");

@@ -420,14 +420,18 @@ export function decisionPill(result) {
   return h("span", { class: `pill ${DECISION_PILLS[key] || "pill-none"}` }, decisionText(result));
 }
 
+// The title row (avatar, name, result), then the model chip on its own full-width row, so a long
+// model name never squeezes the title or wraps.
 function seatHead(result, step) {
   const meta = step
-    ? h("span", { class: "seat-meta" }, modelChip(step), h("span", { class: "num" }, seconds(step.duration_ms)))
+    ? h("div", { class: "seat-meta" }, modelChip(step), h("span", { class: "num" }, seconds(step.duration_ms)))
     : null;
-  return h("div", { class: "seat-head" },
-    avatar(result.seat_id),
-    h("div", { class: "seat-name" }, h("strong", {}, result.title), meta),
-    decisionPill(result));
+  return h("div", { class: "seat-top" },
+    h("div", { class: "seat-head" },
+      avatar(result.seat_id),
+      h("div", { class: "seat-name" }, h("strong", {}, result.title)),
+      decisionPill(result)),
+    meta);
 }
 
 const BOARD_RULE = "Fixed rules choose 3 to 5 reviewers per brief. Unclear facts make a reviewer join rather than skip.";
