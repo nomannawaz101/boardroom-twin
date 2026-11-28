@@ -35,8 +35,8 @@ function stepItem(step) {
   const status = step.status === "not_reviewed" ? "Not reviewed" : step.status === "failed" ? "Failed" : "Done";
   return h("li", {},
     h("span", { class: "rail-name" }, codeText(step.label)),
-    h("span", { class: "rail-st" }, `${status}, ${seconds(step.duration_ms)}, `, model,
-      tools ? `, ${calculationCount(tools)}` : ""));
+    h("span", { class: "rail-st" }, `${status}, ${seconds(step.duration_ms)}${tools ? `, ${calculationCount(tools)}` : ""}`),
+    model);
 }
 
 function runningItem(text) {

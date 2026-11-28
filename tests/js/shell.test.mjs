@@ -20,9 +20,9 @@ const step = (fields) => ({
 {
   assert.equal(render.shortModel(step({})), "Haiku");
   const long = step({ badge: "gemini-3.5-flash-preview-0925", model: "models/gemini-3.5-flash-preview-0925", tier: "sonnet" });
-  assert.equal(render.shortModel(long), "gemini-3.5-fl…");
+  assert.equal(render.shortModel(long), "gemini-3.5-flash-preview-0925"); // never cut
   const chip = render.modelChip(long);
-  assert.equal(chip.textContent, "gemini-3.5-fl…");
+  assert.equal(chip.textContent, "gemini-3.5-flash-preview-0925");
   assert.equal(chip.attrs.title, "Answered by models/gemini-3.5-flash-preview-0925 (sonnet tier)");
 }
 
@@ -49,8 +49,8 @@ const step = (fields) => ({
     step({ label: "Delivery Manager", start_ms: 3100, duration_ms: 6200, cost_usd: 0.012, tool_calls: [{}, {}], badge: "Sonnet", tier: "sonnet" }),
   ];
   const holder = holderOf(shell.stageRail(steps));
-  assert.match(holder.textContent, /Business AnalystDone, 3\.1 s, Haiku/);
-  assert.match(holder.textContent, /Delivery ManagerDone, 6\.2 s, Sonnet, 2 code calculations/);
+  assert.match(holder.textContent, /Business AnalystDone, 3\.1 sHaiku/);
+  assert.match(holder.textContent, /Delivery ManagerDone, 6\.2 s, 2 code calculationsSonnet/);
   assert.match(holder.textContent, /Stage: 9 s · about \$0\.02 \(estimate from tokens\)/);
   assert.equal(byClass(holder, "rail-model")[1].attrs.title, "Answered by claude-haiku-5-5 (sonnet tier)");
   // Seats run at the same time: the stage time is the span, not the sum.

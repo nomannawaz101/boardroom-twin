@@ -96,13 +96,10 @@ function yesNo(value) {
 
 // The badge is decided by code on the server from the model that answered (after any
 // fallback): a tier name only for that model family, otherwise the model's own name.
-const MODEL_LABEL_MAX = 14;
-
-// A short label that never wraps: the badge the server chose, or the model's own name cut to
-// fit. The full name is always in the tooltip.
+// The model label: the badge the server chose, or the model's own full name, never cut. It sits
+// on its own line so a long name never squeezes the title next to it.
 export function shortModel(step) {
-  const name = String(step.badge || step.model || "").replace(/^models\//, "");
-  return name.length > MODEL_LABEL_MAX ? `${name.slice(0, MODEL_LABEL_MAX - 1)}…` : name;
+  return String(step.badge || step.model || "").replace(/^models\//, "");
 }
 
 export function modelTitle(step) {
