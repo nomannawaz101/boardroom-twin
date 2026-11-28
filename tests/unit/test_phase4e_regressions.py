@@ -237,3 +237,37 @@ def test_brightwater_an_invented_data_retention_rule_is_refused() -> None:
         run.brief,
     )
     assert [c.outcome for c in applied] == ["invented", "applied"]
+
+
+# --- 9. With several kinds of items open, the headline does not blame pricing alone ---
+
+
+def test_brightwater_headline_names_the_open_decisions() -> None:
+    from domain.report import build_report
+    from domain.tracker import flag_decisions
+
+    run = state("brightwater-run-4.json")
+    tracker = flag_decisions(run.tracker, "tm", run.estimate, run.claims)
+    report = build_report(run.model_copy(update={"tracker": tracker}))
+    # The live run said "the open pricing decision is what holds it back", with a dates
+    # decision, a client item and an open objection also in the way.
+    assert report.headline == (
+        "Draft 1 scored 5.9. After 2 revision rounds it scored 5.3. "
+        "The score did not improve; the open decisions are what hold it back."
+    )
+
+
+# --- 10. Decision lines show the code-written title and options, never the hint ---
+
+
+def test_brightwater_decision_lines_are_titles_not_reviewer_hints() -> None:
+    from domain.report import build_report
+    from domain.tracker import flag_decisions
+
+    run = state("brightwater-run-4.json")
+    tracker = flag_decisions(run.tracker, "tm", run.estimate, run.claims)
+    report = build_report(run.model_copy(update={"tracker": tracker}))
+    assert report.decisions == ["Choose the commercial model", "Choose how to handle the dates"]
+    hints = {t.resolve_hint for t in run.tracker}
+    assert not hints & set(report.decisions)
+    assert [d.title for d in report.decision_details] == report.decisions

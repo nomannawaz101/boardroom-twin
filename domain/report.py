@@ -63,13 +63,24 @@ def like_for_like(rounds: list[BoardRound]) -> tuple[float | None, float | None,
 
 
 HELD_BACK = "The score did not improve; the open pricing decision is what holds it back."
+HELD_BACK_MANY = "The score did not improve; the open decisions are what hold it back."
+
+
+def held_back(tracker: list[TrackerItem]) -> str:
+    """Blame pricing only when it is the one thing open: with several kinds of open items
+    (another decision, a client item or an objection), the open decisions hold it back."""
+    open_items = [t for t in tracker if t.status == "open"]
+    decisions = [t for t in open_items if t.decision]
+    kinds = {t.decision_kind or "pricing" for t in decisions}
+    others = [t for t in open_items if not t.decision]
+    return HELD_BACK if kinds == {"pricing"} and not others else HELD_BACK_MANY
 
 
 def headline(
     rounds: list[BoardRound], revisions: int, tracker: list[TrackerItem] | None = None
 ) -> str:
     """Draft 1 against the final draft, like for like. When the score did not rise and a
-    pricing decision is still open, the headline says that is what holds it back."""
+    decision is still open, the headline says what holds it back."""
     first, last, _, _ = like_for_like(rounds)
     if revisions == 0:
         return f"Draft 1 scored {score_text(first)}. No revision round was run."
@@ -81,7 +92,7 @@ def headline(
     # Compared as shown (one decimal): "6.7 then 6.7" did not improve.
     shown = first is not None and last is not None
     if shown and round(last, 1) <= round(first, 1) and decision_open:
-        line += f" {HELD_BACK}"
+        line += f" {held_back(tracker or [])}"
     return line
 
 
@@ -231,8 +242,8 @@ def decision_details(tracker: list[TrackerItem]) -> list[ReportDecision]:
 
 
 def decisions(tracker: list[TrackerItem]) -> list[str]:
-    """Open objections that ask to change our commercial terms: Lumen Works decides."""
-    return [t.resolve_hint or t.text for t in open_decisions(tracker)]
+    """Each open decision for Lumen Works, by its code-written title (never a seat's hint)."""
+    return [decision_title(t) for t in open_decisions(tracker)]
 
 
 def not_answered(state: RunState) -> list[ReportChange]:

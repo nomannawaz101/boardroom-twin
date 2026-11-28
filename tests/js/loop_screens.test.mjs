@@ -255,9 +255,11 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
 
 // Decisions for you: the hint with the options code wrote, as a short list.
 {
-  const details = [{ id: "O1", text: "T&M is risky.", hint: "Decide the commercial model.", options: ["Keep time and materials", "Time and materials with a not-to-exceed cap at $81,000", "Fixed price for the same scope"] }];
+  const details = [{ id: "O1", title: "Choose the commercial model", text: "T&M is risky.", hint: "Make it fixed price.", options: ["Keep time and materials", "Time and materials with a not-to-exceed cap at $81,000", "Fixed price for the same scope"] }];
   const box = holderOf(loop.whatNext([], ["T&M is risky."], details));
-  assert.match(box.textContent, /Decisions for youDecide the commercial model\.Keep time and materialsTime and materials with a not-to-exceed cap at \$81,000Fixed price for the same scope/);
+  // The code-written title and options only; the reviewer's hint is not shown.
+  assert.match(box.textContent, /Decisions for youChoose the commercial modelKeep time and materialsTime and materials with a not-to-exceed cap at \$81,000Fixed price for the same scope/);
+  assert.doesNotMatch(box.textContent, /Make it fixed price/);
   assert.equal(byClass(box, "option-list").length, 1);
   const decided = [{ id: "O1", seat: "cfo", kind: "O", severity: "blocker", text: "T&M is risky.", status: "open", decision: true, options: details[0].options, answered_in: [], history: [], claim_ids: [] }];
   const table = holderOf(loop.objectionsTable(decided, roundOne.seats, []));

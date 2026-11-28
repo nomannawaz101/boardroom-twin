@@ -185,3 +185,6 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | Not applied: it does not name the deliverable the objection asks for | A change to a design, plan, document or spec objection that names no deliverable |
 | Not applied: it names a rule, standard or figure the objection and brief do not | An assumption with an invented term |
 | Which dates does the approved budget period cover? | Ask the client, for a budget-period objection |
+| The score did not improve; the open decisions are what hold it back. | Report headline, when more than pricing is open |
+| Choose the commercial model / Choose how to handle the dates / Make this decision, then the options | Decisions for you (Report), with no reviewer hint |
+| The CFO still raises a point that is your decision: Choose the commercial model. | Revisions summary |

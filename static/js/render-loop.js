@@ -417,7 +417,8 @@ function decisionItem(text, options = []) {
 
 export function whatNext(confirm, decisions = [], details = [], gaps = [], check = []) {
   const decided = details.length
-    ? details.map((d) => decisionItem(d.title ? `${d.title}: ${d.hint || d.text}` : d.hint || d.text, d.options))
+    // The code-written title and options only: never the reviewer's hint.
+    ? details.map((d) => decisionItem(d.title || "Make this decision", d.options))
     : decisions.map((d) => decisionItem(d));
   const lists = [
     confirm.length ? h("div", {}, h("h3", {}, W.confirmWithClient), h("ol", { class: "confirm-list" }, ...confirm.map((c) => h("li", {}, c)))) : null,

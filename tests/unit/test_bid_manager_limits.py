@@ -470,7 +470,8 @@ def test_terms_changes_are_decisions_for_lumen_works(
 ) -> None:
     flagged = flag_decisions([item("O1", text=text)], contract)
     assert flagged[0].decision is decision
-    assert decisions(flagged) == ([text] if decision else [])
+    # The code-written title, never the seat's words (Phase 4e).
+    assert decisions(flagged) == (["Choose the commercial model"] if decision else [])
     assert missing_ids(flagged, []) == ([] if decision else ["O1"])
 
 
