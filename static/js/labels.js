@@ -36,6 +36,7 @@ export const WORDS = {
   retryReviewer: "Retry this reviewer",
   retryingReviewer: "Retrying this reviewer…",
   notAnswered: "This reviewer did not answer.",
+  didNotAnswer: "Did not answer in this round.",
   decisionsForYou: "Decisions for you",
   confirmWithClient: "Confirm with the client",
   whatToDoNext: "What to do next",
@@ -227,6 +228,17 @@ const CODE_TEXT = [
 // Client-only item ids of the current run. "C1" in code-written text becomes "Q1" only when C1
 // is one of them; a statement id that looks the same (also "C1") is left as it is.
 let clientIds = new Set();
+
+// Server sentences about a seat that did not answer, shown in one plain line. There is no
+// retry button where these appear, so the text never asks the reader to retry.
+const NOT_ANSWERED_SENTENCES = [
+  /^Did not answer, so this seat is not reviewed\. Retry the seat\.$/,
+  /^Did not answer after .+, so this seat is Not reviewed\..*$/,
+];
+
+export function notAnsweredText(text) {
+  return NOT_ANSWERED_SENTENCES.some((pattern) => pattern.test(String(text || ""))) ? WORDS.didNotAnswer : text;
+}
 
 export function setClientIds(tracker) {
   clientIds = new Set((tracker || []).filter((t) => t.kind === "C").map((t) => t.id));

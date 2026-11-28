@@ -2,7 +2,7 @@
 // no HTML string is ever parsed (guard G12).
 
 import {
-  BOARD_SUBTITLE, ISSUE_TEXT_MAX, calculationCount, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, KINDS, NO_OPEN, trimmed, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
+  BOARD_SUBTITLE, ISSUE_TEXT_MAX, calculationCount, notAnsweredText, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, KINDS, NO_OPEN, trimmed, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
   statementCount, statementId,
 } from "./labels.js";
 
@@ -148,7 +148,7 @@ function agentCard(index, step, body) {
     h("summary", { class: "agent-sum" },
       h("span", { class: "agent-no" }, String(index)),
       h("strong", { class: "agent-name" }, codeText(step.label)),
-      h("span", { class: "agent-summary" }, codeText(step.summary)),
+      h("span", { class: "agent-summary" }, notAnsweredText(codeText(step.summary))),
       h("span", { class: "agent-meta" }, modelChip(step), h("span", { class: "num agent-time" }, time))),
     h("div", { class: "agent-in" },
       ...body,

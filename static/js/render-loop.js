@@ -5,7 +5,7 @@ import {
   button, decisionPill, decisionText, h, handLine, modelChip, proposal, scoreText, seconds,
 } from "./render.js";
 import {
-  CHANGE_TEXT_MAX, SCORES_MOVE, keyLabel, keyNote, needsText, outOf10, WEEKDAYS, OUTCOMES, ROLES, WORDS as W, trimmed, STATUS, WORDS, codeText, objectionId, reviewerCount, statementId,
+  CHANGE_TEXT_MAX, KIND_SHORT, SCORES_MOVE, keyLabel, keyNote, notAnsweredText, needsText, outOf10, WEEKDAYS, OUTCOMES, ROLES, WORDS as W, trimmed, STATUS, WORDS, codeText, objectionId, reviewerCount, statementId,
 } from "./labels.js";
 
 const GATE_CLASSES = { pass: "pill-good", pass_with_conditions: "pill-cond", blocked: "pill-bad" };
@@ -70,7 +70,7 @@ function changeRow(change) {
 }
 
 function seatNote(seat, tracker) {
-  if (seat.status === "not_reviewed") return `${WORDS.notAnswered} Retry the reviewer.`;
+  if (seat.status === "not_reviewed") return WORDS.didNotAnswer;
   const open = tracker.filter((t) => t.seat === seat.seat_id && t.status === "open").map((t) => objectionId(t.id));
   if (seat.condition) return `${seat.condition}${open.length ? ` (${open.join(", ")})` : ""}`;
   return open.length ? `Still open: ${open.join(", ")}` : "Nothing open.";
@@ -357,12 +357,21 @@ export function finalProposal(claims, draftNo, client) {
   return proposal(claims, `Proposal for ${client} · ${W.finalDraft} (draft ${draftNo})`, "final-h");
 }
 
+// A scoring seat has a needed score: it shows its score, or "—" when it did not answer. Only a
+// sign-off check shows "Signs off".
+function memoScore(m) {
+  const scoring = m.needed !== null && m.needed !== undefined;
+  if (!scoring) return KIND_SHORT.gate;
+  if (m.score === null || m.score === undefined) return "—";
+  return `${outOf10(scoreText(m.score))}, ${needsText(m.needed).replace(" of 10", "")}`;
+}
+
 export function decisionMemo(memo) {
   const rows = memo.map((m) => h("tr", {},
     h("td", {}, h("strong", {}, m.title)),
     h("td", {}, decisionPill(m)),
-    h("td", { class: "nowrap" }, m.score === null || m.score === undefined ? (m.vote ? "—" : WORDS.signOffShort) : `${outOf10(scoreText(m.score))}, ${needsText(m.needed).replace(" of 10", "")}`),
-    h("td", {}, m.reason)));
+    h("td", { class: "nowrap" }, memoScore(m)),
+    h("td", {}, notAnsweredText(m.reason))));
   return [
     h("div", { class: "log-head" }, h("h2", { id: "memo-h" }, "Board decision memo")),
     h("div", { class: "table-wrap" }, h("table", {},

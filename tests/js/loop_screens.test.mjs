@@ -115,7 +115,7 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
   assert.match(holderOf(loop.keyNumbers(report.numbers)).textContent, /Objections resolved1 of 31 item for the client to confirm/);
   const memo = holderOf(loop.decisionMemo(report.memo)).textContent;
   assert.match(memo, /Blocked/);
-  assert.match(memo, /sign-off/);
+  assert.match(memo, /Signs off/);
   assert.match(memo, /8\.0 of 10, needs 7\.0/);
   assert.match(holderOf(loop.changesSince(report.changes, [], tracker)).textContent, /Smaller first step #1Changed, round 1Two phases\./);
   const long = [{ id: "O1", text: "A time and materials model does not provide a fixed cost ceiling, which is risky given our tight budget this year." }];
@@ -219,6 +219,21 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
   assert.equal(closed.tag, "details");
   assert.equal(closed.attrs.open, undefined);
   assert.equal(loop.bidRoundCard(bidRound, step, roundOne, roundTwo, tracker, false).attrs.open, "");
+}
+
+// Memo: a scoring seat that did not answer shows "—", never "Signs off"; the reason is plain.
+{
+  const memo = holderOf(loop.decisionMemo([
+    { seat_id: "cfo", title: "CFO", decision: "Not reviewed", vote: null, outcome: null, score: null, needed: 7.0, reason: "Did not answer, so this seat is not reviewed. Retry the seat." },
+    { seat_id: "security", title: "Security Officer", decision: "Blocked", vote: null, outcome: "blocked", score: null, needed: null, reason: "Access control: not met." },
+  ]));
+  const rows = byTag(memo, "tr").slice(1).map((r) => r.children.map((c) => c.textContent));
+  assert.deepEqual([rows[0][2], rows[0][3]], ["—", "Did not answer in this round."]);
+  assert.equal(rows[1][2], "Signs off");
+  const missing = { seat_id: "cfo", kind: "scoring", title: "CFO", status: "not_reviewed", decision: "Not reviewed", score: null, needed: 7 };
+  const row = loop.bidRoundCard(bidRound, step, roundOne, { ...roundTwo, seats: [missing] }, tracker, false).textContent;
+  assert.match(row, /Did not answer in this round\./);
+  assert.doesNotMatch(row, /Retry/);
 }
 
 process.stdout.write("loop screens: all checks passed\n");
