@@ -169,12 +169,13 @@ export function gatesByRound(rounds) {
   const gates = rounds[0].seats.filter((s) => s.kind === "gate");
   if (!gates.length) return [];
   const rows = gates.map((gate) => {
-    const chips = [];
-    rounds.forEach((round, i) => {
+    // Each chip after the first carries its leading arrow in one unbreakable unit, so a wrap
+    // never leaves an arrow at the end of a line.
+    const chips = rounds.map((round, i) => {
       const result = round.seats.find((s) => s.seat_id === gate.seat_id);
-      if (i) chips.push(h("span", { class: "loop-arrow", "aria-hidden": "true" }, "→"));
       const cls = result && result.outcome ? GATE_CLASSES[result.outcome] : "pill-none";
-      chips.push(h("span", { class: `pill ${cls}`, title: result ? decisionText(result) : "" }, `R${round.no}: ${result ? decisionText(result) : "—"}`));
+      const chip = h("span", { class: `pill ${cls}`, title: result ? decisionText(result) : "" }, `R${round.no}: ${result ? decisionText(result) : "—"}`);
+      return h("span", { class: "loop-step" }, i ? h("span", { class: "loop-arrow", "aria-hidden": "true" }, "→") : null, chip);
     });
     return h("div", { class: "gate-round" }, h("span", {}, gate.title), h("div", { class: "chips" }, ...chips));
   });

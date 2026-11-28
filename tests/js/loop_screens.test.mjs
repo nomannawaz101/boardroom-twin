@@ -264,4 +264,14 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
   assert.match(box, /Not addressed in the proposal yetCustomer data stays in the EU/);
 }
 
+// Sign-off checks by round: no arrow stands alone; each one leads its chip in one unit.
+{
+  const holder = holderOf(loop.gatesByRound([roundOne, roundTwo]));
+  const steps = byClass(holder, "loop-step");
+  assert.equal(steps.length, 2);
+  assert.equal(steps[0].children.length, 1);
+  assert.equal(steps[1].children[0].textContent, "→");
+  assert.equal(byClass(holder, "loop-arrow").every((a) => steps.some((s) => s.children.includes(a))), true);
+}
+
 process.stdout.write("loop screens: all checks passed\n");
