@@ -308,3 +308,21 @@ def test_a_client_item_that_restates_the_brief_is_left_off_the_confirm_list() ->
     )
     assert "Confirm that budget is tight this year." not in open_conditions([note], run.brief)
     assert open_conditions([note], None) == ["Confirm that budget is tight this year."]
+
+
+def test_brightwater_an_added_data_rules_answer_with_invented_regulations_is_refused() -> None:
+    # The live 4e run: the editor "added" this to the data-rules line, which code files under
+    # Assumptions, so the assume-only check let it through.
+    from domain.revision import apply_bid_changes
+    from schemas.answers import Change
+
+    run = state("brightwater-run-4.json")
+    c2 = next(t for t in run.tracker if t.id == "C2")  # data_rules_fit
+    rules = c2.model_copy(update={"kind": "O", "status": "open", "answered_in": []})
+    text = (
+        "Applicable German data protection regulations have been identified and confirmed for "
+        "all project activities."
+    )
+    added = Change(objection_id="C2", action="add", text=text)
+    _, applied, _ = apply_bid_changes(run.claims, [rules], [added], 1, run.brief)
+    assert [c.outcome for c in applied] == ["invented"]

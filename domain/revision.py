@@ -124,7 +124,16 @@ def editor_refusal(
 ) -> ChangeOutcome | None:
     """Editor discipline. An objection asking for a deliverable gets a commitment naming one,
     never a rewritten scope; an assumption invents no rule, standard or figure."""
-    if change.action == "assume" and brief is not None and invented_terms(change.text, item, brief):
+    # An assumption is anything that ends up TO CONFIRM: an "assume", a "Confirm with the
+    # client" text, or an answer code files under Assumptions (the data-rules line), or an
+    # edit of an earlier assumption.
+    lands_as_assumption = (
+        change.action == "assume"
+        or change.text.strip().lower().startswith(ASSUMPTION_PREFIX.strip().lower())
+        or forced_section(item, change.model_copy(update={"action": "add"})) == "assumptions"
+        or (before is not None and before.origin == "assumption")
+    )
+    if lands_as_assumption and brief is not None and invented_terms(change.text, item, brief):
         return "invented"
     if not asks_for_deliverable(item) or change.action == "remove":
         return None
