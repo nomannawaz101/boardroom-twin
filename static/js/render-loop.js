@@ -1,5 +1,6 @@
 // Stages 4 and 5: the revision loop and the final report. Built from server responses; all AI
-// text goes in as text nodes (guard G12). Every number shown was computed by code.
+// text goes in as text nodes (guard G12). Totals and verdicts are computed by code; the ratings
+// and reasons behind them are written by AI.
 
 import {
   button, decisionPill, decisionText, h, handLine, modelChip, proposal, scoreText, seconds,

@@ -131,6 +131,7 @@ export function trimmed(text, max) {
 // Static page texts, filled into every [data-text] element when the page starts.
 export const PAGE_TEXT = {
   "legend-ai": LEGEND_AI,
+  "footer-rule": "Every total and verdict is decided by fixed rules. AI writes the ratings and reasons.",
   "coming-soon": "Coming in the full build: meeting questions and a prototype preview.",
   "legend-colours": LEGEND_COLOURS,
   "hero-title": "Know what the client's board will challenge, before the meeting.",
