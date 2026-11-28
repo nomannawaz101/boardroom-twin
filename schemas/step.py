@@ -7,7 +7,15 @@ from pydantic import BaseModel
 from config import Tier
 
 StepStatus = Literal["ok", "retried", "skipped", "failed", "not_reviewed"]
-StepFlag = Literal["retried", "fallback_fast", "fixed_order", "skipped", "partial", "not_reviewed"]
+StepFlag = Literal[
+    "retried",
+    "fallback_fast",
+    "fixed_order",
+    "skipped",
+    "partial",
+    "not_reviewed",
+    "extra_requirements_pass",
+]
 
 
 class ToolCallRecord(BaseModel):

@@ -222,7 +222,7 @@ def test_too_long_brief_is_refused_with_its_limit(scripted: Scripted) -> None:
 
 def test_injection_gives_a_notice_and_continues(scripted: Scripted) -> None:
     # The Northwind quotes are not in this brief: the answer is thin and asked once more.
-    scripted.load([reply_json(NORTHWIND_CASE)] * 3)
+    scripted.load([reply_json(NORTHWIND_CASE)] * 2 + [reply_json({})])
     response = client.post("/api/discover", json=form(briefs.HOSTILE_INJECTION))
     body = response.json()
     assert body["checks"]["injection"] == "notice"
@@ -638,3 +638,30 @@ def test_a_rich_answer_is_not_retried(scripted: Scripted) -> None:
     model = scripted.load([reply_json(RICH)])
     client.post("/api/discover", json=brightwater_form())
     assert len(model.requests) == 1
+
+
+def test_still_thin_after_the_retry_gets_one_focused_requirements_pass(scripted: Scripted) -> None:
+    extra = {"requirements": RICH["requirements"], "systems": RICH["systems"]}
+    model = scripted.load([reply_json(THIN), reply_json(THIN), reply_json(extra)])
+    body = client.post("/api/discover", json=brightwater_form()).json()
+    assert len(model.requests) == 3
+    focused = model.requests[2].messages[0]["content"]
+    assert "list only its requirements and the systems it names" in focused
+    assert '"still_missing"' in model.requests[2].messages[1]["content"]
+    assert len(body["case_file"]["requirements"]) == 6
+    first, pass_step = body["steps"]
+    assert first["agent"] == pass_step["agent"] == "business_analyst"
+    assert pass_step["label"] == "Business Analyst (extra requirements pass)"
+    assert "extra_requirements_pass" in pass_step["flags"]
+    assert pass_step["summary"].startswith("Extra requirements pass: listed 6 requirements")
+
+
+def test_the_extra_pass_quotes_are_checked_too(scripted: Scripted) -> None:
+    invented = {
+        "requirements": [{"text": "x", "kind": "goal", "quote": "words the brief never says"}]
+    }
+    scripted.load([reply_json(THIN), reply_json(THIN), reply_json(invented)])
+    body = client.post("/api/discover", json=brightwater_form()).json()
+    assert all(
+        r["quote"] != "words the brief never says" for r in body["case_file"]["requirements"]
+    )

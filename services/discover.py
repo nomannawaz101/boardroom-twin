@@ -17,7 +17,7 @@ from domain.requirements import (
 from guards.input import check_discover_request
 from guards.output import contains_quote, split_signals
 from llm.client import Runtime
-from schemas.case_file import CaseFile, Requirement
+from schemas.case_file import BoardFlags, CaseFile, Requirement, RequirementsAnswer
 from schemas.requests import DiscoverRequest
 from schemas.responses import DiscoverResponse, InputChecks
 from services.logs import log_step
@@ -49,6 +49,24 @@ async def discover(
         if retry.answer is not None and retry.answer.is_brief:
             case_file = merged_case_file(case_file, retry.answer)
         step = bid_manager.merge_steps(step, retry.step)
+    extra_steps = []
+    # Requirements only: the extra pass cannot fix flags, so a known flag stands in for them.
+    still = thin_problems(
+        quoted_requirements(case_file, checked.brief), BoardFlags(personal_data=True), checked.brief
+    )
+    if problems and still:  # still thin on requirements: one focused extra pass
+        extra = await business_analyst.run_requirements_pass(checked, runtime, still)
+        log_step(run_id, extra.step)
+        found = extra.answer or RequirementsAnswer()
+        more = CaseFile(is_brief=True, requirements=found.requirements, systems=found.systems)
+        case_file = merged_case_file(case_file, more)
+        extra_steps.append(
+            business_analyst.describe_extra_pass(
+                extra.step,
+                len(quoted_requirements(more, checked.brief)),
+                len([s for s in found.systems if contains_quote(s.quote, checked.brief)]),
+            )
+        )
     kept, dropped = split_signals(case_file.warnings, checked.brief)
     quoted = quoted_requirements(case_file, checked.brief)
     systems = [s for s in case_file.systems if contains_quote(s.quote, checked.brief)]
@@ -82,5 +100,5 @@ async def discover(
         flags=case_file.flags,
         board_plan=compose_board(case_file.flags),
         ignored_signals=dropped,
-        steps=[step],
+        steps=[step, *extra_steps],
     )

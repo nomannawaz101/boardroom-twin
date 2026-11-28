@@ -59,6 +59,13 @@ class Team(BaseModel):
     weeks: float
 
 
+class RequirementsAnswer(BaseModel):
+    """The focused extra pass: only the brief's requirements and named systems."""
+
+    requirements: Annotated[list[Requirement], capped(config.MAX_REQUIREMENTS)] = []
+    systems: Annotated[list[NamedSystem], capped(config.LIST_CAP_MEDIUM)] = []
+
+
 class CaseFile(BaseModel):
     client: str = ""
     country: str = ""
