@@ -10,7 +10,8 @@ import re
 from collections.abc import Sequence
 from typing import Protocol
 
-from schemas.case_file import Requirement
+import config
+from schemas.case_file import BoardFlags, CaseFile, Requirement
 
 REQUIREMENT_PREFIX = "R"
 # Words that pin a busy period to a time: a month, a week or day, a season or a number.
@@ -26,6 +27,84 @@ PEAK_TEXT = "Plan the work around the busy period: {peak}"
 
 class Covering(Protocol):
     covers: list[str]
+
+
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+
+
+def plain(text: str) -> str:
+    return " ".join(text.lower().split())
+
+
+def missing_cues(brief: str, requirements: list[Requirement]) -> list[str]:
+    """Cue phrases (config.REQUIREMENT_CUES) the brief uses where no requirement quotes the
+    sentence the cue is in."""
+    quotes = [plain(r.quote) for r in requirements if r.quote.strip()]
+    missing = []
+    for cue in config.REQUIREMENT_CUES:
+        areas = [plain(s) for s in SENTENCE_END.split(brief) if cue in plain(s)]
+        if not areas:
+            continue
+        if not any(q in area or area in q for area in areas for q in quotes):
+            missing.append(cue)
+    return missing
+
+
+def thin_problems(requirements: list[Requirement], flags: BoardFlags, brief: str) -> list[str]:
+    """What makes a Business Analyst answer thin, in words for the one retry."""
+    problems = []
+    if len(requirements) < config.MIN_REQUIREMENTS:
+        problems.append(
+            f"Only {len(requirements)} requirements had an exact quote from the brief; list "
+            f"every requirement the brief states (at least {config.MIN_REQUIREMENTS})."
+        )
+    if all(value is None for value in flags.model_dump().values()):
+        problems.append("Every flag is unclear; set each flag the brief states facts for.")
+    problems += [
+        f"The brief mentions {cue}; list it as a requirement with its exact quote"
+        for cue in missing_cues(brief, requirements)
+    ]
+    return problems
+
+
+def merged_case_file(first: CaseFile, second: CaseFile) -> CaseFile:
+    """Two answers for one brief, combined by code: requirements and systems from both (each
+    quote or name once), each flag from the first answer that is not unclear, and the richer
+    goals, warnings and peak."""
+
+    def by_key(items: list, key) -> list:  # noqa: ANN001 - requirements or systems
+        seen, out = set(), []
+        for item in items:
+            k = key(item)
+            if k not in seen:
+                seen.add(k)
+                out.append(item)
+        return out
+
+    flags = {
+        name: getattr(first.flags, name)
+        if getattr(first.flags, name) is not None
+        else getattr(second.flags, name)
+        for name in BoardFlags.model_fields
+    }
+    return first.model_copy(
+        update={
+            "requirements": by_key(
+                [*first.requirements, *second.requirements], lambda r: plain(r.quote)
+            ),
+            "systems": by_key([*first.systems, *second.systems], lambda s: plain(s.name)),
+            "flags": BoardFlags.model_validate(flags),
+            "goals": first.goals if len(first.goals) >= len(second.goals) else second.goals,
+            "warnings": first.warnings
+            if len(first.warnings) >= len(second.warnings)
+            else second.warnings,
+            "peak": first.peak or second.peak,
+            "peak_quote": first.peak_quote or second.peak_quote,
+            "rate": first.rate or second.rate,
+            "team": first.team or second.team,
+            "start": first.start or second.start,
+        }
+    )
 
 
 def dated(text: str | None) -> bool:

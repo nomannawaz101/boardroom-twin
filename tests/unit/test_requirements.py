@@ -56,3 +56,61 @@ def test_the_peak_becomes_a_risk_requirement_once() -> None:
     already = [req("Billing peak").model_copy(update={"quote": "the last week of February"})]
     assert with_peak(already, "last week of February", FEBRUARY) == already
     assert with_peak([], "last week of February", None) == []
+
+
+# --- A thin Business Analyst answer: fewer than 3 requirements, unclear flags, missed cues ---
+
+BRIGHTWATER = __import__("json").loads(
+    (
+        __import__("pathlib").Path(__file__).resolve().parents[1]
+        / "fixtures"
+        / "brightwater-run.json"
+    ).read_text(encoding="utf-8")
+)["brief"]
+
+
+def test_a_thin_answer_names_what_is_missing() -> None:
+    from domain.requirements import thin_problems
+    from schemas.case_file import BoardFlags
+
+    problems = thin_problems([], BoardFlags(), BRIGHTWATER)
+    assert problems[0].startswith("Only 0 requirements had an exact quote")
+    assert problems[1] == "Every flag is unclear; set each flag the brief states facts for."
+    cues = [p for p in problems if p.startswith("The brief mentions")]
+    for cue in (
+        "stay in the eu",
+        "named people",
+        "runbook",
+        "documentation",
+        "second phase",
+        "peak",
+        "cannot be extended",
+    ):
+        assert f"The brief mentions {cue}; list it as a requirement with its exact quote" in cues
+
+
+def test_a_cue_is_met_when_a_requirement_quotes_its_sentence() -> None:
+    from domain.requirements import missing_cues
+
+    eu = Requirement(
+        text="EU data", kind="constraint", quote="requires all customer data to stay in the EU"
+    )
+    assert "stay in the eu" not in missing_cues(BRIGHTWATER, [eu])
+    assert "runbook" in missing_cues(BRIGHTWATER, [eu])
+
+
+def test_two_answers_merge_without_repeats_and_keep_known_flags() -> None:
+    from domain.requirements import merged_case_file
+    from schemas.case_file import BoardFlags, CaseFile, NamedSystem
+
+    first = CaseFile(is_brief=True, requirements=[req("A")], flags=BoardFlags(contract_type="tm"))
+    second = CaseFile(
+        is_brief=True,
+        requirements=[req("A"), req("B")],
+        systems=[NamedSystem(name="web portal", quote="an Angular web portal")],
+        flags=BoardFlags(contract_type="fixed", personal_data=True),
+    )
+    merged = merged_case_file(first, second)
+    assert [r.quote for r in merged.requirements] == ["A", "B"]
+    assert merged.flags.contract_type == "tm" and merged.flags.personal_data is True
+    assert [s.name for s in merged.systems] == ["web portal"]

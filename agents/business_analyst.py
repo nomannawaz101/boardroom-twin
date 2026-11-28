@@ -13,15 +13,18 @@ AGENT_ID = "business_analyst"
 FLAG_COUNT = len(BoardFlags.model_fields)
 
 
-async def run(checked: CheckedInput, today: date, runtime: Runtime) -> AgentResult[CaseFile]:
-    user = "\n".join(
-        [
-            inputs_block(
-                {"today": today.isoformat(), "client": checked.client, "country": checked.country}
-            ),
-            checked.wrapped_brief,
-        ]
-    )
+async def run(
+    checked: CheckedInput, today: date, runtime: Runtime, thin: list[str] | None = None
+) -> AgentResult[CaseFile]:
+    """`thin` names what a first answer left out; the retry is told exactly that."""
+    payload: dict[str, object] = {
+        "today": today.isoformat(),
+        "client": checked.client,
+        "country": checked.country,
+    }
+    if thin:
+        payload["your_last_answer_was_thin"] = thin
+    user = "\n".join([inputs_block(payload), checked.wrapped_brief])
     return await run_agent(AGENT_ID, system_prompt(AGENT_ID), user, CaseFile, runtime=runtime)
 
 

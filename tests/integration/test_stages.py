@@ -15,8 +15,23 @@ from tests.fixtures import briefs
 
 TODAY = date(2026, 11, 28)
 
+# A rich answer: at least three quoted requirements, one for each cue the brief uses ("peak").
+NORTHWIND_REQS = [
+    {
+        "text": "Online claim status page",
+        "kind": "goal",
+        "quote": "We want an online claim status page",
+    },
+    {"text": "Budget is tight", "kind": "constraint", "quote": "Budget is tight this year"},
+    {
+        "text": "Calls peak in early January",
+        "kind": "risk",
+        "quote": "Claim calls peak in early January",
+    },
+]
 NORTHWIND_CASE = {
     "is_brief": True,
+    "requirements": NORTHWIND_REQS,
     "goals": ["fewer status calls", "status online any time"],
     "warnings": [
         {"text": "tight budget", "quote": "Budget is tight this year"},
@@ -64,6 +79,7 @@ CLAIMS = {
             "section": "executive_summary",
             "text": "A self-service claim status page.",
             "origin": "proposal",
+            "covers": ["R1", "R2", "R3"],
         },
         {
             "section": "client_situation",
@@ -205,7 +221,8 @@ def test_too_long_brief_is_refused_with_its_limit(scripted: Scripted) -> None:
 
 
 def test_injection_gives_a_notice_and_continues(scripted: Scripted) -> None:
-    scripted.load([reply_json(NORTHWIND_CASE)])
+    # The Northwind quotes are not in this brief: the answer is thin and asked once more.
+    scripted.load([reply_json(NORTHWIND_CASE)] * 3)
     response = client.post("/api/discover", json=form(briefs.HOSTILE_INJECTION))
     body = response.json()
     assert body["checks"]["injection"] == "notice"
@@ -322,9 +339,28 @@ def test_not_a_brief_with_null_lists_still_stops_cleanly(scripted: Scripted) -> 
 HARBOR_FORM = {"client": "Harbor Freight Logistics", "country": "United States"}
 
 
+HARBOR_REQS = [
+    {
+        "text": "One more support engineer",
+        "kind": "goal",
+        "quote": "add one full-time support engineer for 6 months",
+    },
+    {
+        "text": "P2 tickets back to 2 days",
+        "kind": "goal",
+        "quote": "P2 tickets now take 5 days on average",
+    },
+    {
+        "text": "Peak season November to January",
+        "kind": "risk",
+        "quote": "Their peak shipping season runs from November to January",
+    },
+]
+
+
 def harbor_case(**flags: object) -> dict[str, Any]:
     base = {"personal_data": False, "contract_type": "tm", "function": "Support Operations"}
-    return {"is_brief": True, "flags": base | flags}
+    return {"is_brief": True, "flags": base | flags, "requirements": HARBOR_REQS}
 
 
 def test_harbor_with_no_existing_systems_gets_exactly_three_seats(scripted: Scripted) -> None:
@@ -429,7 +465,8 @@ def test_no_section_is_empty_even_when_the_proposal_manager_is_skipped(
     state = state_from(discover_northwind(scripted))
     tool_args = {"phases": [{"no": 1, "people": 2, "days": 10}], "rate": 600}
     script: list[FakeStep] = [reply_json(DESIGN), reply_tool("cost_calculator", tool_args)]
-    script += [reply_json(SIZING)] + [reply_text("not json")] * 4
+    # Skipped twice: the first answer, then the one retry for uncovered requirements.
+    script += [reply_json(SIZING)] + [reply_text("not json")] * 8
     scripted.load(script)
     body = client.post("/api/draft", json=state).json()
     assert body["steps"][2]["status"] == "skipped"
@@ -442,6 +479,11 @@ REQUIREMENTS = [
     {"text": "Fewer status calls", "kind": "goal", "quote": "Customers phone the contact centre"},
     {"text": "Budget is tight", "kind": "constraint", "quote": "Budget is tight this year"},
     {"text": "Invented need", "kind": "risk", "quote": "the board wants a mobile app"},
+    {
+        "text": "Calls peak in early January",
+        "kind": "risk",
+        "quote": "Claim calls peak in early January",
+    },
 ]
 
 
@@ -452,12 +494,13 @@ def test_discover_keeps_quoted_requirements_and_numbers_them(scripted: Scripted)
     assert [(r["id"], r["text"]) for r in requirements] == [
         ("R1", "Fewer status calls"),
         ("R2", "Budget is tight"),
+        ("R3", "Calls peak in early January"),
     ]
-    assert "listed 2 requirements from the brief" in body["steps"][0]["summary"]
+    assert "listed 3 requirements from the brief" in body["steps"][0]["summary"]
 
 
 def with_requirements(scripted: Scripted) -> dict[str, Any]:
-    scripted.load([reply_json(NORTHWIND_CASE | {"requirements": REQUIREMENTS[:2]})])
+    scripted.load([reply_json(NORTHWIND_CASE | {"requirements": NORTHWIND_REQS})])
     return state_from(client.post("/api/discover", json=form()).json())
 
 
@@ -509,3 +552,89 @@ def test_discover_keeps_named_systems_with_a_real_quote(scripted: Scripted) -> N
     scripted.load([reply_json(NORTHWIND_CASE | {"systems": systems})])
     body = client.post("/api/discover", json=form()).json()
     assert [s["name"] for s in body["case_file"]["systems"]] == ["claims system"]
+
+
+# --- A thin Business Analyst answer gets one retry (Phase 4c follow-up, A) ---
+
+BRIGHTWATER = __import__("json").loads(
+    (
+        __import__("pathlib").Path(__file__).resolve().parents[1]
+        / "fixtures"
+        / "brightwater-run.json"
+    ).read_text(encoding="utf-8")
+)["brief"]
+THIN = {"is_brief": True, "goals": ["Production support"], "flags": {}}
+RICH = {
+    "is_brief": True,
+    "flags": {
+        "personal_data": True,
+        "existing_systems": True,
+        "contract_type": "tm",
+        "function": "Operations",
+        "seniority": "large",
+    },
+    "requirements": [
+        {
+            "text": "Customer data stays in the EU",
+            "kind": "constraint",
+            "quote": "requires all customer data to stay in the EU",
+        },
+        {
+            "text": "Production access for named people only",
+            "kind": "constraint",
+            "quote": "access to production limited to named people",
+        },
+        {
+            "text": "Handover with documentation and a runbook",
+            "kind": "goal",
+            "quote": "handed over with documentation and a runbook",
+        },
+        {
+            "text": "Billing peak in late February",
+            "kind": "risk",
+            "quote": (
+                "Winter bills go out in the last week of February and customer calls peak right"
+                " after"
+            ),
+        },
+        {
+            "text": "Phase 2 decision in March",
+            "kind": "later_phase",
+            "quote": "A decision on a second phase",
+        },
+        {
+            "text": "Budget cannot be extended",
+            "kind": "constraint",
+            "quote": "the budget is approved for this quarter only and cannot be extended",
+        },
+    ],
+    "systems": [{"name": "legacy billing system", "quote": "A legacy billing system"}],
+}
+
+
+def brightwater_form() -> dict[str, Any]:
+    return form(BRIGHTWATER, client="Brightwater Utilities")
+
+
+def test_a_thin_answer_is_retried_once_naming_what_was_thin(scripted: Scripted) -> None:
+    model = scripted.load([reply_json(THIN), reply_json(RICH)])
+    body = client.post("/api/discover", json=brightwater_form()).json()
+    retry_user = model.requests[1].messages[1]["content"]
+    assert '"your_last_answer_was_thin"' in retry_user
+    assert (
+        "The brief mentions stay in the eu; list it as a requirement with its exact quote"
+        in retry_user
+    )
+    assert "Every flag is unclear" in retry_user
+    case_file = body["case_file"]
+    assert len(case_file["requirements"]) == 6
+    assert case_file["flags"]["contract_type"] == "tm"
+    assert [s["name"] for s in case_file["systems"]] == ["legacy billing system"]
+    assert body["steps"][0]["status"] == "retried"
+    assert len(model.requests) == 2
+
+
+def test_a_rich_answer_is_not_retried(scripted: Scripted) -> None:
+    model = scripted.load([reply_json(RICH)])
+    client.post("/api/discover", json=brightwater_form())
+    assert len(model.requests) == 1

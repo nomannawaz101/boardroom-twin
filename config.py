@@ -200,7 +200,26 @@ STATUS_PHRASES = (
 GENERIC_SYSTEM_NAMES = ("existing systems", "existing system", "legacy systems", "client systems")
 DUPLICATE_STOPWORDS = ("the", "a", "an", "to", "is", "are", "be", "will")
 NEAR_DUPLICATE_SIMILARITY = 0.8
-MAX_REQUIREMENTS = 10  # the Business Analyst lists at most this many brief requirements
+MAX_REQUIREMENTS = 10
+MIN_REQUIREMENTS = 3  # fewer quoted requirements than this is a thin answer: retried once
+# Phrases that mark a requirement area in a brief. When the brief uses one and no requirement
+# quotes that sentence, the Business Analyst is asked once more. A cue never creates a
+# requirement by itself.
+REQUIREMENT_CUES = (
+    "stay in the eu",
+    "data residency",
+    "named people",
+    "named users",
+    "runbook",
+    "documentation",
+    "handover",
+    "second phase",
+    "later phase",
+    "peak",
+    "deadline",
+    "cannot be extended",
+    "regulation",
+)  # the Business Analyst lists at most this many brief requirements
 MIN_SHARED_WORDS = 2  # two objections must share at least this many content words to merge
 CONTENT_WORD_MIN = 4  # shorter words do not count when comparing objection texts
 MIN_GAIN = 0.2  # a round that raises the average scoring-seat score less, and no seat, stops

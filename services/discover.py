@@ -3,17 +3,28 @@
 import uuid
 from datetime import date
 
-from agents import business_analyst
+from agents import bid_manager, business_analyst
 from config import RunMode
 from domain.board_composer import compose_board
 from domain.errors import NotABrief, StepFailed
-from domain.requirements import checked_peak, numbered, with_peak
+from domain.requirements import (
+    checked_peak,
+    merged_case_file,
+    numbered,
+    thin_problems,
+    with_peak,
+)
 from guards.input import check_discover_request
 from guards.output import contains_quote, split_signals
 from llm.client import Runtime
+from schemas.case_file import CaseFile, Requirement
 from schemas.requests import DiscoverRequest
 from schemas.responses import DiscoverResponse, InputChecks
 from services.logs import log_step
+
+
+def quoted_requirements(case_file: CaseFile, brief: str) -> list[Requirement]:
+    return [r for r in case_file.requirements if contains_quote(r.quote, brief)]
 
 
 async def discover(
@@ -28,8 +39,18 @@ async def discover(
         raise StepFailed()
     if not case_file.is_brief:
         raise NotABrief()
+    step = result.step
+    problems = thin_problems(
+        quoted_requirements(case_file, checked.brief), case_file.flags, checked.brief
+    )
+    if problems:  # one retry, told exactly what was thin; the two answers are merged by code
+        retry = await business_analyst.run(checked, today, runtime, thin=problems)
+        log_step(run_id, retry.step)
+        if retry.answer is not None and retry.answer.is_brief:
+            case_file = merged_case_file(case_file, retry.answer)
+        step = bid_manager.merge_steps(step, retry.step)
     kept, dropped = split_signals(case_file.warnings, checked.brief)
-    quoted = [r for r in case_file.requirements if contains_quote(r.quote, checked.brief)]
+    quoted = quoted_requirements(case_file, checked.brief)
     systems = [s for s in case_file.systems if contains_quote(s.quote, checked.brief)]
     unquoted = len(case_file.requirements) - len(quoted) + len(case_file.systems) - len(systems)
     peak, peak_quote = checked_peak(
@@ -49,9 +70,7 @@ async def discover(
             "systems": systems,
         }
     )
-    step = business_analyst.describe(
-        result.step, case_file, len(dropped) + unquoted, len(checked.brief)
-    )
+    step = business_analyst.describe(step, case_file, len(dropped) + unquoted, len(checked.brief))
     return DiscoverResponse(
         run_id=run_id,
         mode=mode,
