@@ -182,6 +182,10 @@ ITEM_SECTIONS = {
     "access_control": "risks",
     "data_rules_fit": "assumptions",
 }
+# Near-duplicate statements: after dropping these words, two statements whose word sets overlap
+# at least this much (shared words / all words) are the same statement.
+DUPLICATE_STOPWORDS = ("the", "a", "an", "to", "is", "are", "be", "will")
+NEAR_DUPLICATE_SIMILARITY = 0.8
 MAX_REQUIREMENTS = 10  # the Business Analyst lists at most this many brief requirements
 MIN_SHARED_WORDS = 2  # two objections must share at least this many content words to merge
 CONTENT_WORD_MIN = 4  # shorter words do not count when comparing objection texts

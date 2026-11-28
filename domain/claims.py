@@ -351,6 +351,26 @@ def honest_commercial_model(
     return honest
 
 
+def statement_words(text: str) -> set[str]:
+    """A statement's words for the near-duplicate check: normalized, without filler words."""
+    return {w for w in normalize_text(text).split() if w not in config.DUPLICATE_STOPWORDS}
+
+
+def near_duplicate(claims: list[Claim], text: str, skip: str | None = None) -> bool:
+    """True when the text says what a statement already in the draft says: their word sets
+    overlap by at least config.NEAR_DUPLICATE_SIMILARITY, in any section."""
+    words = statement_words(text)
+    if not words:
+        return False
+    for claim in claims:
+        if claim.id == skip:
+            continue
+        other = statement_words(claim.text)
+        if other and len(words & other) / len(words | other) >= config.NEAR_DUPLICATE_SIMILARITY:
+            return True
+    return False
+
+
 def has_assumption(claims: list[Claim], text: str) -> bool:
     wanted = normalize_text(text)
     return any(c.origin == "assumption" and normalize_text(c.text) == wanted for c in claims)
@@ -382,6 +402,14 @@ def apply_change(
         return ChangeOutcome(claims, refused="protected")
     if change.action == "remove" and target is not None:
         return ChangeOutcome([c for c in claims if c.id != target.id])
+    if change.action in ("add", "assume") and near_duplicate(claims, change.text):
+        return ChangeOutcome(claims, refused="duplicate")
+    if (
+        change.action == "replace"
+        and target is not None
+        and near_duplicate(claims, change.text, skip=target.id)
+    ):
+        return ChangeOutcome(claims, refused="duplicate")
     if change.action == "replace" and target is not None and target.answers:
         # Its own answer, edited in place: same id, section and tag.
         updated = target.model_copy(update={"text": change.text})

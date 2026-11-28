@@ -266,6 +266,14 @@ def harbor_round_one(scripted: Scripted) -> dict[str, Any]:
     )
 
 
+ANSWERS = [
+    "A smaller first step.",
+    "Weekly progress reviews with the support lead.",
+    "Escalations reach the on-call engineer within the agreed hours.",
+    "Handover notes after every sprint.",
+]
+
+
 def harbor_revote(cfo_rating: float, answer_all: dict[str, Any] | None = None) -> list[FakeStep]:
     """The Bid Manager answers O1 only, so its retry (adding nothing) follows; or, given the
     round's state, it answers every open objection and no retry is needed."""
@@ -287,9 +295,11 @@ def harbor_revote(cfo_rating: float, answer_all: dict[str, Any] | None = None) -
     if answer_all is not None:
         bid = {
             "changes": [
-                {"objection_id": t["id"], "action": "add", "text": "A smaller first step."}
-                for t in answer_all["tracker"]
-                if t["kind"] == "O" and t["status"] == "open"
+                # A different answer each: the same sentence twice is now a refused duplicate.
+                {"objection_id": t["id"], "action": "add", "text": ANSWERS[i % len(ANSWERS)]}
+                for i, t in enumerate(
+                    t for t in answer_all["tracker"] if t["kind"] == "O" and t["status"] == "open"
+                )
             ]
         }
     return [

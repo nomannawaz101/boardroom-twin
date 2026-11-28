@@ -22,7 +22,7 @@ const REFUSAL_WORDS = {
   empty: "no text",
   client_only: "only the client can settle this, so it can only be an assumption",
   protected: "commercial facts, dates and brief statements can only change through an assumption",
-  duplicate: "the same assumption is already in the proposal",
+  duplicate: "the proposal already says the same",
   decision: "this is Lumen Works' decision",
 };
 

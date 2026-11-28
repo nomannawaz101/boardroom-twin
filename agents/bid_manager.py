@@ -26,7 +26,7 @@ REFUSALS = {
     "empty": "no text",
     "client_only": "a client item can only be an assumption",
     "protected": "commercial facts, dates and brief claims can only change through an assumption",
-    "duplicate": "the same assumption is already in the proposal",
+    "duplicate": "the proposal already says the same",
     "decision": "this is Lumen Works' decision",
 }
 
@@ -45,7 +45,7 @@ FIXES = {
     "empty": 'Write the sentence in "text".',
     "unknown_objection": "Use an open objection id from the inputs.",
     "client_only": 'Answer an objection whose id starts with C only with "assume".',
-    "duplicate": "That assumption is already in the proposal; write a commitment instead.",
+    "duplicate": "The proposal already says this; answer with something it does not say yet.",
     "decision": "Leave pricing and the contract model alone: they are Lumen Works' decision.",
 }
 

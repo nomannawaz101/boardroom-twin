@@ -396,3 +396,35 @@ def test_a_statement_in_team_and_cost_that_answers_an_objection_stays_editable()
     new, applied, _ = apply_bid_changes(claims, tracker, [change], 2)
     assert applied[0].outcome == "applied" and len(new) == 1
     assert (new[0].section, new[0].origin) == ("team_cost", "assumption")
+
+
+# --- Item 9: near-duplicate statements ---
+
+
+def test_the_budget_constraints_pair_from_run_two_is_one_statement() -> None:
+    from domain.claims import near_duplicate
+
+    run = state("brightwater-run-2.json")
+    texts = {c.id: c.text for c in run.claims}
+    first, second = (
+        texts["C27"],
+        texts["C33"],
+    )  # "tied to budget constraints" / "tied to the budget constraints"
+    others = [c for c in run.claims if c.id != "C33"]
+    assert near_duplicate(others, second)
+    change = Change(objection_id="C3", action="assume", text=second)
+    assert apply_change(others, change).refused == "duplicate"
+    assert first != second
+
+
+def test_a_different_statement_is_not_a_near_duplicate() -> None:
+    from domain.claims import near_duplicate
+
+    claims = [
+        Claim(id="C1", section="risks", text="Personal data is encrypted in transit and at rest.")
+    ]
+    assert not near_duplicate(claims, "Production access is limited to named engineers.")
+    assert near_duplicate(claims, "personal data will be encrypted in transit and at rest")
+    assert not near_duplicate(
+        claims, "personal data will be encrypted in transit and at rest", skip="C1"
+    )
