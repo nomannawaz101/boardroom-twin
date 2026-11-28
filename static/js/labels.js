@@ -42,6 +42,7 @@ export const WORDS = {
   whatToDoNext: "What to do next",
   finalDraft: "Final draft",
   passesTo: "Passes to",
+  stoppedByRules: "Stopped by fixed rules",
   lockedCost: "Cost fixed by code",
   aiSteps: "AI steps",
   tokens: "Tokens (AI text units)",

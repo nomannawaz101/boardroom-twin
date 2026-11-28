@@ -37,20 +37,17 @@ function plural(count, one, many) {
 
 // --- Loop chips: "Board round 1: 2 of 5 can proceed" → … → "Stopped by code" ---
 
+// Each step carries the arrow that leads to it, as one unit that never breaks, so an arrow is
+// never left alone at the end of a line.
 export function loopChips(rounds, stop, running) {
-  const chips = [];
-  rounds.forEach((round, i) => {
-    const text = i === 0
-      ? `Board round 1: ${round.progress.able} of ${reviewerCount(round.progress.total)} can approve`
-      : `Revision round ${i} → Board round ${round.no}: ${round.progress.able} of ${round.progress.total}`;
-    if (i) chips.push(h("span", { class: "loop-arrow", "aria-hidden": "true" }, "→"));
-    chips.push(h("span", { class: "loop-chip" }, text));
-  });
-  chips.push(h("span", { class: "loop-arrow", "aria-hidden": "true" }, "→"));
+  const chips = rounds.map((round, i) => h("span", { class: "loop-chip" }, i === 0
+    ? `Board round 1: ${round.progress.able} of ${reviewerCount(round.progress.total)} can approve`
+    : `Revision round ${i} → Board round ${round.no}: ${round.progress.able} of ${round.progress.total}`));
   chips.push(stop && stop.stopped
-    ? h("span", { class: "loop-chip loop-stop" }, "Stopped by code")
+    ? h("span", { class: "loop-chip loop-stop" }, W.stoppedByRules)
     : h("span", { class: "loop-chip" }, running ? `${ROLES.bid_manager} working…` : "Next round"));
-  return chips;
+  return chips.map((chip, i) => h("span", { class: "loop-step" },
+    i ? h("span", { class: "loop-arrow", "aria-hidden": "true" }, "→") : null, chip));
 }
 
 // --- One Bid Manager round and the re-vote that followed it ---

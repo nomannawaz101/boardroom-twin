@@ -399,6 +399,7 @@ a:hover { color: var(--primary-ink); }
 .loop-chip { font-size: 13.5px; background: #fff; border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; }
 .loop-chip.loop-stop { color: var(--ok); background: var(--ok-bg); border-color: transparent; font-weight: 600; }
 .loop-arrow { color: var(--muted); }
+.loop-step { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .loop-rounds { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 .round-pair { display: flex; flex-direction: column; gap: 14px; }
 .round-summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; padding: 10px 16px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); font-weight: 600; }
@@ -505,6 +506,12 @@ a:hover { color: var(--primary-ink); }
   .rail-summary .rail-chip { display: inline; font-weight: 500; color: var(--text-2); font-size: 12px; }
   .rail-summary::after { content: "▾"; font-size: 11px; color: var(--text-2); }
   .rail-card[open] .rail-summary::after { content: "▴"; }
+}
+
+/* Below 900 px the loop path is a vertical list. */
+@media (max-width: 900px) {
+  .loop-chips { flex-direction: column; align-items: flex-start; }
+  .loop-step { white-space: normal; }
 }
 
 /* Phones: the stage list is a horizontal strip and every column stacks. */

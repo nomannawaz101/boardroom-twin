@@ -65,7 +65,12 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
   assert.match(running, /Revision round 1 → Board round 2: 3 of 3/);
   assert.match(running, /Revision Editor working/);
   const stopped = holderOf(loop.loopChips([roundOne, roundTwo], { stopped: true }, false));
-  assert.equal(byClass(stopped, "loop-stop")[0].textContent, "Stopped by code");
+  assert.equal(byClass(stopped, "loop-stop")[0].textContent, "Stopped by fixed rules");
+  // Each step holds the arrow that leads to it: no arrow stands alone.
+  const steps = byClass(stopped, "loop-step");
+  assert.equal(steps.length, 3);
+  assert.equal(steps[0].children.length, 1);
+  assert.deepEqual(steps.slice(1).map((s) => s.children[0].textContent), ["→", "→"]);
   const why = holderOf(loop.whyStopped({ stopped: true, reasons: ["all_proceed"], lines: ["Every seat on the board can proceed."] }));
   assert.match(why.textContent, /Why the loop stopped/);
   assert.match(why.textContent, /Every reviewer can approve\./);
