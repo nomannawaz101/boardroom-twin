@@ -530,3 +530,29 @@ def test_a_one_phase_estimate_keeps_the_phase_one_tile() -> None:
 
     tile = cost_number(state("brightwater-run.json"))
     assert (tile.label, tile.value, tile.note) == ("Phase 1 cost", "$81,000", "Total $81,000")
+
+
+# --- Item 13: the headline when the score did not improve ---
+
+
+@pytest.mark.parametrize(
+    ("name", "start"),
+    [
+        ("brightwater-run.json", "Draft 1 scored 6.5. After 2 revision rounds it scored 5.9."),
+        ("brightwater-run-2.json", "Draft 1 scored 6.7. After 2 revision rounds it scored 6.7."),
+    ],
+)
+def test_the_headline_names_the_open_pricing_decision_when_the_score_did_not_rise(
+    name: str, start: str
+) -> None:
+    from domain.report import headline
+
+    run = state(name)
+    tracker = flag_decisions(run.tracker, "tm", run.estimate)
+    text = headline(run.rounds, len(run.revisions), tracker)
+    assert (
+        text
+        == f"{start} The score did not improve; the open pricing decision is what holds it back."
+    )
+    no_decision = [t.model_copy(update={"decision": False}) for t in run.tracker]
+    assert headline(run.rounds, len(run.revisions), no_decision) == start

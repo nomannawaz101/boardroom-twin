@@ -62,14 +62,27 @@ def like_for_like(rounds: list[BoardRound]) -> tuple[float | None, float | None,
     return before, after, len(both), len(seated)
 
 
-def headline(rounds: list[BoardRound], revisions: int) -> str:
+HELD_BACK = "The score did not improve; the open pricing decision is what holds it back."
+
+
+def headline(
+    rounds: list[BoardRound], revisions: int, tracker: list[TrackerItem] | None = None
+) -> str:
+    """Draft 1 against the final draft, like for like. When the score did not rise and a
+    pricing decision is still open, the headline says that is what holds it back."""
     first, last, _, _ = like_for_like(rounds)
     if revisions == 0:
         return f"Draft 1 scored {score_text(first)}. No revision round was run."
-    return (
+    line = (
         f"Draft 1 scored {score_text(first)}. After {plural(revisions, 'revision round')} "
         f"it scored {score_text(last)}."
     )
+    decision_open = any(t.decision and t.status == "open" for t in tracker or [])
+    # Compared as shown (one decimal): "6.7 then 6.7" did not improve.
+    shown = first is not None and last is not None
+    if shown and round(last, 1) <= round(first, 1) and decision_open:
+        line += f" {HELD_BACK}"
+    return line
 
 
 def open_conditions(tracker: list[TrackerItem]) -> list[str]:
@@ -238,7 +251,7 @@ def build_report(state: RunState) -> Report:
     return Report(
         verdict_code=verdict.code,
         verdict=verdict.label,
-        headline=headline(rounds, len(state.revisions)),
+        headline=headline(rounds, len(state.revisions), tracker),
         summary=summary(latest, client, confirm),
         numbers=[
             score_number(rounds),
