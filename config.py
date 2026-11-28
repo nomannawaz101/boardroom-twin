@@ -160,7 +160,76 @@ MIN_SEATS_ANSWERED = 2  # fewer seats answering stops the run with a Retry card 
 # --- Revision loop (plan section 4.6). ---
 MAX_BID_ROUNDS = 2  # so at most 3 board votes
 LITE_MAX_BID_ROUNDS = 1
+# Pricing-model phrases: an objection that uses one is a Lumen Works decision, and no statement
+# or assumption may use one (the code-made contract-type statement is the only exception).
+PRICING_PHRASES = (
+    "fixed price",
+    "fixed-price",
+    "price cap",
+    "capped at",
+    "not-to-exceed",
+    "cost ceiling",
+    "time and materials",
+    "time-and-materials",
+)
 SIMILAR_TEXT_OVERLAP = 0.5  # share of the shorter text's content words two objections share
+# Where the Bid Manager's answer to a checklist-line objection goes: our own commitments sit in
+# their section, not in Assumptions. The model's section choice is ignored for these lines.
+ITEM_SECTIONS = {
+    "change_control": "team_cost",
+    "acceptance_payment": "team_cost",
+    "data_protection": "risks",
+    "access_control": "risks",
+    "data_rules_fit": "assumptions",
+}
+# Near-duplicate statements: after dropping these words, two statements whose word sets overlap
+# at least this much (shared words / all words) are the same statement.
+# Revision text that states something as already done or in place: refused, then retried once.
+STATUS_PHRASES = (
+    "is established",
+    "are established",
+    "fully integrated",
+    "already",
+    "in place",
+    "has been implemented",
+    "formally verified",
+    "has been verified",
+    "have been verified",
+)
+# Generic names a design may not use for an integration: the case file names the real systems.
+GENERIC_SYSTEM_NAMES = ("existing systems", "existing system", "legacy systems", "client systems")
+DUPLICATE_STOPWORDS = ("the", "a", "an", "to", "is", "are", "be", "will")
+NEAR_DUPLICATE_SIMILARITY = 0.8
+# Client items: two actions whose word sets, after dropping these words, overlap at least this
+# much (shared words / all words) are one item ("Confirm the start date" and "... with the client").
+CLIENT_ACTION_STOPWORDS = ("the", "a", "an", "to", "with", "client", "confirm", "please")
+CLIENT_ACTION_SIMILARITY = 0.8
+MAX_REQUIREMENTS = 10
+MIN_REQUIREMENTS = 3  # fewer quoted requirements than this is a thin answer: retried once
+# Characters allowed between a billing word and a contract type in the brief.
+BILLING_PHRASE_WINDOW = 40
+# Phrases that mark a requirement area in a brief. When the brief uses one and no requirement
+# quotes that sentence, the Business Analyst is asked once more. A cue never creates a
+# requirement by itself.
+REQUIREMENT_CUES = (
+    "stay in the eu",
+    "data residency",
+    "named people",
+    "named users",
+    "runbook",
+    "documentation",
+    "handover",
+    "second phase",
+    "later phase",
+    "peak",
+    "deadline",
+    "cannot be extended",
+    "regulation",
+)  # the Business Analyst lists at most this many brief requirements
+# What the Revision Editor may do for each objection kind (the id's first letter): a client
+# item can only become an assumption the client confirms.
+ALLOWED_ACTIONS: dict[str, tuple[str, ...]] = {"O": ("add", "replace", "assume"), "C": ("assume",)}
+MIN_SHARED_WORDS = 2  # two objections must share at least this many content words to merge
 CONTENT_WORD_MIN = 4  # shorter words do not count when comparing objection texts
 MIN_GAIN = 0.2  # a round that raises the average scoring-seat score less, and no seat, stops
 RUN_COST_CAP_USD = 0.25  # soft per-run guard (plan section 9.4); the gateway budget is the hard one

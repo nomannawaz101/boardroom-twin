@@ -144,13 +144,30 @@ def test_tracker_ids_kinds_severities_and_claim_ids() -> None:
         ("O2", "enterprise_architect", "O", "blocker", ["C5"], "Protect the claims system"),
         ("O3", "enterprise_architect", "O", "blocker", [], "No rollback plan"),  # C99 dropped
         ("O4", "vp_director", "O", "condition", ["C16"], "Go-live lands in the January peak"),
-        ("O5", "procurement", "O", "condition", [], "No change control process"),
-        ("O6", "procurement", "O", "condition", [], "Acceptance and payment terms: r."),
-        ("O7", "security", "O", "condition", [], "Data protection: r."),
-        ("O8", "security", "O", "blocker", [], "Access control: r."),
-        ("C1", "security", "C", "condition", [], "Retention rule unknown"),
+        # Gate items read as the registry's code-written fix; the seat's words are the quote.
+        ("O5", "procurement", "O", "condition", [], "State how scope changes are handled."),
+        (
+            "O6",
+            "procurement",
+            "O",
+            "condition",
+            [],
+            "State acceptance criteria and payment milestones.",
+        ),
+        ("O7", "security", "O", "condition", [], "State how personal data is protected."),
+        ("O8", "security", "O", "blocker", [], "State who can access which systems."),
+        (
+            "C1",
+            "security",
+            "C",
+            "condition",
+            [],
+            "Confirm which data rules apply and how the work meets them.",
+        ),
     ]
     assert all(t.status == "open" and t.raised_round == 1 for t in tracker)
+    quotes = {t.id: t.quote for t in tracker}
+    assert (quotes["O5"], quotes["C1"]) == ("No change control process", "Retention rule unknown")
 
 
 # --- Scoring seat rules ---

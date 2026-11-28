@@ -69,29 +69,28 @@ def test_brief_and_commercial_claims_cannot_be_replaced_or_removed(
 
 
 @pytest.mark.parametrize(
-    "text",
+    ("text", "reason"),
     [
-        "Lumen Works offers a fixed price of $24,000.",
-        "A not-to-exceed cap on top of time and materials.",
-        "Three engineers instead of two.",
-        "Go-live moves to Jan 18.",
-        "The rate drops to 550 per day.",
+        ("Lumen Works offers a fixed price of $24,000.", "decision"),
+        ("A not-to-exceed cap on top of time and materials.", "decision"),
+        ("Three engineers instead of two.", "protected"),
+        ("Go-live moves to Jan 18.", "protected"),
+        ("The rate drops to 550 per day.", "protected"),
     ],
 )
-def test_a_statement_about_terms_people_or_dates_is_refused(text: str) -> None:
-    assert apply_change(CLAIMS, change("replace", "C2", text)).refused == "protected"
-    assert apply_change(CLAIMS, change("add", "C2", text)).refused == "protected"
+def test_a_statement_about_terms_people_or_dates_is_refused(text: str, reason: str) -> None:
+    # Pricing-model phrases are Lumen Works' decision; other commercial facts are protected.
+    assert apply_change(CLAIMS, change("replace", "C2", text)).refused == reason
+    assert apply_change(CLAIMS, change("add", "C2", text)).refused == reason
 
 
-def test_the_same_request_as_an_assumption_is_allowed() -> None:
+def test_a_pricing_assumption_is_refused_too() -> None:
     text = (
         "Confirm with the client: Lumen Works could offer a not-to-exceed cap of $24,000 "
         "on top of time and materials."
     )
     result = apply_change(CLAIMS, change("assume", None, text))
-    assert result.refused is None
-    added = result.claims[-1]
-    assert (added.section, added.origin, added.text) == ("assumptions", "assumption", text)
+    assert result.refused == "decision" and result.claims == CLAIMS
 
 
 def test_ordinary_proposal_text_can_still_change() -> None:
@@ -205,7 +204,7 @@ def test_the_memo_shows_the_gate_seat_reason() -> None:
 
 def draft(seat: str, text: str, claim_ids: tuple[str, ...] = ()) -> ItemDraft:
     return ItemDraft(
-        seat=seat, kind="C", severity="condition", text=text, claim_ids=claim_ids, resolve_hint="h"
+        seat=seat, kind="C", severity="condition", text=text, claim_ids=claim_ids, resolve_hint=text
     )
 
 
@@ -223,9 +222,9 @@ def test_near_identical_client_items_from_two_seats_merge() -> None:
     assert [t.id for t in other] == ["C1", "C2"]
 
 
-def test_fixable_items_are_never_merged() -> None:
+def test_fixable_items_with_the_same_text_merge_into_one() -> None:
     fixable = ItemDraft(seat="cfo", kind="O", severity="blocker", text="Same text.")
-    assert [t.id for t in add_items([], [fixable, fixable], 1)] == ["O1", "O2"]
+    assert [t.id for t in add_items([], [fixable, fixable], 1)] == ["O1"]
 
 
 def test_the_confirm_list_shows_each_condition_once() -> None:
@@ -328,7 +327,7 @@ def test_an_add_ignores_the_claim_id_and_keeps_the_refused_text() -> None:
     tracker = [item("O2", seat="procurement")]
     sent = answer("O2", "add", "C5", "A fixed price of $24,000.")
     claims, applied_now, marked = apply_bid_changes(CLAIMS, tracker, [sent], 1)
-    assert claims == CLAIMS and applied_now[0].outcome == "protected"
+    assert claims == CLAIMS and applied_now[0].outcome == "decision"
     assert applied_now[0].old_text is None
     assert applied_now[0].proposed_text == "A fixed price of $24,000."
     assert marked[0].answered_in == []  # refused: not answered
@@ -395,10 +394,12 @@ def test_a_repeated_objection_on_the_same_claim_keeps_its_id() -> None:
     )
     assert [(t.id, t.severity, t.raised_round) for t in again] == [("O1", "blocker", 1)]
     assert again[0].text.startswith("Time and materials still")
+    # The same concern merges whichever claim or seat raises it; another seat is recorded.
     other_claim = add_items(first, [o_draft("The budget stays exposed.", claim="C9")], 2)
     other_seat = add_items(first, [o_draft("The budget stays exposed.", seat="vp_director")], 2)
     other_point = add_items(first, [o_draft("The rollout has no rollback plan at all.")], 2)
-    assert [len(x) for x in (other_claim, other_seat, other_point)] == [2, 2, 2]
+    assert [len(x) for x in (other_claim, other_seat, other_point)] == [1, 1, 2]
+    assert other_seat[0].also_raised_by == ["vp_director"]
 
 
 def test_a_gate_line_raised_again_keeps_its_id() -> None:
@@ -458,9 +459,10 @@ def test_an_invented_cap_becomes_the_plain_contract_type(
     [
         ("We need a firm fixed price before we sign.", "tm", True),
         ("Add a not-to-exceed cap on the total.", "tm", True),
-        ("The fixed price has no breakdown by phase.", "fixed", False),
+        ("The fixed price has no breakdown by phase.", "fixed", True),
         ("Change control is missing.", "tm", False),
-        ("Lower the day rate for phase 2.", "fixed", True),
+        ("Lower the day rate for phase 2.", "fixed", False),
+        ("Agree a binding cost ceiling.", "tm", True),
     ],
 )
 def test_terms_changes_are_decisions_for_lumen_works(
@@ -470,3 +472,102 @@ def test_terms_changes_are_decisions_for_lumen_works(
     assert flagged[0].decision is decision
     assert decisions(flagged) == ([text] if decision else [])
     assert missing_ids(flagged, []) == ([] if decision else ["O1"])
+
+
+# --- Allowed actions per objection kind (Phase 4c follow-up, C) ---
+
+
+@pytest.mark.parametrize(
+    ("objection_id", "action", "ok"),
+    [
+        ("C1", "assume", True),
+        ("C1", "replace", False),
+        ("C1", "add", False),
+        ("O2", "add", True),
+        ("O2", "replace", True),
+        ("O2", "assume", True),
+        ("O2", "remove", False),
+    ],
+)
+def test_a_model_change_must_use_an_action_its_kind_allows(
+    objection_id: str, action: str, ok: bool
+) -> None:
+    from pydantic import ValidationError
+
+    from schemas.common import FROM_MODEL
+
+    raw = {"objection_id": objection_id, "action": action, "claim_id": "C1", "text": "x"}
+    if ok:
+        Change.model_validate(raw, context={FROM_MODEL: True})
+    else:
+        with pytest.raises(ValidationError, match=f"the action for {objection_id} must be"):
+            Change.model_validate(raw, context={FROM_MODEL: True})
+    Change.model_validate(raw)  # code-built and stored changes are not checked
+
+
+def test_client_items_sit_in_their_own_block_with_their_allowed_action() -> None:
+    import asyncio
+    import json
+
+    from agents import bid_manager
+    from llm.client import Runtime
+    from llm.fake import FakeChatModel, reply_json
+    from schemas.board import BoardPlan
+    from schemas.case_file import CaseFile
+
+    model = FakeChatModel([reply_json({"changes": []})])
+    plan = BoardPlan(seats=[], skipped=[])
+    items = [item("O1"), item("C1", kind="C")]
+    asyncio.run(bid_manager.run(items, CLAIMS, CaseFile(is_brief=True), plan, Runtime(model)))
+    inputs = model.requests[0].messages[1]["content"]
+    payload = json.loads(inputs[inputs.index("{") : inputs.rindex("}") + 1])
+    assert [o["id"] for o in payload["open_objections"]] == ["O1"]
+    assert [c["id"] for c in payload["client_items"]] == ["C1"]
+    assert payload["client_items"][0]["allowed_actions"] == ["assume"]
+    assert payload["open_objections"][0]["allowed_actions"] == ["add", "replace", "assume"]
+
+
+# --- One client action, said two ways (Phase 4c follow-up, D) ---
+
+
+def test_the_same_client_action_in_other_words_is_one_item() -> None:
+    first = ItemDraft(
+        seat="cfo",
+        kind="C",
+        severity="condition",
+        text="The start date is unclear.",
+        resolve_hint="Confirm the exact project start date.",
+    )
+    second = ItemDraft(
+        seat="vp_director",
+        kind="C",
+        severity="condition",
+        text="We do not know when work can begin.",
+        resolve_hint="Confirm the exact project start date with the client.",
+    )
+    merged = add_items([], [first, second], 1)
+    assert [(t.id, t.seat, t.also_raised_by) for t in merged] == [("C1", "cfo", ["vp_director"])]
+    other = ItemDraft(
+        seat="security",
+        kind="C",
+        severity="condition",
+        text="x",
+        resolve_hint="Confirm the go-live date.",
+    )
+    assert [t.id for t in add_items(merged, [other], 1)] == ["C1", "C2"]
+
+
+def test_the_confirm_list_merges_the_same_action_in_other_words() -> None:
+    tracker = [
+        item("C1", resolve_hint="Confirm the exact project start date."),
+        item(
+            "C2",
+            seat="vp_director",
+            resolve_hint="Confirm the exact project start date with the client.",
+        ),
+        item("C3", resolve_hint="Please confirm the data-retention rule."),
+    ]
+    assert open_conditions(tracker) == [
+        "Confirm the exact project start date.",
+        "Please confirm the data-retention rule.",
+    ]

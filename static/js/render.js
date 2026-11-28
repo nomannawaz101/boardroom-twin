@@ -2,7 +2,7 @@
 // no HTML string is ever parsed (guard G12).
 
 import {
-  BOARD_SUBTITLE, ISSUE_TEXT_MAX, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, NO_OPEN, trimmed, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
+  BOARD_SUBTITLE, raisedBy, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, NO_OPEN, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
   statementCount, statementId,
 } from "./labels.js";
 
@@ -242,7 +242,13 @@ export function analystCard(data) {
       h("span", {}, w.text), h("span", { class: "quote-line" }, `"${w.quote}"`)))),
   ];
   const columns = h("div", { class: "two-cols" }, h("div", {}, ...wants), h("div", {}, ...keyFacts(data.flags)));
-  return agentCard(1, step, [top, columns, inputChecks(data.checks), boardLine(data.board_plan)]);
+  const requirements = caseFile.requirements || [];
+  const listed = requirements.length
+    ? [h("h3", { class: "block-h" }, "Requirements from the brief"),
+      h("ul", { class: "plain-list req-list" }, ...requirements.map((r) => h("li", {},
+        h("span", { class: "num claim-id" }, r.id), r.text, " ", h("span", { class: "muted small" }, `(${r.kind || "constraint"})`))))]
+    : [];
+  return agentCard(1, step, [top, columns, ...listed, inputChecks(data.checks), boardLine(data.board_plan)]);
 }
 
 // --- Stage 2: Solution Architect, Delivery Manager, Proposal Manager ---
@@ -414,14 +420,18 @@ export function decisionPill(result) {
   return h("span", { class: `pill ${DECISION_PILLS[key] || "pill-none"}` }, decisionText(result));
 }
 
+// The title row (avatar, name, result), then the model chip on its own full-width row, so a long
+// model name never squeezes the title or wraps.
 function seatHead(result, step) {
   const meta = step
-    ? h("span", { class: "seat-meta" }, modelChip(step), h("span", { class: "num" }, seconds(step.duration_ms)))
+    ? h("div", { class: "seat-meta" }, modelChip(step), h("span", { class: "num" }, seconds(step.duration_ms)))
     : null;
-  return h("div", { class: "seat-head" },
-    avatar(result.seat_id),
-    h("div", { class: "seat-name" }, h("strong", {}, result.title), meta),
-    decisionPill(result));
+  return h("div", { class: "seat-top" },
+    h("div", { class: "seat-head" },
+      avatar(result.seat_id),
+      h("div", { class: "seat-name" }, h("strong", {}, result.title)),
+      decisionPill(result)),
+    meta);
 }
 
 const BOARD_RULE = "Fixed rules choose 3 to 5 reviewers per brief. Unclear facts make a reviewer join rather than skip.";
@@ -533,6 +543,7 @@ function byTrackerOrder(a, b) {
 }
 
 function trackerPill(item) {
+  if (item.decision) return h("span", { class: "pill pill-bad" }, STATUS.decision);
   if (item.kind === "C") return h("span", { class: "pill pill-cond" }, STATUS.askClient);
   return item.severity === "blocker"
     ? h("span", { class: "pill pill-bad" }, STATUS.blocker)
@@ -546,9 +557,10 @@ export function objectionsLog(tracker, seats, next = null) {
   const rows = [...tracker].sort(byTrackerOrder).map((t) => h("tr", {},
     h("td", { class: "num fix-no" }, first.includes(t.id) ? String(first.indexOf(t.id) + 1) : ""),
     h("td", { class: "num" }, objectionId(t.id)),
-    h("td", {}, titles[t.seat] || t.seat),
+    h("td", {}, raisedBy(t, titles)),
     h("td", {}, h("span", { class: "clamp2", title: t.text }, t.text,
-      t.claim_ids.length ? h("span", { class: "num claim-id" }, ` (${t.claim_ids.map(statementId).join(", ")})`) : null)),
+      t.claim_ids.length ? h("span", { class: "num claim-id" }, ` (${t.claim_ids.map(statementId).join(", ")})`) : null),
+      t.quote ? h("span", { class: "quote-line clamp2", title: t.quote }, `"${t.quote}"`) : null),
     h("td", {}, trackerPill(t))));
   const table = rows.length
     ? h("div", { class: "table-wrap" }, h("table", { class: "objections-table" },
@@ -605,7 +617,7 @@ export function scoreboard(round, tracker, plan = { seats: [], skipped: [] }) {
       h("td", { class: "nowrap" }, KIND_SHORT[s.kind] || KIND_SHORT.gate),
       h("td", { class: "num nowrap" }, score),
       h("td", {}, decisionPill(s)),
-      h("td", issue ? { title: issue.text } : {}, issue ? trimmed(issue.text, ISSUE_TEXT_MAX) : h("span", { class: "muted" }, NO_OPEN)),
+      h("td", {}, issue ? h("span", { class: "clamp2", title: issue.text }, issue.text) : h("span", { class: "muted" }, NO_OPEN)),
       h("td", { class: "why-cell" }, why[s.seat_id] || ""));
   });
   return [

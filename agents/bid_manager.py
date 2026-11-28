@@ -7,7 +7,7 @@ ignored, and an objection is fixed only when its seat re-reads the new text and 
 from agents.board_seat import proposal_lines
 from agents.common import inputs_block, plural, system_prompt
 from agents.registry import passed_line, received_line
-from config import CLAIM_MAX_WORDS
+from config import ALLOWED_ACTIONS, CLAIM_MAX_WORDS
 from domain.revision import answered_ids
 from llm.client import AgentResult, Runtime, run_agent
 from schemas.answers import BidManagerAnswer
@@ -26,7 +26,10 @@ REFUSALS = {
     "empty": "no text",
     "client_only": "a client item can only be an assumption",
     "protected": "commercial facts, dates and brief claims can only change through an assumption",
-    "duplicate": "the same assumption is already in the proposal",
+    "duplicate": "the proposal already says the same",
+    "decision": "this is Lumen Works' decision",
+    "status": "it states something as already done or in place",
+    "unsupported": "the brief does not say this",
 }
 
 
@@ -44,7 +47,10 @@ FIXES = {
     "empty": 'Write the sentence in "text".',
     "unknown_objection": "Use an open objection id from the inputs.",
     "client_only": 'Answer an objection whose id starts with C only with "assume".',
-    "duplicate": "That assumption is already in the proposal; write a commitment instead.",
+    "duplicate": "The proposal already says this; answer with something it does not say yet.",
+    "decision": "Leave pricing and the contract model alone: they are Lumen Works' decision.",
+    "status": 'Write a commitment as a "We will ..." sentence; never say it is already done.',
+    "unsupported": "Say only what the brief states; leave out read-only unless the brief says it.",
 }
 
 
@@ -52,10 +58,13 @@ def missing_ids(open_items: list[TrackerItem], changes: list[AppliedChange]) -> 
     """Open fixable objections without an applied change, blockers first. A refused change
     does not answer anything. Decisions for Lumen Works are not the Bid Manager's to answer."""
     answered = {c.objection_id for c in changes if c.outcome == "applied"}
+    refused = {c.objection_id for c in changes if c.outcome != "applied"}
+    # Every open objection the proposal can fix, and any item whose change code refused: the
+    # retry gets the reason and one more try.
     return [
         t.id
         for t in order_open(open_items)
-        if t.kind == "O" and not t.decision and t.id not in answered
+        if not t.decision and t.id not in answered and (t.kind == "O" or t.id in refused)
     ]
 
 
@@ -102,8 +111,9 @@ def objection_lines(open_items: list[TrackerItem], plan: BoardPlan) -> list[dict
             "severity": t.severity,
             "text": t.text,
             "resolve_hint": t.resolve_hint,
+            "seat_said": t.quote or None,
             "claim_ids": t.claim_ids,
-            "lumen_works_decision": t.decision,
+            "allowed_actions": list(ALLOWED_ACTIONS[t.kind]),
         }
         for t in open_items
     ]
@@ -120,8 +130,12 @@ async def run(
 ) -> AgentResult[BidManagerAnswer]:
     """`missing` names the objections a first answer left unanswered, `refused` the changes
     code refused for them, with why and how to fix: the retry answers those."""
+    # Decisions for Lumen Works are never offered as something to change. Client items sit in
+    # their own block: the only thing the proposal can do for them is an assumption.
+    offered = [i for i in open_items if not i.decision]
     payload: dict[str, object] = {
-        "open_objections": objection_lines(open_items, plan),
+        "open_objections": objection_lines([i for i in offered if i.kind == "O"], plan),
+        "client_items": objection_lines([i for i in offered if i.kind == "C"], plan),
         "proposal": [
             line | {"locked": claim.locked}
             for line, claim in zip(proposal_lines(claims), claims, strict=True)

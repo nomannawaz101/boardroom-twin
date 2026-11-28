@@ -54,3 +54,31 @@ def test_stage_cost_is_labelled_as_an_estimate() -> None:
     labels_js = (STATIC / "js" / "labels.js").read_text(encoding="utf-8")
     assert "toFixed(2)} ${WORDS.estimate}`" in render_js
     assert 'estimate: "estimate"' in labels_js
+
+
+def test_the_full_draft_panel_is_closed_on_load_and_on_each_new_run() -> None:
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    tag = re.search(r'<details[^>]*id="proposal-details"[^>]*>', html)
+    assert tag is not None and " open" not in tag.group(0)
+    app_js = (STATIC / "js" / "app.js").read_text(encoding="utf-8")
+    assert "els.proposalDetails.open = false" in app_js
+
+
+# Agents and features not built yet: their names stay in code and docs, never on the page.
+NOT_BUILT = re.compile(
+    r"Risk (?:&|&amp;) Compliance|Fact Checker|QA Reviewer|Presales Lead|UX Designer|prototype"
+    r"|meeting prep",
+    re.IGNORECASE,
+)
+
+
+def test_the_page_names_only_agents_and_features_that_run_today() -> None:
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    no_comments = re.sub(r"<!--.*?-->", "", html, flags=re.DOTALL)
+    visible = re.sub(r"<[^>]+>", " ", no_comments)  # text only, not ids or class names
+    assert not NOT_BUILT.findall(visible)
+    labels = (STATIC / "js" / "labels.js").read_text(encoding="utf-8")
+    page_text = labels.split("export const PAGE_TEXT = {", 1)[1].split("};", 1)[0]
+    assert not NOT_BUILT.findall(page_text)
+    app_js = (STATIC / "js" / "app.js").read_text(encoding="utf-8")
+    assert "tools so far" not in app_js and "code calculations" in app_js

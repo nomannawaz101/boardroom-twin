@@ -5,11 +5,20 @@ working-day schedule. The verdict follows section 4.7.
 """
 
 import config
-from domain.claims import format_date, format_money, normalize_text
+from domain.claims import format_date, format_money, same_client_action
 from domain.loop import average_score, final_verdict
+from domain.requirements import coverage_line, requirement_gaps
 from domain.tracker import checklist_text
 from schemas.board import BoardRound, SeatResult
-from schemas.revision import KeyNumber, MemoRow, Report, ReportChange, StopDecision
+from schemas.case_file import Requirement
+from schemas.revision import (
+    KeyNumber,
+    MemoRow,
+    Report,
+    ReportChange,
+    ReportDecision,
+    StopDecision,
+)
 from schemas.state import RunState, TrackerItem
 
 TO_CONFIRM = "To confirm"
@@ -18,6 +27,7 @@ NO_STOP = StopDecision(stopped=False, reasons=[], lines=[])
 
 NOT_ANSWERED = "Not answered by the Bid Manager"
 AVERAGE_LABEL = "Average score, scoring seats"
+REQUIREMENTS_LABEL = "Requirements from the brief"
 NO_COMMON_REVIEWER = "No reviewer answered in both rounds"
 
 
@@ -52,23 +62,38 @@ def like_for_like(rounds: list[BoardRound]) -> tuple[float | None, float | None,
     return before, after, len(both), len(seated)
 
 
-def headline(rounds: list[BoardRound], revisions: int) -> str:
+HELD_BACK = "The score did not improve; the open pricing decision is what holds it back."
+
+
+def headline(
+    rounds: list[BoardRound], revisions: int, tracker: list[TrackerItem] | None = None
+) -> str:
+    """Draft 1 against the final draft, like for like. When the score did not rise and a
+    pricing decision is still open, the headline says that is what holds it back."""
     first, last, _, _ = like_for_like(rounds)
     if revisions == 0:
         return f"Draft 1 scored {score_text(first)}. No revision round was run."
-    return (
+    line = (
         f"Draft 1 scored {score_text(first)}. After {plural(revisions, 'revision round')} "
         f"it scored {score_text(last)}."
     )
+    decision_open = any(t.decision and t.status == "open" for t in tracker or [])
+    # Compared as shown (one decimal): "6.7 then 6.7" did not improve.
+    shown = first is not None and last is not None
+    if shown and round(last, 1) <= round(first, 1) and decision_open:
+        line += f" {HELD_BACK}"
+    return line
 
 
 def open_conditions(tracker: list[TrackerItem]) -> list[str]:
     """Items only the client can confirm, still open: they go to the meeting, each once."""
-    texts: dict[str, str] = {}
+    actions: list[str] = []
     for item in tracker:
-        if item.kind == "C" and item.status == "open":
-            texts.setdefault(normalize_text(item.text), item.text)
-    return list(texts.values())
+        if item.kind == "C" and item.status == "open" and not item.decision:
+            action = item.resolve_hint or item.text  # what to do, not the complaint
+            if not any(same_client_action(action, kept) for kept in actions):
+                actions.append(action)
+    return actions
 
 
 def summary(latest: BoardRound, client: str, confirm: list[str]) -> str:
@@ -102,6 +127,14 @@ def cost_number(state: RunState) -> KeyNumber:
     estimate = state.estimate
     if estimate is None or not estimate.phases:
         return KeyNumber(label="Phase 1 cost", value=TO_CONFIRM, note="No day rate is stated")
+    if len(estimate.phases) > 1:
+        # Several phases: the tile is the total, and its note lists each phase.
+        phases = ", ".join(
+            f"Phase {p.no} {format_money(p.cost, estimate.currency)}" for p in estimate.phases
+        )
+        return KeyNumber(
+            label="Cost", value=format_money(estimate.total, estimate.currency), note=phases
+        )
     phase_one = format_money(estimate.phases[0].cost, estimate.currency)
     note = f"Total {format_money(estimate.total, estimate.currency)}"
     return KeyNumber(label="Phase 1 cost", value=phase_one, note=note)
@@ -169,9 +202,18 @@ def memo(latest: BoardRound, tracker: list[TrackerItem]) -> list[MemoRow]:
     ]
 
 
+def decision_details(tracker: list[TrackerItem]) -> list[ReportDecision]:
+    """Each open decision once: what to decide, the hint, and the options code wrote."""
+    return [
+        ReportDecision(id=t.id, text=t.text, hint=t.resolve_hint, options=list(t.options))
+        for t in tracker
+        if t.status == "open" and t.decision
+    ]
+
+
 def decisions(tracker: list[TrackerItem]) -> list[str]:
     """Open objections that ask to change our commercial terms: Lumen Works decides."""
-    return [t.text for t in tracker if t.kind == "O" and t.status == "open" and t.decision]
+    return [t.resolve_hint or t.text for t in tracker if t.status == "open" and t.decision]
 
 
 def not_answered(state: RunState) -> list[ReportChange]:
@@ -189,6 +231,18 @@ def not_answered(state: RunState) -> list[ReportChange]:
     return list(rows.values())
 
 
+def gaps_of(state: RunState) -> list[Requirement]:
+    requirements = state.case_file.requirements if state.case_file else []
+    return requirement_gaps(requirements, state.claims)
+
+
+def requirements_number(state: RunState) -> list[KeyNumber]:
+    """ "Requirements from the brief: 7 of 8 covered", only when the brief listed any."""
+    requirements = state.case_file.requirements if state.case_file else []
+    line = coverage_line(requirements, state.claims)
+    return [KeyNumber(label=REQUIREMENTS_LABEL, value=line)] if line else []
+
+
 def build_report(state: RunState) -> Report:
     rounds, tracker = state.rounds, state.tracker
     latest = rounds[-1]
@@ -198,13 +252,14 @@ def build_report(state: RunState) -> Report:
     return Report(
         verdict_code=verdict.code,
         verdict=verdict.label,
-        headline=headline(rounds, len(state.revisions)),
+        headline=headline(rounds, len(state.revisions), tracker),
         summary=summary(latest, client, confirm),
         numbers=[
             score_number(rounds),
             fixed_number(tracker),
             cost_number(state),
             go_live_number(state),
+            *requirements_number(state),
         ],
         changes=report_changes(state),
         memo=memo(latest, tracker),
@@ -212,4 +267,6 @@ def build_report(state: RunState) -> Report:
         stop=state.stop or NO_STOP,
         not_answered=not_answered(state),
         decisions=decisions(tracker),
+        decision_details=decision_details(tracker),
+        requirement_gaps=[r.text for r in gaps_of(state)],
     )

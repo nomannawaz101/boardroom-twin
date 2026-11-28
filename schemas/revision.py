@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-StopReason = Literal["all_proceed", "no_gain", "max_rounds", "guard"]
+StopReason = Literal["all_proceed", "no_gain", "max_rounds", "guard", "failed"]
 ChangeOutcome = Literal[
     "applied",
     "locked",
@@ -15,6 +15,9 @@ ChangeOutcome = Literal[
     "client_only",
     "protected",
     "duplicate",
+    "decision",
+    "status",
+    "unsupported",
 ]
 
 
@@ -69,6 +72,15 @@ class ReportChange(BaseModel):
     text: str
 
 
+class ReportDecision(BaseModel):
+    """One open decision for Lumen Works: what to decide, and the options code wrote for it."""
+
+    id: str
+    text: str
+    hint: str = ""
+    options: list[str] = []
+
+
 class Report(BaseModel):
     verdict_code: str
     verdict: str
@@ -81,3 +93,5 @@ class Report(BaseModel):
     stop: StopDecision
     not_answered: list[ReportChange] = []  # still open, never answered by the Bid Manager
     decisions: list[str] = []  # open objections that ask to change our commercial terms
+    decision_details: list[ReportDecision] = []  # the same decisions, with their options
+    requirement_gaps: list[str] = []  # brief requirements no statement covers

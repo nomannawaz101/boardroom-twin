@@ -7,7 +7,15 @@ from pydantic import BaseModel
 from config import Tier
 
 StepStatus = Literal["ok", "retried", "skipped", "failed", "not_reviewed"]
-StepFlag = Literal["retried", "fallback_fast", "fixed_order", "skipped", "partial", "not_reviewed"]
+StepFlag = Literal[
+    "retried",
+    "fallback_fast",
+    "fixed_order",
+    "skipped",
+    "partial",
+    "not_reviewed",
+    "extra_requirements_pass",
+]
 
 
 class ToolCallRecord(BaseModel):
@@ -36,4 +44,7 @@ class StepRecord(BaseModel):
     handoff_out: str = ""
     summary: str = ""
     status: StepStatus = "ok"
+    # Why the step failed or fell back: an error class and a short code-written message. Never
+    # a reply, a key or any secret.
+    error: str | None = None
     attempts: int = 0

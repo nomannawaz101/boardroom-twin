@@ -25,7 +25,11 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 def error_response(error: AppError) -> JSONResponse:
     """The only error shape a user ever sees: a fixed code and a friendly line (guard G11)."""
-    return JSONResponse({"error": error.code, "message": error.message}, status_code=error.status)
+    body = {"error": error.code, "message": error.message}
+    cause = getattr(error, "cause", None)
+    if cause:
+        body["cause"] = cause  # the plain cause of a failed step, never its details
+    return JSONResponse(body, status_code=error.status)
 
 
 @app.exception_handler(AppError)

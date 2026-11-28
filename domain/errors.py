@@ -1,5 +1,21 @@
 """Typed errors with the codes of plan section 7.1. The message is the only text a user sees."""
 
+from typing import Literal
+
+FailureCause = Literal["invalid_answer", "service_busy"]
+# What a reader sees when a step fails: plain words, chosen by code from the step's error class.
+PLAIN_REASONS: dict[FailureCause, str] = {
+    "invalid_answer": "The model returned an answer the checks could not use.",
+    "service_busy": "The model service was busy or timed out.",
+}
+BUSY_KINDS = ("rate_limit", "timeout", "server")
+
+
+def cause_of(error: str | None) -> FailureCause:
+    """The plain cause of a step error: the service was busy, or its answer was unusable."""
+    kind = (error or "").split(":", 1)[0]
+    return "service_busy" if kind in BUSY_KINDS else "invalid_answer"
+
 
 class AppError(Exception):
     code = "step_failed"
@@ -14,6 +30,12 @@ class AppError(Exception):
 
 class StepFailed(AppError):
     code = "step_failed"
+
+    def __init__(self, message: str | None = None, cause: FailureCause | None = None) -> None:
+        self.cause = cause
+        if message is None and cause is not None:
+            message = f"{PLAIN_REASONS[cause]} Please retry."
+        super().__init__(message)
 
 
 class RateLimited(AppError):

@@ -32,7 +32,7 @@ class Part(BaseModel):
 class Integration(BaseModel):
     system: str
     how: str
-    read_only: bool = True
+    read_only: bool | None = None  # true only when the brief says so; otherwise unset
 
 
 class DesignPhase(BaseModel):
@@ -100,6 +100,16 @@ class Change(BaseModel):
         if from_model(info) and words > config.CLAIM_MAX_WORDS:
             raise ValueError(f"must be at most {config.CLAIM_MAX_WORDS} words")
         return text
+
+    @model_validator(mode="after")
+    def allowed_action(self, info: ValidationInfo) -> "Change":
+        """A model's change must use an action its objection kind allows (config.ALLOWED_ACTIONS):
+        an objection whose id starts with C only "assume"."""
+        allowed = config.ALLOWED_ACTIONS.get(self.objection_id[:1].upper())
+        if from_model(info) and allowed and self.action not in allowed:
+            words = " or ".join(f'"{a}"' for a in allowed)
+            raise ValueError(f"the action for {self.objection_id} must be {words}")
+        return self
 
 
 class BidManagerAnswer(BaseModel):

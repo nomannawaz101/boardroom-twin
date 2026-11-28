@@ -1,7 +1,7 @@
 // The page shell: stage list states, the Agent activity rail and short model labels. Every value
 // shown comes from the step records the server measured; AI text goes in as text nodes.
 
-import { ROLES, WORDS, calculationCount, codeText } from "./labels.js";
+import { ROLES, WORDS, calculationCount, codeText, failureReason } from "./labels.js";
 import { h, modelTitle, seconds, shortModel } from "./render.js";
 
 const IDLE_AGENTS = ["Business Analyst", "Solution Architect", "Delivery Manager", ROLES.proposal_manager];
@@ -36,7 +36,8 @@ function stepItem(step) {
   return h("li", {},
     h("span", { class: "rail-name" }, codeText(step.label)),
     h("span", { class: "rail-st" }, `${status}, ${seconds(step.duration_ms)}${tools ? `, ${calculationCount(tools)}` : ""}`),
-    model);
+    model,
+    step.error ? h("span", { class: "rail-why" }, failureReason(step.error)) : null);
 }
 
 function runningItem(text) {

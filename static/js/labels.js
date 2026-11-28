@@ -89,8 +89,6 @@ export const MODES = { Full: "Live run", Lite: "Lite run", Sample: "Sample run" 
 export const LEGEND_AI = "AI = written by a model. Fixed rules = decided by code, the same every time.";
 export const LEGEND_COLOURS = "Red = rejected or blocked. Amber = conditions or to confirm. Green = met or resolved. Purple = AI. Grey = fixed rules.";
 export const BOARD_SUBTITLE = "Reviewers picked by fixed rules from the key facts in the brief.";
-export const CHANGE_TEXT_MAX = 90;
-export const ISSUE_TEXT_MAX = 80;
 export const NO_OPEN = "No open objections";
 
 // Scores always carry their scale; weights read as percentages.
@@ -123,26 +121,21 @@ export function keyNote(note) {
 export const SCORES_MOVE = "Scores can move either way: each reviewer re-reads the whole draft from scratch, and AI ratings vary between reads.";
 export const WEEKDAYS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
 
-// Long text cut at a word boundary, with "…"; the full text goes in the title.
-export function trimmed(text, max) {
-  const value = String(text || "");
-  if (value.length <= max) return value;
-  const cut = value.slice(0, max);
-  const space = cut.lastIndexOf(" ");
-  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,.;:]+$/, "")}…`;
-}
+// Text is never cut in JavaScript: long text is clamped by CSS (class "clamp2") with the full
+// text in a title tooltip.
 
 
 // Static page texts, filled into every [data-text] element when the page starts.
 export const PAGE_TEXT = {
   "legend-ai": LEGEND_AI,
   "footer-rule": "Every total and verdict is decided by fixed rules. AI writes the ratings and reasons.",
-  "coming-soon": "Coming in the full build: meeting questions and a prototype preview.",
   "legend-colours": LEGEND_COLOURS,
   "hero-title": "Know what the client's board will challenge, before the meeting.",
   "hero-text": `A proposal team of AI agents writes the proposal. An AI copy of the client's evaluation board reviews it: executives who score it, and ${WORDS.signOffReviewers} who can block it. A ${ROLES.bid_manager} fixes what they object to, up to two rounds.`,
-  "step-1": `Business Analyst, Solution Architect, Delivery Manager, Risk & Compliance Analyst and ${ROLES.proposal_manager} hand work to each other`,
-  "step-2": "3 to 5 reviewers chosen from your brief. CFO, VP or Director, Enterprise Architect, Procurement and Security vote at the same time",
+  // What a run does today, and nothing more: each phase that adds an agent or feature updates
+  // these lines and the stats box (docs/wording.md).
+  "step-1": `Business Analyst, Solution Architect, Delivery Manager and ${ROLES.proposal_manager} draft the proposal`,
+  "step-2": "A board of 3 to 5 reviewers chosen by fixed rules: executives who score it and sign-off reviewers who check it",
   "intro": "You are the bid team at Lumen Works, a fictional services firm. Paste a client brief or try a sample.",
   "how-1": "Brief",
   "how-1-sub": "Paste a client brief or pick a sample. Code checks it before any AI call.",
@@ -150,8 +143,8 @@ export const PAGE_TEXT = {
   "how-3": "The client's board challenges it",
   "how-4": `The ${ROLES.bid_manager} answers each objection`,
   "how-5": "You get a report you can act on",
-  "how-5-sub": "Proposal, board decision memo, meeting prep, optional prototype",
-  "step-3": `Up to two rounds. A ${ROLES.qa_reviewer} blocks invented statements. The board votes again`,
+  "how-5-sub": "The verdict, the decisions for you, the items for the client and the changed proposal",
+  "step-3": "Up to two rounds. The whole board votes again after each round",
   "full-draft": "Read the full draft 1, statement by statement, with tags",
   "board-intro": "Fixed rules picked the board from the brief. Every reviewer reads the draft at the same time, and fixed rules turn their answers into votes.",
   "gates-title": `Round 1 · ${WORDS.signOffTitle.toLowerCase()}`,
@@ -205,6 +198,12 @@ export function objectionId(id) {
 export function statementId(id) {
   const match = /^C(\d+)$/.exec(String(id));
   return match ? `S${match[1]}` : String(id);
+}
+
+// "CFO and Enterprise Architect": the seat that raised an objection and any seat that raised it again.
+export function raisedBy(item, titles) {
+  const names = [item.seat, ...(item.also_raised_by || [])].map((id) => titles[id] || id);
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
 }
 
 export function roleName(agentId, fallback) {
@@ -264,6 +263,15 @@ export function notAnsweredText(text) {
 
 export function setClientIds(tracker) {
   clientIds = new Set((tracker || []).filter((t) => t.kind === "C").map((t) => t.id));
+}
+
+// Why a step failed, in plain words, from its error class (mirrors the server's plain reasons).
+const BUSY_KINDS = ["rate_limit", "timeout", "server"];
+export function failureReason(error) {
+  if (!error) return "";
+  return BUSY_KINDS.includes(error.split(":")[0])
+    ? "The model service was busy or timed out."
+    : "The model returned an answer the checks could not use.";
 }
 
 export function codeText(text) {

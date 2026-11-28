@@ -48,6 +48,9 @@ COMMERCIAL_FACT = re.compile(
     r"|\b\d{4}-\d{2}-\d{2}\b",
     re.IGNORECASE,
 )
+STATUS = re.compile("|".join(rf"\b{re.escape(p)}\b" for p in config.STATUS_PHRASES), re.IGNORECASE)
+READ_ONLY = re.compile(r"\bread[- ]only\b", re.IGNORECASE)
+PRICING = re.compile("|".join(re.escape(p) for p in config.PRICING_PHRASES), re.IGNORECASE)
 CAP_TERMS = re.compile(r"\b(?:cap|capped|ceiling)\b|not[- ]to[- ]exceed", re.IGNORECASE)
 CONTRACT_WORDS = {"fixed": "fixed price", "tm": "time and materials"}
 COMMERCIAL_MODEL_TEXT = "The commercial model is {kind}."
@@ -72,7 +75,9 @@ SECTION_TITLES: dict[Section, str] = {
     "next_steps": "Next steps",
 }
 
-RefusalReason = Literal["locked", "unknown_claim", "protected", "duplicate"]
+RefusalReason = Literal[
+    "locked", "unknown_claim", "protected", "duplicate", "decision", "status", "unsupported"
+]
 CalculatedText = tuple[Section, str]
 
 
@@ -241,6 +246,7 @@ def assemble_claims(
                 text=draft.text,
                 origin=origin,
                 quote=draft.quote,
+                covers=list(draft.covers),
             )
         )
         if claim.origin == "assumption" and has_assumption(claims, claim.text):
@@ -287,6 +293,20 @@ def normalize_text(text: str) -> str:
     return " ".join(NOT_WORD_OR_SPACE.sub(" ", plain).split())
 
 
+def states_status(text: str) -> bool:
+    """True when a text says something is already done or in place (config.STATUS_PHRASES)."""
+    return STATUS.search(text or "") is not None
+
+
+def says_read_only(text: str) -> bool:
+    return READ_ONLY.search(text or "") is not None
+
+
+def mentions_pricing(text: str) -> bool:
+    """True when a text names a pricing model: fixed price, a cap or ceiling, time and materials."""
+    return PRICING.search(text or "") is not None
+
+
 def states_commercial_fact(text: str) -> bool:
     """True when a sentence is about contract type, rate, price, cost, team size or dates."""
     return COMMERCIAL_FACT.search(text) is not None
@@ -294,7 +314,10 @@ def states_commercial_fact(text: str) -> bool:
 
 def is_protected(claim: Claim) -> bool:
     """Claims the Bid Manager may never replace or remove: the client's own facts, code's
-    numbers, and anything about the commercial terms or the dates."""
+    numbers, and anything about the commercial terms or the dates. A statement the Bid Manager
+    wrote to answer an objection stays its own to edit, wherever its section is."""
+    if claim.answers:
+        return claim.locked or states_commercial_fact(claim.text)
     return (
         claim.locked
         or claim.origin in PROTECTED_ORIGINS
@@ -341,13 +364,52 @@ def honest_commercial_model(
     return honest
 
 
+def statement_words(text: str) -> set[str]:
+    """A statement's words for the near-duplicate check: normalized, without filler words."""
+    return {w for w in normalize_text(text).split() if w not in config.DUPLICATE_STOPWORDS}
+
+
+def action_words(text: str) -> set[str]:
+    return {w for w in normalize_text(text).split() if w not in config.CLIENT_ACTION_STOPWORDS}
+
+
+def same_client_action(first: str, second: str) -> bool:
+    """True when two client actions ask for the same thing: their word sets, without
+    config.CLIENT_ACTION_STOPWORDS, overlap by at least config.CLIENT_ACTION_SIMILARITY."""
+    if normalize_text(first) == normalize_text(second):
+        return True
+    one, two = action_words(first), action_words(second)
+    if not one or not two:
+        return False
+    return len(one & two) / len(one | two) >= config.CLIENT_ACTION_SIMILARITY
+
+
+def near_duplicate(claims: list[Claim], text: str, skip: str | None = None) -> bool:
+    """True when the text says what a statement already in the draft says: their word sets
+    overlap by at least config.NEAR_DUPLICATE_SIMILARITY, in any section."""
+    words = statement_words(text)
+    if not words:
+        return False
+    for claim in claims:
+        if claim.id == skip:
+            continue
+        other = statement_words(claim.text)
+        if other and len(words & other) / len(words | other) >= config.NEAR_DUPLICATE_SIMILARITY:
+            return True
+    return False
+
+
 def has_assumption(claims: list[Claim], text: str) -> bool:
     wanted = normalize_text(text)
     return any(c.origin == "assumption" and normalize_text(c.text) == wanted for c in claims)
 
 
 def apply_change(
-    claims: list[Claim], change: Change, fallback: Section | None = None
+    claims: list[Claim],
+    change: Change,
+    fallback: Section | None = None,
+    forced: Section | None = None,
+    read_only_allowed: bool = True,
 ) -> ChangeOutcome:
     """Apply one Bid Manager change. Locked, protected and unknown claims are refused, never
     edited; commercial facts can only arrive as an assumption ("Confirm with the client: ...").
@@ -361,10 +423,32 @@ def apply_change(
             return ChangeOutcome(claims, refused="locked")
         if is_protected(target):
             return ChangeOutcome(claims, refused="protected")
+    # Pricing is Lumen Works' decision: no statement or assumption from the Bid Manager may name
+    # a pricing model. The contract-type statement code writes is never a Bid Manager change.
+    if change.action in ("replace", "add", "assume") and mentions_pricing(change.text):
+        return ChangeOutcome(claims, refused="decision")
+    # No invented status: a revision never states that work or a system is already done.
+    if change.action in ("replace", "add", "assume") and states_status(change.text):
+        return ChangeOutcome(claims, refused="status")
+    if change.action in ("replace", "add", "assume") and says_read_only(change.text):
+        if not read_only_allowed:
+            return ChangeOutcome(claims, refused="unsupported")
     if change.action in ("replace", "add") and states_commercial_fact(change.text):
         return ChangeOutcome(claims, refused="protected")
     if change.action == "remove" and target is not None:
         return ChangeOutcome([c for c in claims if c.id != target.id])
+    if change.action in ("add", "assume") and near_duplicate(claims, change.text):
+        return ChangeOutcome(claims, refused="duplicate")
+    if (
+        change.action == "replace"
+        and target is not None
+        and near_duplicate(claims, change.text, skip=target.id)
+    ):
+        return ChangeOutcome(claims, refused="duplicate")
+    if change.action == "replace" and target is not None and target.answers:
+        # Its own answer, edited in place: same id, section and tag.
+        updated = target.model_copy(update={"text": change.text})
+        return ChangeOutcome([updated if c.id == target.id else c for c in claims])
     if change.action == "replace" and target is not None:
         updated = tagged(
             target.model_copy(update={"text": change.text, "origin": "proposal", "quote": None})
@@ -372,12 +456,26 @@ def apply_change(
         return ChangeOutcome([updated if c.id == target.id else c for c in claims])
     if change.action == "assume" and has_assumption(claims, change.text):
         return ChangeOutcome(claims, refused="duplicate")
-    return ChangeOutcome([*claims, new_claim(claims, change, None, fallback)])
+    return ChangeOutcome([*claims, new_claim(claims, change, None, fallback, forced)])
 
 
 def new_claim(
-    claims: list[Claim], change: Change, near: Claim | None, fallback: Section | None = None
+    claims: list[Claim],
+    change: Change,
+    near: Claim | None,
+    fallback: Section | None = None,
+    forced: Section | None = None,
 ) -> Claim:
+    answers = change.objection_id or None
+    if forced is not None:
+        # An answer to a checklist line: the section code chose, still tagged TO CONFIRM.
+        return Claim(
+            id=next_claim_id(claims),
+            section=forced,
+            text=change.text,
+            origin="assumption",
+            answers=answers,
+        )
     if change.action == "assume":
         text = change.text.removeprefix(ASSUMPTION_PREFIX)
         return Claim(
@@ -385,8 +483,15 @@ def new_claim(
             section="assumptions",
             text=ASSUMPTION_PREFIX + text,
             origin="assumption",
+            answers=answers,
         )
     near_section = near.section if near is not None else None
     section = change.section or fallback or near_section or DEFAULT_ADD_SECTION
-    claim = Claim(id=next_claim_id(claims), section=section, text=change.text, origin="proposal")
+    claim = Claim(
+        id=next_claim_id(claims),
+        section=section,
+        text=change.text,
+        origin="proposal",
+        answers=answers,
+    )
     return tagged(claim)

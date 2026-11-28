@@ -7,10 +7,13 @@ Manager's work shows as "answered"; an item is fixed only later, when the seat t
 re-reads the new text and agrees.
 """
 
-from domain.claims import apply_change, find_claim
+from typing import cast, get_args
+
+import config
+from domain.claims import apply_change, find_claim, says_read_only
 from domain.tracker import mark_answered
 from schemas.answers import Change
-from schemas.claims import Claim, Section
+from schemas.claims import ASSUMPTION_PREFIX, Claim, Section
 from schemas.revision import AppliedChange, ChangeOutcome
 from schemas.state import TrackerItem
 
@@ -23,6 +26,8 @@ def outcome_of(change: Change, open_items: dict[str, TrackerItem]) -> ChangeOutc
     item = open_items.get(change.objection_id)
     if item is None:
         return "unknown_objection"
+    if item.decision:
+        return "decision"  # pricing is Lumen Works' decision, never the Bid Manager's change
     if item.kind == "C" and change.action != "assume":
         return "client_only"
     if change.action in NEEDS_TEXT and not change.text.strip():
@@ -31,8 +36,15 @@ def outcome_of(change: Change, open_items: dict[str, TrackerItem]) -> ChangeOutc
 
 
 def apply_bid_changes(
-    claims: list[Claim], tracker: list[TrackerItem], changes: list[Change], bid_round: int
+    claims: list[Claim],
+    tracker: list[TrackerItem],
+    changes: list[Change],
+    bid_round: int,
+    brief: str | None = None,
 ) -> tuple[list[Claim], list[AppliedChange], list[TrackerItem]]:
+    """Apply one round's changes. With the brief, a statement may say "read-only" only when the
+    brief does."""
+    read_only_allowed = brief is None or says_read_only(brief)
     open_now = {t.id: t for t in tracker if t.status == "open"}
     current = claims
     applied: list[AppliedChange] = []
@@ -41,10 +53,16 @@ def apply_bid_changes(
         if refusal is not None:
             applied.append(record(change, None, None, refusal))
             continue
+        change = one_statement(current, change)
         edits = change.action in ("replace", "remove")
         before = find_claim(current, change.claim_id) if edits else None
+        item = open_now[change.objection_id]
         result = apply_change(
-            current, change, objection_section(current, open_now[change.objection_id])
+            current,
+            change,
+            objection_section(current, item),
+            forced_section(item, change),
+            read_only_allowed,
         )
         if result.refused is not None:
             applied.append(record(change, before, None, result.refused))
@@ -53,6 +71,29 @@ def apply_bid_changes(
         current = result.claims
         applied.append(record(change, before, after, "applied"))
     return current, applied, mark_answered(tracker, set(answered_ids(applied)), bid_round)
+
+
+def one_statement(claims: list[Claim], change: Change) -> Change:
+    """One objection, one statement: an objection that already has a statement from an earlier
+    change gets that statement edited (same claim id) instead of a second one."""
+    if change.action not in ("add", "assume"):
+        return change
+    own = next((c for c in claims if c.answers == change.objection_id), None)
+    if own is None:
+        return change
+    text = change.text
+    if change.action == "assume" and not text.startswith(ASSUMPTION_PREFIX):
+        text = ASSUMPTION_PREFIX + text
+    return change.model_copy(update={"action": "replace", "claim_id": own.id, "text": text})
+
+
+def forced_section(item: TrackerItem, change: Change) -> Section | None:
+    """For an answer to a checklist-line objection, the section from config.ITEM_SECTIONS: our
+    own commitments go to their section, not to Assumptions, whatever the model chose."""
+    if change.action not in ("add", "assume") or not item.item_id:
+        return None
+    section = config.ITEM_SECTIONS.get(item.item_id)
+    return cast(Section, section) if section in get_args(Section) else None
 
 
 def objection_section(claims: list[Claim], item: TrackerItem) -> Section | None:

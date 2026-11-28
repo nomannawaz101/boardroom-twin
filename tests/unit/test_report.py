@@ -23,7 +23,12 @@ def test_cost_and_go_live_from_code() -> None:
         BASE | {"estimate": estimate.model_dump(), "schedule": schedule.model_dump()}
     )
     cost, go_live = cost_number(state), go_live_number(state)
-    assert (cost.value, cost.note) == ("$12,000", "Total $24,000")
+    # Two phases: the tile is the total, and the note lists each phase.
+    assert (cost.label, cost.value, cost.note) == (
+        "Cost",
+        "$24,000",
+        "Phase 1 $12,000, Phase 2 $12,000",
+    )
     assert (go_live.value, go_live.note) == (
         "Mon Jan 4, 2027",
         "Weekends skipped; public holidays not checked yet",

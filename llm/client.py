@@ -120,6 +120,7 @@ class CallState:
     answered_by: str = ""
     flags: list[StepFlag] = field(default_factory=list)
     tool_records: list[ToolCallRecord] = field(default_factory=list)
+    error: str | None = None  # error class and a short message, set when no answer is usable
 
     def flag(self, name: StepFlag) -> None:
         if name not in self.flags:
@@ -298,6 +299,7 @@ async def answer_loop[T: BaseModel](
             continue
         if reply.finish_reason == "length":
             if truncated:
+                state.error = "truncated: the answer was cut off twice"
                 return None, "skipped", unchecked
             truncated = True
             state.cap *= config.TRUNCATION_CAP_FACTOR
@@ -309,6 +311,7 @@ async def answer_loop[T: BaseModel](
         unchecked = parsed.unchecked or unchecked
         json_failures += 1
         if json_failures > config.JSON_RETRIES:
+            state.error = "invalid_answer: no answer matched the required shape after the retries"
             return None, "skipped", unchecked
         messages = with_reminder(messages, parsed.problems)
         state.flag("retried")
@@ -344,8 +347,10 @@ async def run_agent[T: BaseModel](
         answer, status, unchecked = await answer_loop(
             state, messages, schema, tools, runtime, check
         )
-    except AllCallsFailed:
+    except AllCallsFailed as failure:
         answer, status = None, "failed"
+        kind = getattr(failure.__cause__, "kind", "server")
+        state.error = f"{kind}: the model service did not answer after every retry"
     if status == "skipped":
         answer = default
         state.flag("skipped")
@@ -367,5 +372,6 @@ async def run_agent[T: BaseModel](
         flags=state.flags,
         status=status,
         attempts=state.attempts,
+        error=state.error,
     )
     return AgentResult(answer=answer, step=step, unchecked=unchecked)

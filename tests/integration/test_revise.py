@@ -220,7 +220,10 @@ def test_the_report_after_the_loop_is_built_by_code(
         "6 of 7",
         "+1 condition to confirm",
     )
-    assert final["confirm_with_client"] == ["Retention rule unknown"]
+    # The client list shows what to do (the registry's fix), not the seat's complaint.
+    assert final["confirm_with_client"] == [
+        "Confirm which data rules apply and how the work meets them."
+    ]
     assert final["summary"].startswith(
         "5 of 5 board seats can proceed. Confirm 1 thing with Northwind Insurance"
     )
@@ -263,6 +266,14 @@ def harbor_round_one(scripted: Scripted) -> dict[str, Any]:
     )
 
 
+ANSWERS = [
+    "A smaller first step.",
+    "Weekly progress reviews with the support lead.",
+    "Escalations reach the on-call engineer within the agreed hours.",
+    "Handover notes after every sprint.",
+]
+
+
 def harbor_revote(cfo_rating: float, answer_all: dict[str, Any] | None = None) -> list[FakeStep]:
     """The Bid Manager answers O1 only, so its retry (adding nothing) follows; or, given the
     round's state, it answers every open objection and no retry is needed."""
@@ -284,9 +295,11 @@ def harbor_revote(cfo_rating: float, answer_all: dict[str, Any] | None = None) -
     if answer_all is not None:
         bid = {
             "changes": [
-                {"objection_id": t["id"], "action": "add", "text": "A smaller first step."}
-                for t in answer_all["tracker"]
-                if t["kind"] == "O" and t["status"] == "open"
+                # A different answer each: the same sentence twice is now a refused duplicate.
+                {"objection_id": t["id"], "action": "add", "text": ANSWERS[i % len(ANSWERS)]}
+                for i, t in enumerate(
+                    t for t in answer_all["tracker"] if t["kind"] == "O" and t["status"] == "open"
+                )
             ]
         }
     return [
@@ -359,11 +372,12 @@ def test_a_round_number_out_of_order_is_refused(
     assert body["error"] == "input_blocked" and model.requests == []
 
 
-def test_a_failed_bid_manager_fails_the_stage_and_keeps_the_board(
+def test_a_failed_bid_manager_no_longer_fails_the_stage(
     scripted: Scripted, round_one: dict[str, Any]
 ) -> None:
+    # Since Phase 4c the round fails, not the stage: the run keeps its last board round.
     body = revise(scripted, round_one, 1, [reply_text("nope")] * 4)
-    assert body["error"] == "step_failed"
+    assert "error" not in body and body["failed"]["round"] == 1
 
 
 # --- Appendix B failure tests F1 to F4 ---
@@ -498,7 +512,8 @@ PARTIAL_BID = {
 RETRY_BID = {
     "changes": [
         {"objection_id": "O4", "action": "add", "section": "risks", "text": "Staff sign in."},
-        {"objection_id": "O1", "action": "remove", "claim_id": "C1"},  # answered already: dropped
+        # answered already: dropped
+        {"objection_id": "O1", "action": "replace", "claim_id": "C1", "text": "x"},
     ]
 }
 
@@ -523,18 +538,20 @@ def test_a_skipped_objection_gets_one_retry_then_shows_as_not_answered(
     assert outcomes == [
         ("O1", "applied"),
         ("O3", "applied"),
-        ("O2", "protected"),
+        ("O2", "decision"),
         ("O4", "applied"),
     ]
     still_missing = [i for i in left_out if i != "O4"]  # O2's change was refused
     assert body["bid_round"]["not_answered"] == still_missing
     added = next(c for c in body["claims"] if c["text"] == "Staff sign in.")
-    assert added["section"] == "risks"
+    # O4 is a checklist-line objection: code picks its section from config.ITEM_SECTIONS, not
+    # the model's "risks", and keeps the TO CONFIRM tag.
+    assert (added["section"], added["origin"]) == ("team_cost", "assumption")
     assert not any("fixed price" in c["text"] for c in body["claims"])
     manager = body["steps"][0]
     assert manager["status"] == "retried" and manager["attempts"] == 2
     assert f"Not answered by the Bid Manager: {', '.join(still_missing)}." in manager["summary"]
-    assert "commercial facts, dates and brief claims" in manager["summary"]
+    assert "this is Lumen Works' decision" in manager["summary"]
 
 
 def test_a_full_answer_needs_no_retry(scripted: Scripted, round_one: dict[str, Any]) -> None:
@@ -552,3 +569,77 @@ def test_a_full_answer_needs_no_retry(scripted: Scripted, round_one: dict[str, A
     assert body["bid_round"]["not_answered"] == []
     assert body["steps"][0]["status"] == "ok"
     assert len(scripted.model.requests) == 1 + len(REVOTE_ONE)
+
+
+# --- A revision round that fails keeps the run (Phase 4c follow-up, B) ---
+
+
+def test_a_failed_revision_round_stops_the_loop_and_keeps_the_run(
+    scripted: Scripted, round_one: dict[str, Any]
+) -> None:
+    body = revise(scripted, round_one, 1, [fail("server")] * 8)
+    assert body["failed"] == {
+        "round": 1,
+        "cause": "service_busy",
+        "reason": "The model service was busy or timed out.",
+    }
+    assert body["bid_round"] is None and body["round"] is None
+    assert body["stop"] == {
+        "stopped": True,
+        "reasons": ["failed"],
+        "lines": ["Revision round 1 did not complete: The model service was busy or timed out."],
+    }
+    [manager] = body["steps"]
+    assert manager["status"] == "failed"
+    assert manager["error"] == "server: the model service did not answer after every retry"
+    current = round_one | {"stop": body["stop"], "steps": round_one["steps"] + body["steps"]}
+    report = report_of(current)
+    assert report["stop"]["reasons"] == ["failed"]
+    assert report["headline"].startswith("Draft 1 scored")
+    again = client.post("/api/revise", json={"state": current, "round_no": 1}).json()
+    assert again["error"] == "input_blocked"
+
+
+def test_an_unusable_answer_gives_its_own_plain_reason(
+    scripted: Scripted, round_one: dict[str, Any]
+) -> None:
+    body = revise(scripted, round_one, 1, [reply_text("nope")] * 4)
+    assert body["failed"]["cause"] == "invalid_answer"
+    assert body["failed"]["reason"] == "The model returned an answer the checks could not use."
+
+
+# --- A client item allows only "assume" (Phase 4c follow-up, C) ---
+
+
+def test_a_client_item_changed_another_way_is_retried_then_refused(
+    scripted: Scripted, round_one: dict[str, Any]
+) -> None:
+    wrong = {"objection_id": "C1", "action": "add", "section": "risks", "text": "We keep data."}
+    first = {"changes": [*BID_ROUND_ONE["changes"][:3], wrong]}
+    script = [reply_json(first)] * 4 + [reply_json(NO_MORE)] + [reply_json(a) for a in REVOTE_ONE]
+    body = revise(scripted, round_one, 1, script)
+    retry_user = scripted.model.requests[1].messages[-1]["content"]
+    assert 'the action for C1 must be "assume"' in retry_user
+    # Still wrong after the retries: the answer is read anyway and code refuses only that change.
+    outcomes = [(c["objection_id"], c["outcome"]) for c in body["bid_round"]["changes"]]
+    assert outcomes[:4] == [
+        ("O1", "applied"),
+        ("O3", "applied"),
+        ("O2", "locked"),
+        ("C1", "client_only"),
+    ]
+
+
+def test_a_re_vote_that_fails_keeps_the_run_with_the_plain_reason(
+    scripted: Scripted, round_one: dict[str, Any]
+) -> None:
+    # A live Northwind run: the free key rate-limited every seat's re-vote. Timeouts give the
+    # same plain cause without the long rate-limit waits.
+    script = [reply_json(BID_ROUND_ONE), reply_json(NO_MORE)] + [fail("timeout")] * 80
+    body = revise(scripted, round_one, 1, script)
+    assert body["failed"]["cause"] == "service_busy"
+    assert body["stop"]["lines"] == [
+        "Revision round 1 did not complete: The model service was busy or timed out."
+    ]
+    kept = [(c["id"], c["text"]) for c in body["claims"]]
+    assert kept == [(c["id"], c["text"]) for c in round_one["claims"]] and body["draft_no"] == 1

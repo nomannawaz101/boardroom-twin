@@ -3,16 +3,29 @@
 import uuid
 from datetime import date
 
-from agents import business_analyst
+from agents import bid_manager, business_analyst
 from config import RunMode
 from domain.board_composer import compose_board
-from domain.errors import NotABrief, StepFailed
+from domain.errors import NotABrief, StepFailed, cause_of
+from domain.requirements import (
+    checked_peak,
+    contract_type_from_brief,
+    merged_case_file,
+    numbered,
+    thin_problems,
+    with_peak,
+)
 from guards.input import check_discover_request
-from guards.output import split_signals
+from guards.output import contains_quote, split_signals
 from llm.client import Runtime
+from schemas.case_file import BoardFlags, CaseFile, Requirement, RequirementsAnswer
 from schemas.requests import DiscoverRequest
 from schemas.responses import DiscoverResponse, InputChecks
 from services.logs import log_step
+
+
+def quoted_requirements(case_file: CaseFile, brief: str) -> list[Requirement]:
+    return [r for r in case_file.requirements if contains_quote(r.quote, brief)]
 
 
 async def discover(
@@ -24,14 +37,64 @@ async def discover(
     log_step(run_id, result.step)
     case_file = result.answer
     if case_file is None:
-        raise StepFailed()
+        raise StepFailed(cause=cause_of(result.step.error))
     if not case_file.is_brief:
         raise NotABrief()
-    kept, dropped = split_signals(case_file.warnings, checked.brief)
-    case_file = case_file.model_copy(
-        update={"client": checked.client, "country": checked.country, "warnings": kept}
+    step = result.step
+    problems = thin_problems(
+        quoted_requirements(case_file, checked.brief), case_file.flags, checked.brief
     )
-    step = business_analyst.describe(result.step, case_file, len(dropped), len(checked.brief))
+    if problems:  # one retry, told exactly what was thin; the two answers are merged by code
+        retry = await business_analyst.run(checked, today, runtime, thin=problems)
+        log_step(run_id, retry.step)
+        if retry.answer is not None and retry.answer.is_brief:
+            case_file = merged_case_file(case_file, retry.answer)
+        step = bid_manager.merge_steps(step, retry.step)
+    extra_steps = []
+    # Requirements only: the extra pass cannot fix flags, so a known flag stands in for them.
+    still = thin_problems(
+        quoted_requirements(case_file, checked.brief), BoardFlags(personal_data=True), checked.brief
+    )
+    if problems and still:  # still thin on requirements: one focused extra pass
+        extra = await business_analyst.run_requirements_pass(checked, runtime, still)
+        log_step(run_id, extra.step)
+        found = extra.answer or RequirementsAnswer()
+        more = CaseFile(is_brief=True, requirements=found.requirements, systems=found.systems)
+        case_file = merged_case_file(case_file, more)
+        extra_steps.append(
+            business_analyst.describe_extra_pass(
+                extra.step,
+                len(quoted_requirements(more, checked.brief)),
+                len([s for s in found.systems if contains_quote(s.quote, checked.brief)]),
+            )
+        )
+    if case_file.flags.contract_type is None:  # the brief's billing phrase, when it has one
+        flags = case_file.flags.model_copy(
+            update={"contract_type": contract_type_from_brief(checked.brief)}
+        )
+        case_file = case_file.model_copy(update={"flags": flags})
+    kept, dropped = split_signals(case_file.warnings, checked.brief)
+    quoted = quoted_requirements(case_file, checked.brief)
+    systems = [s for s in case_file.systems if contains_quote(s.quote, checked.brief)]
+    unquoted = len(case_file.requirements) - len(quoted) + len(case_file.systems) - len(systems)
+    peak, peak_quote = checked_peak(
+        case_file.peak,
+        case_file.peak_quote,
+        contains_quote(case_file.peak_quote, checked.brief),
+    )
+    requirements = numbered(with_peak(quoted, peak, peak_quote))
+    case_file = case_file.model_copy(
+        update={
+            "client": checked.client,
+            "country": checked.country,
+            "warnings": kept,
+            "requirements": requirements,
+            "peak": peak,
+            "peak_quote": peak_quote,
+            "systems": systems,
+        }
+    )
+    step = business_analyst.describe(step, case_file, len(dropped) + unquoted, len(checked.brief))
     return DiscoverResponse(
         run_id=run_id,
         mode=mode,
@@ -43,5 +106,5 @@ async def discover(
         flags=case_file.flags,
         board_plan=compose_board(case_file.flags),
         ignored_signals=dropped,
-        steps=[step],
+        steps=[step, *extra_steps],
     )

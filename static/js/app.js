@@ -8,7 +8,7 @@ import {
   loopStats, meetingPrep, objectionsTable, scoreMoves, whatNext, prototypeCard, scoresByRound, verdictBanner, whyStopped,
 } from "./render-loop.js";
 import { MODES, PAGE_TEXT, ROLES, WORDS, reviewerCount, setClientIds, stepName, tabTitle } from "./labels.js";
-import { boardTakeaway, loopTakeaway, reportTakeaway, teamTakeaway } from "./takeaways.js";
+import { boardTakeaway, loopTakeaway, reportTakeaway, requirementsLine, teamTakeaway } from "./takeaways.js";
 import {
   idleRail, railChip, readActivity, runSummary, stageRail, stageState, writeActivity,
 } from "./render-shell.js";
@@ -71,7 +71,7 @@ const VIEWS = {
 let loopStart = 0;
 let currentStage = 1;
 // The Brief screen's "This run" facts: placeholders until /api/health answers.
-const facts = { agents: "14", mode: null };
+const facts = { agents: "A proposal team, a board of 3 to 5 reviewers and a Revision Editor", mode: null };
 let railParts = [];
 const NARROW = "(max-width: 1100px)";
 
@@ -119,10 +119,17 @@ function showView(stage) {
 
 // --- Agent activity rail ---
 
+// From /api/health: the agents a run uses today and the code calculations, never planned ones.
+function agentsText(health) {
+  const active = health.active_agents || 0;
+  const agents = active ? `${active} agents and a board of 3 to 5 reviewers` : "A board of 3 to 5 reviewers";
+  return `${agents}, with ${health.tools} code ${health.tools === 1 ? "calculation" : "calculations"}`;
+}
+
 function factRows() {
   const mode = facts.mode || "Full";
   return [
-    ["Agent roles", facts.agents],
+    ["Agents", facts.agents],
     ["Board", "3 to 5 reviewers, chosen from your brief"],
     ["Time", "About 2 to 3 minutes for a full run"],
     ["Cost", "≈ $0.16 per run (estimate)"],
@@ -253,10 +260,12 @@ async function startLive() {
   els.summary.hidden = true;
   els.proposal.hidden = true;
   els.proposalDetails.hidden = true;
+  els.proposalDetails.open = false; // a new run starts with the full draft closed
   els.stats.replaceChildren();
   els.notices.replaceChildren();
   els.title.textContent = "The proposal team is writing draft 1";
   setTakeaway("team-takeaway", null);
+  setTakeaway("team-requirements", null);
   showView(2);
   await discover(body);
 }
@@ -324,6 +333,7 @@ function showDraft(result) {
   });
   els.title.textContent = "The proposal team wrote draft 1";
   setTakeaway("team-takeaway", teamTakeaway(run.data));
+  setTakeaway("team-requirements", requirementsLine(run.data.case_file, run.data.claims));
   els.stats.replaceChildren(...stats(run.data.steps.filter((s) => s.stage <= 2)));
   els.summary.replaceChildren(...draftSummary(run.data, board));
   els.summary.hidden = false;
@@ -496,6 +506,14 @@ async function nextRound() {
     holder.replaceChildren(retryCard(roundNo, result.message, () => { holder.remove(); nextRound(); }, () => showView(3)));
     return;
   }
+  if (result.failed) {
+    // The round did not complete: keep the run as it was, stop the loop, say why.
+    run.data = { ...run.data, stop: result.stop, steps: [...run.data.steps, ...result.steps] };
+    holder.remove();
+    renderLoop(false);
+    showView(4);
+    return;
+  }
   addRevision(result);
   renderLoop(!loopStopped());
   showView(4);
@@ -519,6 +537,8 @@ function renderReport() {
   syncLabels();
   const report = run.data.report;
   setTakeaway("report-takeaway", reportTakeaway(report));
+  const failed = (report.stop && report.stop.reasons.includes("failed")) ? report.stop.lines : [];
+  $("report-failed").replaceChildren(...failed.map((line) => message("m-warn", null, line)));
   els.verdictBanner.replaceChildren(verdictBanner(report, () => window.print(), downloadRun, run.data.rounds.at(-1)));
   els.keyNumbers.replaceChildren(...keyNumbers(report.numbers));
   const moves = scoreMoves(run.data.rounds);
@@ -527,7 +547,7 @@ function renderReport() {
   els.reportChanges.replaceChildren(...changesSince(report.changes, report.not_answered || [], run.data.tracker));
   els.reportProposal.replaceChildren(...finalProposal(run.data.claims, run.data.draft_no, run.data.case_file.client));
   els.reportMemo.replaceChildren(...decisionMemo(report.memo));
-  const next = whatNext(report.confirm_with_client, report.decisions || []);
+  const next = whatNext(report.confirm_with_client, report.decisions || [], report.decision_details || [], report.requirement_gaps || []);
   els.reportNext.replaceChildren(...next);
   els.reportNext.hidden = !next.length;
   els.reportPrep.replaceChildren(...meetingPrep(report.confirm_with_client));
@@ -602,7 +622,7 @@ async function init() {
   if (health) {
     Object.assign(configured, health.models);
     setMode(health.mode);
-    facts.agents = `${health.agents}, with ${health.tools} tools so far`;
+    facts.agents = agentsText(health);
     renderRail();
   }
   await loadSamples();

@@ -6,16 +6,25 @@ stopped, so there are never more than 3 board votes.
 """
 
 from agents import bid_manager
-from domain.errors import InputBlocked, StepFailed
+from domain.errors import (
+    PLAIN_REASONS,
+    FailureCause,
+    InputBlocked,
+    StepFailed,
+    cause_of,
+)
 from domain.loop import final_verdict
 from domain.revision import answered_ids, apply_bid_changes
 from guards.input import recheck_brief
 from guards.output import known_numbers, number_guard, quote_guard
 from llm.client import Runtime
+from schemas.board import BoardPlan
+from schemas.case_file import CaseFile
 from schemas.claims import Claim
-from schemas.responses import RevisionResponse
-from schemas.revision import AppliedChange, BidRound
+from schemas.responses import RevisionResponse, RoundFailure
+from schemas.revision import AppliedChange, BidRound, StopDecision
 from schemas.state import RunState
+from schemas.step import StepRecord
 from services.board import Draft, decide_stop, require_draft, vote
 from services.logs import log_step
 
@@ -51,18 +60,63 @@ def guard_changed(
     return [by_id.get(c.id, c) for c in claims]
 
 
+class RoundFailed(Exception):
+    """A revision round that could not complete; the steps it made are kept."""
+
+    def __init__(self, cause: FailureCause, steps: list[StepRecord]) -> None:
+        super().__init__(cause)
+        self.cause = cause
+        self.reason = PLAIN_REASONS[cause]
+        self.steps = steps
+
+
+def failed_round(state: RunState, round_no: int, failure: RoundFailed) -> RevisionResponse:
+    """The run keeps the last completed board round: the loop stops, and the report is built
+    from there. Revisions and the Report say which round did not complete and why."""
+    line = f"Revision round {round_no} did not complete: {failure.reason}"
+    stop = StopDecision(stopped=True, reasons=["failed"], lines=[line])
+    return RevisionResponse(
+        bid_round=None,
+        round=None,
+        claims=state.claims,
+        draft_no=state.draft_no,
+        tracker=state.tracker,
+        verdict=final_verdict(state.rounds[-1], state.tracker),
+        stop=stop,
+        steps=failure.steps,
+        failed=RoundFailure(round=round_no, cause=failure.cause, reason=failure.reason),
+    )
+
+
 async def revise(state: RunState, round_no: int, runtime: Runtime) -> RevisionResponse:
     case_file, plan = require_draft(state)
     check_round(state, round_no)
     brief = recheck_brief(state.brief)
+    try:
+        return await run_round(state, round_no, runtime, case_file, plan, brief)
+    except RoundFailed as failure:
+        return failed_round(state, round_no, failure)
+
+
+async def run_round(
+    state: RunState,
+    round_no: int,
+    runtime: Runtime,
+    case_file: CaseFile,
+    plan: BoardPlan,
+    brief: str,
+) -> RevisionResponse:
     open_now = bid_manager.order_open([t for t in state.tracker if t.status == "open"])
     manager = await bid_manager.run(open_now, state.claims, case_file, plan, runtime)
     log_step(state.run_id, manager.step)
-    if manager.answer is None:
-        raise StepFailed()
+    # An answer whose only fault is a rule check (such as an action its objection kind does not
+    # allow) is still read: code refuses those changes one by one.
+    answer = manager.answer or manager.unchecked
+    if answer is None:
+        raise RoundFailed(cause_of(manager.step.error), [manager.step])
     step = manager.step
     claims, changes, tracker = apply_bid_changes(
-        state.claims, state.tracker, manager.answer.changes, round_no
+        state.claims, state.tracker, answer.changes, round_no, brief
     )
     missing = bid_manager.missing_ids(open_now, changes)
     if missing:  # one retry: the unanswered objections, blockers first, and why code refused
@@ -71,16 +125,21 @@ async def revise(state: RunState, round_no: int, runtime: Runtime) -> RevisionRe
             open_now, claims, case_file, plan, runtime, missing=missing, refused=notes
         )
         log_step(state.run_id, retry.step)
-        extra = retry.answer.changes if retry.answer is not None else []
+        extra_answer = retry.answer or retry.unchecked
+        extra = extra_answer.changes if extra_answer is not None else []
         claims, more, tracker = apply_bid_changes(
-            claims, tracker, [c for c in extra if c.objection_id in missing], round_no
+            claims, tracker, [c for c in extra if c.objection_id in missing], round_no, brief
         )
         changes = [*changes, *more]
         step = bid_manager.merge_steps(step, retry.step)
         missing = bid_manager.missing_ids(open_now, changes)
     claims = guard_changed(claims, changes, brief, state)
     draft = Draft(claims=claims, draft_no=state.draft_no + 1, changes=changes)
-    board_round, tracker, seat_steps = await vote(state, draft, tracker, round_no + 1, runtime)
+    try:
+        board_round, tracker, seat_steps = await vote(state, draft, tracker, round_no + 1, runtime)
+    except StepFailed as error:  # too few seats answered: the round did not complete
+        # The plain reason, not the stage message: the reader sees why, in the same words.
+        raise RoundFailed(error.cause or "service_busy", [step]) from error
     steps = [bid_manager.describe(step, changes, round_no, missing), *seat_steps]
     return RevisionResponse(
         bid_round=BidRound(

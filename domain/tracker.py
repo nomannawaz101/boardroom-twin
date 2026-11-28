@@ -6,34 +6,21 @@ become tracker items too. Unknown claim ids from a model are dropped from the it
 Items start open; Phase 4 marks one fixed only when the seat that raised it re-reads and agrees.
 """
 
-import re
 from dataclasses import dataclass
 from typing import Literal
 
 import config
-from domain.claims import normalize_text
+from domain.claims import format_money, mentions_pricing, normalize_text, same_client_action
+from domain.seats import FIX_HINTS
 from schemas.answers import GateObjection, PreviousState, ScoringObjection
 from schemas.board import ChecklistResult
 from schemas.common import match_key as criterion_key
+from schemas.cost import CostEstimate
 from schemas.state import HistoryEntry, TrackerItem
 
 Kind = Literal["O", "C"]
 Severity = Literal["blocker", "condition"]
 STATUS_WORDS = {"not_met": "not met", "partly": "partly met"}
-# An objection that asks to change our commercial terms: a cap or ceiling, a discount, a lower
-# rate or price, or the other contract type. Only Lumen Works can decide that.
-TERMS_CHANGE = re.compile(
-    r"\b(?:cap|capped|ceiling)\b|not[- ]to[- ]exceed|\bdiscount"
-    r"|\b(?:lower|reduce[ds]?|cut)\s+(?:the\s+)?(?:day\s+)?(?:rate|price|fee)",
-    re.IGNORECASE,
-)
-OTHER_CONTRACT = {
-    "tm": re.compile(r"fixed[- ]price|firm price|fixed fee", re.IGNORECASE),
-    "fixed": re.compile(r"time[- ]and[- ]materials|\bt&m\b", re.IGNORECASE),
-}
-EITHER_CONTRACT = re.compile(
-    r"fixed[- ]price|firm price|fixed fee|time[- ]and[- ]materials|\bt&m\b", re.IGNORECASE
-)
 
 
 @dataclass(frozen=True)
@@ -48,6 +35,7 @@ class ItemDraft:
     claim_ids: tuple[str, ...] = ()
     resolve_hint: str = ""
     must: bool = False
+    quote: str = ""
 
 
 def next_tracker_id(tracker: list[TrackerItem], kind: Kind) -> str:
@@ -64,7 +52,11 @@ def similar_text(first: str, second: str) -> bool:
     a, b = content_words(first), content_words(second)
     if not a or not b:
         return normalize_text(first) == normalize_text(second)
-    return len(a & b) / min(len(a), len(b)) >= config.SIMILAR_TEXT_OVERLAP
+    shared = len(a & b)
+    return (
+        shared >= config.MIN_SHARED_WORDS
+        and shared / min(len(a), len(b)) >= config.SIMILAR_TEXT_OVERLAP
+    )
 
 
 def same_target(item: TrackerItem, draft: ItemDraft) -> bool:
@@ -73,45 +65,68 @@ def same_target(item: TrackerItem, draft: ItemDraft) -> bool:
     return same_claim or same_line
 
 
+def draft_is_pricing(draft: ItemDraft) -> bool:
+    return mentions_pricing(draft.text) or mentions_pricing(draft.resolve_hint)
+
+
 def repeated_item(tracker: list[TrackerItem], draft: ItemDraft) -> TrackerItem | None:
-    """An open item this draft repeats. Client-only: the same seat on the same claim, or the
-    same text (lower case, no punctuation) from any seat. Fixable: the same seat on the same
-    claim or checklist line, with similar text."""
+    """The item this draft repeats, compared with every item of any kind, status or seat.
+
+    Pricing-model objections are one decision, so they all match each other. A seat's own
+    checklist line or claim matches its item. Otherwise most content words in common (the
+    `similar_text` overlap) is a match. Client-only items with the same normalized text match too.
+    """
+    pricing = draft_is_pricing(draft)
     for item in tracker:
-        if item.kind != draft.kind or item.status != "open":
-            continue
-        own = item.seat == draft.seat and same_target(item, draft)
-        if draft.kind == "C" and (own or normalize_text(item.text) == normalize_text(draft.text)):
+        if pricing and (item.decision or asks_terms_change(item)):
             return item
-        if draft.kind == "O" and own and similar_text(item.text, draft.text):
+        if draft.item_id and item.item_id and draft.item_id != item.item_id:
+            continue  # two different checklist lines are never the same objection
+        own_line = bool(draft.item_id) and item.item_id == draft.item_id
+        own_client_claim = draft.kind == "C" and same_target(item, draft)
+        if item.seat == draft.seat and (own_line or own_client_claim):
             return item
+        if normalize_text(item.text) == normalize_text(draft.text) or similar_text(
+            item.text, draft.text
+        ):
+            return item
+        if (
+            draft.kind == "C"
+            and item.kind == "C"
+            and same_client_action(item.resolve_hint or item.text, draft.resolve_hint or draft.text)
+        ):
+            return item  # the same thing to confirm, in other words
     return None
 
 
 def updated_item(item: TrackerItem, draft: ItemDraft) -> TrackerItem:
-    """The seat's newer wording, keeping the id; a blocker stays a blocker."""
+    """An objection raised again keeps its id. The raising seat's newer wording replaces the
+    text; another seat is added to `also_raised_by`. A blocker stays a blocker, and an item that
+    was resolved is open again because a seat raised it again."""
     severity = "blocker" if "blocker" in (item.severity, draft.severity) else "condition"
-    return item.model_copy(
-        update={
-            "text": draft.text,
-            "resolve_hint": draft.resolve_hint or item.resolve_hint,
-            "severity": severity,
-            "must": item.must or draft.must,
-        }
-    )
+    update: dict[str, object] = {
+        "severity": severity,
+        "must": item.must or draft.must,
+        "status": "open",
+    }
+    if draft.seat == item.seat:
+        update["text"] = draft.text
+        update["resolve_hint"] = draft.resolve_hint or item.resolve_hint
+    elif draft.seat not in item.also_raised_by:
+        update["also_raised_by"] = [*item.also_raised_by, draft.seat]
+    return item.model_copy(update=update)
 
 
 def add_items(
     tracker: list[TrackerItem], drafts: list[ItemDraft], round_no: int
 ) -> list[TrackerItem]:
-    """Append items in order, each with the next free id of its kind. An item raised again
-    updates the existing item (same id) instead of opening a new one."""
+    """Append items in order, each with the next free id of its kind. An objection raised again,
+    by any seat in any round, updates the existing item instead of opening a new one."""
     added = list(tracker)
     for draft in drafts:
         repeat = repeated_item(added, draft)
         if repeat is not None:
-            if repeat.seat == draft.seat:
-                added = [updated_item(t, draft) if t.id == repeat.id else t for t in added]
+            added = [updated_item(t, draft) if t.id == repeat.id else t for t in added]
             continue
         added.append(
             TrackerItem(
@@ -124,27 +139,46 @@ def add_items(
                 text=draft.text,
                 resolve_hint=draft.resolve_hint,
                 must=draft.must,
+                quote=draft.quote,
                 raised_round=round_no,
             )
         )
     return added
 
 
-def asks_terms_change(item: TrackerItem, contract_type: str | None) -> bool:
-    text = f"{item.text} {item.resolve_hint}"
-    other = OTHER_CONTRACT.get(contract_type or "", EITHER_CONTRACT)
-    return bool(TERMS_CHANGE.search(text) or other.search(text))
+def asks_terms_change(item: TrackerItem) -> bool:
+    """The objection names a pricing model (config.PRICING_PHRASES) in its text or hint."""
+    return mentions_pricing(item.text) or mentions_pricing(item.resolve_hint)
 
 
-def flag_decisions(tracker: list[TrackerItem], contract_type: str | None) -> list[TrackerItem]:
-    """Open fixable objections that ask to change our commercial terms become decisions for
-    Lumen Works: the Bid Manager must not change the contract model to answer them."""
+def pricing_options(contract_type: str | None, estimate: CostEstimate | None) -> list[str]:
+    """The options for a pricing decision, written by code from the contract type and the locked
+    estimate. No model writes them."""
+    amount = (
+        f"at {format_money(estimate.total, estimate.currency)}"
+        if estimate is not None
+        else "(amount to agree)"
+    )
+    cap = f"Time and materials with a not-to-exceed cap {amount}"
+    if contract_type == "fixed":
+        return ["Keep the fixed price", cap]
+    keep = (
+        "Keep time and materials" if contract_type == "tm" else "Keep the current commercial model"
+    )
+    return [keep, cap, "Fixed price for the same scope"]
+
+
+def flag_decisions(
+    tracker: list[TrackerItem], contract_type: str | None, estimate: CostEstimate | None = None
+) -> list[TrackerItem]:
+    """Objections about the pricing model become decisions for Lumen Works, whatever their kind
+    (O or C) and whichever seat raised them. The Bid Manager never gets them to change, and a
+    decision is never resolved by an assumption: it stays open until Lumen Works decides. Each
+    pricing decision carries the options code writes from the contract type and the estimate."""
+    options = pricing_options(contract_type, estimate)
     return [
-        t.model_copy(update={"decision": True})
-        if t.kind == "O"
-        and t.status == "open"
-        and not t.decision
-        and asks_terms_change(t, contract_type)
+        t.model_copy(update={"decision": True, "status": "open", "options": options})
+        if asks_terms_change(t) and (not t.decision or not t.options)
         else t
         for t in tracker
     ]
@@ -203,17 +237,19 @@ def gate_drafts(
         if item.status in ("met", "missing") or item.id in already_open:
             continue
         objection = by_item.get(item.id) or by_item.get(criterion_key(item.label))
-        text = objection.text.strip() if objection and objection.text.strip() else ""
-        hint = objection.resolve_hint.strip() if objection else ""
+        said = objection.text.strip() if objection and objection.text.strip() else ""
+        fix = FIX_HINTS.get(item.id, "")
+        # The registry's fix is what the item says and asks for; the seat's words stay as the quote.
         drafts.append(
             ItemDraft(
                 seat=seat_id,
                 kind=kind_of(objection.needs_client if objection else False),
                 severity="blocker" if item.must and item.status == "not_met" else "condition",
-                text=text or checklist_text(item),
+                text=f"{fix}." if fix else (said or checklist_text(item)),
                 item_id=item.id,
-                resolve_hint=hint or checklist_hint(item),
+                resolve_hint=f"{fix}." if fix else checklist_hint(item),
                 must=item.must,
+                quote=said or item.reason.strip(),
             )
         )
     return drafts
@@ -274,7 +310,8 @@ def apply_reread(
             updated.append(item)
             continue
         history = [*item.history, HistoryEntry(round=round_no, state=state)]  # type: ignore[arg-type]
-        status = "fixed" if state == "resolved" else "open"
+        # A decision stays open: only Lumen Works can settle it, never a re-read of the draft.
+        status = "fixed" if state == "resolved" and not item.decision else "open"
         updated.append(item.model_copy(update={"history": history, "status": status}))
     return updated
 

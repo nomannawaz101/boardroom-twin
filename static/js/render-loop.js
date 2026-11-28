@@ -6,7 +6,7 @@ import {
   button, decisionPill, decisionText, h, handLine, modelChip, proposal, scoreText, seconds,
 } from "./render.js";
 import {
-  KIND_SHORT, voteCounts, SCORES_MOVE, keyLabel, keyNote, notAnsweredText, needsText, outOf10, WEEKDAYS, OUTCOMES, ROLES, WORDS as W, STATUS, WORDS, codeText, objectionId, reviewerCount, statementId,
+  KIND_SHORT, raisedBy, voteCounts, SCORES_MOVE, keyLabel, keyNote, notAnsweredText, needsText, outOf10, WEEKDAYS, OUTCOMES, ROLES, WORDS as W, STATUS, WORDS, codeText, objectionId, reviewerCount, statementId,
 } from "./labels.js";
 
 const GATE_CLASSES = { pass: "pill-good", pass_with_conditions: "pill-cond", blocked: "pill-bad" };
@@ -22,7 +22,10 @@ const REFUSAL_WORDS = {
   empty: "no text",
   client_only: "only the client can settle this, so it can only be an assumption",
   protected: "commercial facts, dates and brief statements can only change through an assumption",
-  duplicate: "the same assumption is already in the proposal",
+  duplicate: "the proposal already says the same",
+  decision: "this is Lumen Works' decision",
+  status: "it states something as already done or in place",
+  unsupported: "the brief does not say this",
 };
 
 function notAnsweredRow(id) {
@@ -166,12 +169,13 @@ export function gatesByRound(rounds) {
   const gates = rounds[0].seats.filter((s) => s.kind === "gate");
   if (!gates.length) return [];
   const rows = gates.map((gate) => {
-    const chips = [];
-    rounds.forEach((round, i) => {
+    // Each chip after the first carries its leading arrow in one unbreakable unit, so a wrap
+    // never leaves an arrow at the end of a line.
+    const chips = rounds.map((round, i) => {
       const result = round.seats.find((s) => s.seat_id === gate.seat_id);
-      if (i) chips.push(h("span", { class: "loop-arrow", "aria-hidden": "true" }, "→"));
       const cls = result && result.outcome ? GATE_CLASSES[result.outcome] : "pill-none";
-      chips.push(h("span", { class: `pill ${cls}`, title: result ? decisionText(result) : "" }, `R${round.no}: ${result ? decisionText(result) : "—"}`));
+      const chip = h("span", { class: `pill ${cls}`, title: result ? decisionText(result) : "" }, `R${round.no}: ${result ? decisionText(result) : "—"}`);
+      return h("span", { class: "loop-step" }, i ? h("span", { class: "loop-arrow", "aria-hidden": "true" }, "→") : null, chip);
     });
     return h("div", { class: "gate-round" }, h("span", {}, gate.title), h("div", { class: "chips" }, ...chips));
   });
@@ -180,6 +184,10 @@ export function gatesByRound(rounds) {
 
 export function whyStopped(stop) {
   if (!stop || !stop.stopped) return [h("h2", {}, "The loop is still running")];
+  if (stop.reasons.includes("failed")) {
+    // A round that did not complete: a warning, not a normal stop.
+    return [h("h2", {}, "Why the loop stopped"), ...stop.lines.map((line) => h("p", { class: "msg m-warn" }, line))];
+  }
   return [
     h("h2", {}, "Why the loop stopped"),
     h("div", { class: "msg m-info" }, h("ul", { class: "why-list" }, ...stop.lines.map((line) => h("li", {}, codeText(line))))),
@@ -193,8 +201,8 @@ function trackerStatus(item) {
     const bid = fixedIn ? fixedIn.round - 1 : null;
     return h("span", { class: "pill pill-good" }, bid ? STATUS.resolvedIn(bid) : STATUS.resolved);
   }
-  if (item.kind === "C") return h("span", { class: "pill pill-cond" }, STATUS.askClient);
   if (item.decision) return h("span", { class: "pill pill-bad" }, STATUS.decision);
+  if (item.kind === "C") return h("span", { class: "pill pill-cond" }, STATUS.askClient);
   if (item.answered_in.length) return h("span", { class: "pill pill-cond" }, STATUS.awaiting);
   return h("span", { class: "pill pill-bad" }, STATUS.open);
 }
@@ -221,9 +229,13 @@ export function objectionsTable(tracker, seats, revisions) {
       : h("span", { class: "muted" }, `Not changed by the ${ROLES.bid_manager}`);
     return h("tr", {},
       h("td", { class: "num" }, h("strong", {}, objectionId(t.id))),
-      h("td", {}, titles[t.seat] || t.seat),
+      h("td", {}, raisedBy(t, titles)),
       h("td", {}, h("span", { class: "clamp2", title: t.text }, t.text,
-        t.claim_ids.length ? h("span", { class: "num claim-id" }, ` ${t.claim_ids.map(statementId).join(", ")}`) : null)),
+        t.claim_ids.length ? h("span", { class: "num claim-id" }, ` ${t.claim_ids.map(statementId).join(", ")}`) : null),
+        t.quote ? h("span", { class: "quote-line clamp2", title: t.quote }, `"${t.quote}"`) : null,
+        t.decision && t.options && t.options.length
+          ? h("ul", { class: "option-list" }, ...t.options.map((o) => h("li", {}, o)))
+          : null),
       h("td", {}, what),
       h("td", { class: "status-cell" }, trackerStatus(t)));
   });
@@ -327,12 +339,28 @@ function objectionWords(id, tracker) {
     h("span", { class: "clamp2" }, item.text), h("span", { class: "num change-id" }, objectionId(id)));
 }
 
+// One row per objection: its latest change (type and text), and every round that answered it.
+export function groupedChanges(changes) {
+  const byId = new Map();
+  for (const c of changes) {
+    const seen = byId.get(c.objection_id);
+    const rounds = seen ? [...new Set([...seen.rounds, c.round])].sort((a, b) => a - b) : [c.round];
+    const latest = !seen || c.round >= seen.latest.round ? c : seen.latest;
+    byId.set(c.objection_id, { latest, rounds });
+  }
+  return [...byId.values()];
+}
+
+function roundsText(rounds) {
+  return rounds.length > 1 ? `rounds ${rounds.join(", ")}` : `round ${rounds[0]}`;
+}
+
 export function changesSince(changes, notAnswered = [], tracker = []) {
   const rows = changes.length
-    ? changes.map((c) => h("li", { class: "change-line" },
-        objectionWords(c.objection_id, tracker),
-        h("span", { class: "change-action" }, `${c.action}, round ${c.round}`),
-        h("span", {}, c.text)))
+    ? groupedChanges(changes).map(({ latest, rounds }) => h("li", { class: "change-line" },
+        objectionWords(latest.objection_id, tracker),
+        h("span", { class: "change-action" }, `${latest.action}, ${roundsText(rounds)}`),
+        h("span", {}, latest.text)))
     : [h("li", { class: "muted" }, `No change was made: the loop stopped before a ${ROLES.bid_manager} round.`)];
   return [
     h("div", { class: "card-title-row" }, h("h2", {}, "What changed since draft 1"),
@@ -377,10 +405,21 @@ export function decisionMemo(memo) {
 
 // "What to do next", right under the verdict: the two lists the run already has, shown only
 // here. An empty list is hidden; the whole box is hidden when both are empty.
-export function whatNext(confirm, decisions = []) {
+// A decision with the options code wrote for it, as a short list under it.
+function decisionItem(text, options = []) {
+  return h("li", {}, text, options.length
+    ? h("ul", { class: "option-list" }, ...options.map((o) => h("li", {}, o)))
+    : null);
+}
+
+export function whatNext(confirm, decisions = [], details = [], gaps = []) {
+  const decided = details.length
+    ? details.map((d) => decisionItem(d.hint || d.text, d.options))
+    : decisions.map((d) => decisionItem(d));
   const lists = [
     confirm.length ? h("div", {}, h("h3", {}, W.confirmWithClient), h("ol", { class: "confirm-list" }, ...confirm.map((c) => h("li", {}, c)))) : null,
-    decisions.length ? h("div", {}, h("h3", {}, W.decisionsForYou), h("ol", { class: "confirm-list" }, ...decisions.map((d) => h("li", {}, d)))) : null,
+    decided.length ? h("div", {}, h("h3", {}, W.decisionsForYou), h("ol", { class: "confirm-list" }, ...decided)) : null,
+    gaps.length ? h("div", {}, h("h3", {}, "Not addressed in the proposal yet"), h("ol", { class: "confirm-list" }, ...gaps.map((g) => h("li", {}, g)))) : null,
   ].filter(Boolean);
   if (!lists.length) return [];
   return [h("h2", { class: "close-title" }, W.whatToDoNext), h("div", { class: "next-cols" }, ...lists)];

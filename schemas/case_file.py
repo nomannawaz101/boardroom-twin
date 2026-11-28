@@ -27,6 +27,27 @@ class Signal(BaseModel):
     quote: str
 
 
+RequirementKind = Literal["goal", "constraint", "deadline", "risk", "later_phase"]
+
+
+class Requirement(BaseModel):
+    """Something the brief asks for or rules out, with its exact words. Code assigns the id."""
+
+    id: str = ""
+    text: str
+    kind: Annotated[RequirementKind | None, none_if_not_in(get_args(RequirementKind))] = (
+        "constraint"
+    )
+    quote: str
+
+
+class NamedSystem(BaseModel):
+    """A system the brief names, with its exact words."""
+
+    name: str
+    quote: str
+
+
 class Rate(BaseModel):
     amount: float
     currency: str = "USD"
@@ -36,6 +57,13 @@ class Rate(BaseModel):
 class Team(BaseModel):
     engineers: int
     weeks: float
+
+
+class RequirementsAnswer(BaseModel):
+    """The focused extra pass: only the brief's requirements and named systems."""
+
+    requirements: Annotated[list[Requirement], capped(config.MAX_REQUIREMENTS)] = []
+    systems: Annotated[list[NamedSystem], capped(config.LIST_CAP_MEDIUM)] = []
 
 
 class CaseFile(BaseModel):
@@ -48,4 +76,7 @@ class CaseFile(BaseModel):
     team: Team | None = None
     start: date | None = None
     peak: str | None = None
+    peak_quote: str | None = None  # the exact words from the brief that state the peak
     flags: BoardFlags = BoardFlags()
+    requirements: Annotated[list[Requirement], capped(config.MAX_REQUIREMENTS)] = []
+    systems: Annotated[list[NamedSystem], capped(config.LIST_CAP_MEDIUM)] = []

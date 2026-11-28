@@ -4,7 +4,12 @@ HEALTHY = "ok"
 
 
 def health_summary(
-    mode: str, features: dict[str, bool], version: str, agents: int, tools: int
+    mode: str,
+    features: dict[str, bool],
+    version: str,
+    agents: int,
+    tools: int,
+    active_agents: int = 0,
 ) -> dict[str, object]:
     """Counts come from the registries, so the page can never overstate them."""
     return {
@@ -14,4 +19,5 @@ def health_summary(
         "version": version,
         "agents": agents,
         "tools": tools,
+        "active_agents": active_agents,
     }

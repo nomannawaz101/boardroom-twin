@@ -74,6 +74,11 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
   const why = holderOf(loop.whyStopped({ stopped: true, reasons: ["all_proceed"], lines: ["Every seat on the board can proceed."] }));
   assert.match(why.textContent, /Why the loop stopped/);
   assert.match(why.textContent, /Every reviewer can approve\./);
+  // A round that did not complete is a warning, with the plain reason.
+  const line = "Revision round 1 did not complete: The model service was busy or timed out.";
+  const failed = holderOf(loop.whyStopped({ stopped: true, reasons: ["failed"], lines: [line] }));
+  assert.match(failed.textContent, /Revision round 1 did not complete: The model service was busy or timed out\./);
+  assert.equal(byClass(failed, "m-warn").length, 1);
 }
 
 // Scores and gates by round, with the needed-score tick.
@@ -245,6 +250,47 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
   const row = loop.bidRoundCard(bidRound, step, roundOne, { ...roundTwo, seats: [missing] }, tracker, false).textContent;
   assert.match(row, /Did not answer in this round\./);
   assert.doesNotMatch(row, /Retry/);
+}
+
+// Decisions for you: the hint with the options code wrote, as a short list.
+{
+  const details = [{ id: "O1", text: "T&M is risky.", hint: "Decide the commercial model.", options: ["Keep time and materials", "Time and materials with a not-to-exceed cap at $81,000", "Fixed price for the same scope"] }];
+  const box = holderOf(loop.whatNext([], ["T&M is risky."], details));
+  assert.match(box.textContent, /Decisions for youDecide the commercial model\.Keep time and materialsTime and materials with a not-to-exceed cap at \$81,000Fixed price for the same scope/);
+  assert.equal(byClass(box, "option-list").length, 1);
+  const decided = [{ id: "O1", seat: "cfo", kind: "O", severity: "blocker", text: "T&M is risky.", status: "open", decision: true, options: details[0].options, answered_in: [], history: [], claim_ids: [] }];
+  const table = holderOf(loop.objectionsTable(decided, roundOne.seats, []));
+  assert.equal(byClass(table, "option-list").length, 1);
+}
+
+// What to do next lists the requirements no statement covers.
+{
+  const box = holderOf(loop.whatNext([], [], [], ["Customer data stays in the EU"])).textContent;
+  assert.match(box, /Not addressed in the proposal yetCustomer data stays in the EU/);
+}
+
+// Sign-off checks by round: no arrow stands alone; each one leads its chip in one unit.
+{
+  const holder = holderOf(loop.gatesByRound([roundOne, roundTwo]));
+  const steps = byClass(holder, "loop-step");
+  assert.equal(steps.length, 2);
+  assert.equal(steps[0].children.length, 1);
+  assert.equal(steps[1].children[0].textContent, "→");
+  assert.equal(byClass(holder, "loop-arrow").every((a) => steps.some((s) => s.children.includes(a))), true);
+}
+
+// What changed since draft 1: one row per objection, the latest text, every round named.
+{
+  const changes = [
+    { objection_id: "O1", round: 1, action: "Assumption", text: "First answer." },
+    { objection_id: "O2", round: 1, action: "Added", text: "Only answer." },
+    { objection_id: "O1", round: 2, action: "Changed", text: "Latest answer." },
+  ];
+  const rows = byClass(holderOf(loop.changesSince(changes, [], tracker)), "change-line").map((r) => r.textContent);
+  assert.deepEqual(rows, [
+    "Smaller first step#1Changed, rounds 1, 2Latest answer.",
+    "January peak#2Added, round 1Only answer.",
+  ]);
 }
 
 process.stdout.write("loop screens: all checks passed\n");

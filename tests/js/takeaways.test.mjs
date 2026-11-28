@@ -47,15 +47,22 @@ const take = await import(pathToFileURL(path.join(here, "..", "..", "static", "j
   ];
   const seats = [{ seat_id: "cfo", title: "CFO" }];
   assert.equal(take.loopTakeaway([{}, {}], tracker, seats), "After 2 rounds, 1 of 2 objections is resolved. The CFO still raises a point that is your decision: A firm fixed price is needed before we sign.");
+  const hinted = tracker.map((t) => (t.decision ? { ...t, resolve_hint: "Decide the commercial model." } : t));
+  assert.equal(take.loopTakeaway([{}, {}], hinted, seats), "After 2 rounds, 1 of 2 objections is resolved. The CFO still raises a point that is your decision: Decide the commercial model.");
   assert.equal(take.loopTakeaway([{}], tracker.slice(0, 1), seats), "After 1 round, 1 of 1 objection is resolved.");
 }
 
-// Report: the verdict plus the first thing to do.
+// Report: an open decision leads, then the client items; actions only, never cut.
 {
-  const report = { verdict: "Not ready yet", confirm_with_client: ["API access is unconfirmed."], decisions: ["A cap."] };
-  assert.equal(take.reportTakeaway(report), "Not ready yet. First, confirm with the client: API access is unconfirmed.");
-  assert.equal(take.reportTakeaway({ ...report, confirm_with_client: [] }), "Not ready yet. First, decide: A cap.");
+  const confirm = ["Confirm the IT team's availability.", "Confirm the data rules."];
+  const decided = { verdict: "Not ready yet", confirm_with_client: confirm, decisions: ["Decide the model."],
+    decision_details: [{ id: "O1", text: "T&M is risky for our budget.", hint: "Decide the commercial model.", options: [] }] };
+  assert.equal(take.reportTakeaway(decided), "Not ready yet. First, make this decision: Decide the commercial model. Then confirm 2 items with the client.");
+  assert.equal(take.reportTakeaway({ ...decided, confirm_with_client: [] }), "Not ready yet. First, make this decision: Decide the commercial model.");
+  assert.equal(take.reportTakeaway({ verdict: "Not ready yet", confirm_with_client: confirm }), "Not ready yet. First, confirm with the client: Confirm the IT team's availability.");
   assert.equal(take.reportTakeaway({ verdict: "Approved" }), "Approved. Nothing is waiting for the client.");
+  const long = "x".repeat(200);
+  assert.ok(!take.reportTakeaway({ verdict: "V", confirm_with_client: [long] }).includes("…"));
 }
 
 // Vote counts: 1 can approve, 2 rejected or blocked, 2 did not answer; zero clauses left out.
@@ -73,6 +80,15 @@ const take = await import(pathToFileURL(path.join(here, "..", "..", "static", "j
   };
   assert.equal(voteCounts(round), "Of 5 reviewers: 1 can approve, 2 rejected or blocked, 2 did not answer.");
   assert.equal(voteCounts({ progress: { able: 2, total: 2 }, seats: [{ status: "answered" }, { status: "answered" }] }), "Of 2 reviewers: 2 can approve.");
+}
+
+// Requirements from the brief: covered by the statements' covers lists; no line without any.
+{
+  const caseFile = { requirements: [{ id: "R1" }, { id: "R2" }, { id: "R3" }] };
+  const claims = [{ covers: ["R1"] }, { covers: ["R3", "R9"] }, {}];
+  assert.equal(take.requirementsLine(caseFile, claims), "Requirements from the brief: 2 of 3 covered");
+  assert.equal(take.requirementsLine({ requirements: [] }, claims), null);
+  assert.equal(take.requirementsLine(null, claims), null);
 }
 
 process.stdout.write("takeaways: all checks passed\n");

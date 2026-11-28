@@ -1,5 +1,7 @@
 # Wording: what the user sees
 
+> Each phase that adds an agent or feature also updates the Brief page text and the stats box. Until then, no planned agent or feature (Risk & Compliance Analyst, Fact Checker, Presales Lead, UX Designer, meeting prep, prototype) is named on the page.
+
 Every display name for an internal code, id or role lives in `static/js/labels.js`. A rename is one edit there and one line here. Internal codes, ids, API fields and the run JSON never change.
 
 ## Roles
@@ -125,3 +127,33 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | Not applied: … (every refused change) | Refused by code: … |
 | Answered only some questions | Partial answer |
 | Stopped by fixed rules | Stopped by code |
+
+## Phase 4c additions
+
+| Shown | Where |
+|---|---|
+| Not applied: this is Lumen Works' decision | A Bid Manager change about pricing, or for a decision item |
+| Not applied: it states something as already done or in place | A change with "is established", "already", "formally verified" and the like |
+| Not applied: the brief does not say this | A change that calls something read-only when the brief does not |
+| Not applied: the proposal already says the same | A near-duplicate statement |
+| Raised by CFO and Enterprise Architect | The tracker and the objections log, when more than one reviewer raised the same objection |
+| The option list under a decision ("Keep time and materials", "Time and materials with a not-to-exceed cap at $81,000", "Fixed price for the same scope") | Decisions for you (Report) and the tracker (Revisions) |
+| "seat's words" quote under a gate item; the item text is the code-written fix ("State how scope changes are handled.") | Client board log, Revisions tracker |
+| Requirements from the brief: 7 of 8 covered | Proposal team line and Report tile |
+| Not addressed in the proposal yet | What to do next (Report) |
+| Cost $81,000 · Phase 1 $40,500, Phase 2 $40,500 | Report tile when the estimate has more than one phase (one phase keeps "Phase 1 cost") |
+| The score did not improve; the open pricing decision is what holds it back. | Report headline, when it applies |
+| First, make this decision: {hint}. Then confirm N items with the client. | Report top sentence |
+| N agents and a board of 3 to 5 reviewers, with N code calculations | This run (Brief), replacing "14, with 3 tools so far" |
+
+## Phase 4c follow-up
+
+| Shown | Where |
+|---|---|
+| Business Analyst (extra requirements pass) | Step label, when the focused requirements call ran |
+| The model returned an answer the checks could not use. | A failed or skipped step (run rail), a failed stage's retry card |
+| The model service was busy or timed out. | Same places, when the service rate-limited, timed out or errored |
+| Revision round N did not complete: {reason} | Why the loop stopped (Revisions) and the top of the Report |
+| (hidden) Or upload a client document · PDF, Word and text upload arrives in a later build. | Brief: the upload control and its hint are hidden until upload is built; the disabled control stays in the page |
+| (hidden) Passcode for live runs · Passcodes for live runs arrive in a later build. | Brief: the passcode field and its hint are hidden until passcodes are built; "Start a live run with my brief" stays |
+| Watch the sample run · The recorded sample run arrives in a later build. | Brief: unchanged, button and hint both shown |
