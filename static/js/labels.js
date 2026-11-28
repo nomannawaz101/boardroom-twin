@@ -169,6 +169,22 @@ export function calculationCount(count) {
   return plural(count, "code calculation", "code calculations");
 }
 
+// How a vote split, from the round's seats: "Of 5 reviewers: 1 can approve, 2 rejected or
+// blocked, 2 did not answer." A clause whose count is 0 is left out.
+export function voteCounts(round) {
+  const seats = round.seats || [];
+  const missing = seats.filter((s) => s.status === "not_reviewed").length;
+  const against = seats.filter((s) => s.status !== "not_reviewed" && (s.vote === "rejected" || s.outcome === "blocked")).length;
+  const able = round.progress ? round.progress.able : seats.filter((s) => s.able).length;
+  const total = round.progress ? round.progress.total : seats.length;
+  const clauses = [
+    able ? `${able} can approve` : null,
+    against ? `${against} rejected or blocked` : null,
+    missing ? `${missing} did not answer` : null,
+  ].filter(Boolean);
+  return clauses.length ? `Of ${reviewerCount(total)}: ${clauses.join(", ")}.` : `Of ${reviewerCount(total)}: none can approve yet.`;
+}
+
 export function statementCount(count) {
   return plural(count, WORDS.statement, WORDS.statements);
 }

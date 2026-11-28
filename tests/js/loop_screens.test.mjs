@@ -183,6 +183,9 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
   assert.equal(loop.finalAverage([]), null);
   const report = { verdict_code: "not_ready", verdict: "Not ready yet", headline: "Draft 1 scored 5.9. After 2 revision rounds it scored 6.5.", summary: "", numbers };
   const banner = loop.verdictBanner(report, () => {}, () => {});
+  const withRound = loop.verdictBanner({ ...report, summary: "1 of 2 board seats can proceed. Confirm 1 thing with X before the meeting." }, () => {}, () => {},
+    { progress: { able: 1, total: 2 }, seats: [{ status: "answered", vote: "approved" }, { status: "not_reviewed" }] });
+  assert.match(withRound.textContent, /Of 2 reviewers: 1 can approve, 1 did not answer\. Confirm 1 thing with X before the meeting\./);
   const ring = byClass(banner, "score-ring")[0];
   assert.equal(ring.attrs.style, "--p: 65");
   assert.equal(ring.attrs["aria-label"], "Final average score 6.5 of 10");

@@ -27,15 +27,15 @@ const take = await import(pathToFileURL(path.join(here, "..", "..", "static", "j
   const round = {
     progress: { able: 0, total: 3 },
     seats: [
-      seat("cfo", "scoring", { score: 6.1, needed: 7.0 }),
-      seat("ea", "scoring", { score: 5.05, needed: 8.0 }),
+      seat("cfo", "scoring", { score: 6.1, needed: 7.0, vote: "rejected" }),
+      seat("ea", "scoring", { score: 5.05, needed: 8.0, vote: "rejected" }),
       seat("so", "gate", { outcome: "blocked" }),
     ],
   };
-  assert.equal(take.boardTakeaway(round), "The board did not clear this draft: 0 of 3 reviewers can approve. Biggest gap: the EA at 5.05 of 10, needs 8.0.");
-  const gateOnly = { progress: { able: 1, total: 2 }, seats: [seat("cfo", "scoring", { score: 8, needed: 7 }), seat("so", "gate", { outcome: "blocked" })] };
-  assert.equal(take.boardTakeaway(gateOnly), "The board partly cleared this draft: 1 of 2 reviewers can approve. Biggest gap: the SO blocks it.");
-  assert.equal(take.boardTakeaway({ progress: { able: 2, total: 2 }, seats: [] }), "The board cleared this draft: 2 of 2 reviewers can approve.");
+  assert.equal(take.boardTakeaway(round), "The board did not clear this draft. Of 3 reviewers: 3 rejected or blocked. Biggest gap: the EA at 5.05 of 10, needs 8.0.");
+  const gateOnly = { progress: { able: 1, total: 2 }, seats: [seat("cfo", "scoring", { score: 8, needed: 7, vote: "approved" }), seat("so", "gate", { outcome: "blocked" })] };
+  assert.equal(take.boardTakeaway(gateOnly), "The board partly cleared this draft. Of 2 reviewers: 1 can approve, 1 rejected or blocked. Biggest gap: the SO blocks it.");
+  assert.equal(take.boardTakeaway({ progress: { able: 2, total: 2 }, seats: [] }), "The board cleared this draft. Of 2 reviewers: 2 can approve.");
 }
 
 // Revisions: rounds, resolved count, and the decision clause only when one is open.
@@ -56,6 +56,23 @@ const take = await import(pathToFileURL(path.join(here, "..", "..", "static", "j
   assert.equal(take.reportTakeaway(report), "Not ready yet. First, confirm with the client: API access is unconfirmed.");
   assert.equal(take.reportTakeaway({ ...report, confirm_with_client: [] }), "Not ready yet. First, decide: A cap.");
   assert.equal(take.reportTakeaway({ verdict: "Approved" }), "Approved. Nothing is waiting for the client.");
+}
+
+// Vote counts: 1 can approve, 2 rejected or blocked, 2 did not answer; zero clauses left out.
+{
+  const { voteCounts } = await import(pathToFileURL(path.join(here, "..", "..", "static", "js", "labels.js")).href);
+  const round = {
+    progress: { able: 1, total: 5 },
+    seats: [
+      { status: "answered", vote: "approved" },
+      { status: "answered", vote: "rejected" },
+      { status: "answered", outcome: "blocked" },
+      { status: "not_reviewed", vote: null },
+      { status: "not_reviewed", outcome: null },
+    ],
+  };
+  assert.equal(voteCounts(round), "Of 5 reviewers: 1 can approve, 2 rejected or blocked, 2 did not answer.");
+  assert.equal(voteCounts({ progress: { able: 2, total: 2 }, seats: [{ status: "answered" }, { status: "answered" }] }), "Of 2 reviewers: 2 can approve.");
 }
 
 process.stdout.write("takeaways: all checks passed\n");

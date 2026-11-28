@@ -1,7 +1,7 @@
 // One takeaway sentence per stage, built by code from data already in the run (never by an AI
 // call) and shown as plain text. A clause whose data is missing is left out, never left blank.
 
-import { STATUS, WORDS, plural, reviewerCount, statementCount, trimmed } from "./labels.js";
+import { STATUS, WORDS, plural, statementCount, trimmed, voteCounts } from "./labels.js";
 import { longDate, money, scoreText, teamText } from "./render.js";
 
 const DECISION_TEXT_MAX = 90;
@@ -39,10 +39,7 @@ export function boardTakeaway(round) {
   const { able, total } = round.progress;
   const cleared = able === 0 ? "did not clear" : able === total ? "cleared" : "partly cleared";
   const gap = able === total ? null : biggestGap(round);
-  return sentence([
-    `The board ${cleared} this draft: ${able} of ${reviewerCount(total)} can approve.`,
-    gap ? ` Biggest gap: ${gap}.` : "",
-  ]);
+  return sentence([`The board ${cleared} this draft. ${voteCounts(round)}`, gap ? ` Biggest gap: ${gap}.` : ""]);
 }
 
 export function loopTakeaway(revisions, tracker, seats) {

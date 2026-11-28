@@ -397,7 +397,7 @@ function showBoard() {
   setTakeaway("board-takeaway", boardTakeaway(round));
   els.boardIntro.textContent = boardIntro(round);
   els.boardStats.replaceChildren(...boardStats(boardSteps(), round.progress));
-  els.boardVerdict.replaceChildren(run.data.verdictLabel ? verdictSoFar(run.data.verdictLabel, round.progress) : "");
+  els.boardVerdict.replaceChildren(run.data.verdictLabel ? verdictSoFar(run.data.verdictLabel, round.progress, round) : "");
   els.scoreboard.replaceChildren(...scoreboard(round, run.data.tracker));
   els.scoreboard.hidden = false;
   els.boardPlan.replaceChildren(...boardPlan(run.data.board_plan, round));
@@ -523,7 +523,7 @@ function renderReport() {
   syncLabels();
   const report = run.data.report;
   setTakeaway("report-takeaway", reportTakeaway(report));
-  els.verdictBanner.replaceChildren(verdictBanner(report, () => window.print(), downloadRun));
+  els.verdictBanner.replaceChildren(verdictBanner(report, () => window.print(), downloadRun, run.data.rounds.at(-1)));
   els.keyNumbers.replaceChildren(...keyNumbers(report.numbers));
   const moves = scoreMoves(run.data.rounds);
   els.reportMoves.replaceChildren(...moves);

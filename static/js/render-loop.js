@@ -6,7 +6,7 @@ import {
   button, decisionPill, decisionText, h, handLine, modelChip, proposal, scoreText, seconds,
 } from "./render.js";
 import {
-  CHANGE_TEXT_MAX, KIND_SHORT, SCORES_MOVE, keyLabel, keyNote, notAnsweredText, needsText, outOf10, WEEKDAYS, OUTCOMES, ROLES, WORDS as W, trimmed, STATUS, WORDS, codeText, objectionId, reviewerCount, statementId,
+  CHANGE_TEXT_MAX, KIND_SHORT, voteCounts, SCORES_MOVE, keyLabel, keyNote, notAnsweredText, needsText, outOf10, WEEKDAYS, OUTCOMES, ROLES, WORDS as W, trimmed, STATUS, WORDS, codeText, objectionId, reviewerCount, statementId,
 } from "./labels.js";
 
 const GATE_CLASSES = { pass: "pill-good", pass_with_conditions: "pill-cond", blocked: "pill-bad" };
@@ -282,14 +282,22 @@ function scoreRing(numbers) {
     h("span", { class: "ring-in" }, h("span", { class: "num" }, value), h("small", {}, "of 10")));
 }
 
-export function verdictBanner(report, onPrint, onDownload) {
+// The banner's first sentence counts the last vote; the rest of the server's summary follows.
+function bannerSummary(report, latest) {
+  const text = codeText(report.summary);
+  if (!latest) return text;
+  const rest = text.replace(/^[^.]*\.\s*/, "");
+  return `${voteCounts(latest)}${rest ? ` ${rest}` : ""}`;
+}
+
+export function verdictBanner(report, onPrint, onDownload, latest = null) {
   return h("section", { class: `verdict ${VERDICT_CLASSES[report.verdict_code] || "verdict-warn"}`, "aria-labelledby": "verdict-h" },
     scoreRing(report.numbers),
     h("div", { class: "verdict-text" },
       h("span", { class: "num eyebrow-light" }, "VERDICT"),
       h("h1", { id: "verdict-h" }, report.verdict),
       h("strong", { class: "tnum verdict-headline" }, report.headline),
-      h("p", {}, codeText(report.summary))),
+      h("p", {}, bannerSummary(report, latest))),
     h("div", { class: "verdict-actions no-print" },
       button("Print or save as PDF", "btn btn-light small-btn", onPrint),
       button("Download this run", "btn btn-ghost small-btn", onDownload)));

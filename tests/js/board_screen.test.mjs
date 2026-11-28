@@ -220,6 +220,9 @@ const gate = {
 // The verdict so far, in a message box by verdict.
 {
   const box = render.verdictSoFar({ code: "not_ready", label: "Not ready yet" }, { able: 2, total: 5 });
+  const counted = render.verdictSoFar({ code: "not_ready", label: "Not ready yet" }, { able: 2, total: 3 },
+    { progress: { able: 2, total: 3 }, seats: [{ status: "answered" }, { status: "answered" }, { status: "not_reviewed" }] });
+  assert.match(counted.textContent, /Of 3 reviewers: 2 can approve, 1 did not answer\./);
   assert.ok(box.className.includes("m-err"));
   assert.match(box.attrs.title, /a known Rejected or Blocked wins/);
   assert.match(box.textContent, /Verdict so far: Not ready yet2 of 5 reviewers can approve\./);

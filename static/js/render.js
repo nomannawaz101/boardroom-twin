@@ -2,7 +2,7 @@
 // no HTML string is ever parsed (guard G12).
 
 import {
-  BOARD_SUBTITLE, ISSUE_TEXT_MAX, calculationCount, notAnsweredText, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, KINDS, NO_OPEN, trimmed, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
+  BOARD_SUBTITLE, ISSUE_TEXT_MAX, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, KINDS, NO_OPEN, trimmed, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
   statementCount, statementId,
 } from "./labels.js";
 
@@ -626,13 +626,13 @@ export function scoreboard(round, tracker) {
 // The verdict so far, in one of the shared message boxes.
 const VERDICT_RULE = "Decided by fixed rules: a known Rejected or Blocked wins; otherwise a reviewer not reviewed gives Review incomplete.";
 const VERDICT_BOXES = { not_ready: "m-err", review_incomplete: "m-warn", approved_with_conditions: "m-warn", approved: "m-ok" };
-export function verdictSoFar(verdict, progress) {
+export function verdictSoFar(verdict, progress, round = null) {
   return h("div", {
     class: `msg ${VERDICT_BOXES[verdict.code] || "m-info"} verdict-so-far`,
     title: VERDICT_RULE,
   },
     h("strong", {}, `Verdict so far: ${verdict.label}`),
-    h("span", {}, `${progress.able} of ${reviewerCount(progress.total)} can approve. Fixed rules decided it from the reviewers' answers.`));
+    h("span", {}, `${round ? voteCounts(round) : `${progress.able} of ${reviewerCount(progress.total)} can approve.`} Fixed rules decided it from the reviewers' answers.`));
 }
 
 // The verdict so far is shown once, in its message box under the header, not as a chip here.
