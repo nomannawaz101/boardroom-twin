@@ -111,11 +111,14 @@ async def run_round(
     open_now = bid_manager.order_open([t for t in state.tracker if t.status == "open"])
     manager = await bid_manager.run(open_now, state.claims, case_file, plan, runtime)
     log_step(state.run_id, manager.step)
-    if manager.answer is None:
+    # An answer whose only fault is a rule check (such as an action its objection kind does not
+    # allow) is still read: code refuses those changes one by one.
+    answer = manager.answer or manager.unchecked
+    if answer is None:
         raise RoundFailed(cause_of(manager.step.error), [manager.step])
     step = manager.step
     claims, changes, tracker = apply_bid_changes(
-        state.claims, state.tracker, manager.answer.changes, round_no, brief
+        state.claims, state.tracker, answer.changes, round_no, brief
     )
     missing = bid_manager.missing_ids(open_now, changes)
     if missing:  # one retry: the unanswered objections, blockers first, and why code refused
@@ -124,7 +127,8 @@ async def run_round(
             open_now, claims, case_file, plan, runtime, missing=missing, refused=notes
         )
         log_step(state.run_id, retry.step)
-        extra = retry.answer.changes if retry.answer is not None else []
+        extra_answer = retry.answer or retry.unchecked
+        extra = extra_answer.changes if extra_answer is not None else []
         claims, more, tracker = apply_bid_changes(
             claims, tracker, [c for c in extra if c.objection_id in missing], round_no, brief
         )
@@ -136,7 +140,7 @@ async def run_round(
     try:
         board_round, tracker, seat_steps = await vote(state, draft, tracker, round_no + 1, runtime)
     except StepFailed as error:  # too few seats answered: the round did not complete
-        raise RoundFailed("service_busy", [step], error.message) from error
+        raise RoundFailed(error.cause or "service_busy", [step], error.message) from error
     steps = [bid_manager.describe(step, changes, round_no, missing), *seat_steps]
     return RevisionResponse(
         bid_round=BidRound(

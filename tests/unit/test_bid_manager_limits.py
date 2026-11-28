@@ -472,3 +472,56 @@ def test_terms_changes_are_decisions_for_lumen_works(
     assert flagged[0].decision is decision
     assert decisions(flagged) == ([text] if decision else [])
     assert missing_ids(flagged, []) == ([] if decision else ["O1"])
+
+
+# --- Allowed actions per objection kind (Phase 4c follow-up, C) ---
+
+
+@pytest.mark.parametrize(
+    ("objection_id", "action", "ok"),
+    [
+        ("C1", "assume", True),
+        ("C1", "replace", False),
+        ("C1", "add", False),
+        ("O2", "add", True),
+        ("O2", "replace", True),
+        ("O2", "assume", True),
+        ("O2", "remove", False),
+    ],
+)
+def test_a_model_change_must_use_an_action_its_kind_allows(
+    objection_id: str, action: str, ok: bool
+) -> None:
+    from pydantic import ValidationError
+
+    from schemas.common import FROM_MODEL
+
+    raw = {"objection_id": objection_id, "action": action, "claim_id": "C1", "text": "x"}
+    if ok:
+        Change.model_validate(raw, context={FROM_MODEL: True})
+    else:
+        with pytest.raises(ValidationError, match=f"the action for {objection_id} must be"):
+            Change.model_validate(raw, context={FROM_MODEL: True})
+    Change.model_validate(raw)  # code-built and stored changes are not checked
+
+
+def test_client_items_sit_in_their_own_block_with_their_allowed_action() -> None:
+    import asyncio
+    import json
+
+    from agents import bid_manager
+    from llm.client import Runtime
+    from llm.fake import FakeChatModel, reply_json
+    from schemas.board import BoardPlan
+    from schemas.case_file import CaseFile
+
+    model = FakeChatModel([reply_json({"changes": []})])
+    plan = BoardPlan(seats=[], skipped=[])
+    items = [item("O1"), item("C1", kind="C")]
+    asyncio.run(bid_manager.run(items, CLAIMS, CaseFile(is_brief=True), plan, Runtime(model)))
+    inputs = model.requests[0].messages[1]["content"]
+    payload = json.loads(inputs[inputs.index("{") : inputs.rindex("}") + 1])
+    assert [o["id"] for o in payload["open_objections"]] == ["O1"]
+    assert [c["id"] for c in payload["client_items"]] == ["C1"]
+    assert payload["client_items"][0]["allowed_actions"] == ["assume"]
+    assert payload["open_objections"][0]["allowed_actions"] == ["add", "replace", "assume"]

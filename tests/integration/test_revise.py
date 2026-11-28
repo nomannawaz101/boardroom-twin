@@ -512,7 +512,8 @@ PARTIAL_BID = {
 RETRY_BID = {
     "changes": [
         {"objection_id": "O4", "action": "add", "section": "risks", "text": "Staff sign in."},
-        {"objection_id": "O1", "action": "remove", "claim_id": "C1"},  # answered already: dropped
+        # answered already: dropped
+        {"objection_id": "O1", "action": "replace", "claim_id": "C1", "text": "x"},
     ]
 }
 
@@ -605,3 +606,25 @@ def test_an_unusable_answer_gives_its_own_plain_reason(
     body = revise(scripted, round_one, 1, [reply_text("nope")] * 4)
     assert body["failed"]["cause"] == "invalid_answer"
     assert body["failed"]["reason"] == "The model returned an answer the checks could not use."
+
+
+# --- A client item allows only "assume" (Phase 4c follow-up, C) ---
+
+
+def test_a_client_item_changed_another_way_is_retried_then_refused(
+    scripted: Scripted, round_one: dict[str, Any]
+) -> None:
+    wrong = {"objection_id": "C1", "action": "add", "section": "risks", "text": "We keep data."}
+    first = {"changes": [*BID_ROUND_ONE["changes"][:3], wrong]}
+    script = [reply_json(first)] * 4 + [reply_json(NO_MORE)] + [reply_json(a) for a in REVOTE_ONE]
+    body = revise(scripted, round_one, 1, script)
+    retry_user = scripted.model.requests[1].messages[-1]["content"]
+    assert 'the action for C1 must be "assume"' in retry_user
+    # Still wrong after the retries: the answer is read anyway and code refuses only that change.
+    outcomes = [(c["objection_id"], c["outcome"]) for c in body["bid_round"]["changes"]]
+    assert outcomes[:4] == [
+        ("O1", "applied"),
+        ("O3", "applied"),
+        ("O2", "locked"),
+        ("C1", "client_only"),
+    ]

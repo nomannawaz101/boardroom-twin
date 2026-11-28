@@ -222,6 +222,9 @@ REQUIREMENT_CUES = (
     "cannot be extended",
     "regulation",
 )  # the Business Analyst lists at most this many brief requirements
+# What the Revision Editor may do for each objection kind (the id's first letter): a client
+# item can only become an assumption the client confirms.
+ALLOWED_ACTIONS: dict[str, tuple[str, ...]] = {"O": ("add", "replace", "assume"), "C": ("assume",)}
 MIN_SHARED_WORDS = 2  # two objections must share at least this many content words to merge
 CONTENT_WORD_MIN = 4  # shorter words do not count when comparing objection texts
 MIN_GAIN = 0.2  # a round that raises the average scoring-seat score less, and no seat, stops

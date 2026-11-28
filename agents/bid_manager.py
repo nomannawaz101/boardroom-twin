@@ -7,7 +7,7 @@ ignored, and an objection is fixed only when its seat re-reads the new text and 
 from agents.board_seat import proposal_lines
 from agents.common import inputs_block, plural, system_prompt
 from agents.registry import passed_line, received_line
-from config import CLAIM_MAX_WORDS
+from config import ALLOWED_ACTIONS, CLAIM_MAX_WORDS
 from domain.revision import answered_ids
 from llm.client import AgentResult, Runtime, run_agent
 from schemas.answers import BidManagerAnswer
@@ -113,6 +113,7 @@ def objection_lines(open_items: list[TrackerItem], plan: BoardPlan) -> list[dict
             "resolve_hint": t.resolve_hint,
             "seat_said": t.quote or None,
             "claim_ids": t.claim_ids,
+            "allowed_actions": list(ALLOWED_ACTIONS[t.kind]),
         }
         for t in open_items
     ]
@@ -129,9 +130,12 @@ async def run(
 ) -> AgentResult[BidManagerAnswer]:
     """`missing` names the objections a first answer left unanswered, `refused` the changes
     code refused for them, with why and how to fix: the retry answers those."""
+    # Decisions for Lumen Works are never offered as something to change. Client items sit in
+    # their own block: the only thing the proposal can do for them is an assumption.
+    offered = [i for i in open_items if not i.decision]
     payload: dict[str, object] = {
-        # Decisions for Lumen Works are never offered as something to change.
-        "open_objections": objection_lines([i for i in open_items if not i.decision], plan),
+        "open_objections": objection_lines([i for i in offered if i.kind == "O"], plan),
+        "client_items": objection_lines([i for i in offered if i.kind == "C"], plan),
         "proposal": [
             line | {"locked": claim.locked}
             for line, claim in zip(proposal_lines(claims), claims, strict=True)
