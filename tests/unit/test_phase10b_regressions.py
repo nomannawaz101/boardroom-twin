@@ -139,3 +139,49 @@ def test_northwind_editor_promises_are_commitments_and_listed_to_check() -> None
     assert added.origin == "commitment"
     report = build_report(state.model_copy(update={"claims": claims}))
     assert promise in report.check_before_sending
+
+
+# --- Found in the final gateway run ---
+
+
+def test_a_client_item_that_mentions_a_design_can_still_be_assumed() -> None:
+    # The final run refused every assumption for C3 ("the claims system interface ... design")
+    # as "no deliverable": the deliverable rule is for our own items only.
+    from domain.revision import apply_bid_changes
+    from schemas.answers import Change
+    from schemas.state import TrackerItem
+
+    state = run()
+    item = TrackerItem(
+        id="C3", seat="enterprise_architect", kind="C", raised_round=1,
+        text="The claims system interface specification is still to confirm.",
+        resolve_hint="Northwind confirms the interface design.",
+    )  # fmt: skip
+    ask = Change(
+        objection_id="C3",
+        action="assume",
+        text="Confirm with the client: the claims system interface and its load limits.",
+    )
+    _, applied, _ = apply_bid_changes(state.claims, [item], [ask], 1, state.brief)
+    assert [c.outcome for c in applied] == ["applied"]
+
+
+def test_a_hint_naming_the_client_becomes_the_clients_question_only() -> None:
+    from domain.report import as_question
+
+    hint = (
+        "Northwind confirms the interface, and Lumen Works restates the estimate against it "
+        "or states that the price is conditional on it."
+    )
+    assert as_question(hint, "Northwind Insurance") == "Can you confirm the interface?"
+    assert (
+        as_question(
+            "Northwind states the maximum cache age and the data rules, and Lumen Works lists the "
+            "exact fields held in the cache.",
+            "Northwind Insurance",
+        )
+        == "Can you state the maximum cache age and the data rules?"
+    )
+    assert as_question("Northwind Insurance owns the pilot list.") == (
+        "Can you confirm that Northwind Insurance owns the pilot list?"
+    )

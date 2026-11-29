@@ -159,7 +159,8 @@ def editor_refusal(
     )
     if lands_as_assumption and brief is not None and invented_terms(change.text, item, brief):
         return "invented"
-    if not asks_for_deliverable(item) or change.action == "remove":
+    # A client item's only answer is an assumption: the deliverable rule is for our items.
+    if item.kind == "C" or not asks_for_deliverable(item) or change.action == "remove":
         return None
     own = before is not None and before.answers == item.id
     if change.action == "assume" or (change.action == "replace" and not own):
