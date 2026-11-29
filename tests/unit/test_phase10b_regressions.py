@@ -117,3 +117,25 @@ def test_client_list_items_are_questions_to_the_client() -> None:
     assert as_question("The pilot group is the contact centre.") == (
         "Can you confirm that the pilot group is the contact centre?"
     )
+
+
+# --- 9. A promise the Revision Editor writes is OUR COMMITMENT ---
+
+
+def test_northwind_editor_promises_are_commitments_and_listed_to_check() -> None:
+    from domain.report import build_report
+    from domain.revision import apply_bid_changes
+    from schemas.answers import Change
+
+    state = run()
+    o3 = next(t for t in state.tracker if t.id == "O3")
+    tracker = [o3.model_copy(update={"status": "open", "answered_in": [], "decision": False})]
+    promise = "We will show the claim status update time on every page."
+    claims, applied, _ = apply_bid_changes(
+        state.claims, tracker, [Change(objection_id="O3", action="add", text=promise)], 1
+    )
+    assert applied[0].outcome == "applied"
+    added = next(c for c in claims if c.text == promise)
+    assert added.origin == "commitment"
+    report = build_report(state.model_copy(update={"claims": claims}))
+    assert promise in report.check_before_sending
