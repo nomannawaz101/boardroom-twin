@@ -205,7 +205,8 @@ function trackerStatus(item) {
     return h("span", { class: "pill pill-good" }, bid ? STATUS.resolvedIn(bid) : STATUS.resolved);
   }
   if (item.decision) return h("span", { class: "pill pill-bad" }, STATUS.decision);
-  if (item.kind === "C") return h("span", { class: "pill pill-cond" }, STATUS.askClient);
+  // A client item already written as an assumption waits for the client's answer.
+  if (item.kind === "C") return h("span", { class: "pill pill-cond" }, item.answered_in.length ? STATUS.waitingClient : STATUS.askClient);
   if (item.answered_in.length) return h("span", { class: "pill pill-cond" }, STATUS.awaiting);
   return h("span", { class: "pill pill-bad" }, STATUS.open);
 }

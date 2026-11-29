@@ -95,7 +95,11 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
 {
   const list = holderOf(loop.objectionsTable(tracker, roundOne.seats, [bidRound]));
   const pills = byClass(list, "pill").map((p) => p.textContent);
-  assert.deepEqual(pills, ["Resolved in round 1", "Changed, awaiting re-read", "Open", "Ask the client"]);
+  // Phase 4f: a client item already written as an assumption waits for the client.
+  assert.deepEqual(pills, ["Resolved in round 1", "Changed, awaiting re-read", "Open", "Waiting for the client"]);
+  const fresh = tracker.map((t) => (t.kind === "C" ? { ...t, answered_in: [] } : t));
+  const freshPills = byClass(holderOf(loop.objectionsTable(fresh, roundOne.seats, [bidRound])), "pill").map((p) => p.textContent);
+  assert.equal(freshPills.at(-1), "Ask the client");
 }
 
 // The report: banner by verdict, key numbers, memo, meeting prep placeholder.

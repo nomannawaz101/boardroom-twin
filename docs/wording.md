@@ -188,3 +188,10 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | The score did not improve; the open decisions are what hold it back. | Report headline, when more than pricing is open |
 | Choose the commercial model / Choose how to handle the dates / Make this decision, then the options | Decisions for you (Report), with no reviewer hint |
 | The CFO still raises a point that is your decision: Choose the commercial model. | Revisions summary |
+
+## Phase 4f
+
+| Shown | Where |
+|---|---|
+| Waiting for the client | Status of a client item that already has its assumption (Revisions tracker) |
+| Decide about the total cost / Decide about the timeline / Decide about the plan | Title of a decision about a locked fact (replaces "Make this decision") |

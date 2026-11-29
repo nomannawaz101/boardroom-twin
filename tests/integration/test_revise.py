@@ -676,3 +676,41 @@ def test_the_run_call_cap_in_a_revision_round_keeps_the_run(
         "This run reached its limit of model calls. The run so far is kept."
     ]
     assert scripted.model.requests == []
+
+
+# --- A client item with its assumption waits for the client (Phase 4f, item 7) ---
+
+
+def test_a_client_item_with_its_assumption_is_not_sent_again_or_not_answered(
+    scripted: Scripted, round_one: dict[str, Any]
+) -> None:
+    first = revise(
+        scripted,
+        round_one,
+        1,
+        # The board re-reads without moving, so the loop goes on to round 2.
+        [reply_json(BID_ROUND_ONE), reply_json(NO_MORE)]
+        + [reply_json(a) for a in NORTHWIND_ANSWERS],
+    )
+    assert ("C1", "applied") in [
+        (c["objection_id"], c["outcome"]) for c in first["bid_round"]["changes"]
+    ]
+    current = after_revision(round_one, first)
+    # Round 2: the model repeats its C1 assumption; code does not ask, and drops the repeat.
+    repeat = {
+        "changes": [
+            {
+                "objection_id": "C1",
+                "action": "assume",
+                "text": "Confirm with the client: their data-retention rule.",
+            }
+        ]
+    }
+    script = [reply_json(repeat), reply_json(NO_MORE)] + [reply_json(a) for a in NORTHWIND_ANSWERS]
+    second = revise(scripted, current, 2, script)
+    assert "error" not in second
+    sent = scripted.model.requests[0].messages[1]["content"]
+    payload = json.loads(sent[sent.index("{") : sent.rindex("}") + 1])
+    assert [c["id"] for c in payload["client_items"]] == []
+    assert "C1" not in second["bid_round"]["not_answered"]
+    assert all(c["objection_id"] != "C1" for c in second["bid_round"]["changes"])

@@ -136,3 +136,16 @@ def test_brightwater_the_second_phase_decision_is_from_the_brief() -> None:
     r9 = next(r for r in requirements if r.id == "R9")
     assert (note.origin, note.section, note.quote) == ("brief", "client_situation", r9.quote)
     assert note.text == "A decision on a second phase will be taken in March."
+
+
+# --- 7. A client item that already has its assumption waits for the client ---
+
+
+def test_the_fixtures_client_items_with_assumptions_are_waiting_for_the_client() -> None:
+    from services.revise import waiting_for_client
+
+    # Both live runs listed these as "Not answered by the Revision Editor" in round 2.
+    for name, item_id in (("northwind-run-3.json", "C1"), ("brightwater-run-5.json", "C2")):
+        run = state(name)
+        assert waiting_for_client(run.tracker, run.claims) == {item_id}
+        assert item_id in run.revisions[1].not_answered

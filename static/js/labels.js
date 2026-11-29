@@ -71,6 +71,7 @@ export const STATUS = {
   resolved: "Resolved",
   resolvedIn: (round) => `Resolved in round ${round}`,
   askClient: "Ask the client",
+  waitingClient: "Waiting for the client",
   decision: "Needs your decision",
   awaiting: "Changed, awaiting re-read",
   open: "Open",
