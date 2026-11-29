@@ -9,3 +9,6 @@ PLAN.md
 .ruff_cache/
 .vercel/
 .claude/settings.local.json
+
+# Saved live runs, for review on this laptop only.
+local-runs/
