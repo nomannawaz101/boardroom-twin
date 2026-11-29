@@ -54,6 +54,13 @@ export function boardTakeaway(round) {
   return sentence([`The board ${cleared} this draft. ${voteCounts(round)}`, gap ? ` Biggest gap: ${gap}.` : ""]);
 }
 
+// Mirrors config.DECISION_TITLES on the server.
+const DECISION_TITLES = {
+  pricing: "Choose the commercial model",
+  schedule: "Choose how to handle the dates",
+  locked: "Make this decision",
+};
+
 export function loopTakeaway(revisions, tracker, seats) {
   const objections = tracker.filter((t) => t.kind === "O");
   const resolved = objections.filter((t) => t.status === "fixed").length;
@@ -66,7 +73,8 @@ export function loopTakeaway(revisions, tracker, seats) {
   const seat = seats.find((s) => s.seat_id === decision.seat);
   const who = seat ? `The ${seat.title}` : "A reviewer";
   // The action (resolve hint), never the raw objection text.
-  return `${lead} ${who} still raises a point that is ${STATUS.decision.replace(/^Needs /, "").toLowerCase()}: ${clause(decision.resolve_hint || decision.text)}.`;
+  // The code-written title of the decision, never the reviewer's hint.
+  return `${lead} ${who} still raises a point that is ${STATUS.decision.replace(/^Needs /, "").toLowerCase()}: ${DECISION_TITLES[decision.decision_kind || "pricing"]}.`;
 }
 
 // The Report's top sentence: an open decision leads, then the client items; otherwise the first
@@ -82,7 +90,7 @@ export function reportTakeaway(report) {
     // The code-written title ("Choose the commercial model"), never the seat's hint.
     return `${report.verdict}. First, ${title.charAt(0).toLowerCase()}${clause(title).slice(1)}.${then}`;
   }
-  if (decision) return `${report.verdict}. First, make this decision: ${clause(decision)}.${then}`;
+  if (decision) return `${report.verdict}. First, make this decision.${then}`; // never the hint
   if (confirm.length) return `${report.verdict}. First, confirm with the client: ${clause(confirm[0])}.`;
   return `${report.verdict}. Nothing is waiting for the client.`;
 }

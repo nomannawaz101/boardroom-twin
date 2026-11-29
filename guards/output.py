@@ -13,7 +13,7 @@ from typing import Any
 
 import config
 from schemas.case_file import Signal
-from schemas.claims import Claim
+from schemas.claims import ASSUMPTION_PREFIX, Claim
 
 TO_CONFIRM_ORIGIN = "assumption"
 QUOTE_EDGE_CHARS = " \t\n.,;:!?\"'"
@@ -41,6 +41,36 @@ def contains_quote(quote: str | None, source: str) -> bool:
 
 def to_confirm(claim: Claim) -> Claim:
     return claim.model_copy(update={"origin": TO_CONFIRM_ORIGIN, "quote": None})
+
+
+MIN_NOTE_WORDS = 3  # shorter "facts" match the brief by chance
+
+
+def brief_facts_as_notes(claims: list[Claim], brief: str) -> list[Claim]:
+    """An assumption that only repeats what the brief states ("Confirm with the client: Budget
+    is tight this year.") is not something to confirm: it becomes a client note, FROM BRIEF in
+    Client situation, quoting the brief's words."""
+    notes = []
+    for claim in claims:
+        body = claim.text.removeprefix(ASSUMPTION_PREFIX).strip()
+        words = body.rstrip(".").strip()
+        if (
+            claim.origin == TO_CONFIRM_ORIGIN
+            and not claim.locked
+            and len(words.split()) >= MIN_NOTE_WORDS
+            and contains_quote(words, brief)
+        ):
+            text = words[0].upper() + words[1:] + "."
+            claim = claim.model_copy(
+                update={
+                    "section": "client_situation",
+                    "origin": "brief",
+                    "text": text,
+                    "quote": words,
+                }
+            )
+        notes.append(claim)
+    return notes
 
 
 def quote_guard(claims: list[Claim], brief: str) -> GuardResult:

@@ -365,13 +365,17 @@ def honest_commercial_model(
     claims: list[Claim], contract_type: str | None, brief: str
 ) -> list[Claim]:
     """A cap, ceiling or not-to-exceed the brief never mentions is invented: such a claim
-    becomes the plain contract type from the brief's flag, or an assumption if it is unclear."""
-    if CAP_TERMS.search(brief):
-        return claims
+    becomes the plain contract type from the brief's flag, or an assumption if it is unclear.
+    The plain contract-type statement itself is code-checked, so it is never re-tagged."""
     kind = CONTRACT_WORDS.get(contract_type or "")
+    plain = normalize_text(COMMERCIAL_MODEL_TEXT.format(kind=kind)) if kind else None
     honest = []
     for claim in claims:
-        if claim.locked or not CAP_TERMS.search(claim.text):
+        if plain and not claim.locked and normalize_text(claim.text) == plain:
+            # The contract type code read from the brief, stated plainly: never TO CONFIRM,
+            # even when the writer marked it FROM BRIEF with a quote that is not word for word.
+            honest.append(claim.model_copy(update={"origin": "derived", "quote": None}))
+        elif CAP_TERMS.search(brief) or claim.locked or not CAP_TERMS.search(claim.text):
             honest.append(claim)
         elif kind is not None:
             text = COMMERCIAL_MODEL_TEXT.format(kind=kind)
@@ -406,6 +410,38 @@ def same_client_action(first: str, second: str) -> bool:
     if not one or not two:
         return False
     return len(one & two) / len(one | two) >= config.CLIENT_ACTION_SIMILARITY
+
+
+STEM_ENDINGS = ("ion", "ing", "ed", "es", "ly", "s")
+
+
+def stem(word: str) -> str:
+    """A light stem so "message" and "messages", "detected" and "detection" match."""
+    for ending in STEM_ENDINGS:
+        if len(word) > len(ending) + 2 and word.endswith(ending):
+            word = word[: -len(ending)]
+            break
+    return word[:-1] if len(word) > 3 and word.endswith("e") else word
+
+
+def stems(text: str) -> set[str]:
+    stop = {*config.DUPLICATE_STOPWORDS, *config.OBJECTION_STOPWORDS}
+    return {stem(w) for w in normalize_text(text).split() if w not in stop}
+
+
+def restates(claims: list[Claim], text: str) -> bool:
+    """True when a new statement restates a claim already in the draft: their word stems
+    overlap by at least config.RESTATED_SIMILARITY (shared over all), with at least
+    config.RESTATED_MIN_WORDS stems in common."""
+    words = stems(text)
+    for claim in claims:
+        other = stems(claim.text)
+        shared = len(words & other)
+        if shared < config.RESTATED_MIN_WORDS:
+            continue
+        if shared / len(words | other) >= config.RESTATED_SIMILARITY:
+            return True
+    return False
 
 
 def near_duplicate(claims: list[Claim], text: str, skip: str | None = None) -> bool:
@@ -474,7 +510,9 @@ def apply_change(
         return ChangeOutcome(claims, refused="protected")
     if change.action == "remove" and target is not None:
         return ChangeOutcome([c for c in claims if c.id != target.id])
-    if change.action in ("add", "assume") and near_duplicate(claims, change.text):
+    if change.action in ("add", "assume") and (
+        near_duplicate(claims, change.text) or restates(claims, change.text)
+    ):
         return ChangeOutcome(claims, refused="duplicate")
     if (
         change.action == "replace"

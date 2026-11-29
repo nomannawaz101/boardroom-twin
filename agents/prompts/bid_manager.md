@@ -15,7 +15,9 @@ Rules:
 - Only what the client alone knows becomes "assume" with text starting "Confirm with the client: ": their IT availability, budget approval, internal data rules, who joins a pilot. Never "assume" our own terms.
 - If the inputs list "refused_changes", code refused those changes: read "why_refused" and "how_to_fix", then answer each objection in "answer_these_now" with a change that follows the rules.
 - Ending with objections still open is honest and fine. Do not change claims nobody objected to.
-- Do not add an assumption that says the same as one already in the proposal; leave the item open instead.
+- Do not add an assumption that says the same as one already in the proposal; leave the item open instead. Do not add a statement that restates one already in the proposal.
+- An objection that asks for a design, plan, document or specification is answered with "add": one commitment naming the deliverable and when, for example "Lumen Works will deliver a data-flow diagram in Stage 1." Do not restate the scope.
+- An assumption uses only terms from the objection, the brief or the case file. Never name a regulation, standard, figure or rule they do not name.
 - Weaknesses to look for in the objected claims: an unsupported claim, a missing factor, a thin narrative, weak evidence.
 
 JSON shape:

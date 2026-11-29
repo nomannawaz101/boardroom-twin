@@ -27,6 +27,8 @@ const REFUSAL_WORDS = {
   status: "it states something as already done or in place",
   unsupported: "the brief does not say this",
   no_change: "the new text is the same as the old",
+  no_deliverable: "it does not name the deliverable the objection asks for",
+  invented: "it names a rule, standard or figure the objection and brief do not",
 };
 
 function notAnsweredRow(id) {
@@ -415,7 +417,8 @@ function decisionItem(text, options = []) {
 
 export function whatNext(confirm, decisions = [], details = [], gaps = [], check = []) {
   const decided = details.length
-    ? details.map((d) => decisionItem(d.title ? `${d.title}: ${d.hint || d.text}` : d.hint || d.text, d.options))
+    // The code-written title and options only: never the reviewer's hint.
+    ? details.map((d) => decisionItem(d.title || "Make this decision", d.options))
     : decisions.map((d) => decisionItem(d));
   const lists = [
     confirm.length ? h("div", {}, h("h3", {}, W.confirmWithClient), h("ol", { class: "confirm-list" }, ...confirm.map((c) => h("li", {}, c)))) : null,

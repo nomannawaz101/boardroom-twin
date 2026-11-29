@@ -68,13 +68,17 @@ def test_northwind_same_text_replaces_are_refused_and_answer_nothing() -> None:
     _, applied, tracker = apply_bid_changes(claims, reopened(run.tracker), changes, 2)
     outcomes = {(c.objection_id, c.claim_id): c.outcome for c in applied}
     # Round 2 of the live run "changed" four statements to the words they already had.
-    for key in (("O3", "C4"), ("C1", "C22"), ("C2", "C23")):
+    for key in (("C1", "C22"), ("C2", "C23")):
         assert outcomes[key] == "no_change"
+    # Phase 4e: O3 asks for specifications, so rewriting C4 is refused before the same-text check.
+    assert outcomes[("O3", "C4")] == "no_deliverable"
     # O2's first change hit the locked go-live: O2 is now a decision (item 7), not an edit.
     assert outcomes[("O2", "C24")] == "decision"
-    assert outcomes[("O8", "C4")] == "applied"  # a real rewrite still applies
+    # Phase 4e: O8 asks for specifications too, so rewriting someone else's claim is refused;
+    # it needs an added commitment naming the deliverable.
+    assert outcomes[("O8", "C4")] == "no_deliverable"
     answered = {t.id for t in tracker if 2 in t.answered_in}
-    assert not answered & {"O3", "C1", "C2"} and "O8" in answered
+    assert answered == set()  # every round-2 change was a repeat, a decision or a rewrite
 
 
 # --- 7. An objection about a locked claim is a decision, with code-written options ---
@@ -119,7 +123,9 @@ def test_brightwater_the_locked_go_live_is_a_dates_decision() -> None:
 
     run = state("brightwater-run-3.json")
     flagged = {t.id: t for t in flag_decisions(run.tracker, "tm", run.estimate, run.claims)}
-    assert flagged["C1"].decision_kind == "schedule"  # the go-live claim C21 is locked
+    # Phase 4e: C1 says the go-live exceeds the single-quarter budget: a budget-period question
+    # for the client, not a dates decision.
+    assert (flagged["C1"].kind, flagged["C1"].decision) == ("C", False)
 
 
 def test_a_locked_cost_or_team_size_gets_the_keep_or_change_options() -> None:
@@ -194,12 +200,13 @@ def test_a_different_seat_or_target_stays_its_own_item() -> None:
     from domain.tracker import ItemDraft, add_items
 
     first = ItemDraft(
-        seat="vp_director", kind="O", severity="blocker", text="Go-live hits our peak.",
-        claim_ids=("C17",), resolve_hint="Move the go-live outside the peak.",
+        seat="vp_director", kind="O", severity="blocker", text="Support ends too early.",
+        claim_ids=("C17",), resolve_hint="Add evening cover.",
     )  # fmt: skip
     other_seat = ItemDraft(**{**first.__dict__, "seat": "cfo"})
     # Reworded enough that only this rule could match it: shared words, no shared phrase.
-    reworded = {"text": "Go-live sits in the busy weeks.", "resolve_hint": "Move the go-live."}
+    # Not about dates (those all merge into one decision since Phase 4e).
+    reworded = {"text": "Cover stops at five.", "resolve_hint": "Add evening cover."}
     other_claim = ItemDraft(**{**first.__dict__, **reworded, "claim_ids": ("C18",)})
     same_claim = ItemDraft(**{**first.__dict__, **reworded})
     tracker = add_items([], [first], 1)

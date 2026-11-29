@@ -16,7 +16,13 @@ from domain.errors import StepFailed, cause_of
 from domain.requirements import assumed_constraints, requirement_gaps
 from domain.timeline import choose_start, plan_schedule
 from guards.input import recheck_brief
-from guards.output import known_numbers, number_guard, numbers_in, quote_guard
+from guards.output import (
+    brief_facts_as_notes,
+    known_numbers,
+    number_guard,
+    numbers_in,
+    quote_guard,
+)
 from llm.client import AgentResult, Runtime
 from schemas.claims import Claim
 from schemas.cost import CostEstimate, PhaseEffort
@@ -112,6 +118,7 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
         honest_commercial_model(assembled, contract, brief), brief
     )
     claims, retagged = checked_claims(honest, brief, tool_results, efforts)
+    claims = brief_facts_as_notes(claims, brief)  # a stated fact is a note, not TO CONFIRM
 
     return DraftResponse(
         design=design,

@@ -14,4 +14,5 @@ Rules:
 - previous: {previous_rule}
 
 JSON shape:
-{"items": [{"id": "item_id", "status": "partly", "reason": "..."}], "objections": [{"item_id": "item_id", "text": "...", "needs_client": false, "resolve_hint": "..."}], "quote": "...", "previous": []}
+{"items": [{"id": "item_id", "status": "partly", "reason": "..."}], "objections": [{"item_id": "item_id", "text": "...", "needs_client": false, "resolve_hint": "..."}], "quote": "...", "previous": [{"id": "O1", "state": "open"}]}
+(In the first round "previous" is an empty list.)

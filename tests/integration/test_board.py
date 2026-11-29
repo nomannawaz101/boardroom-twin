@@ -61,7 +61,7 @@ VP = {
         {"criterion": "timing", "rating": 5},
         {"criterion": "disruption", "rating": 7},
     ],
-    "objections": [{"claim_id": "C1", "text": "January peak", "severity": "condition"}],
+    "objections": [{"claim_id": "C1", "text": "Pilot group too small", "severity": "condition"}],
     "quote": "Not in our busiest week.",
 }
 PROCUREMENT = {

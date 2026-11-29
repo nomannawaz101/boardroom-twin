@@ -144,7 +144,8 @@ def test_the_repeated_time_and_materials_objections_become_one_item(name: str) -
 def test_the_pricing_decision_carries_options_from_the_estimate(name: str) -> None:
     run = state(name)
     tracker = flag_decisions(replay(name), "tm", run.estimate)
-    [decision] = [t for t in tracker if t.decision]
+    # Phase 4e: a dates objection is a decision too; this test is about the pricing one.
+    [decision] = [t for t in tracker if t.decision_kind == "pricing"]
     assert decision.options == [
         "Keep time and materials",
         "Time and materials with a not-to-exceed cap at $81,000",
@@ -152,6 +153,7 @@ def test_the_pricing_decision_carries_options_from_the_estimate(name: str) -> No
     ]
     others = [t for t in tracker if not t.decision]
     assert all(t.options == [] for t in others)
+    assert all(t.decision_kind == "schedule" for t in tracker if t.decision and t is not decision)
 
 
 def test_report_decision_details_list_each_decision_once_with_options() -> None:
@@ -159,8 +161,9 @@ def test_report_decision_details_list_each_decision_once_with_options() -> None:
 
     run = state("brightwater-run-2.json")
     tracker = flag_decisions(replay("brightwater-run-2.json"), "tm", run.estimate)
-    [detail] = decision_details(tracker)
-    assert len(detail.options) == 3 and detail.hint
+    details = decision_details(tracker)
+    assert [d.title for d in details].count("Choose the commercial model") == 1
+    assert all(len(d.options) == 3 for d in details)
 
 
 # --- Item 4: lists show the action, gate items read as code-written fixes ---
@@ -195,13 +198,16 @@ def test_report_lists_show_the_action_not_the_complaint(name: str) -> None:
 
     run = state(name)
     tracker = flag_decisions(replay(name), "tm", run.estimate)
-    for line in open_conditions(tracker) + decisions(tracker):
+    for line in open_conditions(tracker):
         assert any(line in (t.resolve_hint, t.text) for t in tracker)
     hints = {t.resolve_hint for t in tracker if t.resolve_hint}
     assert set(open_conditions(tracker)) <= hints | {t.text for t in tracker}
-    assert decisions(tracker) == [
-        t.resolve_hint for t in tracker if t.decision and t.status == "open"
-    ]
+    # Phase 4e: decisions show their code-written titles, never a seat's hint.
+    assert set(decisions(tracker)) <= {
+        "Choose the commercial model",
+        "Choose how to handle the dates",
+        "Make this decision",
+    }
 
 
 # --- Item 5: requirements from the brief ---
@@ -544,7 +550,7 @@ def test_a_one_stage_estimate_shows_cost_without_a_stage_name_or_repeated_total(
         ("brightwater-run-2.json", "Draft 1 scored 6.7. After 2 revision rounds it scored 6.7."),
     ],
 )
-def test_the_headline_names_the_open_pricing_decision_when_the_score_did_not_rise(
+def test_the_headline_names_what_holds_the_score_back_when_it_did_not_rise(
     name: str, start: str
 ) -> None:
     from domain.report import headline
@@ -552,9 +558,11 @@ def test_the_headline_names_the_open_pricing_decision_when_the_score_did_not_ris
     run = state(name)
     tracker = flag_decisions(run.tracker, "tm", run.estimate)
     text = headline(run.rounds, len(run.revisions), tracker)
-    assert (
-        text
-        == f"{start} The score did not improve; the open pricing decision is what holds it back."
+    # Phase 4e: these runs have other open items too, so pricing is not blamed alone.
+    assert text == f"{start} The score did not improve; the open decisions are what hold it back."
+    only_pricing = [t for t in tracker if t.decision_kind == "pricing"]
+    assert headline(run.rounds, len(run.revisions), only_pricing) == (
+        f"{start} The score did not improve; the open pricing decision is what holds it back."
     )
     no_decision = [t.model_copy(update={"decision": False}) for t in run.tracker]
     assert headline(run.rounds, len(run.revisions), no_decision) == start

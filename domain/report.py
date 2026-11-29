@@ -5,7 +5,7 @@ working-day schedule. The verdict follows section 4.7.
 """
 
 import config
-from domain.claims import format_date, format_money, same_client_action
+from domain.claims import format_date, format_money, normalize_text, same_client_action
 from domain.loop import average_score, final_verdict
 from domain.requirements import coverage_line, requirement_gaps
 from domain.tracker import checklist_text, decision_title
@@ -63,13 +63,24 @@ def like_for_like(rounds: list[BoardRound]) -> tuple[float | None, float | None,
 
 
 HELD_BACK = "The score did not improve; the open pricing decision is what holds it back."
+HELD_BACK_MANY = "The score did not improve; the open decisions are what hold it back."
+
+
+def held_back(tracker: list[TrackerItem]) -> str:
+    """Blame pricing only when it is the one thing open: with several kinds of open items
+    (another decision, a client item or an objection), the open decisions hold it back."""
+    open_items = [t for t in tracker if t.status == "open"]
+    decisions = [t for t in open_items if t.decision]
+    kinds = {t.decision_kind or "pricing" for t in decisions}
+    others = [t for t in open_items if not t.decision]
+    return HELD_BACK if kinds == {"pricing"} and not others else HELD_BACK_MANY
 
 
 def headline(
     rounds: list[BoardRound], revisions: int, tracker: list[TrackerItem] | None = None
 ) -> str:
     """Draft 1 against the final draft, like for like. When the score did not rise and a
-    pricing decision is still open, the headline says that is what holds it back."""
+    decision is still open, the headline says what holds it back."""
     first, last, _, _ = like_for_like(rounds)
     if revisions == 0:
         return f"Draft 1 scored {score_text(first)}. No revision round was run."
@@ -81,16 +92,31 @@ def headline(
     # Compared as shown (one decimal): "6.7 then 6.7" did not improve.
     shown = first is not None and last is not None
     if shown and round(last, 1) <= round(first, 1) and decision_open:
-        line += f" {HELD_BACK}"
+        line += f" {held_back(tracker or [])}"
     return line
 
 
-def open_conditions(tracker: list[TrackerItem]) -> list[str]:
-    """Items only the client can confirm, still open: they go to the meeting, each once."""
+CONFIRM_LEADS = ("confirm with the client:", "confirm that", "confirm")
+
+
+def restates_brief(action: str, brief: str | None) -> bool:
+    """A client item that only repeats a fact the brief states ("Budget is tight this year")
+    is a client note, not something to confirm."""
+    body = normalize_text(action)
+    for lead in CONFIRM_LEADS:
+        body = body.removeprefix(normalize_text(lead)).strip()
+    return bool(brief) and len(body.split()) >= 3 and body in normalize_text(brief or "")
+
+
+def open_conditions(tracker: list[TrackerItem], brief: str | None = None) -> list[str]:
+    """Items only the client can confirm, still open: they go to the meeting, each once. A
+    note that only repeats the brief is left out."""
     actions: list[str] = []
     for item in tracker:
         if item.kind == "C" and item.status == "open" and not item.decision:
             action = item.resolve_hint or item.text  # what to do, not the complaint
+            if restates_brief(action, brief):
+                continue
             if not any(same_client_action(action, kept) for kept in actions):
                 actions.append(action)
     return actions
@@ -115,10 +141,10 @@ def score_number(rounds: list[BoardRound]) -> KeyNumber:
     return KeyNumber(label=AVERAGE_LABEL, value=value, note=note)
 
 
-def fixed_number(tracker: list[TrackerItem]) -> KeyNumber:
+def fixed_number(tracker: list[TrackerItem], brief: str | None = None) -> KeyNumber:
     objections = [t for t in tracker if t.kind == "O"]
     fixed = sum(t.status == "fixed" for t in objections)
-    confirm = len(open_conditions(tracker))
+    confirm = len(open_conditions(tracker, brief))
     note = f"+{plural(confirm, 'condition')} to confirm" if confirm else ""
     return KeyNumber(label="Objections fixed", value=f"{fixed} of {len(objections)}", note=note)
 
@@ -200,6 +226,22 @@ def memo(latest: BoardRound, tracker: list[TrackerItem]) -> list[MemoRow]:
     ]
 
 
+def open_decisions(tracker: list[TrackerItem]) -> list[TrackerItem]:
+    """Each open decision once; all dates decisions are one (runs stored before they merged
+    can hold several)."""
+    seen_schedule = False
+    kept = []
+    for t in tracker:
+        if t.status != "open" or not t.decision:
+            continue
+        if t.decision_kind == "schedule":
+            if seen_schedule:
+                continue
+            seen_schedule = True
+        kept.append(t)
+    return kept
+
+
 def decision_details(tracker: list[TrackerItem]) -> list[ReportDecision]:
     """Each open decision once: what to decide, the hint, and the options code wrote."""
     return [
@@ -210,14 +252,13 @@ def decision_details(tracker: list[TrackerItem]) -> list[ReportDecision]:
             hint=t.resolve_hint,
             options=list(t.options),
         )
-        for t in tracker
-        if t.status == "open" and t.decision
+        for t in open_decisions(tracker)
     ]
 
 
 def decisions(tracker: list[TrackerItem]) -> list[str]:
-    """Open objections that ask to change our commercial terms: Lumen Works decides."""
-    return [t.resolve_hint or t.text for t in tracker if t.status == "open" and t.decision]
+    """Each open decision for Lumen Works, by its code-written title (never a seat's hint)."""
+    return [decision_title(t) for t in open_decisions(tracker)]
 
 
 def not_answered(state: RunState) -> list[ReportChange]:
@@ -251,7 +292,7 @@ def build_report(state: RunState) -> Report:
     rounds, tracker = state.rounds, state.tracker
     latest = rounds[-1]
     verdict = final_verdict(latest, tracker)
-    confirm = open_conditions(tracker)
+    confirm = open_conditions(tracker, state.brief)
     client = state.case_file.client if state.case_file else "the client"
     return Report(
         verdict_code=verdict.code,
@@ -260,7 +301,7 @@ def build_report(state: RunState) -> Report:
         summary=summary(latest, client, confirm),
         numbers=[
             score_number(rounds),
-            fixed_number(tracker),
+            fixed_number(tracker, state.brief),
             cost_number(state),
             go_live_number(state),
             *requirements_number(state),
