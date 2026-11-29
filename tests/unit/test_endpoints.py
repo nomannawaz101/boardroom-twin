@@ -33,8 +33,8 @@ def test_health_reports_mode_features_and_version(monkeypatch: pytest.MonkeyPatc
 
 
 def test_health_names_gateway_models_by_tier(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("LITELLM_MODEL", "claude-sonnet-5-5")
-    monkeypatch.setenv("LITELLM_MODEL_FAST", "claude-haiku-5-5")
+    monkeypatch.setenv("LITELLM_MODEL", "test-sonnet-model")
+    monkeypatch.setenv("LITELLM_MODEL_FAST", "test-haiku-model")
     assert client.get("/api/health").json()["models"] == {"main": "Sonnet", "fast": "Haiku"}
 
 

@@ -9,7 +9,7 @@ import { FakeNode, byClass, byTag } from "./fake-dom.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const render = await import(pathToFileURL(path.join(here, "..", "..", "static", "js", "render.js")).href);
 
-const step = { agent: "cfo", tier: "sonnet", model: "claude-sonnet-5-5", badge: "Sonnet", duration_ms: 8100 };
+const step = { agent: "cfo", tier: "sonnet", model: "test-sonnet-model", badge: "Sonnet", duration_ms: 8100 };
 const answered = {
   seat_id: "cfo", kind: "scoring", title: "CFO", status: "answered", able: false, partial: false,
   score: 5.3, needed: 7.0, vote: "rejected", decision: "Rejected", condition: null,
