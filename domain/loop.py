@@ -47,7 +47,7 @@ STOP_LINES: dict[StopReason, str] = {
     "no_gain": "The last round improved nothing: the average scoring-seat score rose by less "
     f"than {config.MIN_GAIN} and no more seats could proceed.",
     "max_rounds": "The limit of Bid Manager rounds was reached.",
-    "guard": "The run's cost guard tripped.",
+    "guard": "The run reached its per-run cost limit.",
 }
 
 

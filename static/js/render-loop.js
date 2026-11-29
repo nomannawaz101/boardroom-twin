@@ -215,7 +215,7 @@ export function whyStopped(stop) {
   return [
     h("h2", {}, "Why the loop stopped"),
     h("div", { class: "msg m-info" }, h("ul", { class: "why-list" }, ...stop.lines.map((line) => h("li", {}, codeText(line))))),
-    h("p", { class: "muted small" }, "Fixed rules decide when the loop stops, never an agent: every reviewer can approve, the scores stop improving, the round limit is reached, or the cost guard trips."),
+    h("p", { class: "muted small" }, "Fixed rules decide when the loop stops, never an agent: every reviewer can approve, the scores stop improving, the round limit is reached, or the run reaches its per-run cost limit."),
   ];
 }
 

@@ -57,6 +57,7 @@ class ChatRequest:
     tools: list[dict[str, object]] | None
     json_mode: bool
     timeout_s: float = config.LLM_TIMEOUT_S  # cut to the time the request has left
+    options: dict[str, object] = field(default_factory=dict)  # config.CALL_OPTIONS, as given
 
 
 @dataclass(frozen=True)
@@ -135,6 +136,7 @@ class CallState:
 
     tier: config.Tier
     cap: int
+    options: dict[str, object] = field(default_factory=dict)
     attempts: int = 0
     tokens_in: int = 0
     tokens_out: int = 0
@@ -312,6 +314,7 @@ async def call_model(
             model=config.model_for_tier(state.tier),
             messages=list(messages),
             max_tokens=state.cap,
+            options=state.options,
             tools=schemas,
             json_mode=schemas is None,
             timeout_s=timeout_s,
@@ -411,7 +414,9 @@ async def run_agent[T: BaseModel](
     """
     spec = get_agent(agent_id)
     state = CallState(
-        tier=config.FAST_TIER if runtime.lite else spec.tier, cap=config.max_out(agent_id)
+        tier=config.FAST_TIER if runtime.lite else spec.tier,
+        cap=config.max_out(agent_id),
+        options=config.call_options(agent_id),
     )
     start_ms = runtime.elapsed_ms()
     messages: list[dict[str, Any]] = [

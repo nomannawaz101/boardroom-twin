@@ -357,7 +357,7 @@ def test_the_cost_guard_stops_before_any_bid_round(scripted: Scripted) -> None:
                 "stage": 1,
                 "start_ms": 0,
                 "duration_ms": 1,
-                "cost_usd": 0.3,
+                "cost_usd": 0.7,  # over the per-run limit (config.RUN_COST_CAP_USD)
             }
         ]
     }

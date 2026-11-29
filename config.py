@@ -74,7 +74,19 @@ MODEL_ROUTING: dict[str, Tier] = {
 
 # --- Answer caps (plan section 9.2). Placeholders until measured in Phases 6 and 10. ---
 MAX_OUT_DEFAULT = 2500
-MAX_OUT: dict[str, int] = {}
+# Both tiers bill hidden reasoning as output, so these two long answers were cut off at the
+# default cap and retried; a first call with room for the whole answer avoids the retry.
+MAX_OUT: dict[str, int] = {"proposal_manager": 6000, "bid_manager": 6000}
+# Extra request settings per agent, passed to the gateway as they are. A board test (three
+# votes per setting on one saved draft) showed lower reasoning effort with temperature 0.2 kept
+# the scoring seats' spread the same and halved their billed output. It saved nothing on the
+# fast tier (sign-off checks, Business Analyst), so those keep the defaults.
+LOW_REASONING: dict[str, object] = {"reasoning_effort": "low", "temperature": 0.2}
+CALL_OPTIONS: dict[str, dict[str, object]] = {
+    "cfo": LOW_REASONING,
+    "vp_director": LOW_REASONING,
+    "enterprise_architect": LOW_REASONING,
+}
 TRUNCATION_CAP_FACTOR = 2  # a cut-off answer is retried once with this many times the cap
 
 # --- Retries (plan section 10). ---
@@ -333,7 +345,7 @@ SAME_TARGET_SIMILARITY = 0.4
 MIN_SHARED_WORDS = 2  # two objections must share at least this many content words to merge
 CONTENT_WORD_MIN = 4  # shorter words do not count when comparing objection texts
 MIN_GAIN = 0.2  # a round that raises the average scoring-seat score less, and no seat, stops
-RUN_COST_CAP_USD = 0.25  # soft per-run guard (plan section 9.4); the gateway budget is the hard one
+RUN_COST_CAP_USD = 0.60  # soft per-run limit (plan section 9.4); the gateway budget is the hard one
 
 
 def positive_int(var: str, default: int) -> int:
@@ -362,3 +374,7 @@ def model_for_tier(tier: Tier) -> str:
 
 def max_out(agent_id: str) -> int:
     return MAX_OUT.get(agent_id, MAX_OUT_DEFAULT)
+
+
+def call_options(agent_id: str) -> dict[str, object]:
+    return dict(CALL_OPTIONS.get(agent_id, {}))
