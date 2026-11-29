@@ -261,15 +261,15 @@ def test_step_timing_comes_from_the_run_clock() -> None:
 
 # --- Model badge: the model that answered, after any fallback ---
 
-GATEWAY_MODELS = {"LITELLM_MODEL": "claude-sonnet-5-5", "LITELLM_MODEL_FAST": "claude-haiku-5-5"}
+GATEWAY_MODELS = {"LITELLM_MODEL": "test-sonnet-model", "LITELLM_MODEL_FAST": "test-haiku-model"}
 
 
 @pytest.mark.parametrize(
     ("model", "badge"),
     [
-        ("claude-sonnet-5-5", "Sonnet"),
-        ("claude-haiku-5-5", "Haiku"),
-        ("provider/Claude-Haiku-5-5-20261101", "Haiku"),
+        ("test-sonnet-model", "Sonnet"),
+        ("test-haiku-model", "Haiku"),
+        ("provider/test-haiku-model", "Haiku"),
         ("dev-model-x", "dev-model-x"),
     ],
 )
@@ -290,15 +290,15 @@ def test_gateway_models_keep_the_tier_names_including_after_a_fallback(
     for name, value in GATEWAY_MODELS.items():
         monkeypatch.setenv(name, value)
     normal, _, _ = run([reply_json({"value": 1})])
-    assert (normal.step.model, normal.step.badge) == ("claude-sonnet-5-5", "Sonnet")
+    assert (normal.step.model, normal.step.badge) == ("test-sonnet-model", "Sonnet")
     fallback, _, _ = run([fail("server"), fail("server"), reply_json({"value": 1})])
-    assert (fallback.step.model, fallback.step.badge) == ("claude-haiku-5-5", "Haiku")
+    assert (fallback.step.model, fallback.step.badge) == ("test-haiku-model", "Haiku")
 
 
 def test_the_badge_follows_the_model_the_service_reports_not_the_one_asked_for() -> None:
-    reply = replace(reply_json({"value": 1}), model="provider/claude-haiku-5-5-20261101")
+    reply = replace(reply_json({"value": 1}), model="provider/test-haiku-model")
     result, _, _ = run([reply])
-    assert result.step.model == "provider/claude-haiku-5-5-20261101"
+    assert result.step.model == "provider/test-haiku-model"
     assert result.step.badge == "Haiku"
 
 

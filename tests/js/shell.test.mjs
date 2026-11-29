@@ -12,7 +12,7 @@ const render = await import(js("render.js"));
 const shell = await import(js("render-shell.js"));
 
 const step = (fields) => ({
-  agent: "a", label: "Business Analyst", tier: "haiku", model: "claude-haiku-5-5", badge: "Haiku",
+  agent: "a", label: "Business Analyst", tier: "haiku", model: "test-haiku-model", badge: "Haiku",
   start_ms: 0, duration_ms: 3100, tokens_in: 1200, tokens_out: 300, cost_usd: 0.004, tool_calls: [], status: "ok", ...fields,
 });
 
@@ -52,7 +52,7 @@ const step = (fields) => ({
   assert.match(holder.textContent, /Business AnalystDone, 3\.1 sHaiku/);
   assert.match(holder.textContent, /Delivery ManagerDone, 6\.2 s, 2 code calculationsSonnet/);
   assert.match(holder.textContent, /Stage: 9 s · about \$0\.02 \(estimate\)/);
-  assert.equal(byClass(holder, "rail-model")[1].attrs.title, "Answered by claude-haiku-5-5 (sonnet tier)");
+  assert.equal(byClass(holder, "rail-model")[1].attrs.title, "Answered by test-haiku-model (sonnet tier)");
   // Seats run at the same time: the stage time is the span, not the sum.
   const seats = [step({ start_ms: 100, duration_ms: 8000 }), step({ start_ms: 120, duration_ms: 9000 })];
   assert.match(holderOf(shell.stageRail(seats, { parallel: true })).textContent, /Stage: 9 s/);

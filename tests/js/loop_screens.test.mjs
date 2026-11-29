@@ -39,7 +39,7 @@ const bidRound = {
     { objection_id: "C1", action: "assume", claim_id: "C6", old_text: null, new_text: "Confirm with the client: the retention rule.", outcome: "applied" },
   ],
 };
-const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5", badge: "Sonnet", duration_ms: 10200 };
+const step = { agent: "bid_manager", tier: "sonnet", model: "test-sonnet-model", badge: "Sonnet", duration_ms: 10200 };
 
 // One Bid Manager round: old text struck, refusals in words, every seat's re-vote.
 {
