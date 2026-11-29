@@ -833,3 +833,37 @@ def test_the_analysts_checked_statements_join_the_draft(scripted: Scripted) -> N
     notes = [c for c in body["claims"] if "local data protection rules" in c["text"]]
     assert [(c["section"], c["origin"]) for c in notes] == [("assumptions", "assumption")]
     assert notes[0]["text"].startswith("Confirm with the client: ")
+
+
+def test_the_draft_adds_the_reference_line_and_shows_the_rate_on_the_delivery_step(
+    scripted: Scripted, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import httpx2
+
+    from tools import public_http
+
+    rate = {"amount": 1.0, "base": "USD", "date": "2026-11-27", "rates": {"EUR": 0.91266}}
+
+    def api(request: httpx2.Request) -> httpx2.Response:
+        if "frankfurter" in request.url.host:
+            return httpx2.Response(200, json=rate)
+        return httpx2.Response(200, json=[])  # no holidays
+
+    monkeypatch.setenv("PUBLIC_TOOLS", "on")
+    public_http.use_transport(httpx2.MockTransport(api))
+    try:
+        state = state_from(discover_northwind(scripted))
+        scripted.load(draft_script())
+        body = client.post("/api/draft", json=state).json()
+    finally:
+        public_http.use_transport(None)
+    assert body["estimate"]["reference"]["currency"] == "EUR"
+    line = next(c for c in body["claims"] if c["text"].startswith("For reference:"))
+    assert (line["section"], line["origin"], line["locked"]) == ("team_cost", "calculated", True)
+    assert line["text"] == (
+        "For reference: $24,000 is about 21,904 EUR at the Fri Nov 27, 2026 rate of 0.9127 "
+        "(European Central Bank reference rate)."
+    )
+    dm = next(s for s in body["steps"] if s["agent"] == "delivery_manager")
+    tools = [c["tool"] for c in dm["tool_calls"]]
+    assert tools == ["cost_calculator", "public_holidays", "currency_rate"]

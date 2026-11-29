@@ -131,7 +131,29 @@ def cost_texts(estimate: CostEstimate) -> list[CalculatedText]:
         f"Total: {format_number(estimate.engineer_days)} engineer-days, "
         f"{format_money(estimate.total, money)}."
     )
-    return [*texts, (COST_SECTION, total)]
+    texts.append((COST_SECTION, total))
+    if estimate.reference is not None:
+        texts.append((COST_SECTION, reference_text(estimate)))
+    return texts
+
+
+REFERENCE_TEXT = (
+    "For reference: {total} is about {amount} {currency} at the {date} rate of {rate} ({source})."
+)
+
+
+def reference_text(estimate: CostEstimate) -> str:
+    """The total in the client's currency, as a locked statement written by code."""
+    ref = estimate.reference
+    assert ref is not None
+    return REFERENCE_TEXT.format(
+        total=format_money(estimate.total, estimate.currency),
+        amount=f"{ref.amount:,.0f}",
+        currency=ref.currency,
+        date=format_date(date.fromisoformat(ref.date)),
+        rate=f"{ref.rate:.{config.FX_RATE_DECIMALS}f}",
+        source=ref.source,
+    )
 
 
 HOLIDAYS_TEXT = "Dates skip weekends and national public holidays in {country}: {dates}."

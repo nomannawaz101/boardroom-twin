@@ -137,4 +137,17 @@ const step = (fields) => ({
   assert.match(card.textContent, /the checked risks and compliance notes, in the proposal\./);
 }
 
+// The currency rate tool on the Delivery Manager card, and a miss shown plainly.
+{
+  const rate = { tool: "currency_rate", ok: true, ms: 90, input: { from: "USD", to: "EUR", date: "2026-11-29" },
+    result: { rate: 0.9127, date: "2026-11-27", source: "European Central Bank reference rate" } };
+  const card = holderOf([render.deliveryCard(2, step({ label: "Delivery Manager", flags: [], tool_calls: [rate] }), {}, false)]);
+  assert.match(card.textContent, /Currency rate/);
+  assert.match(card.textContent, /USD to EUR, 2026-11-29/);
+  assert.match(card.textContent, /0\.9127 on 2026-11-27 · European Central Bank reference rate/);
+  const miss = { ...rate, ok: false, result: { note: "currency not covered or no answer" } };
+  const missed = holderOf([render.deliveryCard(2, step({ label: "Delivery Manager", flags: [], tool_calls: [miss] }), {}, false)]);
+  assert.match(missed.textContent, /Not converted/);
+}
+
 process.stdout.write("shell: all checks passed\n");

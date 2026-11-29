@@ -49,7 +49,8 @@ from schemas.state import RunState
 from schemas.step import StepRecord, ToolCallRecord
 from schemas.timeline import Schedule
 from services.logs import log_step
-from tools import cost_calculator, public_holidays
+from tools import cost_calculator, currency_rate, public_holidays
+from tools.currency_rate import RateLookup, reference_rate
 from tools.public_holidays import HolidayLookup, national_holidays
 from tools.registry import ToolContext, run_tool
 
@@ -90,6 +91,30 @@ async def holiday_lookup(
     span = math.ceil(working_days * config.HOLIDAY_WINDOW_FACTOR) + config.HOLIDAY_WINDOW_SLACK_DAYS
     code = config.COUNTRIES.get(country, "")
     return await national_holidays(code, start, start + timedelta(days=span))
+
+
+async def rate_lookup(
+    country: str, estimate: CostEstimate | None, today: date
+) -> RateLookup | None:
+    """A reference rate only when the client's country uses another currency than the cost."""
+    local = config.COUNTRY_CURRENCIES.get(config.COUNTRIES.get(country, ""), "")
+    if estimate is None or not local or local == estimate.currency:
+        return None
+    return await reference_rate(estimate.total, estimate.currency, local, today)
+
+
+def with_rate_tool(step: StepRecord, lookup: RateLookup | None) -> StepRecord:
+    """The rate lookup on the Delivery Manager's step; a miss is recorded as well."""
+    if lookup is None or (lookup.reference is None and not config.public_tools_on()):
+        return step
+    record = ToolCallRecord(
+        tool=currency_rate.NAME,
+        input=lookup.tool_input(),
+        result=lookup.tool_result(),
+        ok=lookup.reference is not None,
+        ms=lookup.ms,
+    )
+    return step.model_copy(update={"tool_calls": [*step.tool_calls, record]})
 
 
 def with_holiday_tool(step: StepRecord, lookup: HolidayLookup | None) -> StepRecord:
@@ -206,9 +231,16 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
     estimate = estimate_cost(efforts, rate, currency) if efforts and rate else None
     dm_step = with_cost_tool(dm.step, efforts, rate, currency)
     start = choose_start([case_file.start, sizing.start], brief_numbers, today)
-    lookup = await holiday_lookup(case_file.country, start, efforts)
+    # The two public tools run at the same time: holidays for the dates, a reference rate
+    # for the cost.
+    lookup, rate = await asyncio.gather(
+        holiday_lookup(case_file.country, start, efforts),
+        rate_lookup(case_file.country, estimate, today),
+    )
+    if rate is not None and rate.reference is not None and estimate is not None:
+        estimate = estimate.model_copy(update={"reference": rate.reference})
     schedule = schedule_for(start, efforts, lookup, case_file.country)
-    dm_step = with_holiday_tool(dm_step, lookup)
+    dm_step = with_rate_tool(with_holiday_tool(dm_step, lookup), rate)
 
     country_code = config.COUNTRIES.get(case_file.country, "")
     pm, analyst = await asyncio.gather(

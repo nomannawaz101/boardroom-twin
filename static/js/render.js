@@ -31,6 +31,7 @@ const HOLIDAY_SOURCES = { api: "public holiday API", library: "holidays library"
 
 const TOOL_NAMES = {
   public_holidays: "Public holidays",
+  currency_rate: "Currency rate",
   cost_calculator: "Cost calculator",
   quote_checker: "Quote checker",
   working_days: "Working days",
@@ -181,6 +182,7 @@ function toolInput(call) {
   if (call.tool === "quote_checker") return `"${input.quote ?? ""}"`;
   if (call.tool === "working_days") return `${input.start ?? "?"} to ${input.end ?? "?"}`;
   if (call.tool === "public_holidays") return `${input.country ?? "?"}, ${input.start ?? "?"} to ${input.end ?? "?"}`;
+  if (call.tool === "currency_rate") return `${input.from ?? "?"} to ${input.to ?? "?"}, ${input.date ?? "?"}`;
   return "";
 }
 
@@ -191,6 +193,10 @@ function toolResult(call) {
     if (!call.ok) return ["Not checked: weekdays only", "bad"];
     const count = (result.holidays || []).length;
     return [`${count} ${count === 1 ? "holiday" : "holidays"} · ${HOLIDAY_SOURCES[result.source] || result.source}`, "ok"];
+  }
+  if (call.tool === "currency_rate") {
+    if (!call.ok) return ["Not converted", "bad"];
+    return [`${result.rate} on ${result.date} · ${result.source}`, "ok"];
   }
   if (!call.ok) return ["Could not use that input", "bad"];
   if (call.tool === "cost_calculator") return [`= ${money(result.total, result.currency || "USD")}`, ""];

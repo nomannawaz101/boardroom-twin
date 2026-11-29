@@ -136,7 +136,17 @@ HOLIDAY_API_COUNTRIES = (
 # Calendar days looked up after the start, per working day of work (weekends and holidays).
 HOLIDAY_WINDOW_FACTOR = 1.6
 HOLIDAY_WINDOW_SLACK_DAYS = 30
-PUBLIC_TOOL_NAMES = ("public_holidays",)  # the public tools a run uses when PUBLIC_TOOLS is on
+# The public tools a run uses when PUBLIC_TOOLS is on.
+PUBLIC_TOOL_NAMES = ("public_holidays", "currency_rate")
+FX_API_URL = "https://api.frankfurter.dev/v1/{date}"  # the old .app address now redirects here
+FX_SOURCE = "European Central Bank reference rate"
+FX_RATE_DECIMALS = 4
+# The local currency of each form country (ISO country code to ISO currency code).
+COUNTRY_CURRENCIES: dict[str, str] = {
+    "AU": "AUD", "AT": "EUR", "BE": "EUR", "CA": "CAD", "DK": "DKK", "FR": "EUR", "DE": "EUR",
+    "IE": "EUR", "IT": "EUR", "NL": "EUR", "PK": "PKR", "PL": "PLN", "ES": "EUR", "SE": "SEK",
+    "CH": "CHF", "AE": "AED", "GB": "GBP", "US": "USD",
+}  # fmt: skip
 
 # --- Risk & Compliance Analyst (Phase 5). Code owns the facts it may use. ---
 RISK_MAX = 4  # risks kept per run, each one statement
