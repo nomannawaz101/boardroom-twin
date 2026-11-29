@@ -486,7 +486,7 @@ def test_terms_changes_are_decisions_for_lumen_works(
         ("C1", "add", False),
         ("O2", "add", True),
         ("O2", "replace", True),
-        ("O2", "assume", True),
+        ("O2", "assume", False),  # Phase 10c: only a client item can be an assumption
         ("O2", "remove", False),
     ],
 )
@@ -525,7 +525,7 @@ def test_client_items_sit_in_their_own_block_with_their_allowed_action() -> None
     assert [o["id"] for o in payload["open_objections"]] == ["O1"]
     assert [c["id"] for c in payload["client_items"]] == ["C1"]
     assert payload["client_items"][0]["allowed_actions"] == ["assume"]
-    assert payload["open_objections"][0]["allowed_actions"] == ["add", "replace", "assume"]
+    assert payload["open_objections"][0]["allowed_actions"] == ["add", "replace"]
 
 
 # --- One client action, said two ways (Phase 4c follow-up, D) ---

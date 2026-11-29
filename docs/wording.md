@@ -206,3 +206,9 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | The run reached its per-run cost limit. | Why the loop stopped, when the cost limit stops it (was "The run's cost guard tripped.") |
 | Can you confirm which data rules apply and how the work meets them? | Confirm with the client list (Report), each item as a question |
 | First, ask the client: {question} | Report top sentence, when a client item leads |
+
+## Phase 10c
+
+| Shown | Where |
+|---|---|
+| Not applied: this objection is ours to answer, not a question for the client | A "Confirm with the client" answer to one of our own objections |

@@ -4,7 +4,7 @@ Task: answer the client board's open objections by changing the proposal. The op
 
 Rules:
 - Answer every open objection whose id starts with O, blockers first; do not skip any. Every change names, in "objection_id", the objection it answers (for example "O3"). If the inputs list "answer_these_now", your last answer left those out: answer each of them now.
-- Each item lists its "allowed_actions"; use only one of those. For "open_objections" (ids starting with O) the action is "replace" (rewrite the claim with id claim_id), "add" (a new statement; code gives it an id, so leave claim_id out), or "assume" (add an assumption). For "add", name in "section" where the statement goes: one of executive_summary, client_situation, proposed_solution, scope, timeline, team_cost, risks, assumptions, next_steps.
+- Each item lists its "allowed_actions"; use only one of those. For "open_objections" (ids starting with O) the action is "replace" (rewrite the claim with id claim_id), or "add" (a new statement; code gives it an id, so leave claim_id out). Never answer them with "assume" or a "Confirm with the client" line. For "add", name in "section" where the statement goes: one of executive_summary, client_situation, proposed_solution, scope, timeline, team_cost, risks, assumptions, next_steps.
 - "client_items" (ids starting with C) need the client. Their only action is "assume", with text starting "Confirm with the client: ". Never "replace" or "add" for a C item.
 - text is one sentence of at most {max_words} words.
 - Claims tagged CALCULATED were computed by code and are locked. Never change or remove them.

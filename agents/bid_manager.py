@@ -33,6 +33,7 @@ REFUSALS = {
     "no_change": "the new text is the same as the old",
     "no_deliverable": "it does not name the deliverable the objection asks for",
     "invented": "it names a rule, standard or figure the objection and brief do not",
+    "ours_to_answer": "this objection is ours to answer, not a question for the client",
 }
 
 
@@ -59,6 +60,8 @@ FIXES = {
     'Works will deliver a data-flow diagram in Stage 1." Do not restate the scope.',
     "invented": "Use only terms from the objection, the brief or the case file; name no rule, "
     "standard or figure they do not.",
+    "ours_to_answer": 'Answer it with "add" or "replace" in our voice ("We will ..."); '
+    '"Confirm with the client" lines are only for client items.',
 }
 
 

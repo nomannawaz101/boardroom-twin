@@ -29,6 +29,7 @@ const REFUSAL_WORDS = {
   no_change: "the new text is the same as the old",
   no_deliverable: "it does not name the deliverable the objection asks for",
   invented: "it names a rule, standard or figure the objection and brief do not",
+  ours_to_answer: "this objection is ours to answer, not a question for the client",
 };
 
 function notAnsweredRow(id) {

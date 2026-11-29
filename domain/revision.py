@@ -28,6 +28,12 @@ from schemas.state import TrackerItem
 NEEDS_TEXT = ("replace", "add", "assume")
 
 
+def asks_the_client(change: Change) -> bool:
+    """An assumption, or a statement written as a question for the client."""
+    prefix = ASSUMPTION_PREFIX.strip().lower()
+    return change.action == "assume" or change.text.strip().lower().startswith(prefix)
+
+
 def outcome_of(change: Change, open_items: dict[str, TrackerItem]) -> ChangeOutcome | None:
     """Why a change cannot be applied, or None if code may try it. A C item needs the client,
     so the proposal can only record it as an assumption ("Confirm with the client: ...")."""
@@ -38,6 +44,8 @@ def outcome_of(change: Change, open_items: dict[str, TrackerItem]) -> ChangeOutc
         return "decision"  # pricing is Lumen Works' decision, never the Bid Manager's change
     if item.kind == "C" and change.action != "assume":
         return "client_only"
+    if item.kind == "O" and asks_the_client(change):
+        return "ours_to_answer"  # a "Confirm with the client" line is for client items only
     if change.action in NEEDS_TEXT and not change.text.strip():
         return "empty"
     return None

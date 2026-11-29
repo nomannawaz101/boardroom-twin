@@ -345,7 +345,8 @@ REQUIREMENT_CUES = (
 )  # the Business Analyst lists at most this many brief requirements
 # What the Revision Editor may do for each objection kind (the id's first letter): a client
 # item can only become an assumption the client confirms.
-ALLOWED_ACTIONS: dict[str, tuple[str, ...]] = {"O": ("add", "replace", "assume"), "C": ("assume",)}
+# Only a client item can become an assumption: our own items are answered in our voice.
+ALLOWED_ACTIONS: dict[str, tuple[str, ...]] = {"O": ("add", "replace"), "C": ("assume",)}
 # One seat's objection on the same claims, raised again in other words: the same objection when
 # its words (text and hint, without these function words) share at least this share of the
 # smaller word set (a token-set match).

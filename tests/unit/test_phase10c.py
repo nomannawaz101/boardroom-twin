@@ -63,3 +63,23 @@ def test_client_items_with_no_shared_claim_or_words_stay_apart() -> None:
         resolve_hint="Confirm who joins the pilot.", claim_ids=("C9",),
     )  # fmt: skip
     assert len(add_items([], [first, other], 1)) == 2
+
+
+# --- 3. Our own items are never answered with a "Confirm with the client" line ---
+
+
+def test_northwind_a_client_line_on_our_own_item_is_refused() -> None:
+    from domain.revision import apply_bid_changes
+    from schemas.answers import Change
+
+    run = state("northwind-claude-run-2.json")
+    first = run.revisions[0]
+    recorded = next(c for c in first.changes if c.objection_id == "O5" and c.action == "replace")
+    # The live run applied this line to our own item O5 (data protection).
+    assert recorded.new_text.startswith("Confirm with the client:")  # type: ignore[union-attr]
+    o5 = next(t for t in run.tracker if t.id == "O5")
+    tracker = [o5.model_copy(update={"status": "open", "answered_in": []})]
+    as_text = Change(objection_id="O5", action="add", text=recorded.new_text or "")
+    as_assume = Change(objection_id="O5", action="assume", text=recorded.new_text or "")
+    _, applied, _ = apply_bid_changes(run.claims, tracker, [as_text, as_assume], 1, run.brief)
+    assert [c.outcome for c in applied] == ["ours_to_answer", "ours_to_answer"]
