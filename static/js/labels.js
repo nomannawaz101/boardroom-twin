@@ -64,6 +64,18 @@ export const READ_LINE = {
   needsThe: ["United States", "United Kingdom", "United Arab Emirates", "Netherlands"],
 };
 
+// "Requirements and where they are covered" on the internal report (screen only).
+export const REQ_TABLE = {
+  title: "Requirements and where they are covered",
+  show: "Show the table",
+  hide: "Hide the table",
+  link: "Where each is covered",
+  columns: ["Requirement", "What it asks", "Covered by"],
+  notCovered: "Not covered yet",
+  intro: "Each requirement code extracted from the brief, and the statements in the final draft that cover it.",
+};
+export const REQUIREMENTS_TILE = "Requirements from the brief";
+
 // The Brief check: fixed rules, no model, after draft 1 and each revision.
 export const BRIEF_CHECK = {
   label: "Brief check (fixed rules)",

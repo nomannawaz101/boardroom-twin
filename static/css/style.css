@@ -690,3 +690,9 @@ body.client-open .shell, body.client-open .site-footer { display: none; }
 /* A country the user chose that differs from the brief's: amber, like a check to make. */
 .brief-facts.conflict, .read-line.conflict { color: var(--warn-ink); background: var(--warn-bg); padding: 6px 10px; border-radius: 8px; }
 .read-line { margin: 6px 0 0; font-size: 14px; color: var(--text-2); }
+
+/* Requirements and where they are covered (internal report, screen only). */
+.req-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.req-table th, .req-table td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+.key-link { margin-top: 4px; color: var(--link); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

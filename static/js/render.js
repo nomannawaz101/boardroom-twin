@@ -9,7 +9,7 @@ import { inFlight } from "./flight.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-const SECTION_TITLES = {
+export const SECTION_TITLES = {
   executive_summary: "Executive summary",
   client_situation: "Client situation",
   proposed_solution: "Proposed solution",

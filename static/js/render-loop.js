@@ -3,11 +3,11 @@
 // and reasons behind them are written by AI.
 
 import {
-  button, decisionPill, decisionText, h, handLine, modelChip, proposal, scoreText, seconds,
+  SECTION_TITLES, button, decisionPill, decisionText, h, handLine, modelChip, proposal, scoreText, seconds,
 } from "./render.js";
 import {
   KIND_SHORT, raisedBy, voteCounts, SCORES_MOVE, keyLabel, keyNote, notAnsweredText, needsText, outOf10, WEEKDAYS, OUTCOMES, ROLES, WORDS as W, STATUS, WORDS, codeText, objectionId, reviewerCount, statementId,
-  BRIEF_CHECK, FIRM_NAME, REPORT_ACTIONS, notClearedNote,
+  BRIEF_CHECK, FIRM_NAME, REPORT_ACTIONS, REQUIREMENTS_TILE, REQ_TABLE, notClearedNote,
 } from "./labels.js";
 
 const GATE_CLASSES = { pass: "pill-good", pass_with_conditions: "pill-cond", blocked: "pill-bad" };
@@ -357,16 +357,66 @@ export function verdictBanner(report, actions, latest = null) {
     reportActions(report, actions));
 }
 
-export function keyNumbers(numbers) {
+// The rows of "Requirements and where they are covered": each extracted requirement with the
+// statements (id and section) that cover it, from data the run already has.
+export function requirementRows(requirements, claims) {
+  return (requirements || []).map((r) => {
+    const covering = (claims || []).filter((c) => (c.covers || []).includes(r.id));
+    return {
+      id: r.id,
+      text: r.text,
+      covered: covering.map((c) => ({ id: statementId(c.id), section: SECTION_TITLES[c.section] || c.section })),
+    };
+  });
+}
+
+// Collapsed by default behind a button with aria-expanded; left out of print.
+export function requirementsTable(requirements, claims) {
+  const rows = requirementRows(requirements, claims);
+  if (!rows.length) return [];
+  const tableId = "req-table";
+  const toggle = h("button", { type: "button", class: "btn btn-plain small-btn", "aria-expanded": "false", "aria-controls": tableId }, REQ_TABLE.show);
+  const body = rows.map((row) => h("tr", {},
+    h("th", { scope: "row", class: "num" }, row.id),
+    h("td", {}, row.text),
+    h("td", {}, row.covered.length
+      ? row.covered.map((c) => `${c.id} (${c.section})`).join(", ")
+      : h("span", { class: "pill-cond" }, REQ_TABLE.notCovered))));
+  const table = h("div", { class: "table-wrap", id: tableId, hidden: true },
+    h("table", { class: "req-table" },
+      h("caption", { class: "sr-only" }, REQ_TABLE.title),
+      h("thead", {}, h("tr", {}, ...REQ_TABLE.columns.map((c) => h("th", { scope: "col" }, c)))),
+      h("tbody", {}, ...body)));
+  toggle.addEventListener("click", () => setTableOpen(toggle, table, toggle.getAttribute("aria-expanded") !== "true"));
+  return [
+    h("div", { class: "card-title-row" }, h("h2", { id: "req-h" }, REQ_TABLE.title), toggle),
+    h("p", { class: "muted small" }, REQ_TABLE.intro),
+    table,
+  ];
+}
+
+export function setTableOpen(toggle, table, open) {
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.textContent = open ? REQ_TABLE.hide : REQ_TABLE.show;
+  table.hidden = !open;
+}
+
+export function keyNumbers(numbers, onRequirements = null) {
   return numbers.map((n) => {
     const day = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (.+)$/.exec(n.value);
     const value = day
       ? [h("strong", { class: "tnum key-value nowrap" }, day[2]), h("span", { class: "small key-day" }, WEEKDAYS[day[1]])]
       : [h("strong", { class: "tnum key-value" }, n.value)];
+    // The coverage tile links to the requirements table.
+    const link = onRequirements && n.label === REQUIREMENTS_TILE
+      ? h("a", { href: "#report-reqs", class: "small key-link no-print" }, REQ_TABLE.link)
+      : null;
+    if (link) link.addEventListener("click", onRequirements);
     return h("div", { class: "card key-number" },
       h("span", { class: "muted small" }, keyLabel(n.label)),
       ...value,
-      n.note ? h("span", { class: "muted small" }, keyNote(n.note)) : null);
+      n.note ? h("span", { class: "muted small" }, keyNote(n.note)) : null,
+      link);
   });
 }
 

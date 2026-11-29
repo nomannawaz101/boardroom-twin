@@ -5,7 +5,7 @@ import {
 } from "./render.js";
 import {
   bidRoundCard, changesSince, decisionMemo, finalProposal, gatesByRound, keyNumbers, loopChips,
-  briefChecks, loopStats, meetingPrep, objectionsTable, scoreMoves, whatNext, prototypeCard, scoresByRound, verdictBanner, whyStopped,
+  briefChecks, loopStats, meetingPrep, requirementsTable, setTableOpen, objectionsTable, scoreMoves, whatNext, prototypeCard, scoresByRound, verdictBanner, whyStopped,
 } from "./render-loop.js";
 import { BUSY_RETRYING, MODES, PAGE_TEXT, ROLES, UPLOAD, WORDS, reviewerCount, setClientIds, stepName, tabTitle } from "./labels.js";
 import { boardTakeaway, loopTakeaway, reportTakeaway, requirementsLine, teamTakeaway } from "./takeaways.js";
@@ -817,6 +817,17 @@ function backToReport() {
   showView(5);
 }
 
+// The coverage tile's link opens the requirements table and moves to it.
+function openRequirements(event) {
+  event.preventDefault();
+  const section = $("report-reqs");
+  const toggle = section.querySelector("button[aria-expanded]");
+  const table = section.querySelector("#req-table");
+  if (toggle && table) setTableOpen(toggle, table, true);
+  section.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (toggle) toggle.focus({ preventScroll: true });
+}
+
 function renderReport() {
   syncLabels();
   const report = run.data.report;
@@ -835,7 +846,10 @@ function renderReport() {
     confirmCount: clientProposal().itemsToConfirm.length,
   };
   els.verdictBanner.replaceChildren(verdictBanner(report, actions, run.data.rounds.at(-1)));
-  els.keyNumbers.replaceChildren(...keyNumbers(report.numbers));
+  els.keyNumbers.replaceChildren(...keyNumbers(report.numbers, openRequirements));
+  const reqs = requirementsTable(run.data.case_file ? run.data.case_file.requirements : [], run.data.claims);
+  $("report-reqs").replaceChildren(...reqs);
+  $("report-reqs").hidden = !reqs.length;
   const moves = scoreMoves(run.data.rounds);
   els.reportMoves.replaceChildren(...moves);
   els.reportMoves.hidden = !moves.length;
