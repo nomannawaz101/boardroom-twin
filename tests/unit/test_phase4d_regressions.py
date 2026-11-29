@@ -227,7 +227,7 @@ def test_brightwater_repeated_requirements_are_dropped_and_coverage_counts_each_
     # R9 repeats R2 (the dashboard) and R10 repeats R5 (data stays in the EU).
     assert alias == {"R9": "R2", "R10": "R5"}
     assert [r.id for r in kept] == [f"R{n}" for n in range(1, 9)]
-    assert coverage_line(requirements, run.claims) == "8 of 8 covered"
+    assert coverage_line(requirements, run.claims) == "8 of 8 extracted requirements covered"
     assert requirement_gaps(requirements, run.claims) == []
     renumbered = numbered([r.model_copy(update={"id": ""}) for r in kept])
     assert [r.id for r in renumbered] == [f"R{n}" for n in range(1, 9)]
@@ -238,7 +238,7 @@ def test_the_report_tile_counts_distinct_requirements() -> None:
 
     run = state("brightwater-run-3.json")
     tile = next(n for n in build_report(run).numbers if n.label == "Requirements from the brief")
-    assert tile.value == "8 of 8 covered"
+    assert tile.value == "8 of 8 extracted requirements covered"
 
 
 # --- 10. A constraint the client stated is a commitment, not a TO CONFIRM assumption ---

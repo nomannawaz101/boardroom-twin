@@ -431,6 +431,7 @@ async def run_agent[T: BaseModel](
     default: T | None = None,
     check: dict[str, object] | None = None,
     max_replies: int | None = None,
+    tier: str | None = None,
 ) -> AgentResult[T]:
     """Run one agent and return its checked answer plus the step record for the screens.
 
@@ -439,7 +440,7 @@ async def run_agent[T: BaseModel](
     """
     spec = get_agent(agent_id)
     state = CallState(
-        tier=config.FAST_TIER if runtime.lite else spec.tier,
+        tier=config.FAST_TIER if runtime.lite else (tier or spec.tier),
         cap=config.max_out(agent_id),
         options=config.call_options(agent_id),
         max_replies=max_replies,

@@ -21,6 +21,9 @@ from services import runtime as wiring  # noqa: E402
 from tests.integration import test_stages as stages  # noqa: E402
 from tests.integration.test_board import NORTHWIND_ANSWERS  # noqa: E402
 
+# A long brief is read again in parts (4 for the Meridian briefs): one answer each.
+PARTS_ANSWERS = [reply_json({"requirements": [], "systems": []})] * 4
+
 
 def script_for(path: str) -> list[FakeStep]:
     if path.endswith("/api/discover"):
@@ -29,7 +32,7 @@ def script_for(path: str) -> list[FakeStep]:
         return [
             reply_json(stages.NORTHWIND_CASE),
             reply_json(stages.NORTHWIND_CASE),
-            reply_json({"requirements": [], "systems": []}),
+            *PARTS_ANSWERS,
         ]
     if path.endswith("/api/draft"):
         return stages.draft_script()

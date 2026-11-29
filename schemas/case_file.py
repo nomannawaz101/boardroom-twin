@@ -82,6 +82,8 @@ class CaseFile(BaseModel):
     # Plain lines about facts code had to decide (a leftover form value, a missing name), shown
     # on the report. Written by code only.
     fact_notes: list[str] = []
+    # Sentences and list items in the brief that state a requirement, counted by code.
+    requirement_candidates: int = 0
     is_brief: bool
     goals: Annotated[list[str], capped(config.LIST_CAP_SHORT)] = []
     warnings: Annotated[list[Signal], capped(config.LIST_CAP_MEDIUM)] = []

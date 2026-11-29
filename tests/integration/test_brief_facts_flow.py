@@ -11,11 +11,12 @@ FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 RUN = json.loads((FIXTURES / "meridian-gemini-run.json").read_text(encoding="utf-8"))
 WRONG = {**NORTHWIND_CASE, "client": "Northwind Insurance", "country": "Germany"}
 
+# A long brief is read again in parts (4 for the Meridian briefs): one answer each.
+PARTS_ANSWERS = [reply_json({"requirements": [], "systems": []})] * 4
+
 
 def discover(scripted: Scripted, client_field: str, country_field: str) -> dict:
-    scripted.load(
-        [reply_json(WRONG), reply_json(WRONG), reply_json({"requirements": [], "systems": []})]
-    )
+    scripted.load([reply_json(WRONG), reply_json(WRONG), *PARTS_ANSWERS])
     body = {
         "client": client_field,
         "country": country_field,

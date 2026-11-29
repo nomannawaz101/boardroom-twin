@@ -27,7 +27,7 @@ def test_gaps_and_coverage_from_the_statements() -> None:
         Claim(id="C2", section="risks", text="b", covers=["R3", "R9"]),
     ]
     assert [r.id for r in requirement_gaps(reqs, claims)] == ["R2"]
-    assert coverage_line(reqs, claims) == "2 of 3 covered"
+    assert coverage_line(reqs, claims) == "2 of 3 extracted requirements covered"
     assert coverage_line([], claims) == ""
 
 
@@ -149,8 +149,8 @@ def test_merged_requirements_and_the_peak_stay_within_the_cap() -> None:
     from domain.requirements import merged_case_file
     from schemas.case_file import CaseFile
 
-    first = CaseFile(is_brief=True, requirements=[req(f"first {n}") for n in range(4)])
-    second = CaseFile(is_brief=True, requirements=[req(f"second {n}") for n in range(10)])
+    first = CaseFile(is_brief=True, requirements=[req(f"first {n}") for n in range(10)])
+    second = CaseFile(is_brief=True, requirements=[req(f"second {n}") for n in range(20)])
     merged = merged_case_file(first, second)
     assert len(merged.requirements) == MAX_REQUIREMENTS
     assert merged.requirements[0].quote == "second 0"

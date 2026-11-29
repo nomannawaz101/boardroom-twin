@@ -10,7 +10,7 @@ import config
 from domain.claims import format_date, format_money, normalize_text, same_client_action
 from domain.duration import duration_statement, from_case_file, plan_differs, planned_working_days
 from domain.loop import average_score, final_verdict
-from domain.requirements import coverage_line, requirement_gaps
+from domain.requirements import coverage_line, coverage_note, distinct, requirement_gaps
 from domain.tracker import checklist_text, decision_title
 from schemas.board import BoardRound, SeatResult
 from schemas.case_file import Requirement
@@ -350,10 +350,15 @@ def gaps_of(state: RunState) -> list[Requirement]:
 
 
 def requirements_number(state: RunState) -> list[KeyNumber]:
-    """ "Requirements from the brief: 7 of 8 covered", only when the brief listed any."""
+    """ "7 of 8 extracted requirements covered", only when the brief listed any; with a plain
+    note when the brief's own count of requirement sentences suggests the list is incomplete."""
     requirements = state.case_file.requirements if state.case_file else []
     line = coverage_line(requirements, state.claims)
-    return [KeyNumber(label=REQUIREMENTS_LABEL, value=line)] if line else []
+    if not line:
+        return []
+    candidates = state.case_file.requirement_candidates if state.case_file else 0
+    note = coverage_note(len(distinct(requirements)[0]), candidates)
+    return [KeyNumber(label=REQUIREMENTS_LABEL, value=line, note=note)]
 
 
 def build_report(state: RunState) -> Report:

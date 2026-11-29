@@ -21,6 +21,9 @@ CASE = {
     "flags": {**NORTHWIND_CASE["flags"], "contract_type": None},
 }
 
+# A long brief is read again in parts (4 for the Meridian briefs): one answer each.
+PARTS_ANSWERS = [reply_json({"requirements": [], "systems": []})] * 4
+
 
 def claim(n: int, text: str, locked: bool = False) -> Claim:
     return Claim(id=f"C{n}", section="team_cost", text=text, origin="proposal", locked=locked)
@@ -58,9 +61,7 @@ def test_the_cost_tool_refuses_a_rate_the_brief_does_not_state() -> None:
 
 
 def test_the_live_runs_invented_rate_leaves_no_number_anywhere(scripted: Scripted) -> None:
-    scripted.load(
-        [reply_json(CASE), reply_json(CASE), reply_json({"requirements": [], "systems": []})]
-    )
+    scripted.load([reply_json(CASE), reply_json(CASE), *PARTS_ANSWERS])
     body = {"client": "", "country": "", "brief": RUN["brief"], "confirmed_fake": True}
     found = client.post("/api/discover", json=body).json()
     assert found["case_file"]["rate"] is None

@@ -13,7 +13,9 @@ from schemas.claims import ASSUMPTION_PREFIX, DraftClaim, Section
 from schemas.common import (
     REQUIRED_ITEMS,
     at_least,
+    at_least_from,
     capped,
+    capped_from,
     from_model,
     match_key,
     max_words,
@@ -21,6 +23,10 @@ from schemas.common import (
 )
 
 Short = capped(config.LIST_CAP_SHORT)
+# Check-context keys for limits that depend on the run (the requirement count).
+MAX_PARTS = "max_parts"
+MIN_CLAIMS = "min_claims"
+MAX_CLAIMS = "max_claims"
 Medium = capped(config.LIST_CAP_MEDIUM)
 Long = capped(config.LIST_CAP_LONG)
 
@@ -43,7 +49,9 @@ class DesignPhase(BaseModel):
 
 
 class SolutionArchitectAnswer(BaseModel):
-    parts: Annotated[list[Part], capped(config.SA_PARTS[1]), at_least(config.SA_PARTS[0])] = []
+    parts: Annotated[
+        list[Part], capped_from(MAX_PARTS, config.SA_PARTS_MANY), at_least(config.SA_PARTS[0])
+    ] = []
     integrations: Annotated[list[Integration], Medium] = []
     phases: Annotated[
         list[DesignPhase], capped(config.SA_PHASES[1]), at_least(config.SA_PHASES[0])
@@ -82,7 +90,9 @@ class RiskAnalystAnswer(BaseModel):
 
 class ProposalManagerAnswer(BaseModel):
     claims: Annotated[
-        list[DraftClaim], capped(config.PM_TARGET_CLAIMS[1]), at_least(config.PM_TARGET_CLAIMS[0])
+        list[DraftClaim],
+        capped_from(MAX_CLAIMS, config.PM_MIN_CLAIMS_RANGE[1] + config.PM_CLAIMS_HEADROOM),
+        at_least_from(MIN_CLAIMS, config.PM_TARGET_CLAIMS[0]),
     ] = []
 
 
