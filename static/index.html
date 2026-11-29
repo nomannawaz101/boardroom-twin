@@ -127,14 +127,18 @@
           </div>
         </div>
 
-        <!-- Upload arrives in a later build: kept disabled and hidden until then. -->
-        <div class="upload-box" aria-disabled="true" hidden>
+        <div class="upload-box" id="upload-box">
           <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5D6675" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"></path></svg>
           <div class="upload-text">
-            <label for="file" class="upload-title">Or upload a client document</label>
-            <div class="hint">PDF, Word and text upload arrives in a later build. For now, paste the text into the box above.</div>
+            <label for="file" class="upload-title" id="upload-label">Upload a brief (PDF, Word or text)</label>
+            <div class="hint" id="upload-hint">Up to 3 MB. The text goes into the box above for you to check before you start. The file is not kept.</div>
+            <div class="upload-file" id="upload-file" hidden>
+              <span class="upload-name" id="upload-name"></span>
+              <button type="button" class="link-btn" id="upload-remove">Remove</button>
+            </div>
+            <p class="upload-message" id="upload-message" role="status" aria-live="polite" hidden></p>
           </div>
-          <input id="file" type="file" disabled>
+          <input id="file" type="file" accept=".pdf,.docx,.txt,.md">
         </div>
 
         <label class="confirm-box">

@@ -291,3 +291,25 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | In the print dialog, turn off Headers and footers. | Report page, under "Proposal for the client (PDF)" |
 | No open items at this time. | Client document, under Items to confirm when nothing is left to confirm |
 | Please confirm X. | Client document, an item from the report worded "Can you confirm X?" or "Can you confirm that <client> confirms X" |
+
+## Phase 8a (brief upload)
+
+| Shown | Where |
+|---|---|
+| Upload a brief (PDF, Word or text) | Brief page, upload box title (was "Or upload a client document") |
+| Up to 3 MB. The text goes into the box above for you to check before you start. The file is not kept. | Brief page, upload box hint (was the "arrives in a later build" note) |
+| Reading the file… | Upload box, while the file is read |
+| Remove | Upload box, beside the chosen file's name |
+| The file was longer than the brief limit; the first part was used. | Upload box, when the text was cut at 15,000 characters |
+| Only the first 30 pages of the PDF were read. | Upload box, for a PDF over 30 pages |
+| Please choose a file to upload. | Upload box, no file or no file name |
+| This file is larger than 3 MB. Please use a smaller file or paste the brief instead. | Upload box, file over 3 MB (page and server) |
+| This file type is not supported. Please upload a PDF, Word (.docx) or text file. | Upload box, any other extension |
+| This file's content does not match its type. Please check the file or paste the brief instead. | Upload box, extension and content disagree |
+| This file has no readable text. Please paste the brief instead. | Upload box, empty or scanned file, or under 40 characters of text |
+| This PDF is password-protected. Please paste the brief instead. | Upload box, a PDF that needs a password |
+| This Word file is password-protected. Please paste the brief instead. | Upload box, a protected Word file |
+| Word files with macros (.docm) are not accepted. Save it as .docx or paste the brief instead. | Upload box, a .docm or a macro-enabled file renamed .docx |
+| This file could not be read. It may be damaged. Please paste the brief instead. | Upload box, a damaged PDF or Word file |
+| The file could not be sent. Please try again or paste the brief instead. | Upload box, the connection failed |
+| This file could not be read. Please paste the brief instead. | Upload box, an unexpected reply |

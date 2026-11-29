@@ -28,7 +28,7 @@ FEATURES: dict[str, bool] = {
     "risk_analyst": True,
     "qa_reviewer": False,
     "run_details": False,
-    "upload": False,
+    "upload": True,
     "meeting_prep": False,
     "prototype": False,
 }
@@ -172,6 +172,17 @@ WEEKS_DECIMALS = 1
 BRIEF_MAX_CHARS = 15_000
 CLIENT_NAME_MAX_CHARS = 80
 MAX_BLANK_LINES = 2
+
+# --- Brief upload (plan section 6.2): the file becomes plain text in the brief box, nothing
+# is kept. The file name travels in a header; the body is the file's bytes. ---
+UPLOAD_MAX_BYTES = 3 * 1024 * 1024
+UPLOAD_NAME_HEADER = "X-File-Name"
+UPLOAD_NAME_MAX_CHARS = 255
+UPLOAD_PDF_MAX_PAGES = 30
+UPLOAD_MIN_TEXT_CHARS = 40
+# A Word file's main text part may not unpack to more than this (a guard against zip bombs).
+UPLOAD_DOCX_MAX_XML_BYTES = 20 * 1024 * 1024
+UPLOAD_KINDS: dict[str, str] = {".pdf": "pdf", ".docx": "docx", ".txt": "text", ".md": "text"}
 # Fixed country list for the form; the ISO code feeds the public-holidays tool in Phase 5.
 COUNTRIES: dict[str, str] = {
     "Australia": "AU",

@@ -3,3 +3,4 @@ uvicorn
 openai
 python-dotenv
 holidays==0.109
+pypdf==7.2.0
