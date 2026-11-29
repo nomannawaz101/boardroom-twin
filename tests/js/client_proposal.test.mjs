@@ -98,8 +98,13 @@ for (const [name, run] of runs) {
   }
 
   // Stages, never phases, outside text taken from the brief.
-  const ownText = run.claims.filter((c) => c.origin !== "brief" && !c.quote).map((c) => cp.clientText(c.text));
-  for (const t of ownText) assert.doesNotMatch(t, /\bphases?\b/i, `${name}: ${t}`);
+  // A phrase such as "a second phase" is kept only where the brief itself says it.
+  const ownText = run.claims.filter((c) => c.origin !== "brief" && !c.quote).map((c) => cp.clientText(c.text, false, run.brief));
+  for (const t of ownText) {
+    for (const m of t.matchAll(/\b(?:\w+ )?phases?\b/gi)) {
+      assert.ok(/^\w+ /.test(m[0]) && run.brief.toLowerCase().includes(m[0].toLowerCase()), `${name}: ${t}`);
+    }
+  }
   assert.doesNotMatch([...doc.costTable.rows.flat(), ...doc.timelineTable.rows.flat()].join(" "), /phase/i);
 
   // The tables come from the estimate and the schedule; the calculated lines they replace go.
@@ -134,6 +139,10 @@ for (const [name, run] of runs) {
   assert.equal(cp.clientText("The commercial model is time and materials."), "The commercial basis is time and materials.");
   assert.equal(cp.clientText("A decision on a second phase will be taken in March.", true), "A decision on a second phase will be taken in March.");
   assert.equal(cp.clientText("Covers the claims page (R1, R2)."), "Covers the claims page.");
+  assert.equal(cp.clientText("We decide on a second phase in March.", false, "A second phase follows."), "We decide on a second phase in March.");
+  assert.equal(cp.clientText("Notes are handed over in phase 3.", false, "A second phase follows."), "Notes are handed over in stage 3.");
+  assert.equal(cp.clientText("Phase 1 covers setup.", false, "Phase 1 covers setup."), "Stage 1 covers setup."); // our own numbered stage
+  assert.equal(cp.clientText("Handover in phase 3.", false, "Handover in phase 3."), "Handover in stage 3.");
   assert.ok(cp.nearSame("Please confirm: which data rules apply and how the work meets them.", "Confirm which data rules apply and how the work meets them."));
   assert.ok(!cp.nearSame("Please confirm: the approved budget amount.", "Please confirm: which data rules apply to the cache."));
   assert.deepEqual(cp.dedupe(["Confirm the budget cap.", "Please confirm: the budget cap.", "Name a technical contact."]), ["Confirm the budget cap.", "Name a technical contact."]);

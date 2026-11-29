@@ -38,11 +38,18 @@ const STOP_WORDS = new Set([
 ]);
 
 // Statement text as the client reads it. Delivery stages are "Stage", never "Phase", except in
-// text taken from the brief, which stays as written.
-export function clientText(text, fromBrief = false) {
+// text taken from the brief, which stays as written: a whole statement from the brief, or a
+// phrase such as "a second phase" that the brief itself uses.
+export function clientText(text, fromBrief = false, brief = "") {
   let out = String(text || "").replace(CONFIRM_PREFIX, "").replace(TAG_WORDS, "").replace(ID_GROUP, "");
   out = out.replace(MODEL_WORDS, (_, kind) => `${kind} basis`);
-  if (!fromBrief) out = out.replace(/\bPhase(s?)\b/g, "Stage$1").replace(/\bphase(s?)\b/g, "stage$1");
+  if (!fromBrief) {
+    const said = String(brief || "").toLowerCase();
+    out = out.replace(/\b(?:(first|second|third|fourth|next|later|future|final|initial|pilot) )?(P|p)hase(s?)\b/gi, (whole, before, p, s) => {
+      if (before && said.includes(whole.toLowerCase())) return whole;
+      return `${before ? `${before} ` : ""}${p === "P" ? "Stage" : "stage"}${s}`;
+    });
+  }
   return out.replace(/\s{2,}/g, " ").trim();
 }
 
@@ -82,7 +89,7 @@ function sentence(text) {
 export function itemsToConfirm(run) {
   const fromStatements = (run.claims || [])
     .filter((c) => isToConfirm(c) && !isHolidaysNotChecked(c))
-    .map((c) => clientText(c.text, fromBrief(c)))
+    .map((c) => clientText(c.text, fromBrief(c), run.brief))
     .filter(Boolean)
     .map((t) => `Please confirm: ${sentence(t)}`);
   const questions = ((run.report && run.report.confirm_with_client) || [])
@@ -155,7 +162,7 @@ export function buildClientProposal(run, today) {
   const sections = CLIENT_SECTIONS.map(([id, heading]) => {
     const bullets = claims
       .filter((c) => c.section === id && !isToConfirm(c) && !isNote(c) && !inTable(c))
-      .map((c) => clientText(c.text, fromBrief(c)))
+      .map((c) => clientText(c.text, fromBrief(c), run.brief))
       .filter(Boolean);
     const section = { id, heading, bullets, table: tables[id] || null, notes: notes[id] ? dedupe(notes[id]) : [] };
     if (id === "assumptions") section.items = items;
