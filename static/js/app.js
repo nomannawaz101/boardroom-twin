@@ -14,7 +14,7 @@ import {
 } from "./render-shell.js";
 import {
   BRIEF_MAX_CHARS, addBoard, addDraft, addRetriedSeat, addRevision, hasBoard, hasDraft, hasReport,
-  loopStopped, run, setReport, startRun, stateForServer,
+  keepSealed, loopStopped, run, setReport, startRun, stateForServer,
 } from "./state.js";
 
 // Errors the user fixes by changing the brief, so they are shown on the brief screen.
@@ -536,6 +536,7 @@ async function nextRound() {
   if (result.failed) {
     // The round did not complete: keep the run as it was, stop the loop, say why.
     run.data = { ...run.data, stop: result.stop, steps: [...run.data.steps, ...result.steps] };
+    keepSealed(result);
     holder.remove();
     renderLoop(false);
     showView(4);

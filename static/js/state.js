@@ -14,7 +14,13 @@ export const run = {
 };
 
 export function startRun(discovered) {
-  run.data = { ...discovered, claims: [], draft_no: 0, rounds: [], tracker: [], revisions: [], stop: null, report: null };
+  run.data = { ...discovered, claims: [], draft_no: 0, rounds: [], tracker: [], revisions: [], stop: null, report: null, sealed: discovered.state || null };
+}
+
+// The server returns the whole next state, sealed, after every stage. The page keeps it and
+// sends exactly that back; it never edits it.
+export function keepSealed(result) {
+  if (run.data && result && result.state) run.data = { ...run.data, sealed: result.state };
 }
 
 export function addDraft(drafted) {
@@ -28,9 +34,11 @@ export function addDraft(drafted) {
     report: null,
     steps: [...run.data.steps.filter((s) => s.stage < 2), ...drafted.steps],
   };
+  keepSealed(drafted);
 }
 
 export function stateForServer() {
+  if (run.data && run.data.sealed) return run.data.sealed;
   const state = {};
   for (const key of SERVER_KEYS) {
     if (run.data && run.data[key] !== undefined) state[key] = run.data[key];
@@ -54,6 +62,7 @@ export function addBoard(board) {
     report: null,
     steps: [...run.data.steps.filter((s) => s.stage < 3), ...board.steps],
   };
+  keepSealed(board);
 }
 
 export function addRetriedSeat(board) {
@@ -67,6 +76,7 @@ export function addRetriedSeat(board) {
     stop: board.stop,
     steps: run.data.steps.map((s) => (s.agent === step.agent ? step : s)),
   };
+  keepSealed(board);
 }
 
 export function hasBoard() {
@@ -86,6 +96,7 @@ export function addRevision(body) {
     stop: body.stop,
     steps: [...run.data.steps, ...body.steps],
   };
+  keepSealed(body);
 }
 
 export function setReport(report) {

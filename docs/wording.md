@@ -234,3 +234,9 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | N agents and a board of 3 to 5 reviewers, with 3 code calculations and N public tools (public holidays, currency rates) | This run (Brief) |
 | For reference: $24,000 is about 21,904 EUR at the Fri Nov 27, 2026 rate of 0.9127 (European Central Bank reference rate). | Locked CALCULATED line in Team and cost, when the client's currency differs |
 | Currency rate · USD to EUR, {date} · {rate} on {date} · {source} / Not converted | Tool box on the Delivery Manager card |
+
+## Phase 6
+
+| Shown | Where |
+|---|---|
+| This run's saved data was changed or comes from another session, so it cannot continue. Please start a new run. | Any stage, when the signed run state is refused |
