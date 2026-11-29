@@ -30,6 +30,20 @@ export const UPLOAD = {
   failed: "This file could not be read. Please paste the brief instead.",
 };
 
+// The Brief check: fixed rules, no model, after draft 1 and each revision.
+export const BRIEF_CHECK = {
+  label: "Brief check (fixed rules)",
+  title: "Checks against your brief",
+  intro: "Fixed rules compared the final draft with the facts in your brief.",
+  passed: "Passed",
+  failed: "Check",
+};
+export function briefCheckSummary(checks) {
+  const failed = checks.filter((c) => !c.passed).length;
+  const passed = checks.length - failed;
+  return failed ? `${passed} passed, ${failed} to check` : `All ${passed} checks passed`;
+}
+
 // The Report page's actions: the client proposal first, then the internal record.
 export const REPORT_ACTIONS = {
   clientPdf: "Proposal for the client (PDF)",

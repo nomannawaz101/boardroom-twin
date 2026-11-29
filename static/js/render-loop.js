@@ -7,7 +7,7 @@ import {
 } from "./render.js";
 import {
   KIND_SHORT, raisedBy, voteCounts, SCORES_MOVE, keyLabel, keyNote, notAnsweredText, needsText, outOf10, WEEKDAYS, OUTCOMES, ROLES, WORDS as W, STATUS, WORDS, codeText, objectionId, reviewerCount, statementId,
-  REPORT_ACTIONS, notClearedNote,
+  BRIEF_CHECK, REPORT_ACTIONS, notClearedNote,
 } from "./labels.js";
 
 const GATE_CLASSES = { pass: "pill-good", pass_with_conditions: "pill-cond", blocked: "pill-bad" };
@@ -331,6 +331,19 @@ function reportActions(report, actions) {
       button(REPORT_ACTIONS.printInternal, "btn btn-ghost small-btn", actions.onPrint),
       button(REPORT_ACTIONS.clientPreview, "link-light small", actions.onPreview),
       button(REPORT_ACTIONS.runData, "link-light small", actions.onDownload)));
+}
+
+// "Checks against your brief": each fixed-rule check on the final draft, passed or to check.
+export function briefChecks(checks) {
+  if (!checks || !checks.length) return [];
+  const rows = checks.map((c) => h("li", { class: c.passed ? "check-ok" : "check-bad" },
+    h("span", { class: c.passed ? "pill-good" : "pill-cond" }, c.passed ? BRIEF_CHECK.passed : BRIEF_CHECK.failed),
+    " ", c.text));
+  return [
+    h("h2", {}, BRIEF_CHECK.title),
+    h("p", { class: "muted small" }, BRIEF_CHECK.intro),
+    h("ul", { class: "brief-checks" }, ...rows),
+  ];
 }
 
 export function verdictBanner(report, actions, latest = null) {

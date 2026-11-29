@@ -104,6 +104,7 @@ export function addRevision(body) {
     verdictLabel: body.verdict,
     stop: body.stop,
     steps: [...run.data.steps, ...body.steps],
+    brief_checks: body.brief_checks || run.data.brief_checks,
   };
   keepSealed(body);
 }

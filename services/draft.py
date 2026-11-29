@@ -19,6 +19,7 @@ from agents import (
     risk_analyst,
     solution_architect,
 )
+from domain.brief_check import brief_check
 from domain.brief_facts import holiday_library_code
 from domain.claims import (
     assemble_claims,
@@ -345,6 +346,8 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
     claims = committed_constraints(claims, case_file.requirements)
     claims = clean_statements(claims)  # one "Confirm with the client:" prefix, no tag words
     claims = with_duration_check(claims, case_file, schedule, estimate)
+    checked = brief_check(claims, case_file, brief, schedule, estimate)  # fixed rules
+    claims = checked.claims
 
     return DraftResponse(
         design=design,
@@ -354,6 +357,8 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
         claims=claims,
         draft_no=DRAFT_NO,
         retagged=retagged,
+        brief_checks=checked.checks,
+        brief_changes=checked.removed,
         steps=[
             solution_architect.describe(sa.step, design),
             delivery_manager.describe(dm_step, efforts, estimate),

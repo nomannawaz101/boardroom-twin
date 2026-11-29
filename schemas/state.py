@@ -13,7 +13,7 @@ from schemas.board import BoardPlan, BoardRound
 from schemas.case_file import BoardFlags, CaseFile
 from schemas.claims import Claim
 from schemas.cost import CostEstimate
-from schemas.revision import BidRound, StopDecision
+from schemas.revision import BidRound, BriefCheck, StopDecision
 from schemas.step import StepRecord
 from schemas.timeline import Schedule
 
@@ -69,6 +69,9 @@ class RunState(BaseModel):
     tracker: list[TrackerItem] = []
     verdict: str | None = None
     steps: list[StepRecord] = []
+    # The latest Brief check, and every change it made (fixed rules, no model).
+    brief_checks: list[BriefCheck] = []
+    brief_changes: list[str] = []
     # Signing (plan G16): the stage this state was sealed after, the format version and the
     # token (domain/sealing.py). Written by the server only; the browser sends the token back.
     stage: Literal["discover", "draft", "board", "revise"] | None = None

@@ -7,6 +7,7 @@ working-day schedule. The verdict follows section 4.7.
 import re
 
 import config
+from domain.brief_check import brief_check
 from domain.claims import format_date, format_money, normalize_text, same_client_action
 from domain.duration import duration_statement, from_case_file, plan_differs, planned_working_days
 from domain.loop import average_score, final_verdict
@@ -15,6 +16,7 @@ from domain.tracker import checklist_text, decision_title
 from schemas.board import BoardRound, SeatResult
 from schemas.case_file import Requirement
 from schemas.revision import (
+    BriefCheck,
     KeyNumber,
     MemoRow,
     Report,
@@ -309,6 +311,15 @@ PLAN_LENGTH_OPTIONS = [
 ]
 
 
+def final_checks(state: RunState) -> list[BriefCheck]:
+    """The Brief check on the final draft (fixed rules; the statements are not changed here)."""
+    if state.case_file is None:
+        return []
+    return brief_check(
+        state.claims, state.case_file, state.brief, state.schedule, state.estimate
+    ).checks
+
+
 def plan_length_decision(state: RunState) -> ReportDecision | None:
     """A plan more than 25 percent off the duration the brief states is not settled: it is a
     decision for us, like the commercial ones."""
@@ -369,6 +380,7 @@ def build_report(state: RunState) -> Report:
     client = state.case_file.client if state.case_file else "the client"
     confirm = [as_question(a, client) for a in open_conditions(tracker, state.brief)]
     plan = plan_length_decision(state)
+    checks = final_checks(state)
     return Report(
         verdict_code=verdict.code,
         verdict=verdict.label,
@@ -388,7 +400,12 @@ def build_report(state: RunState) -> Report:
         not_answered=not_answered(state),
         decisions=[*decisions(tracker), *([plan.title] if plan else [])],
         decision_details=[*decision_details(tracker), *([plan] if plan else [])],
-        check_before_sending=[c.text for c in state.claims if c.origin == "commitment"],
+        check_before_sending=[
+            *(c.text for c in state.claims if c.origin == "commitment"),
+            *(c.text for c in checks if not c.passed),
+            *state.brief_changes,
+        ],
         requirement_gaps=[r.text for r in gaps_of(state)],
         brief_notes=state.case_file.fact_notes if state.case_file else [],
+        brief_checks=checks,
     )

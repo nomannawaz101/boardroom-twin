@@ -134,6 +134,8 @@ async def sealed_draft(state: RunState, runtime: Runtime, today: date) -> DraftR
             "stop": None,
             "verdict": None,
             "steps": [*(s for s in state.steps if s.stage < 2), *drafted.steps],
+            "brief_checks": drafted.brief_checks,
+            "brief_changes": drafted.brief_changes,
         }
     )
     return drafted.model_copy(update={"state": stage_state(after, "draft")})
@@ -188,6 +190,8 @@ async def sealed_revise(state: RunState, round_no: int, runtime: Runtime) -> Rev
             "verdict": body.verdict.code,
             "stop": body.stop,
             "steps": [*state.steps, *body.steps],
+            "brief_checks": body.brief_checks,
+            "brief_changes": [*state.brief_changes, *body.brief_changes],
         }
     )
     return body.model_copy(update={"state": stage_state(after, "revise")})

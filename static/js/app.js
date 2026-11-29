@@ -5,7 +5,7 @@ import {
 } from "./render.js";
 import {
   bidRoundCard, changesSince, decisionMemo, finalProposal, gatesByRound, keyNumbers, loopChips,
-  loopStats, meetingPrep, objectionsTable, scoreMoves, whatNext, prototypeCard, scoresByRound, verdictBanner, whyStopped,
+  briefChecks, loopStats, meetingPrep, objectionsTable, scoreMoves, whatNext, prototypeCard, scoresByRound, verdictBanner, whyStopped,
 } from "./render-loop.js";
 import { BUSY_RETRYING, MODES, PAGE_TEXT, ROLES, UPLOAD, WORDS, reviewerCount, setClientIds, stepName, tabTitle } from "./labels.js";
 import { boardTakeaway, loopTakeaway, reportTakeaway, requirementsLine, teamTakeaway } from "./takeaways.js";
@@ -173,7 +173,11 @@ function renderRail(running = null) {
   const steps = railSteps(stage);
   if (stage === 1 || !run.data) railParts = idleRail(factRows());
   else if (stage === 5 && hasReport() && !running) railParts = runSummary(steps);
-  else railParts = stageRail(stage === 5 ? [] : steps, { parallel: stage === 3, running });
+  else {
+    // The Brief check follows the draft (stage 2) and each revision (stage 4).
+    const checks = (stage === 2 || stage === 4) && !running && run.data ? run.data.brief_checks : null;
+    railParts = stageRail(stage === 5 ? [] : steps, { parallel: stage === 3, running, checks });
+  }
   els.railBody.replaceChildren(...railParts);
   els.railChip.textContent = railChip(stage === 1 ? [] : steps, running);
 }
@@ -749,10 +753,11 @@ function renderReport() {
   const report = run.data.report;
   setTakeaway("report-takeaway", reportTakeaway(report));
   const failed = (report.stop && report.stop.reasons.includes("failed")) ? report.stop.lines : [];
-  $("report-failed").replaceChildren(
-    ...failed.map((line) => message("m-warn", null, line)),
-    ...(report.brief_notes || []).map((line) => message("m-info", null, line)),
-  );
+  $("report-failed").replaceChildren(...failed.map((line) => message("m-warn", null, line)));
+  const checks = briefChecks(report.brief_checks);
+  const notes = (report.brief_notes || []).map((line) => message("m-info", null, line));
+  $("report-checks").replaceChildren(...checks, ...notes);
+  $("report-checks").hidden = !checks.length && !notes.length;
   const actions = {
     onClient: () => openClientView(true),
     onPreview: () => openClientView(false),

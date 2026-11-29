@@ -7,6 +7,7 @@ stopped, so there are never more than 3 board votes.
 
 import config
 from agents import bid_manager
+from domain.brief_check import brief_check
 from domain.claims import clean_statements, no_unstated_basis
 from domain.errors import (
     PLAIN_REASONS,
@@ -173,9 +174,14 @@ async def run_round(
         made[:] = [step]
         missing = bid_manager.missing_ids(open_now, changes)
     contract = case_file.flags.contract_type if case_file.flags else None
-    claims = clean_statements(
-        no_unstated_basis(guard_changed(claims, changes, brief, state), contract)
+    checked = brief_check(
+        clean_statements(no_unstated_basis(guard_changed(claims, changes, brief, state), contract)),
+        case_file,
+        brief,
+        state.schedule,
+        state.estimate,
     )
+    claims = checked.claims
     draft = Draft(claims=claims, draft_no=state.draft_no + 1, changes=changes)
     try:
         board_round, tracker, seat_steps = await vote(state, draft, tracker, round_no + 1, runtime)
@@ -199,4 +205,6 @@ async def run_round(
         verdict=final_verdict(board_round, tracker),
         stop=decide_stop(state, [*state.rounds, board_round], round_no, steps, tracker),
         steps=steps,
+        brief_checks=checked.checks,
+        brief_changes=checked.removed,
     )
