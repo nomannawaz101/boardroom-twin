@@ -2,11 +2,11 @@ from fastapi import APIRouter
 
 from schemas.responses import ReportResponse
 from schemas.state import RunState
-from services.report import report
+from services.sealed import sealed_report
 
 router = APIRouter()
 
 
 @router.post("/api/report", response_model=ReportResponse)
 def report_route(state: RunState) -> ReportResponse:
-    return report(state)
+    return sealed_report(state)

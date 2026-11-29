@@ -418,6 +418,14 @@ MODEL_CALLS_PER_MINUTE = positive_int(CALLS_PER_MINUTE_VAR, DEFAULT_CALLS_PER_MI
 MODEL_MAX_CALLS_PER_RUN = positive_int(MAX_CALLS_PER_RUN_VAR, DEFAULT_MAX_CALLS_PER_RUN)
 
 
+STATE_SECRET_VAR = "STATE_SECRET"
+
+
+def state_secret() -> bytes:
+    """The key that signs the run state between stages; empty means unsigned (read each time)."""
+    return os.getenv(STATE_SECRET_VAR, "").encode()
+
+
 def public_tools_on() -> bool:
     """Network tools run unless PUBLIC_TOOLS is "off" (read at call time, so tests can switch)."""
     return os.getenv(PUBLIC_TOOLS_VAR, "on").strip().lower() != "off"

@@ -6,8 +6,8 @@ from fastapi import APIRouter, Depends
 from llm.client import Runtime
 from schemas.responses import DraftResponse
 from schemas.state import RunState
-from services.draft import draft
 from services.runtime import make_runtime, today
+from services.sealed import sealed_draft
 
 router = APIRouter()
 
@@ -18,4 +18,4 @@ async def draft_route(
     runtime: Annotated[Runtime, Depends(make_runtime)],
     day: Annotated[date, Depends(today)],
 ) -> DraftResponse:
-    return await draft(state, runtime, day)
+    return await sealed_draft(state, runtime, day)

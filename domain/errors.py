@@ -77,6 +77,17 @@ class RateLimited(AppError):
     message = "The model service is busy. Please retry in a moment."
 
 
+class StateRefused(AppError):
+    """The run state sent back was changed, signed with another secret, or out of order."""
+
+    code = "state_refused"
+    status = 409
+    message = (
+        "This run's saved data was changed or comes from another session, so it cannot "
+        "continue. Please start a new run."
+    )
+
+
 class BudgetUsedUp(AppError):
     code = "budget_used_up"
     message = "The live budget is used up. The sample run is still available."

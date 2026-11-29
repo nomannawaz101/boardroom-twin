@@ -67,3 +67,8 @@ class RunState(BaseModel):
     tracker: list[TrackerItem] = []
     verdict: str | None = None
     steps: list[StepRecord] = []
+    # Signing (plan G16): the stage this state was sealed after, the format version and the
+    # HMAC seal. Written by the server only; the browser sends them back unchanged.
+    stage: Literal["discover", "draft", "board", "revise"] | None = None
+    state_version: int = 1
+    seal: str = ""

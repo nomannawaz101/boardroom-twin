@@ -7,8 +7,8 @@ from config import RunMode
 from llm.client import Runtime
 from schemas.requests import DiscoverRequest
 from schemas.responses import DiscoverResponse
-from services.discover import discover
 from services.runtime import current_mode, make_runtime, today
+from services.sealed import sealed_discover
 
 router = APIRouter()
 
@@ -20,4 +20,4 @@ async def discover_route(
     mode: Annotated[RunMode, Depends(current_mode)],
     day: Annotated[date, Depends(today)],
 ) -> DiscoverResponse:
-    return await discover(body, runtime, mode, day)
+    return await sealed_discover(body, runtime, mode, day)
