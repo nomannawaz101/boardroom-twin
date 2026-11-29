@@ -20,6 +20,7 @@ import { inFlight, setFlightButtons } from "./flight.js";
 import { buildClientProposal } from "./clientProposal.js";
 import { afterUpload, readBrief } from "./upload.js";
 import { countryConflict, factsLine, startState } from "./start-form.js";
+import { READ_DELAY_MS, fillsFrom, readBriefFacts, readLine } from "./read-brief.js";
 import { clientDocument } from "./render-client.js";
 
 // Errors the user fixes on the brief screen (the brief or the passcode), so they show there.
@@ -63,7 +64,7 @@ const els = {
   newBrief: $("new-brief"),
   clientView: $("client-view"), clientPaper: $("client-paper"),
   briefCheck: $("brief-check"), confirmCheck: $("confirm-check"), startReady: $("start-ready"),
-  briefFacts: $("brief-facts"),
+  briefFacts: $("brief-facts"), readLine: $("read-line"),
 };
 // Each stage's takeaway line: shown when there is something to say, hidden otherwise.
 function setTakeaway(id, text) {
@@ -234,6 +235,43 @@ function refreshStart() {
   els.start.setAttribute("aria-disabled", String(!state.ready));
 }
 
+// "Read from your brief": code reads the client and country while the user types (after a short
+// pause) or uploads, and shows them under the box. No model call.
+let readTimer = null;
+let readSeq = 0;
+let lastRead = null;
+
+function scheduleRead(now = false) {
+  clearTimeout(readTimer);
+  readTimer = setTimeout(readNow, now ? 0 : READ_DELAY_MS);
+}
+
+async function readNow() {
+  const brief = els.brief.value;
+  const seq = ++readSeq;
+  if (!brief.trim()) {
+    lastRead = null;
+    showReadLine();
+    return;
+  }
+  const found = await readBriefFacts(brief);
+  if (seq !== readSeq) return; // a newer read is on its way
+  lastRead = found;
+  const fills = fillsFrom(found,
+    { value: els.client.value, auto: Boolean(els.client.dataset.auto) },
+    { value: els.country.value, auto: Boolean(els.country.dataset.auto) });
+  if (fills.client) fillAuto(els.client, fills.client);
+  if (fills.country) fillAuto(els.country, fills.country);
+  showReadLine();
+}
+
+function showReadLine() {
+  const line = readLine(lastRead, { country: els.country.value, auto: Boolean(els.country.dataset.auto) });
+  els.readLine.textContent = line.text;
+  els.readLine.hidden = !line.text;
+  els.readLine.classList.toggle("conflict", line.conflict);
+}
+
 function updateCounter() {
   const length = els.brief.value.length;
   els.counter.textContent = `${length.toLocaleString("en-US")} / ${BRIEF_MAX_CHARS.toLocaleString("en-US")} characters`;
@@ -295,6 +333,7 @@ async function uploadBrief() {
     // A labelled client line in the file fills an empty Client field (never the user's own).
     if (shown.client && !els.client.value) fillAuto(els.client, shown.client);
     updateCounter();
+    scheduleRead(true);
     showStartMessage(null);
   } finally {
     els.file.value = ""; // the same file can be chosen again
@@ -311,6 +350,7 @@ function removeUpload() {
   els.uploadName.textContent = "";
   showUploadMessage("", "");
   updateCounter();
+  scheduleRead(true);
 }
 
 function unpickSampleIfEdited() {
@@ -326,6 +366,7 @@ function pickSample(sample, buttonNode) {
   for (const b of els.samples.querySelectorAll(".sample")) b.setAttribute("aria-pressed", String(b === buttonNode));
   updateCounter();
   showStartMessage(null); // the fields changed: an old problem no longer applies
+  scheduleRead(true);
 }
 
 async function loadSamples() {
@@ -854,6 +895,8 @@ async function init() {
   applyPageText();
   els.brief.addEventListener("input", updateCounter);
   els.brief.addEventListener("input", unpickSampleIfEdited); // an edited brief is no longer the sample
+  els.brief.addEventListener("input", () => scheduleRead());
+  els.country.addEventListener("change", showReadLine); // a new choice may now differ from the brief
   // A value the user types or chooses is theirs: it is never cleared with a sample.
   for (const field of [els.client, els.country]) {
     field.addEventListener("input", () => delete field.dataset.auto);

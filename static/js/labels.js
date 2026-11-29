@@ -49,6 +49,18 @@ export const START_FORM = {
   chosen: "chosen",
 };
 
+// "Read from your brief", under the brief box while the user types or uploads.
+export const READ_LINE = {
+  prefix: "Read from your brief:",
+  client: (name) => `Client ${name}`,
+  country: (name) => `Country ${name}`,
+  noClient: "Client not found in the brief",
+  noCountry: "Country not found in the brief; it will be read at the next step",
+  change: " (change it above if this is wrong)",
+  conflict: (chosen, named) => `You chose ${chosen}. The brief names ${named}.`,
+  needsThe: ["United States", "United Kingdom", "United Arab Emirates", "Netherlands"],
+};
+
 // The Brief check: fixed rules, no model, after draft 1 and each revision.
 export const BRIEF_CHECK = {
   label: "Brief check (fixed rules)",

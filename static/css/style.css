@@ -689,3 +689,4 @@ body.client-open .shell, body.client-open .site-footer { display: none; }
 
 /* A country the user chose that differs from the brief's: amber, like a check to make. */
 .brief-facts.conflict, .read-line.conflict { color: var(--warn-ink); background: var(--warn-bg); padding: 6px 10px; border-radius: 8px; }
+.read-line { margin: 6px 0 0; font-size: 14px; color: var(--text-2); }
