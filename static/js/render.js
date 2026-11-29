@@ -292,6 +292,11 @@ export function managerCard(index, step) {
   return agentCard(index, step, []);
 }
 
+// The Risk & Compliance Analyst: its summary, its handoff and any tool it used.
+export function riskCard(index, step) {
+  return agentCard(index, step, step.tool_calls.map(toolBox));
+}
+
 // --- Progress and failure cards ---
 
 export function workingCard(index, text) {

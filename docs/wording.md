@@ -228,3 +228,7 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | Weekends and national public holidays skipped | Go-live key-number note (Report), when checked |
 | Public holidays · {country}, {start} to {end} · N holidays · public holiday API / holidays library | Tool box on the Delivery Manager card |
 | Not checked: weekdays only | The same tool box, when no source answered |
+| Risk & Compliance Analyst | Fifth agent card on the Proposal team page; Brief page step 2 |
+| Named N risks and M compliance notes that code kept: the risks go to Risks and mitigations, the notes to Assumptions as TO CONFIRM. | Analyst card summary |
+| Did not finish: {reason} The proposal goes ahead without its risks. | Analyst card summary when its call failed |
+| N agents and a board of 3 to 5 reviewers, with 3 code calculations and N public tools (public holidays, currency rates) | This run (Brief) |

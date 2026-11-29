@@ -27,7 +27,8 @@ def test_health_reports_mode_features_and_version(monkeypatch: pytest.MonkeyPatc
         "version": config.APP_VERSION,
         "agents": 14,
         "tools": 3,
-        "active_agents": 5,  # Business Analyst, Solution Architect, Delivery Manager, PM, BM
+        "active_agents": 6,  # BA, Solution Architect, Delivery Manager, Risk & Compliance, PW, RE
+        "public_tools": [],  # PUBLIC_TOOLS is off in tests
         "models": {"main": "fake-main", "fast": "fake-fast"},
     }
 

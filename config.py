@@ -25,7 +25,7 @@ DEFAULT_RUN_MODE: RunMode = "auto"
 # `risk_analyst` is core, not an extra: it stays off only until Phase 5 builds it, so handoff
 # lines never name an agent that did not run.
 FEATURES: dict[str, bool] = {
-    "risk_analyst": False,
+    "risk_analyst": True,
     "qa_reviewer": False,
     "run_details": False,
     "upload": False,
@@ -59,7 +59,7 @@ MODEL_ROUTING: dict[str, Tier] = {
     "business_analyst": "haiku",
     "solution_architect": "sonnet",
     "delivery_manager": "sonnet",
-    "risk_analyst": "sonnet",
+    "risk_analyst": "haiku",
     "proposal_manager": "sonnet",
     "bid_manager": "sonnet",
     "qa_reviewer": "haiku",
@@ -136,6 +136,19 @@ HOLIDAY_API_COUNTRIES = (
 # Calendar days looked up after the start, per working day of work (weekends and holidays).
 HOLIDAY_WINDOW_FACTOR = 1.6
 HOLIDAY_WINDOW_SLACK_DAYS = 30
+PUBLIC_TOOL_NAMES = ("public_holidays",)  # the public tools a run uses when PUBLIC_TOOLS is on
+
+# --- Risk & Compliance Analyst (Phase 5). Code owns the facts it may use. ---
+RISK_MAX = 4  # risks kept per run, each one statement
+COMPLIANCE_MAX = 2  # compliance notes kept per run, each a TO CONFIRM assumption
+# The only regulation names the analyst may use, by country (ISO code). A country not listed
+# gets no name: the analyst says "local data protection rules".
+EU_COUNTRIES = ("AT", "BE", "DK", "FR", "DE", "IE", "IT", "NL", "PL", "ES", "SE")
+REGULATIONS: dict[str, tuple[str, ...]] = {
+    **{code: ("GDPR",) for code in EU_COUNTRIES},
+    "GB": ("UK GDPR",),
+}
+LOCAL_RULES_PHRASE = "local data protection rules"
 WORKING_DAYS_PER_WEEK = 5
 WEEKS_DECIMALS = 1
 

@@ -5,6 +5,7 @@
 export const ROLES = {
   bid_manager: "Revision Editor",
   proposal_manager: "Proposal Writer",
+  risk_analyst: "Risk & Compliance Analyst",
   qa_reviewer: "Fact Checker",
 };
 
@@ -136,7 +137,7 @@ export const PAGE_TEXT = {
   "hero-text": `A proposal team of AI agents writes the proposal. An AI copy of the client's evaluation board reviews it: executives who score it, and ${WORDS.signOffReviewers} who can block it. A ${ROLES.bid_manager} fixes what they object to, up to two rounds.`,
   // What a run does today, and nothing more: each phase that adds an agent or feature updates
   // these lines and the stats box (docs/wording.md).
-  "step-1": `Business Analyst, Solution Architect, Delivery Manager and ${ROLES.proposal_manager} draft the proposal`,
+  "step-1": `Business Analyst, Solution Architect, Delivery Manager, ${ROLES.risk_analyst} and ${ROLES.proposal_manager} draft the proposal, with dates that skip national public holidays`,
   "step-2": "A board of 3 to 5 reviewers chosen by fixed rules: executives who score it and sign-off reviewers who check it",
   "intro": "You are the bid team at Lumen Works, a fictional services firm. Paste a client brief or try a sample.",
   "how-1": "Brief",

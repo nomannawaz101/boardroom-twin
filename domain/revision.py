@@ -143,12 +143,17 @@ def names_deliverable(text: str) -> bool:
 def invented_terms(text: str, item: TrackerItem, brief: str | None) -> list[str]:
     """Rules, standards, figures and acronyms an assumption names that neither the objection
     nor the brief uses."""
-    source = f"{item.text} {item.resolve_hint} {item.quote} {brief or ''}".lower()
+    return invented_in(text, f"{item.text} {item.resolve_hint} {item.quote} {brief or ''}")
+
+
+def invented_in(text: str, source: str) -> list[str]:
+    """Rules, standards, figures and acronyms in a text that the source does not use."""
+    known = source.lower()
     body = text.removeprefix(ASSUMPTION_PREFIX)
     found = [m.group(0) for m in INVENTED.finditer(body)]
     found += [m.group(0) for m in ACRONYM_OR_NUMBER.finditer(body)]
     stems = [term.lower().rstrip("s") for term in found]
-    return [s for s in stems if not re.search(WORD_START + re.escape(s), source)]
+    return [s for s in stems if not re.search(WORD_START + re.escape(s), known)]
 
 
 def editor_refusal(

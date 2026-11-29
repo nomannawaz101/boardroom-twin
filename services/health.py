@@ -24,4 +24,7 @@ def health() -> HealthResponse:
         len(TOOLS),
         active_agent_count(),
     )
-    return HealthResponse.model_validate(summary | {"models": configured_badges()})
+    public = list(config.PUBLIC_TOOL_NAMES) if config.public_tools_on() else []
+    return HealthResponse.model_validate(
+        summary | {"models": configured_badges(), "public_tools": public}
+    )

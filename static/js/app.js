@@ -1,7 +1,7 @@
 import { callApi, getJson } from "./api.js";
 import {
   analystCard, architectCard, boardPlan, scoreboard, ranTogether, togetherMarker, verdictSoFar, boardStats, button, deliveryCard, draftSummary, gateCard, h,
-  managerCard, message, objectionsLog, proposal, retryCard, scoreCard, stats, workingCard,
+  managerCard, message, objectionsLog, riskCard, proposal, retryCard, scoreCard, stats, workingCard,
 } from "./render.js";
 import {
   bidRoundCard, changesSince, decisionMemo, finalProposal, gatesByRound, keyNumbers, loopChips,
@@ -121,10 +121,14 @@ function showView(stage) {
 // --- Agent activity rail ---
 
 // From /api/health: the agents a run uses today and the code calculations, never planned ones.
+const PUBLIC_TOOL_WORDS = { public_holidays: "public holidays", currency_rate: "currency rates" };
 function agentsText(health) {
   const active = health.active_agents || 0;
   const agents = active ? `${active} agents and a board of 3 to 5 reviewers` : "A board of 3 to 5 reviewers";
-  return `${agents}, with ${health.tools} code ${health.tools === 1 ? "calculation" : "calculations"}`;
+  const code = `${health.tools} code ${health.tools === 1 ? "calculation" : "calculations"}`;
+  const publicTools = (health.public_tools || []).map((name) => PUBLIC_TOOL_WORDS[name] || name);
+  const tools = publicTools.length ? `${code} and ${publicTools.length} public ${publicTools.length === 1 ? "tool" : "tools"} (${publicTools.join(", ")})` : code;
+  return `${agents}, with ${tools}`;
 }
 
 function factRows() {
@@ -322,9 +326,9 @@ async function discover(body) {
 
 async function draft() {
   setBusy(true);
-  const working = workingCard(2, `Solution Architect, then Delivery Manager, then ${ROLES.proposal_manager} are working. This takes about a minute.`);
+  const working = workingCard(2, `Solution Architect, then Delivery Manager, then ${ROLES.proposal_manager} and ${ROLES.risk_analyst} at the same time. This takes about a minute.`);
   els.relay.append(working);
-  renderRail(`Solution Architect, Delivery Manager, ${ROLES.proposal_manager}`);
+  renderRail(`Solution Architect, Delivery Manager, ${ROLES.proposal_manager}, ${ROLES.risk_analyst}`);
   const result = await callApi("/api/draft", stateForServer());
   working.stop();
   working.remove();
@@ -342,16 +346,17 @@ async function draft() {
 }
 
 function showDraft(result) {
-  const [architect, delivery, manager] = result.steps;
-  const cards = [
-    architectCard(2, architect, result.design),
-    deliveryCard(3, delivery, run.data),
-    managerCard(4, manager),
-  ];
-  // Mark steps whose measured times overlap; today's chain runs one after another.
+  // One card per step, by agent; the Risk & Compliance Analyst runs beside the Proposal Writer.
+  const cardFor = {
+    solution_architect: (step) => architectCard(2, step, result.design),
+    delivery_manager: (step) => deliveryCard(3, step, run.data),
+    proposal_manager: (step) => managerCard(4, step),
+    risk_analyst: (step) => riskCard(5, step),
+  };
   result.steps.forEach((step, i) => {
     if (i && ranTogether(result.steps[i - 1], step)) els.relay.append(togetherMarker());
-    els.relay.append(cards[i]);
+    const make = cardFor[step.agent] || ((s) => managerCard(i + 2, s));
+    els.relay.append(make(step));
   });
   els.title.textContent = "The proposal team wrote draft 1";
   setTakeaway("team-takeaway", teamTakeaway(run.data));

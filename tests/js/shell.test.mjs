@@ -124,4 +124,17 @@ const step = (fields) => ({
   assert.match(off.textContent, /Not checked: weekdays only/);
 }
 
+// The Risk & Compliance Analyst's card: label, one-line summary and handoff.
+{
+  const analyst = step({
+    agent: "risk_analyst", label: "Risk & Compliance Analyst", flags: [],
+    summary: "Named 2 risks and 1 compliance note that code kept.",
+    handoff_out: "Hands to Client board: the checked risks and compliance notes, in the proposal.",
+  });
+  const card = holderOf([render.riskCard(5, analyst)]);
+  assert.match(card.textContent, /Risk & Compliance Analyst/);
+  assert.match(card.textContent, /Named 2 risks and 1 compliance note that code kept\./);
+  assert.match(card.textContent, /the checked risks and compliance notes, in the proposal\./);
+}
+
 process.stdout.write("shell: all checks passed\n");

@@ -3,6 +3,7 @@
 The Risk & Compliance Analyst joins in Phase 5, running beside the Delivery Manager.
 """
 
+import asyncio
 import json
 import math
 from datetime import date, timedelta
@@ -11,7 +12,13 @@ from typing import Any
 from pydantic import BaseModel
 
 import config
-from agents import bid_manager, delivery_manager, proposal_manager, solution_architect
+from agents import (
+    bid_manager,
+    delivery_manager,
+    proposal_manager,
+    risk_analyst,
+    solution_architect,
+)
 from domain.claims import (
     assemble_claims,
     clean_statements,
@@ -22,6 +29,7 @@ from domain.cost import choose_efforts, choose_rate, estimate_cost, stage_days
 from domain.design import checked_design, without_unsupported_read_only
 from domain.errors import StepFailed, cause_of
 from domain.requirements import assumed_constraints, committed_constraints, requirement_gaps
+from domain.risks import CheckedRisks, allowed_rules, check_answer
 from domain.timeline import choose_start, plan_schedule
 from guards.input import recheck_brief
 from guards.output import (
@@ -32,6 +40,8 @@ from guards.output import (
     quote_guard,
 )
 from llm.client import AgentResult, Runtime
+from schemas.answers import RiskAnalystAnswer, SolutionArchitectAnswer
+from schemas.case_file import CaseFile
 from schemas.claims import ASSUMPTION_PREFIX, Claim, DraftClaim
 from schemas.cost import CostEstimate, PhaseEffort
 from schemas.responses import DraftResponse
@@ -147,6 +157,33 @@ def with_cost_tool(
     return step.model_copy(update={"tool_calls": [*step.tool_calls, record]})
 
 
+async def analyst_safely(
+    case_file: CaseFile,
+    design: SolutionArchitectAnswer,
+    schedule: Schedule | None,
+    country_code: str,
+    runtime: Runtime,
+) -> AgentResult[RiskAnalystAnswer]:
+    """The Risk & Compliance Analyst never stops the draft: if its call cannot answer, the run
+    goes on without its statements and its step says why."""
+    started = runtime.elapsed_ms()
+    try:
+        return await risk_analyst.run(
+            case_file, design, schedule, allowed_rules(country_code), runtime
+        )
+    except StepFailed as error:
+        step = risk_analyst.failed_step(runtime, started, f"{error.cause or 'server'}: stopped")
+        return AgentResult(answer=None, step=step)
+
+
+def drafted_claims(drafts: list[DraftClaim]) -> list[Claim]:
+    """The Proposal Writer's statements as claims, to check the analyst's against."""
+    return [
+        Claim(id=f"D{n}", section=d.section, text=d.text, origin=d.origin)
+        for n, d in enumerate(drafts, start=1)
+    ]
+
+
 def code_results(estimate: CostEstimate | None, schedule: Schedule | None) -> list[dict[str, Any]]:
     return [m.model_dump(mode="json") for m in (estimate, schedule) if m is not None]
 
@@ -173,7 +210,11 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
     schedule = schedule_for(start, efforts, lookup, case_file.country)
     dm_step = with_holiday_tool(dm_step, lookup)
 
-    pm = await proposal_manager.run(case_file, design, estimate, schedule, efforts, runtime)
+    country_code = config.COUNTRIES.get(case_file.country, "")
+    pm, analyst = await asyncio.gather(
+        proposal_manager.run(case_file, design, estimate, schedule, efforts, runtime),
+        analyst_safely(case_file, design, schedule, country_code, runtime),
+    )
     written = require(pm, state.run_id)
     pm_step = pm.step
     missing = requirement_gaps(case_file.requirements, written.claims)
@@ -208,6 +249,13 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
         for c in written.claims
         if not (is_assumption_draft(c) and not grounded_assumption(c.text, source))
     ]
+    # The analyst's statements, checked by code against the drafted proposal.
+    checked_risks = (
+        check_answer(analyst.answer, case_file, brief, country_code, drafted_claims(drafted))
+        if analyst.answer is not None
+        else CheckedRisks()
+    )
+    drafted = [*drafted, *checked_risks.risks, *checked_risks.notes]
     assembled = assemble_claims(drafted, estimate, schedule, efforts)
     honest = without_unsupported_read_only(
         honest_commercial_model(assembled, contract, brief), brief
@@ -230,5 +278,12 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
             solution_architect.describe(sa.step, design),
             delivery_manager.describe(dm_step, efforts, estimate),
             proposal_manager.describe(pm_step, claims, len(retagged)),
+            risk_analyst.describe(
+                analyst.step,
+                len(checked_risks.risks),
+                len(checked_risks.notes),
+                checked_risks.refused,
+                analyst.answer is not None,
+            ),
         ],
     )
