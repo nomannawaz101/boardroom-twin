@@ -18,7 +18,39 @@ function isTypedError(data) {
   return data !== null && typeof data === "object" && typeof data.error === "string";
 }
 
+// The recorded sample run: while it replays, every stage request is answered from the
+// recording after a short pause, through the same screens. No model call, no cost.
+let replay = null;
+
+export function startReplay(responses, pause = () => 800 + Math.random() * 700) {
+  replay = { responses, pause };
+}
+
+export function stopReplay() {
+  replay = null;
+}
+
+export function replaying() {
+  return replay !== null;
+}
+
+function recordedAnswer(url, body) {
+  const r = replay.responses;
+  if (url === "/api/discover") return r.discover;
+  if (url === "/api/draft") return r.draft;
+  if (url === "/api/board") return r.board;
+  if (url === "/api/revise") return (r.revise || [])[(body && body.round_no) - 1];
+  if (url === "/api/report") return r.report;
+  return null;
+}
+
+async function fromReplay(url, body) {
+  await new Promise((resolve) => setTimeout(resolve, replay.pause()));
+  return recordedAnswer(url, body) || STEP_FAILED;
+}
+
 export async function callApi(url, body) {
+  if (replay) return fromReplay(url, body);
   try {
     const response = await fetch(url, {
       method: "POST",

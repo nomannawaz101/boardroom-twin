@@ -12,6 +12,7 @@ class HealthResponse(BaseModel):
     tools: int
     active_agents: int = 0  # agents a run uses today (switched-off ones are not counted)
     public_tools: list[str] = []  # the public tools a run uses today (none when switched off)
+    sample_available: bool = False  # the recorded sample run can be watched
     models: dict[str, str]  # badges of the configured main and fast models
 
 

@@ -18,6 +18,9 @@ const ROLE_WORDS = [
 ];
 
 export const WORDS = {
+  recordedBanner: "Recorded sample run. Not generated from your brief.",
+  livePaused: "Live runs are paused. Showing the recorded sample run.",
+  sampleMissing: "The recorded sample run is not available right now.",
   reviewer: "reviewer",
   reviewers: "reviewers",
   statement: "statement",

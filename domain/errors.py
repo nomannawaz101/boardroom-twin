@@ -77,6 +77,20 @@ class RateLimited(AppError):
     message = "The model service is busy. Please retry in a moment."
 
 
+class LiveRunsPaused(AppError):
+    """RUN_MODE=sample: nothing calls a model; the recorded sample run is shown instead."""
+
+    code = "live_runs_paused"
+    status = 409
+    message = "Live runs are paused. Showing the recorded sample run."
+
+
+class SampleMissing(AppError):
+    code = "sample_missing"
+    status = 404
+    message = "The recorded sample run is not available."
+
+
 class StateRefused(AppError):
     """The run state sent back was changed, signed with another secret, or out of order."""
 

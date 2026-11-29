@@ -419,6 +419,8 @@ MODEL_MAX_CALLS_PER_RUN = positive_int(MAX_CALLS_PER_RUN_VAR, DEFAULT_MAX_CALLS_
 
 
 STATE_SECRET_VAR = "STATE_SECRET"
+# The recorded sample run, replayed with no model call (Phase 6).
+SAMPLE_RUN_PATH = PROJECT_ROOT / "data" / "sample-run.json"
 
 
 def state_secret() -> bytes:

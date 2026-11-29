@@ -1,4 +1,4 @@
-import { callApi, getJson } from "./api.js";
+import { callApi, getJson, startReplay, stopReplay } from "./api.js";
 import {
   analystCard, architectCard, boardPlan, scoreboard, ranTogether, togetherMarker, verdictSoFar, boardStats, button, deliveryCard, draftSummary, gateCard, h,
   managerCard, message, objectionsLog, riskCard, proposal, retryCard, scoreCard, stats, workingCard,
@@ -10,7 +10,7 @@ import {
 import { MODES, PAGE_TEXT, ROLES, WORDS, reviewerCount, setClientIds, stepName, tabTitle } from "./labels.js";
 import { boardTakeaway, loopTakeaway, reportTakeaway, requirementsLine, teamTakeaway } from "./takeaways.js";
 import {
-  idleRail, railChip, readActivity, runSummary, stageRail, stageState, writeActivity,
+  idleRail, railChip, readActivity, runSummary, setRecorded, stageRail, stageState, writeActivity,
 } from "./render-shell.js";
 import {
   BRIEF_MAX_CHARS, addBoard, addDraft, addRetriedSeat, addRevision, hasBoard, hasDraft, hasReport,
@@ -40,6 +40,7 @@ const els = {
   nav: $("stage-nav"),
   client: $("client"), country: $("country"), brief: $("brief"), counter: $("brief-counter"),
   confirmed: $("confirmed"), start: $("start-live"), startMessage: $("start-message"),
+  watch: $("watch-sample"), watch2: $("watch-sample-2"), recordedBanner: $("recorded-banner"),
   samples: $("sample-row"), modeChip: $("mode-chip"), clientChip: $("client-chip"),
   toggle: $("activity-toggle"), railDetails: $("rail-details"), railBody: $("rail-body"), railChip: $("rail-chip"),
   relay: $("relay"), summary: $("draft-summary"), proposal: $("proposal"), proposalDetails: $("proposal-details"),
@@ -70,7 +71,8 @@ const VIEWS = {
 // Steps made before the loop started, so the loop's own calls can be counted.
 let loopStart = 0;
 let currentStage = 1;
-let starting = false; // a run started from the brief is still working through its stages
+let starting = false;
+let sampleReady = false; // the recorded sample run can be watched (from /api/health) // a run started from the brief is still working through its stages
 // The Brief screen's "This run" facts: placeholders until /api/health answers.
 const facts = { agents: "A proposal team, a board of 3 to 5 reviewers and a Revision Editor", mode: null };
 let railParts = [];
@@ -263,6 +265,12 @@ function setBusy(busy) {
 
 async function startLive() {
   if (run.busy || starting) return;
+  if (facts.mode === "Sample") {
+    // Live runs are paused: the recorded sample replays instead, and the brief is not used.
+    showStartMessage(message("m-info", null, WORDS.livePaused));
+    await watchSample(false);
+    return;
+  }
   starting = true;
   els.start.disabled = true;
   try {
@@ -273,14 +281,12 @@ async function startLive() {
   }
 }
 
-async function startRunFromBrief() {
-  const body = formBody();
-  const problem = precheck(body);
-  if (problem) {
-    showStartMessage(message("m-err", null, problem));
-    return;
-  }
-  showStartMessage(null);
+function setRecordedView(on) {
+  setRecorded(on);
+  els.recordedBanner.hidden = !on;
+}
+
+function resetRun() {
   run.data = null;
   els.relay.replaceChildren();
   els.summary.hidden = true;
@@ -292,8 +298,56 @@ async function startRunFromBrief() {
   els.title.textContent = "The proposal team is writing draft 1";
   setTakeaway("team-takeaway", null);
   setTakeaway("team-requirements", null);
+}
+
+async function startRunFromBrief() {
+  const body = formBody();
+  const problem = precheck(body);
+  if (problem) {
+    showStartMessage(message("m-err", null, problem));
+    return;
+  }
+  showStartMessage(null);
+  stopReplay();
+  setRecordedView(false);
+  resetRun();
   showView(2);
   await discover(body);
+}
+
+// The recorded sample run, stage by stage through the same screens, with a short pause per
+// stage. No model call and no cost; every screen says it is recorded.
+async function watchSample(clearMessage = true) {
+  if (run.busy || starting) return;
+  const responses = await getJson("/api/sample");
+  if (!responses || !responses.recorded) {
+    showStartMessage(message("m-err", null, WORDS.sampleMissing));
+    return;
+  }
+  if (clearMessage) showStartMessage(null);
+  starting = true;
+  setWatchDisabled(true);
+  els.start.disabled = true;
+  try {
+    startReplay(responses);
+    setRecordedView(true);
+    resetRun();
+    showView(2);
+    await discover({});
+    if (!hasDraft()) return;
+    await board();
+    if (hasBoard() && !loopStopped()) await startLoop();
+    await showReport();
+  } finally {
+    stopReplay();
+    starting = false;
+    setWatchDisabled(false);
+    els.start.disabled = run.busy;
+  }
+}
+
+function setWatchDisabled(disabled) {
+  for (const button of [els.watch, els.watch2]) button.disabled = disabled || !sampleReady;
 }
 
 async function discover(body) {
@@ -634,6 +688,8 @@ async function init() {
     field.addEventListener("change", () => showStartMessage(null));
   }
   els.start.addEventListener("click", startLive);
+  els.watch.addEventListener("click", () => watchSample());
+  els.watch2.addEventListener("click", () => watchSample());
   $("start-with-brief").addEventListener("click", () => {
     $("brief-card").scrollIntoView({ behavior: "smooth", block: "start" });
     els.brief.focus({ preventScroll: true });
@@ -657,6 +713,9 @@ async function init() {
     Object.assign(configured, health.models);
     setMode(health.mode);
     facts.agents = agentsText(health);
+    sampleReady = Boolean(health.sample_available);
+    setWatchDisabled(false);
+    for (const note of [$("sample-note"), $("sample-note-2")]) note.hidden = sampleReady;
     renderRail();
   }
   await loadSamples();

@@ -240,3 +240,7 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | Shown | Where |
 |---|---|
 | This run's saved data was changed or comes from another session, so it cannot continue. Please start a new run. | Any stage, when the signed run state is refused |
+| Recorded sample run. Not generated from your brief. | Banner on every screen while the recorded sample is shown |
+| … s recorded / … s of agent work, recorded | Agent rail durations while the recorded sample is shown |
+| Live runs are paused. Showing the recorded sample run. | Brief page in sample mode, and the refusal of every model stage |
+| The recorded sample run is not available right now. | Brief page, when the recording cannot be loaded |
