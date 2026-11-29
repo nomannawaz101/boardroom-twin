@@ -12,7 +12,14 @@ from typing import cast, get_args
 
 import config
 from domain.claims import apply_change, find_claim, says_read_only
-from domain.tracker import as_decision, decision_options, locked_kind, mark_answered
+from domain.tracker import (
+    about_budget_period,
+    as_decision,
+    budget_question,
+    decision_options,
+    locked_kind,
+    mark_answered,
+)
 from schemas.answers import Change
 from schemas.claims import ASSUMPTION_PREFIX, Claim, Section
 from schemas.revision import AppliedChange, ChangeOutcome
@@ -72,8 +79,14 @@ def apply_bid_changes(
         if result.refused is not None:
             applied.append(record(change, before, None, result.refused))
             if result.refused == "locked" and not item.decision:
-                kind = locked_kind(item, current)
-                open_now[item.id] = as_decision(item, kind, decision_options(kind, None, None))
+                # A budget period is the client's question before it is a locked-fact decision.
+                if about_budget_period(item.text, item.resolve_hint):
+                    open_now[item.id] = budget_question(item)
+                else:
+                    kind = locked_kind(item, current)
+                    open_now[item.id] = as_decision(
+                        item, kind, decision_options(kind, None, None), current
+                    )
             continue
         after = None if change.action == "remove" else changed_claim(result.claims, change, before)
         if after is not None and asks_for_deliverable(item) and after.origin != "assumption":
@@ -83,8 +96,8 @@ def apply_bid_changes(
         else:
             current = result.claims
         applied.append(record(change, before, after, "applied"))
-    decided = {i: t for i, t in open_now.items() if t.decision}
-    tracker = [decided.get(t.id, t) if t.status == "open" else t for t in tracker]
+    # Items this round turned into a decision or a budget question.
+    tracker = [open_now.get(t.id, t) if t.status == "open" else t for t in tracker]
     return current, applied, mark_answered(tracker, set(answered_ids(applied)), bid_round)
 
 

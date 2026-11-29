@@ -73,6 +73,27 @@ function changeRow(change) {
       old, next));
 }
 
+// One row per objection per round: its final result. Refused tries before it fold into one
+// short note, and the objection is not repeated.
+export function roundRows(changes) {
+  const groups = new Map();
+  for (const change of changes) {
+    if (!groups.has(change.objection_id)) groups.set(change.objection_id, []);
+    groups.get(change.objection_id).push(change);
+  }
+  return [...groups.values()].map((group) => {
+    const applied = group.filter((c) => c.outcome === "applied");
+    const refused = group.filter((c) => c.outcome !== "applied");
+    const final = applied.length ? applied[applied.length - 1] : refused[refused.length - 1];
+    const folded = applied.length ? refused.length : refused.length - 1;
+    const row = changeRow(final);
+    if (folded > 0) {
+      row.append(h("span", { class: "muted small tries" }, `${folded} ${folded === 1 ? "try" : "tries"} refused`));
+    }
+    return row;
+  });
+}
+
 function seatNote(seat, tracker) {
   if (seat.status === "not_reviewed") return WORDS.didNotAnswer;
   const open = tracker.filter((t) => t.seat === seat.seat_id && t.status === "open").map((t) => objectionId(t.id));
@@ -133,7 +154,7 @@ export function bidRoundCard(bidRound, step, before, after, tracker, stopped, ex
         h("strong", {}, `${ROLES.bid_manager} · round ${bidRound.no}`),
         step ? modelChip(step) : null,
         h("span", { class: "num agent-time" }, `${step ? seconds(step.duration_ms) : ""} · ${answered}`)),
-      h("div", { class: "change-list" }, ...bidRound.changes.map(changeRow),
+      h("div", { class: "change-list" }, ...roundRows(bidRound.changes),
         ...(bidRound.not_answered || []).map(notAnsweredRow))),
     h("article", { class: "card round-card" },
       h("div", { class: "agent-head" },
@@ -205,7 +226,8 @@ function trackerStatus(item) {
     return h("span", { class: "pill pill-good" }, bid ? STATUS.resolvedIn(bid) : STATUS.resolved);
   }
   if (item.decision) return h("span", { class: "pill pill-bad" }, STATUS.decision);
-  if (item.kind === "C") return h("span", { class: "pill pill-cond" }, STATUS.askClient);
+  // A client item already written as an assumption waits for the client's answer.
+  if (item.kind === "C") return h("span", { class: "pill pill-cond" }, item.answered_in.length ? STATUS.waitingClient : STATUS.askClient);
   if (item.answered_in.length) return h("span", { class: "pill pill-cond" }, STATUS.awaiting);
   return h("span", { class: "pill pill-bad" }, STATUS.open);
 }
@@ -418,7 +440,7 @@ function decisionItem(text, options = []) {
 export function whatNext(confirm, decisions = [], details = [], gaps = [], check = []) {
   const decided = details.length
     // The code-written title and options only: never the reviewer's hint.
-    ? details.map((d) => decisionItem(d.title || "Make this decision", d.options))
+    ? details.map((d) => decisionItem(d.title || "Choose the commercial model", d.options))
     : decisions.map((d) => decisionItem(d));
   const lists = [
     confirm.length ? h("div", {}, h("h3", {}, W.confirmWithClient), h("ol", { class: "confirm-list" }, ...confirm.map((c) => h("li", {}, c)))) : null,

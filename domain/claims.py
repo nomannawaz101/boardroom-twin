@@ -291,6 +291,40 @@ def find_claim(claims: list[Claim], claim_id: str | None) -> Claim | None:
     return next((c for c in claims if c.id == claim_id), None)
 
 
+TAG_TEXT = re.compile(r"\bTO CONFIRM\b\s*[:\-]?\s*")  # a tag's own words, written into text
+LEADING_PREFIXES = re.compile(r"^(?:\s*confirm with the client\s*:\s*)+", re.IGNORECASE)
+
+
+def statement_text(text: str, assumption: bool) -> str:
+    """Code writes the "Confirm with the client:" prefix, once, and only on an assumption.
+    Tag words ("TO CONFIRM") and repeated prefixes a model wrote into the text are removed."""
+    body = LEADING_PREFIXES.sub("", TAG_TEXT.sub("", text)).strip()
+    body = LEADING_PREFIXES.sub("", body).strip()
+    return ASSUMPTION_PREFIX + body if assumption else body
+
+
+def grounded_assumption(text: str, source: str) -> bool:
+    """A drafted TO CONFIRM line is grounded when most of its content words come from the
+    source (brief and case file) or config.CLIENT_QUESTION_WORDS."""
+    known = stems(source) | stems(" ".join(config.CLIENT_QUESTION_WORDS))
+    words = {w for w in stems(statement_text(text, False)) if len(w) >= 4}
+    if not words:
+        return True
+    return len(words & known) / len(words) >= config.DRAFT_ASSUMPTION_COVERAGE
+
+
+def clean_statements(claims: list[Claim]) -> list[Claim]:
+    """Every statement's text as code writes it (see statement_text). Locked claims are code's
+    own and never change."""
+    cleaned = []
+    for claim in claims:
+        text = statement_text(claim.text, claim.origin == "assumption")
+        if not claim.locked and text and text != claim.text:
+            claim = claim.model_copy(update={"text": text})
+        cleaned.append(claim)
+    return cleaned
+
+
 def normalize_text(text: str) -> str:
     """For spotting near-identical texts: lower case, no punctuation, no "Confirm with the
     client:" prefix, single spaces."""

@@ -12,7 +12,8 @@ from dataclasses import dataclass
 from typing import Any
 
 import config
-from schemas.case_file import Signal
+from domain.requirements import restated_requirement
+from schemas.case_file import Requirement, Signal
 from schemas.claims import ASSUMPTION_PREFIX, Claim
 
 TO_CONFIRM_ORIGIN = "assumption"
@@ -46,27 +47,33 @@ def to_confirm(claim: Claim) -> Claim:
 MIN_NOTE_WORDS = 3  # shorter "facts" match the brief by chance
 
 
-def brief_facts_as_notes(claims: list[Claim], brief: str) -> list[Claim]:
+def brief_facts_as_notes(
+    claims: list[Claim], brief: str, requirements: list[Requirement] | None = None
+) -> list[Claim]:
     """An assumption that only repeats what the brief states ("Confirm with the client: Budget
-    is tight this year.") is not something to confirm: it becomes a client note, FROM BRIEF in
+    is tight this year.", or a listed requirement such as "A decision on a second phase will
+    be taken in March") is not something to confirm: it becomes a client note, FROM BRIEF in
     Client situation, quoting the brief's words."""
     notes = []
     for claim in claims:
         body = claim.text.removeprefix(ASSUMPTION_PREFIX).strip()
         words = body.rstrip(".").strip()
-        if (
-            claim.origin == TO_CONFIRM_ORIGIN
-            and not claim.locked
-            and len(words.split()) >= MIN_NOTE_WORDS
-            and contains_quote(words, brief)
-        ):
+        quote = None
+        if claim.origin == TO_CONFIRM_ORIGIN and not claim.locked:
+            if len(words.split()) >= MIN_NOTE_WORDS and contains_quote(words, brief):
+                quote = words
+            else:
+                restated = restated_requirement(words, requirements or [])
+                if restated is not None and contains_quote(restated.quote, brief):
+                    quote = restated.quote
+        if quote is not None:
             text = words[0].upper() + words[1:] + "."
             claim = claim.model_copy(
                 update={
                     "section": "client_situation",
                     "origin": "brief",
                     "text": text,
-                    "quote": words,
+                    "quote": quote,
                 }
             )
         notes.append(claim)

@@ -63,24 +63,24 @@ def like_for_like(rounds: list[BoardRound]) -> tuple[float | None, float | None,
 
 
 HELD_BACK = "The score did not improve; the open pricing decision is what holds it back."
-HELD_BACK_MANY = "The score did not improve; the open decisions are what hold it back."
+HELD_BACK_MANY = "The open decisions are what hold it back."
+NOT_IMPROVED = "The score did not improve;"
 
 
-def held_back(tracker: list[TrackerItem]) -> str:
-    """Blame pricing only when it is the one thing open: with several kinds of open items
-    (another decision, a client item or an objection), the open decisions hold it back."""
+def several_kinds_open(tracker: list[TrackerItem]) -> bool:
+    """More than pricing is open: another decision, a client item or an objection."""
     open_items = [t for t in tracker if t.status == "open"]
     decisions = [t for t in open_items if t.decision]
     kinds = {t.decision_kind or "pricing" for t in decisions}
-    others = [t for t in open_items if not t.decision]
-    return HELD_BACK if kinds == {"pricing"} and not others else HELD_BACK_MANY
+    return bool(decisions) and (kinds != {"pricing"} or len(open_items) > len(decisions))
 
 
 def headline(
     rounds: list[BoardRound], revisions: int, tracker: list[TrackerItem] | None = None
 ) -> str:
-    """Draft 1 against the final draft, like for like. When the score did not rise and a
-    decision is still open, the headline says what holds it back."""
+    """Draft 1 against the final draft, like for like. With several kinds of items open the
+    headline says the open decisions hold it back, whether or not the score rose; with only
+    the pricing decision open, it says so when the score did not rise."""
     first, last, _, _ = like_for_like(rounds)
     if revisions == 0:
         return f"Draft 1 scored {score_text(first)}. No revision round was run."
@@ -88,11 +88,16 @@ def headline(
         f"Draft 1 scored {score_text(first)}. After {plural(revisions, 'revision round')} "
         f"it scored {score_text(last)}."
     )
-    decision_open = any(t.decision and t.status == "open" for t in tracker or [])
+    tracker = tracker or []
+    decision_open = any(t.decision and t.status == "open" for t in tracker)
     # Compared as shown (one decimal): "6.7 then 6.7" did not improve.
     shown = first is not None and last is not None
-    if shown and round(last, 1) <= round(first, 1) and decision_open:
-        line += f" {held_back(tracker or [])}"
+    flat = shown and round(last, 1) <= round(first, 1)
+    if several_kinds_open(tracker):
+        many = HELD_BACK_MANY
+        line += f" {NOT_IMPROVED} {many[0].lower()}{many[1:]}" if flat else f" {many}"
+    elif flat and decision_open:
+        line += f" {HELD_BACK}"
     return line
 
 

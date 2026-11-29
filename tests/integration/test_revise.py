@@ -213,7 +213,11 @@ def test_the_report_after_the_loop_is_built_by_code(
         "approved_with_conditions",
     )
     # Round 1 average: (5.3 + 7.1 + 6.2) / 3 = 6.2; round 2: (8.0 + 8.4 + 8.4) / 3 = 8.27
-    assert final["headline"] == "Draft 1 scored 6.2. After 1 revision round it scored 8.3."
+    # Phase 4f: a decision and other items are open, so the headline says so even after a rise.
+    assert final["headline"] == (
+        "Draft 1 scored 6.2. After 1 revision round it scored 8.3. "
+        "The open decisions are what hold it back."
+    )
     numbers = {n["label"]: n for n in final["numbers"]}
     assert numbers["Average score, scoring seats"]["value"] == "6.2 → 8.3"
     assert (numbers["Objections fixed"]["value"], numbers["Objections fixed"]["note"]) == (
@@ -676,3 +680,41 @@ def test_the_run_call_cap_in_a_revision_round_keeps_the_run(
         "This run reached its limit of model calls. The run so far is kept."
     ]
     assert scripted.model.requests == []
+
+
+# --- A client item with its assumption waits for the client (Phase 4f, item 7) ---
+
+
+def test_a_client_item_with_its_assumption_is_not_sent_again_or_not_answered(
+    scripted: Scripted, round_one: dict[str, Any]
+) -> None:
+    first = revise(
+        scripted,
+        round_one,
+        1,
+        # The board re-reads without moving, so the loop goes on to round 2.
+        [reply_json(BID_ROUND_ONE), reply_json(NO_MORE)]
+        + [reply_json(a) for a in NORTHWIND_ANSWERS],
+    )
+    assert ("C1", "applied") in [
+        (c["objection_id"], c["outcome"]) for c in first["bid_round"]["changes"]
+    ]
+    current = after_revision(round_one, first)
+    # Round 2: the model repeats its C1 assumption; code does not ask, and drops the repeat.
+    repeat = {
+        "changes": [
+            {
+                "objection_id": "C1",
+                "action": "assume",
+                "text": "Confirm with the client: their data-retention rule.",
+            }
+        ]
+    }
+    script = [reply_json(repeat), reply_json(NO_MORE)] + [reply_json(a) for a in NORTHWIND_ANSWERS]
+    second = revise(scripted, current, 2, script)
+    assert "error" not in second
+    sent = scripted.model.requests[0].messages[1]["content"]
+    payload = json.loads(sent[sent.index("{") : sent.rindex("}") + 1])
+    assert [c["id"] for c in payload["client_items"]] == []
+    assert "C1" not in second["bid_round"]["not_answered"]
+    assert all(c["objection_id"] != "C1" for c in second["bid_round"]["changes"])

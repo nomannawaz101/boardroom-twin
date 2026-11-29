@@ -6,6 +6,7 @@ stopped, so there are never more than 3 board votes.
 """
 
 from agents import bid_manager
+from domain.claims import clean_statements
 from domain.errors import (
     PLAIN_REASONS,
     RETRYABLE,
@@ -27,7 +28,7 @@ from schemas.case_file import CaseFile
 from schemas.claims import Claim
 from schemas.responses import RevisionResponse, RoundFailure
 from schemas.revision import AppliedChange, BidRound, StopDecision
-from schemas.state import RunState
+from schemas.state import RunState, TrackerItem
 from schemas.step import StepRecord
 from services.board import Draft, decide_stop, require_draft, vote
 from services.logs import log_step
@@ -106,6 +107,12 @@ async def revise(state: RunState, round_no: int, runtime: Runtime) -> RevisionRe
         return failed_round(state, round_no, RoundFailed(stop.cause or "service_busy", []))
 
 
+def waiting_for_client(tracker: list[TrackerItem], claims: list[Claim]) -> set[str]:
+    """Open client items that already have an assumption statement in the draft."""
+    assumed = {c.answers for c in claims if c.answers and c.origin == "assumption"}
+    return {t.id for t in tracker if t.kind == "C" and t.status == "open" and t.id in assumed}
+
+
 async def run_round(
     state: RunState,
     round_no: int,
@@ -114,7 +121,12 @@ async def run_round(
     plan: BoardPlan,
     brief: str,
 ) -> RevisionResponse:
-    open_now = bid_manager.order_open([t for t in state.tracker if t.status == "open"])
+    # A client item that already has its assumption waits for the client: the editor is not
+    # asked about it again, and it never shows as not answered.
+    waiting = waiting_for_client(state.tracker, state.claims)
+    open_now = bid_manager.order_open(
+        [t for t in state.tracker if t.status == "open" and t.id not in waiting]
+    )
     manager = await bid_manager.run(open_now, state.claims, case_file, plan, runtime)
     log_step(state.run_id, manager.step)
     # An answer whose only fault is a rule check (such as an action its objection kind does not
@@ -123,8 +135,9 @@ async def run_round(
     if answer is None:
         raise RoundFailed(cause_of(manager.step.error), [manager.step])
     step = manager.step
+    asked = [c for c in answer.changes if c.objection_id not in waiting]
     claims, changes, tracker = apply_bid_changes(
-        state.claims, state.tracker, answer.changes, round_no, brief
+        state.claims, state.tracker, asked, round_no, brief
     )
     missing = bid_manager.missing_ids(open_now, changes)
     if missing:  # one retry: the unanswered objections, blockers first, and why code refused
@@ -141,7 +154,7 @@ async def run_round(
         changes = [*changes, *more]
         step = bid_manager.merge_steps(step, retry.step)
         missing = bid_manager.missing_ids(open_now, changes)
-    claims = guard_changed(claims, changes, brief, state)
+    claims = clean_statements(guard_changed(claims, changes, brief, state))
     draft = Draft(claims=claims, draft_no=state.draft_no + 1, changes=changes)
     try:
         board_round, tracker, seat_steps = await vote(state, draft, tracker, round_no + 1, runtime)

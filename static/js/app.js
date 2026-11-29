@@ -202,7 +202,16 @@ function updateCounter() {
   els.counter.classList.toggle("over", length > BRIEF_MAX_CHARS);
 }
 
+let pickedSample = null; // the sample whose text is in the brief box, while it still matches
+
+function unpickSampleIfEdited() {
+  if (!pickedSample || els.brief.value === pickedSample.brief) return;
+  pickedSample = null;
+  for (const b of els.samples.querySelectorAll(".sample")) b.setAttribute("aria-pressed", "false");
+}
+
 function pickSample(sample, buttonNode) {
+  pickedSample = sample;
   els.client.value = sample.client;
   els.country.value = sample.country;
   els.brief.value = sample.brief;
@@ -612,6 +621,7 @@ function applyPageText() {
 async function init() {
   applyPageText();
   els.brief.addEventListener("input", updateCounter);
+  els.brief.addEventListener("input", unpickSampleIfEdited); // an edited brief is no longer the sample
   // A problem shown under Start goes as soon as the box is ticked or any field changes.
   for (const field of [els.brief, els.client, els.country, els.confirmed]) {
     field.addEventListener("input", () => showStartMessage(null));

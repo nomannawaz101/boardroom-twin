@@ -95,7 +95,11 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
 {
   const list = holderOf(loop.objectionsTable(tracker, roundOne.seats, [bidRound]));
   const pills = byClass(list, "pill").map((p) => p.textContent);
-  assert.deepEqual(pills, ["Resolved in round 1", "Changed, awaiting re-read", "Open", "Ask the client"]);
+  // Phase 4f: a client item already written as an assumption waits for the client.
+  assert.deepEqual(pills, ["Resolved in round 1", "Changed, awaiting re-read", "Open", "Waiting for the client"]);
+  const fresh = tracker.map((t) => (t.kind === "C" ? { ...t, answered_in: [] } : t));
+  const freshPills = byClass(holderOf(loop.objectionsTable(fresh, roundOne.seats, [bidRound])), "pill").map((p) => p.textContent);
+  assert.equal(freshPills.at(-1), "Ask the client");
 }
 
 // The report: banner by verdict, key numbers, memo, meeting prep placeholder.
@@ -302,6 +306,25 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "claude-sonnet-5-5",
   const text = holderOf(next).textContent;
   assert.match(text, /Check before sending/);
   assert.match(text, /Scope changes go through a written change request\./);
+}
+
+// Revisions log: one final result per objection per round; refused tries fold into a note
+// (Northwind preview run 3, round 2: O3 refused, then applied; O8 refused, then added).
+{
+  const changes = [
+    { objection_id: "O3", action: "replace", claim_id: "C17", outcome: "no_deliverable", proposed_text: "An outline." },
+    { objection_id: "O8", action: "replace", claim_id: "C17", outcome: "no_deliverable", proposed_text: "An outline." },
+    { objection_id: "O3", action: "replace", claim_id: "C17", outcome: "applied", old_text: "Old.", new_text: "Lumen Works will deliver a data-flow diagram in Stage 1." },
+    { objection_id: "O8", action: "add", claim_id: "C23", outcome: "applied", new_text: "Lumen Works will deliver an interface specification." },
+    { objection_id: "C1", action: "replace", claim_id: "C22", outcome: "no_change" },
+    { objection_id: "C1", action: "replace", claim_id: "C22", outcome: "invented" },
+  ];
+  const rows = loop.roundRows(changes);
+  assert.equal(rows.length, 3);
+  const text = rows.map((r) => holderOf([r]).textContent);
+  assert.match(text[0], /data-flow diagram in Stage 1\.1 try refused$/);
+  assert.match(text[1], /interface specification\.1 try refused$/);
+  assert.match(text[2], /Not applied: it names a rule, standard or figure the objection and brief do not \(S22\)\.1 try refused$/);
 }
 
 process.stdout.write("loop screens: all checks passed\n");
