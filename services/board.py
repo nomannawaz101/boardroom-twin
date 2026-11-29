@@ -22,7 +22,7 @@ from domain.board_round import (
 )
 from domain.errors import InputBlocked, StepFailed
 from domain.loop import final_verdict, max_bid_rounds, stop_decision
-from domain.tracker import flag_decisions, open_items
+from domain.tracker import flag_decisions, has_dated_peak, open_items
 from llm.client import AgentResult, Runtime
 from schemas.answers import GateSeatAnswer, ScoringSeatAnswer
 from schemas.board import BoardPlan, BoardRound, PlannedSeat, SeatResult
@@ -116,7 +116,9 @@ async def vote(
         steps.append(described(state.run_id, agent, result, draft))
     if answered_count(results) < MIN_SEATS_ANSWERED:
         raise TooFewAnswered(steps)
-    flagged = flag_decisions(tracker, contract_type(state), state.estimate, draft.claims)
+    flagged = flag_decisions(
+        tracker, contract_type(state), state.estimate, draft.claims, has_dated_peak(state.case_file)
+    )
     return build_round(round_no, results), flagged, steps
 
 
@@ -178,7 +180,9 @@ async def retry_seat(state: RunState, seat_id: str, runtime: Runtime) -> BoardRe
     agent = await board_seat.run(seat, review_for(seat, case_file, draft, state.tracker), runtime)
     claim_ids = {c.id for c in state.claims}
     result, tracker = assess(seat, agent, claim_ids, state.tracker, latest.no)
-    tracker = flag_decisions(tracker, contract_type(state), state.estimate, state.claims)
+    tracker = flag_decisions(
+        tracker, contract_type(state), state.estimate, state.claims, has_dated_peak(state.case_file)
+    )
     step = described(state.run_id, agent, result, draft)
     board_round = replace_seat(latest, result)
     rounds = [*state.rounds[:-1], board_round]

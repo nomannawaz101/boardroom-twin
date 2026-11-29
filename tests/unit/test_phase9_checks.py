@@ -222,3 +222,52 @@ def test_the_meridian_counts_drop_and_the_note_follows() -> None:
         "The brief may contain more requirements: about 49 requirement sentences were found."
     )
     assert coverage_note(30, 49) == ""  # 30 is more than 60 percent of 49
+
+
+# --- Item 8: the dates decision needs a dated peak ---
+
+
+@pytest.mark.parametrize(
+    ("fixture", "item_id"),
+    [("meridian-gemini-run.json", "O6"), ("meridian-gemini-run-2.json", "O2")],
+)
+def test_no_dated_peak_asks_the_client_instead_of_a_dates_decision(
+    fixture: str, item_id: str
+) -> None:
+    import config
+    from domain.report import build_report
+    from domain.tracker import flag_decisions, has_dated_peak
+    from schemas.case_file import stated_contract_type
+
+    state = run_state(fixture)
+    assert state.case_file is not None and not has_dated_peak(state.case_file)
+    before = next(t for t in state.tracker if t.id == item_id)
+    assert before.decision_kind == "schedule"  # what the live run showed
+    tracker = flag_decisions(
+        state.tracker,
+        stated_contract_type(state.case_file.flags.contract_type),
+        state.estimate,
+        state.claims,
+        has_dated_peak(state.case_file),
+    )
+    after = next(t for t in tracker if t.id == item_id)
+    assert (after.kind, after.decision, after.options) == ("C", False, [])
+    assert after.resolve_hint == config.BUSY_DATES_QUESTION
+    report = build_report(state.model_copy(update={"tracker": tracker}))
+    assert "Choose how to handle the dates" not in report.decisions
+    assert "Can you confirm which dates are busiest for you?" in report.confirm_with_client
+
+
+def test_a_dated_peak_keeps_the_dates_decision() -> None:
+    from domain.tracker import has_dated_peak
+    from schemas.case_file import CaseFile
+
+    dated = CaseFile(
+        is_brief=True, peak="early January", peak_quote="Claim calls peak in early January"
+    )
+    assert has_dated_peak(dated)
+    undated = CaseFile(is_brief=True, peak="peak periods", peak_quote="during peak periods")
+    assert not has_dated_peak(undated)
+    assert not has_dated_peak(CaseFile(is_brief=True))
+    numeric = CaseFile(is_brief=True, peak="year end", peak_quote="busiest from 15/12 to 31/12")
+    assert has_dated_peak(numeric)

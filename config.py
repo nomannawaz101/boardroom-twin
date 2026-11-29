@@ -316,6 +316,9 @@ BUDGET_PERIOD_PHRASES = (
 BUDGET_PERIOD_WORDS = ("quarter", "fiscal", "financial year", "this year", "annual")
 BUDGET_MONEY_WORDS = ("budget", "funds", "funding", "disbursement", "spend")
 BUDGET_PERIOD_QUESTION = "Which dates does the approved budget period cover?"
+# A dates objection with no dated peak in the case file: nothing to plan around yet, so the client
+# is asked, instead of offering "Start later, after the peak" as a decision.
+BUSY_DATES_QUESTION = "Please confirm which dates are busiest for you."
 LOCKED_OPTIONS = ("Keep as planned", f"Change the plan ({FIRM_NAME} decides)")
 # The code-written title that leads the Report for each kind of decision.
 DECISION_TITLES = {

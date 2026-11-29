@@ -6,6 +6,7 @@ become tracker items too. Unknown claim ids from a model are dropped from the it
 Items start open; Phase 4 marks one fixed only when the seat that raised it re-reads and agrees.
 """
 
+import re
 from dataclasses import dataclass
 from typing import Literal
 
@@ -297,6 +298,7 @@ def flag_decisions(
     contract_type: str | None,
     estimate: CostEstimate | None = None,
     claims: list[Claim] | None = None,
+    dated_peak: bool = True,
 ) -> list[TrackerItem]:
     """Objections about the pricing model become decisions for the firm, whatever their kind
     (O or C) and whichever seat raised them. So does any objection whose claims are all locked
@@ -314,10 +316,41 @@ def flag_decisions(
             kind = "schedule"  # whatever kind the seat gave
         elif claims is not None and all_locked(t, claims):
             kind = locked_kind(t, claims)
+        if kind == "schedule" and not dated_peak:
+            # No peak with a month or a date in the brief: the dates options would plan around
+            # nothing, so the client is asked which dates are busiest instead.
+            t, kind = busy_dates_question(t), None
         if kind is not None and (not t.decision or not t.options or t.decision_kind != kind):
             t = as_decision(t, kind, decision_options(kind, contract_type, estimate), claims)
         flagged.append(t)
     return flagged
+
+
+PEAK_DATE = re.compile(
+    r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\b"
+    r"|\b\d{1,2}[/.-]\d{1,2}\b|\b\d{4}-\d{2}-\d{2}\b",
+)
+
+
+def has_dated_peak(case_file: object) -> bool:
+    """The case file has a peak, with the brief's words, that name a month or a date."""
+    peak = getattr(case_file, "peak", None)
+    quote = getattr(case_file, "peak_quote", None) or ""
+    return bool(peak) and bool(quote) and PEAK_DATE.search(quote) is not None
+
+
+def busy_dates_question(item: TrackerItem) -> TrackerItem:
+    """A dates objection without a dated peak: a question for the client, never a decision."""
+    return item.model_copy(
+        update={
+            "kind": "C",
+            "decision": False,
+            "decision_kind": None,
+            "decision_title": "",
+            "options": [],
+            "resolve_hint": config.BUSY_DATES_QUESTION,
+        }
+    )
 
 
 def budget_question(item: TrackerItem) -> TrackerItem:

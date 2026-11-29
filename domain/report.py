@@ -154,6 +154,7 @@ def as_question(action: str, client: str = "") -> str:
             rest = OUR_PART.sub("", subject.group(2)).strip().rstrip(",.")
             return f"Can you {subject.group(1).lower()} {rest}?"
     text = OUR_PART.sub("", text).strip().rstrip(",.")
+    text = re.sub(r"^please confirm\s+", "Confirm ", text, flags=re.IGNORECASE)
     first = text.split(" ", 1)[0].lower()
     shown = text[0].lower() + text[1:] if first in STARTERS else text
     if first in ASK_VERBS:
