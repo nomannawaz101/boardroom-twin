@@ -283,3 +283,11 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | We will agree this with you. | Client document, a section with nothing else to show |
 | Stage (for Phase) / basis (for model, as in "commercial model") | Client document text, except phrases taken from the brief |
 | Page N of M | Client document print, bottom margin |
+
+## Phase 4c follow-up (items to confirm)
+
+| Shown | Where |
+|---|---|
+| In the print dialog, turn off Headers and footers. | Report page, under "Proposal for the client (PDF)" |
+| No open items at this time. | Client document, under Items to confirm when nothing is left to confirm |
+| Please confirm X. | Client document, an item from the report worded "Can you confirm X?" or "Can you confirm that <client> confirms X" |
