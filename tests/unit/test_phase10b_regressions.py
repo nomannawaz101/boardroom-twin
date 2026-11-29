@@ -56,3 +56,22 @@ def test_stage_days_round_half_up_and_keep_every_stage() -> None:
     assert days(2, 1.3) == [10, 7]  # 16.5 days: 17, half rounds up
     assert days(0.1, 0.1) == [1, 1]  # a stage is never under one day
     assert days(4) == [20]
+
+
+# --- 7. The cost calculator always runs for the Delivery Manager's stages ---
+
+
+def test_northwind_the_cost_tool_step_is_recorded_when_the_model_skipped_it() -> None:
+    from services.draft import with_cost_tool
+
+    state = run()
+    dm = next(s for s in state.steps if s.agent == "delivery_manager")
+    # The live run: the main tier sized the stages without calling the tool.
+    assert dm.tool_calls == []
+    efforts = sized(state)
+    step = with_cost_tool(dm, efforts, 600, "USD")
+    [call] = step.tool_calls
+    assert call.tool == "cost_calculator" and call.ok
+    assert call.result["total"] == 24000 and [p["days"] for p in call.input["phases"]] == [10, 8, 2]
+    assert with_cost_tool(step, efforts, 600, "USD").tool_calls == step.tool_calls  # never twice
+    assert with_cost_tool(dm, efforts, None, "USD").tool_calls == []  # no rate, nothing to price
