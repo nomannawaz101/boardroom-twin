@@ -195,16 +195,26 @@ SCHEDULE_OPTIONS = (
     "Start earlier, so go-live is before the peak",
 )
 # Any other locked fact (team size, cost) that a seat objects to.
-# A budget-period objection ("approved for this quarter only") is the client's to answer, not
-# a dates decision: it needs one of these words next to "budget".
-BUDGET_PERIOD_WORDS = ("quarter", "fiscal", "financial year", "budget period", "budget year")
+# A budget-period objection ("approved for this quarter only") is the client's to answer, never
+# a decision: it uses one of these phrases, or a period word next to a money word.
+BUDGET_PERIOD_PHRASES = (
+    "budget period", "budget year", "fiscal year", "financial year", "approved funds",
+    "approved budget", "this year's budget", "annual budget", "quarterly budget",
+)  # fmt: skip
+BUDGET_PERIOD_WORDS = ("quarter", "fiscal", "financial year", "this year", "annual")
+BUDGET_MONEY_WORDS = ("budget", "funds", "funding", "disbursement", "spend")
 BUDGET_PERIOD_QUESTION = "Which dates does the approved budget period cover?"
 LOCKED_OPTIONS = ("Keep as planned", "Change the plan (Lumen Works decides)")
 # The code-written title that leads the Report for each kind of decision.
 DECISION_TITLES = {
     "pricing": "Choose the commercial model",
     "schedule": "Choose how to handle the dates",
-    "locked": "Make this decision",
+    "locked": "Decide about the plan",
+}
+# A locked-fact decision names its subject, from the section of the locked claim.
+LOCKED_SUBJECTS = {
+    "team_cost": "Decide about the total cost",
+    "timeline": "Decide about the timeline",
 }
 SIMILAR_TEXT_OVERLAP = 0.5  # share of the shorter text's content words two objections share
 # Where the Bid Manager's answer to a checklist-line objection goes: our own commitments sit in

@@ -58,7 +58,7 @@ export function boardTakeaway(round) {
 const DECISION_TITLES = {
   pricing: "Choose the commercial model",
   schedule: "Choose how to handle the dates",
-  locked: "Make this decision",
+  locked: "Decide about the plan",
 };
 
 export function loopTakeaway(revisions, tracker, seats) {
@@ -74,7 +74,7 @@ export function loopTakeaway(revisions, tracker, seats) {
   const who = seat ? `The ${seat.title}` : "A reviewer";
   // The action (resolve hint), never the raw objection text.
   // The code-written title of the decision, never the reviewer's hint.
-  return `${lead} ${who} still raises a point that is ${STATUS.decision.replace(/^Needs /, "").toLowerCase()}: ${DECISION_TITLES[decision.decision_kind || "pricing"]}.`;
+  return `${lead} ${who} still raises a point that is ${STATUS.decision.replace(/^Needs /, "").toLowerCase()}: ${decision.decision_title || DECISION_TITLES[decision.decision_kind || "pricing"]}.`;
 }
 
 // The Report's top sentence: an open decision leads, then the client items; otherwise the first
@@ -90,7 +90,8 @@ export function reportTakeaway(report) {
     // The code-written title ("Choose the commercial model"), never the seat's hint.
     return `${report.verdict}. First, ${title.charAt(0).toLowerCase()}${clause(title).slice(1)}.${then}`;
   }
-  if (decision) return `${report.verdict}. First, make this decision.${then}`; // never the hint
+  // A decision stored before titles existed was always about pricing; never the hint.
+  if (decision) return `${report.verdict}. First, choose the commercial model.${then}`;
   if (confirm.length) return `${report.verdict}. First, confirm with the client: ${clause(confirm[0])}.`;
   return `${report.verdict}. Nothing is waiting for the client.`;
 }

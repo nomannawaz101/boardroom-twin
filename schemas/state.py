@@ -38,6 +38,7 @@ class TrackerItem(BaseModel):
     decision: bool = False  # asks to change our commercial terms: a Lumen Works decision
     # What the decision is about: the commercial model, the dates, or another locked fact.
     decision_kind: Literal["pricing", "schedule", "locked"] | None = None
+    decision_title: str = ""  # code-written, such as "Decide about the total cost"
     also_raised_by: list[str] = []  # other seats that raised the same objection
     options: list[str] = []  # a pricing decision's options, written by code from the estimate
     quote: str = ""  # a gate seat's own reason, kept as the quote under the code-written text

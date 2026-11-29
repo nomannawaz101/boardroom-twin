@@ -92,8 +92,11 @@ def same_seat_same_target(item: TrackerItem, draft: ItemDraft) -> bool:
 def about_budget_period(text: str, hint: str) -> bool:
     """The objection is about the client's budget period ("approved for this quarter only"):
     the client says which dates it covers."""
-    words = f"{text} {hint}".lower()
-    return "budget" in words and any(w in words for w in config.BUDGET_PERIOD_WORDS)
+    words = f"{text} {hint}".lower().replace("’", "'")
+    if any(phrase in words for phrase in config.BUDGET_PERIOD_PHRASES):
+        return True
+    period = any(w in words for w in config.BUDGET_PERIOD_WORDS)
+    return period and any(w in words for w in config.BUDGET_MONEY_WORDS)
 
 
 def about_schedule(text: str, hint: str) -> bool:
@@ -239,15 +242,34 @@ def decision_options(
     return list(config.SCHEDULE_OPTIONS if kind == "schedule" else config.LOCKED_OPTIONS)
 
 
-def as_decision(item: TrackerItem, kind: DecisionKind, options: list[str]) -> TrackerItem:
-    return item.model_copy(
-        update={"decision": True, "decision_kind": kind, "status": "open", "options": options}
-    )
+def locked_title(item: TrackerItem, claims: list[Claim] | None) -> str:
+    """A locked-fact decision names its subject, from the section of the locked claim."""
+    sections = [c.section for c in claims or [] if c.id in item.claim_ids]
+    for section in sections:
+        if section in config.LOCKED_SUBJECTS:
+            return config.LOCKED_SUBJECTS[section]
+    return config.DECISION_TITLES["locked"]
+
+
+def as_decision(
+    item: TrackerItem, kind: DecisionKind, options: list[str], claims: list[Claim] | None = None
+) -> TrackerItem:
+    title = locked_title(item, claims) if kind == "locked" else config.DECISION_TITLES[kind]
+    update = {
+        "decision": True,
+        "decision_kind": kind,
+        "decision_title": title,
+        "status": "open",
+        "options": options,
+    }
+    return item.model_copy(update=update)
 
 
 def decision_title(item: TrackerItem) -> str:
     """The code-written title that leads the Report. A decision stored before kinds existed
     was always about pricing."""
+    if item.decision_title:
+        return item.decision_title
     kind = item.decision_kind or ("pricing" if asks_terms_change(item) else "locked")
     return config.DECISION_TITLES[kind]
 
@@ -275,7 +297,7 @@ def flag_decisions(
         elif claims is not None and all_locked(t, claims):
             kind = locked_kind(t, claims)
         if kind is not None and (not t.decision or not t.options or t.decision_kind != kind):
-            t = as_decision(t, kind, decision_options(kind, contract_type, estimate))
+            t = as_decision(t, kind, decision_options(kind, contract_type, estimate), claims)
         flagged.append(t)
     return flagged
 
@@ -287,6 +309,7 @@ def budget_question(item: TrackerItem) -> TrackerItem:
             "kind": "C",
             "decision": False,
             "decision_kind": None,
+            "decision_title": "",
             "options": [],
             "resolve_hint": config.BUDGET_PERIOD_QUESTION,
         }
