@@ -189,3 +189,36 @@ def test_an_instruction_keeps_its_own_verb(action: str, question: str) -> None:
     from domain.report import as_question
 
     assert as_question(action) == question
+
+
+# --- Item 5: instructions to the bidder and open questions are not requirements ---
+
+
+def test_bidder_instructions_and_open_questions_are_not_counted() -> None:
+    from domain.requirements import requirement_candidates
+
+    brief = (
+        "The platform must track every shipment.\n"
+        "Explain how the platform will scale.\n"
+        "Estimate the cloud costs. Provide a delivery plan.\n"
+        "## 4. Scope\n"
+        "- Order intake\n"
+        "- Describe your testing approach\n"
+        "## 10. Open Questions\n"
+        "1. Which warehouse systems will remain?\n"
+        "2. Which ERP platforms are involved?\n"
+    )
+    assert requirement_candidates(brief) == 2  # the "must" sentence and "Order intake"
+
+
+def test_the_meridian_counts_drop_and_the_note_follows() -> None:
+    from domain.requirements import coverage_note, requirement_candidates
+
+    meridian = (FIXTURES / "briefs" / "meridian-brief.txt").read_text(encoding="utf-8")
+    assert requirement_candidates(meridian) == 74  # was 97
+    run2 = run_state("meridian-gemini-run-2.json")
+    assert requirement_candidates(run2.brief) == 49  # was 66
+    assert coverage_note(10, 49) == (
+        "The brief may contain more requirements: about 49 requirement sentences were found."
+    )
+    assert coverage_note(30, 49) == ""  # 30 is more than 60 percent of 49
