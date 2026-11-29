@@ -718,3 +718,23 @@ def test_a_client_item_with_its_assumption_is_not_sent_again_or_not_answered(
     assert [c["id"] for c in payload["client_items"]] == []
     assert "C1" not in second["bid_round"]["not_answered"]
     assert all(c["objection_id"] != "C1" for c in second["bid_round"]["changes"])
+
+
+# --- The Revision Editor answers at most twice a round (Phase 10c, item 1) ---
+
+
+def test_the_revision_editor_answers_at_most_twice_a_round(
+    scripted: Scripted, round_one: dict[str, Any]
+) -> None:
+    import config
+
+    # An unusable first answer uses the one retry; what is still open is not answered.
+    script = [reply_text("not json"), reply_json(PARTIAL_BID)] + [reply_json(a) for a in REVOTE_ONE]
+    body = revise(scripted, round_one, 1, script)
+    editor = body["steps"][0]
+    assert editor["attempts"] == config.EDITOR_MAX_CALLS_PER_ROUND == 2
+    editor_requests = [
+        r for r in scripted.model.requests if "open_objections" in r.messages[1]["content"]
+    ]
+    assert len(editor_requests) == 2
+    assert body["bid_round"]["not_answered"]  # left open, shown as not answered

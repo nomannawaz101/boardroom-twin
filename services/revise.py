@@ -5,6 +5,7 @@ in the browser. Code refuses a round that does not follow the last one or comes 
 stopped, so there are never more than 3 board votes.
 """
 
+import config
 from agents import bid_manager
 from domain.claims import clean_statements
 from domain.errors import (
@@ -127,7 +128,11 @@ async def run_round(
     open_now = bid_manager.order_open(
         [t for t in state.tracker if t.status == "open" and t.id not in waiting]
     )
-    manager = await bid_manager.run(open_now, state.claims, case_file, plan, runtime)
+    # At most config.EDITOR_MAX_CALLS_PER_ROUND answers this round, the retry included.
+    budget = config.EDITOR_MAX_CALLS_PER_ROUND
+    manager = await bid_manager.run(
+        open_now, state.claims, case_file, plan, runtime, max_replies=budget
+    )
     log_step(state.run_id, manager.step)
     # An answer whose only fault is a rule check (such as an action its objection kind does not
     # allow) is still read: code refuses those changes one by one.
@@ -140,10 +145,18 @@ async def run_round(
         state.claims, state.tracker, asked, round_no, brief
     )
     missing = bid_manager.missing_ids(open_now, changes)
-    if missing:  # one retry: the unanswered objections, blockers first, and why code refused
+    left = budget - manager.replies
+    if missing and left > 0:  # one retry: the unanswered objections, blockers first, and why
         notes = bid_manager.refusal_notes(changes, missing)
         retry = await bid_manager.run(
-            open_now, claims, case_file, plan, runtime, missing=missing, refused=notes
+            open_now,
+            claims,
+            case_file,
+            plan,
+            runtime,
+            missing=missing,
+            refused=notes,
+            max_replies=left,
         )
         log_step(state.run_id, retry.step)
         extra_answer = retry.answer or retry.unchecked

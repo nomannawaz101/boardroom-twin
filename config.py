@@ -184,6 +184,9 @@ SEAT_MAX_OBJECTIONS = 4  # Appendix A: a scoring seat raises 0 to 4 objections
 MIN_SEATS_ANSWERED = 2  # fewer seats answering stops the run with a Retry card (rule 4.4.6)
 
 # --- Revision loop (plan section 4.6). ---
+# The Revision Editor answers at most this many times per round (its first answer and one
+# retry, whatever the retry is for). It was the most expensive agent of a run.
+EDITOR_MAX_CALLS_PER_ROUND = 2
 MAX_BID_ROUNDS = 2  # so at most 3 board votes
 LITE_MAX_BID_ROUNDS = 1
 # Pricing-model phrases: an objection that uses one is a Lumen Works decision, and no statement

@@ -135,6 +135,7 @@ async def run(
     runtime: Runtime,
     missing: list[str] | None = None,
     refused: list[dict[str, object]] | None = None,
+    max_replies: int | None = None,
 ) -> AgentResult[BidManagerAnswer]:
     """`missing` names the objections a first answer left unanswered, `refused` the changes
     code refused for them, with why and how to fix: the retry answers those."""
@@ -159,7 +160,12 @@ async def run(
         payload["refused_changes"] = refused
     system = system_prompt(AGENT_ID, max_words=CLAIM_MAX_WORDS)
     return await run_agent(
-        AGENT_ID, system, inputs_block(payload), BidManagerAnswer, runtime=runtime
+        AGENT_ID,
+        system,
+        inputs_block(payload),
+        BidManagerAnswer,
+        runtime=runtime,
+        max_replies=max_replies,
     )
 
 
