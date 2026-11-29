@@ -7,6 +7,7 @@ import {
 } from "./render.js";
 import {
   KIND_SHORT, raisedBy, voteCounts, SCORES_MOVE, keyLabel, keyNote, notAnsweredText, needsText, outOf10, WEEKDAYS, OUTCOMES, ROLES, WORDS as W, STATUS, WORDS, codeText, objectionId, reviewerCount, statementId,
+  REPORT_ACTIONS, notClearedNote,
 } from "./labels.js";
 
 const GATE_CLASSES = { pass: "pill-good", pass_with_conditions: "pill-cond", blocked: "pill-bad" };
@@ -315,7 +316,23 @@ function bannerSummary(report, latest) {
   return `${voteCounts(latest)}${rest ? ` ${rest}` : ""}`;
 }
 
-export function verdictBanner(report, onPrint, onDownload, latest = null) {
+// The Report's actions: the client proposal is the main one; the internal print and the run
+// data are secondary. `confirmCount` is the client document's number of items to confirm.
+function reportActions(report, actions) {
+  const note = report.verdict_code === "not_ready" && actions.confirmCount !== undefined
+    ? h("p", { class: "client-note" }, notClearedNote(actions.confirmCount))
+    : null;
+  return h("div", { class: "verdict-actions no-print" },
+    h("div", { class: "client-action" },
+      button(REPORT_ACTIONS.clientPdf, "btn btn-light client-btn", actions.onClient),
+      note),
+    h("div", { class: "secondary-actions" },
+      button(REPORT_ACTIONS.printInternal, "btn btn-ghost small-btn", actions.onPrint),
+      button(REPORT_ACTIONS.clientPreview, "link-light small", actions.onPreview),
+      button(REPORT_ACTIONS.runData, "link-light small", actions.onDownload)));
+}
+
+export function verdictBanner(report, actions, latest = null) {
   return h("section", { class: `verdict ${VERDICT_CLASSES[report.verdict_code] || "verdict-warn"}`, "aria-labelledby": "verdict-h" },
     scoreRing(report.numbers),
     h("div", { class: "verdict-text" },
@@ -323,9 +340,7 @@ export function verdictBanner(report, onPrint, onDownload, latest = null) {
       h("h1", { id: "verdict-h" }, report.verdict),
       h("strong", { class: "tnum verdict-headline" }, report.headline),
       h("p", {}, bannerSummary(report, latest))),
-    h("div", { class: "verdict-actions no-print" },
-      button("Print or save as PDF", "btn btn-light small-btn", onPrint),
-      button("Download this run", "btn btn-ghost small-btn", onDownload)));
+    reportActions(report, actions));
 }
 
 export function keyNumbers(numbers) {

@@ -114,17 +114,21 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "test-sonnet-model",
            { seat_id: "cfo", title: "CFO", decision: "Approved", vote: "approved", score: 8.0, needed: 7.0, reason: "Fits" }],
     confirm_with_client: ["Retention rule"],
   };
-  let printed = false;
-  let downloaded = false;
-  const banner = loop.verdictBanner(report, () => { printed = true; }, () => { downloaded = true; });
+  const clicked = [];
+  const actions = {
+    onClient: () => clicked.push("client"), onPreview: () => clicked.push("preview"),
+    onPrint: () => clicked.push("print"), onDownload: () => clicked.push("download"), confirmCount: 3,
+  };
+  const banner = loop.verdictBanner(report, actions);
   assert.ok(banner.className.includes("verdict-bad"));
   assert.match(banner.textContent, /Not ready yet/);
   assert.match(banner.textContent, /Draft 1 scored 6\.2\. After 2 revision rounds it scored 6\.8\./);
-  const [printButton, downloadButton] = byTag(banner, "button");
-  assert.equal(printButton.textContent, "Print or save as PDF");
-  printButton.listeners.click();
-  downloadButton.listeners.click();
-  assert.ok(printed && downloaded);
+  const buttons = byTag(banner, "button");
+  assert.deepEqual(buttons.map((b) => b.textContent), ["Proposal for the client (PDF)", "Print internal report", "Preview it first", "Run data (JSON)"]);
+  assert.ok(buttons[0].className.includes("client-btn")); // the main action
+  for (const b of buttons) b.listeners.click();
+  assert.deepEqual(clicked, ["client", "print", "preview", "download"]);
+  assert.match(banner.textContent, /3 items to confirm\. The client board did not clear this draft\./);
   assert.equal(byClass(banner, "no-print").length, 1);
   assert.match(holderOf(loop.keyNumbers(report.numbers)).textContent, /Objections resolved1 of 31 item for the client to confirm/);
   const memo = holderOf(loop.decisionMemo(report.memo)).textContent;
@@ -146,7 +150,7 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "test-sonnet-model",
   assert.match(prep, /arrive in a later build/);
   assert.doesNotMatch(prep, /Retention rule/); // the list is in "What to do next" only
   assert.match(holderOf(loop.whatNext(report.confirm_with_client)).textContent, /Retention rule/);
-  const approved = loop.verdictBanner({ ...report, verdict_code: "approved_with_conditions" }, () => {}, () => {});
+  const approved = loop.verdictBanner({ ...report, verdict_code: "approved_with_conditions" }, { confirmCount: 2 });
   assert.ok(approved.className.includes("verdict-good"));
 }
 
@@ -200,8 +204,8 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "test-sonnet-model",
   assert.equal(loop.finalAverage([{ label: "Average score, scoring seats", value: "To confirm" }]), null);
   assert.equal(loop.finalAverage([]), null);
   const report = { verdict_code: "not_ready", verdict: "Not ready yet", headline: "Draft 1 scored 5.9. After 2 revision rounds it scored 6.5.", summary: "", numbers };
-  const banner = loop.verdictBanner(report, () => {}, () => {});
-  const withRound = loop.verdictBanner({ ...report, summary: "1 of 2 board seats can proceed. Confirm 1 thing with X before the meeting." }, () => {}, () => {},
+  const banner = loop.verdictBanner(report, {});
+  const withRound = loop.verdictBanner({ ...report, summary: "1 of 2 board seats can proceed. Confirm 1 thing with X before the meeting." }, {},
     { progress: { able: 1, total: 2 }, seats: [{ status: "answered", vote: "approved" }, { status: "not_reviewed" }] });
   assert.match(withRound.textContent, /Of 2 reviewers: 1 can approve, 1 did not answer\. Confirm 1 thing with X before the meeting\./);
   const ring = byClass(banner, "score-ring")[0];
@@ -209,7 +213,7 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "test-sonnet-model",
   assert.equal(ring.attrs["aria-label"], "Final average score 6.5 of 10");
   assert.match(banner.textContent, /6\.5of 10/);
   assert.equal(byClass(banner, "no-print").length, 1);
-  assert.equal(byClass(loop.verdictBanner({ ...report, numbers: [] }, () => {}, () => {}), "score-ring").length, 0);
+  assert.equal(byClass(loop.verdictBanner({ ...report, numbers: [] }, {}), "score-ring").length, 0);
   const both = holderOf(loop.whatNext(["Retention rule"], ["A firm fixed price"]));
   assert.match(both.textContent, /What to do nextConfirm with the clientRetention ruleDecisions for youA firm fixed price/);
   const onlyDecision = holderOf(loop.whatNext([], ["A firm fixed price"])).textContent;
