@@ -136,3 +136,38 @@ def test_the_report_numbers_and_summary_use_display_names() -> None:
     words = [report.summary, report.headline, *(n.label for n in report.numbers)]
     words += [n.note for n in report.numbers]
     assert [w for w in words if INTERNAL.search(w)] == []
+
+
+# --- 6. "Phase N" in our own statements means a delivery stage ---
+
+
+def test_northwind_our_phase_numbers_become_stages_and_the_brief_stays() -> None:
+    from domain.claims import clean_statements
+
+    run = state("northwind-claude-run-2.json")
+    ours = [c for c in run.claims if c.origin != "brief" and "Phases 1 to 3" in c.text]
+    # The live run's editor wrote "... payment milestones for Phases 1 to 3."
+    assert ours
+    cleaned = {c.id: c.text for c in clean_statements(run.claims)}
+    for claim in ours:
+        assert "Stages 1 to 3" in cleaned[claim.id] and "Phase" not in cleaned[claim.id]
+    brief = run.claims[0].model_copy(
+        update={"origin": "brief", "text": "Phase 2 is the client's own word.", "quote": "x"}
+    )
+    note = run.claims[0].model_copy(
+        update={"origin": "proposal", "text": "A decision on a second phase is due in March."}
+    )
+    [kept_brief, kept_note] = clean_statements([brief, note])
+    assert kept_brief.text == "Phase 2 is the client's own word."
+    assert kept_note.text == "A decision on a second phase is due in March."
+
+
+def test_stage_words_cover_single_ranges_and_lists() -> None:
+    from domain.claims import stage_words
+
+    assert stage_words("Phase 1 delivers the page; phase 2 adds alerts.") == (
+        "Stage 1 delivers the page; stage 2 adds alerts."
+    )
+    assert stage_words("We will invoice Phases 1, 2 and 3 separately.") == (
+        "We will invoice Stages 1, 2 and 3 separately."
+    )

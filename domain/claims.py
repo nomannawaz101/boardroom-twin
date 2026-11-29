@@ -314,12 +314,34 @@ def grounded_assumption(text: str, source: str) -> bool:
     return len(words & known) / len(words) >= config.DRAFT_ASSUMPTION_COVERAGE
 
 
+# "Phase 1", "Phases 1 to 3": our delivery stages, as the Proposal Writer or the Revision
+# Editor may still call them. Only "phase" followed by a number is ours; the client's own
+# "second phase" has no number and stays as written.
+PHASE_RANGE = re.compile(r"\b(P|p)hases(\s+\d+(?:\s*(?:,|to|and|through|-|–)\s*\d+)+)\b")
+PHASE_ONE = re.compile(r"\b(P|p)hase(\s+\d+)\b")
+
+
+def stage_words(text: str) -> str:
+    """Our delivery phases are called stages: "Phase 1" becomes "Stage 1", "Phases 1 to 3"
+    becomes "Stages 1 to 3", keeping the capital."""
+
+    def stages(match: re.Match[str]) -> str:
+        return ("S" if match.group(1) == "P" else "s") + "tages" + match.group(2)
+
+    def stage(match: re.Match[str]) -> str:
+        return ("S" if match.group(1) == "P" else "s") + "tage" + match.group(2)
+
+    return PHASE_ONE.sub(stage, PHASE_RANGE.sub(stages, text))
+
+
 def clean_statements(claims: list[Claim]) -> list[Claim]:
     """Every statement's text as code writes it (see statement_text). Locked claims are code's
     own and never change."""
     cleaned = []
     for claim in claims:
         text = statement_text(claim.text, claim.origin == "assumption")
+        if claim.origin != "brief":  # the client's own words stay as written
+            text = stage_words(text)
         if not claim.locked and text and text != claim.text:
             claim = claim.model_copy(update={"text": text})
         cleaned.append(claim)
