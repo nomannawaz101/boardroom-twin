@@ -286,10 +286,103 @@ def committed_constraints(claims: list[Claim], requirements: list[Requirement]) 
 
 
 def coverage_line(requirements: list[Requirement], statements: Sequence[Covering]) -> str:
-    """The coverage of the distinct requirements, such as "7 of 8 covered"; empty when the
-    brief listed none."""
+    """The coverage of the distinct requirements extracted, such as "7 of 8 extracted
+    requirements covered"; empty when the brief listed none. Never a claim about the whole brief."""
     kept, _ = distinct(requirements)
     if not kept:
         return ""
     covered = len(kept) - len(requirement_gaps(requirements, statements))
-    return f"{covered} of {len(kept)} covered"
+    return f"{covered} of {len(kept)} extracted requirements covered"
+
+
+# --- Completeness: how many requirements a brief states, and reading a long brief in parts ---
+
+OBLIGATION = re.compile(
+    r"\b(?:must|shall|should|will|needs?|need to|requires?|required|support|supports|provide|"
+    r"provides|ensure|ensures|prevent|prevents|detect|detects|enforce|enforces|maintain|"
+    r"maintains|manage|manages|include|includes)\b",
+    re.IGNORECASE,
+)
+LIST_ITEM = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+\S")
+HEADING = re.compile(r"^\s*(?:#{1,6}\s+\S|\d+(?:\.\d+)*\.?\s+[A-Z][^.!?]{0,80}$)")
+MUST_STYLE = re.compile(r"\b(?:must|shall|required|requires?|mandatory|need to|needs to)\b", re.I)
+
+
+def requirement_candidates(brief: str) -> int:
+    """Sentences and list items that state a requirement, counted by code: an obligation word
+    (must, shall, should, need, support, provide, ensure ...) or a list item under a heading.
+    A rough count, only to say plainly when the extracted list may be incomplete."""
+    count = 0
+    under_heading = False
+    for line in brief.splitlines():
+        if not line.strip():
+            continue
+        if HEADING.match(line) and not LIST_ITEM.match(line):
+            under_heading = True
+            continue
+        if LIST_ITEM.match(line):
+            count += 1 if (under_heading or OBLIGATION.search(line)) else 0
+            continue
+        count += sum(1 for s in re.split(r"(?<=[.!?])\s+", line) if OBLIGATION.search(s))
+    return count
+
+
+def brief_sections(brief: str) -> list[str]:
+    """The brief split at headings, else at blank lines."""
+    sections: list[list[str]] = [[]]
+    for line in brief.splitlines():
+        if (
+            HEADING.match(line)
+            and not LIST_ITEM.match(line)
+            and any(s.strip() for s in sections[-1])
+        ):
+            sections.append([])
+        sections[-1].append(line)
+    if len(sections) == 1:
+        return [s for s in re.split(r"\n\s*\n", brief) if s.strip()]
+    return ["\n".join(s).strip() for s in sections if any(x.strip() for x in s)]
+
+
+def brief_chunks(brief: str, limit: int = config.CHUNK_CHARS) -> list[str]:
+    """Parts of at most `limit` characters, whole sections together where they fit; a section
+    longer than the limit is split at its lines."""
+    pieces: list[str] = []
+    for section in brief_sections(brief):
+        if len(section) <= limit:
+            pieces.append(section)
+            continue
+        current = ""
+        for line in section.splitlines():
+            while len(line) > limit:  # one very long line
+                pieces.append(line[:limit])
+                line = line[limit:]
+            if current and len(current) + 1 + len(line) > limit:
+                pieces.append(current)
+                current = ""
+            current = f"{current}\n{line}" if current else line
+        if current:
+            pieces.append(current)
+    chunks: list[str] = []
+    for piece in pieces:
+        if chunks and len(chunks[-1]) + 2 + len(piece) <= limit:
+            chunks[-1] = f"{chunks[-1]}\n\n{piece}"
+        else:
+            chunks.append(piece)
+    return chunks
+
+
+def must_first(requirements: list[Requirement]) -> list[Requirement]:
+    """Must-style requirements (must, shall, required) first; each group keeps its order."""
+    musts = [r for r in requirements if MUST_STYLE.search(f"{r.quote} {r.text}")]
+    rest = [r for r in requirements if r not in musts]
+    return [*musts, *rest]
+
+
+def coverage_note(extracted: int, candidates: int) -> str:
+    """A plain line when the extracted list looks short against the brief's own count."""
+    if candidates and extracted < config.REQUIREMENT_SHARE * candidates:
+        return (
+            "The brief may contain more requirements: about "
+            f"{candidates} requirement sentences were found."
+        )
+    return ""

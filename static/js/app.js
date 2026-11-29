@@ -5,7 +5,7 @@ import {
 } from "./render.js";
 import {
   bidRoundCard, changesSince, decisionMemo, finalProposal, gatesByRound, keyNumbers, loopChips,
-  loopStats, meetingPrep, objectionsTable, scoreMoves, whatNext, prototypeCard, scoresByRound, verdictBanner, whyStopped,
+  briefChecks, loopStats, meetingPrep, objectionsTable, scoreMoves, whatNext, prototypeCard, scoresByRound, verdictBanner, whyStopped,
 } from "./render-loop.js";
 import { BUSY_RETRYING, MODES, PAGE_TEXT, ROLES, UPLOAD, WORDS, reviewerCount, setClientIds, stepName, tabTitle } from "./labels.js";
 import { boardTakeaway, loopTakeaway, reportTakeaway, requirementsLine, teamTakeaway } from "./takeaways.js";
@@ -19,6 +19,7 @@ import {
 import { inFlight, setFlightButtons } from "./flight.js";
 import { buildClientProposal } from "./clientProposal.js";
 import { afterUpload, readBrief } from "./upload.js";
+import { factsLine, startState } from "./start-form.js";
 import { clientDocument } from "./render-client.js";
 
 // Errors the user fixes on the brief screen (the brief or the passcode), so they show there.
@@ -61,6 +62,8 @@ const els = {
   reportMemo: $("report-memo"), reportPrep: $("report-prep"), reportNext: $("report-next"), reportMoves: $("report-moves"), reportPrototype: $("report-prototype"),
   newBrief: $("new-brief"),
   clientView: $("client-view"), clientPaper: $("client-paper"),
+  briefCheck: $("brief-check"), confirmCheck: $("confirm-check"), startReady: $("start-ready"),
+  briefFacts: $("brief-facts"),
 };
 // Each stage's takeaway line: shown when there is something to say, hidden otherwise.
 function setTakeaway(id, text) {
@@ -173,7 +176,11 @@ function renderRail(running = null) {
   const steps = railSteps(stage);
   if (stage === 1 || !run.data) railParts = idleRail(factRows());
   else if (stage === 5 && hasReport() && !running) railParts = runSummary(steps);
-  else railParts = stageRail(stage === 5 ? [] : steps, { parallel: stage === 3, running });
+  else {
+    // The Brief check follows the draft (stage 2) and each revision (stage 4).
+    const checks = (stage === 2 || stage === 4) && !running && run.data ? run.data.brief_checks : null;
+    railParts = stageRail(stage === 5 ? [] : steps, { parallel: stage === 3, running, checks });
+  }
   els.railBody.replaceChildren(...railParts);
   els.railChip.textContent = railChip(stage === 1 ? [] : steps, running);
 }
@@ -207,10 +214,31 @@ function setMode(mode) {
 
 // --- Brief form ---
 
+// The required fields, checked as the user types, ticks or uploads. Start stays disabled (with
+// aria-disabled, so it can still be focused and its reason read) until both are valid.
+let startReady = false;
+
+function showFieldMessage(node, text) {
+  node.textContent = text || "";
+  node.hidden = !text;
+}
+
+function refreshStart() {
+  const state = startState({ brief: els.brief.value, confirmed: els.confirmed.checked });
+  showFieldMessage(els.briefCheck, state.briefMessage);
+  // The box's own message once there is a brief to start with, so an empty page is quiet.
+  showFieldMessage(els.confirmCheck, els.brief.value.trim() ? state.confirmMessage : "");
+  els.startReady.textContent = state.line;
+  els.startReady.classList.toggle("ok", state.ready);
+  startReady = state.ready;
+  els.start.setAttribute("aria-disabled", String(!state.ready));
+}
+
 function updateCounter() {
   const length = els.brief.value.length;
   els.counter.textContent = `${length.toLocaleString("en-US")} / ${BRIEF_MAX_CHARS.toLocaleString("en-US")} characters`;
   els.counter.classList.toggle("over", length > BRIEF_MAX_CHARS);
+  refreshStart();
 }
 
 let pickedSample = null; // the sample whose text is in the brief box, while it still matches
@@ -218,6 +246,23 @@ let pickedSample = null; // the sample whose text is in the brief box, while it 
 function unpickSample() {
   pickedSample = null;
   for (const b of els.samples.querySelectorAll(".sample")) b.setAttribute("aria-pressed", "false");
+  clearAutoFilled(); // a sample's client and country leave with it; the user's own stay
+}
+
+// Client and Country filled by a sample or an upload carry data-auto; a value the user typed or
+// chose does not, and is never cleared for them.
+function fillAuto(field, value) {
+  field.value = value;
+  field.dataset.auto = "1";
+}
+
+function clearAutoFilled() {
+  for (const field of [els.client, els.country]) {
+    if (field.dataset.auto) {
+      field.value = "";
+      delete field.dataset.auto;
+    }
+  }
 }
 
 // --- Brief upload: the file's text goes into the box; Start then checks it like pasted text ---
@@ -247,6 +292,8 @@ async function uploadBrief() {
     els.uploadName.textContent = shown.fileName;
     els.uploadFile.hidden = false;
     unpickSample();
+    // A labelled client line in the file fills an empty Client field (never the user's own).
+    if (shown.client && !els.client.value) fillAuto(els.client, shown.client);
     updateCounter();
     showStartMessage(null);
   } finally {
@@ -268,14 +315,13 @@ function removeUpload() {
 
 function unpickSampleIfEdited() {
   if (!pickedSample || els.brief.value === pickedSample.brief) return;
-  pickedSample = null;
-  for (const b of els.samples.querySelectorAll(".sample")) b.setAttribute("aria-pressed", "false");
+  unpickSample();
 }
 
 function pickSample(sample, buttonNode) {
   pickedSample = sample;
-  els.client.value = sample.client;
-  els.country.value = sample.country;
+  fillAuto(els.client, sample.client);
+  fillAuto(els.country, sample.country);
   els.brief.value = sample.brief;
   for (const b of els.samples.querySelectorAll(".sample")) b.setAttribute("aria-pressed", String(b === buttonNode));
   updateCounter();
@@ -289,7 +335,6 @@ async function loadSamples() {
     node.addEventListener("click", () => pickSample(sample, node));
     els.samples.append(node);
   }
-  if (samples.length) pickSample(samples[0], els.samples.firstChild);
 }
 
 function showStartMessage(node) {
@@ -329,6 +374,7 @@ function setBusy(busy) {
 
 async function startLive() {
   if (run.busy || starting) return;
+  if (!startReady && facts.mode !== "Sample") return; // the line beside Start says what is missing
   if (facts.mode === "Sample") {
     // Live runs are paused: the recorded sample replays instead, and the brief is not used.
     showStartMessage(message("m-info", null, WORDS.livePaused));
@@ -362,6 +408,7 @@ function resetRun() {
   els.title.textContent = "The proposal team is writing draft 1";
   setTakeaway("team-takeaway", null);
   setTakeaway("team-requirements", null);
+  showFieldMessage(els.briefFacts, "");
 }
 
 async function startRunFromBrief() {
@@ -446,6 +493,7 @@ async function discover(body) {
   }
   startRun(result);
   setMode(result.mode);
+  showFieldMessage(els.briefFacts, factsLine(result.case_file)); // on the Brief page
   els.notices.replaceChildren(...result.notices.map((n) => message("m-warn", "Instructions aimed at an AI.", n)));
   els.relay.replaceChildren(analystCard(run.data));
   showView(2);
@@ -733,6 +781,10 @@ function renderReport() {
   setTakeaway("report-takeaway", reportTakeaway(report));
   const failed = (report.stop && report.stop.reasons.includes("failed")) ? report.stop.lines : [];
   $("report-failed").replaceChildren(...failed.map((line) => message("m-warn", null, line)));
+  const checks = briefChecks(report.brief_checks);
+  const notes = (report.brief_notes || []).map((line) => message("m-info", null, line));
+  $("report-checks").replaceChildren(...checks, ...notes);
+  $("report-checks").hidden = !checks.length && !notes.length;
   const actions = {
     onClient: () => openClientView(true),
     onPreview: () => openClientView(false),
@@ -801,11 +853,17 @@ async function init() {
   applyPageText();
   els.brief.addEventListener("input", updateCounter);
   els.brief.addEventListener("input", unpickSampleIfEdited); // an edited brief is no longer the sample
+  // A value the user types or chooses is theirs: it is never cleared with a sample.
+  for (const field of [els.client, els.country]) {
+    field.addEventListener("input", () => delete field.dataset.auto);
+    field.addEventListener("change", () => delete field.dataset.auto);
+  }
   // A problem shown under Start goes as soon as the box is ticked or any field changes.
   for (const field of [els.brief, els.client, els.country, els.confirmed]) {
     field.addEventListener("input", () => showStartMessage(null));
     field.addEventListener("change", () => showStartMessage(null));
   }
+  els.confirmed.addEventListener("change", refreshStart);
   setFlightCheck(inProgress);
   els.start.addEventListener("click", inFlight(inProgress, startLive));
   const watch = inFlight(inProgress, () => watchSample());

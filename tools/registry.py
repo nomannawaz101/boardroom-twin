@@ -16,6 +16,9 @@ class ToolContext:
     """What our code knows that the model does not pass in, such as the brief text."""
 
     brief: str = ""
+    # The numbers the brief states, when known: the cost calculator refuses a day rate that is
+    # not one of them, so no cost is ever worked out from an invented rate.
+    brief_numbers: frozenset[float] | None = None
 
 
 @dataclass(frozen=True)
@@ -80,7 +83,8 @@ def run_tool(
         if spec is None:
             result, ok = {"error": "unknown_tool"}, False
         else:
-            result, ok = spec.handler(spec.input_model.model_validate(raw), context), True
+            result = spec.handler(spec.input_model.model_validate(raw), context)
+            ok = "error" not in result
     except ValueError:  # bad JSON, failed validation or input the tool cannot use
         result, ok = {"error": "invalid_arguments"}, False
     elapsed_ms = round((time.monotonic() - started) * 1000)

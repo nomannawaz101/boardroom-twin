@@ -674,3 +674,15 @@ body.client-open .shell, body.client-open .site-footer { display: none; }
 .upload-name { font-weight: 600; overflow-wrap: anywhere; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline; cursor: pointer; font: inherit; }
 .upload-message { margin: 8px 0 0; }
+
+/* Checks against your brief (report) and the Brief check line in the rail. */
+.brief-checks { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.brief-checks li { display: flex; gap: 8px; align-items: baseline; }
+
+/* Required fields: a live message under each, and the reason beside Start. */
+.field-msg { margin: 6px 0 0; font-size: 13.5px; color: var(--warn-ink); }
+.required-note { margin: 6px 0 0; }
+.start-ready { font-size: 14px; color: var(--warn-ink); }
+.start-ready.ok { color: var(--ok); font-weight: 600; }
+#start-live[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.brief-facts { margin: 10px 0 0; font-size: 14px; }

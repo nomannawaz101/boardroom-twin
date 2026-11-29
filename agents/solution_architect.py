@@ -2,21 +2,27 @@
 
 from agents.common import dump, inputs_block, plural, system_prompt, with_text
 from agents.registry import passed_line, received_line
-from config import SA_PARTS, SA_PHASES
+from config import MANY_REQUIREMENTS, SA_PARTS, SA_PARTS_MANY, SA_PHASES
 from llm.client import AgentResult, Runtime, run_agent
-from schemas.answers import SolutionArchitectAnswer
+from schemas.answers import MAX_PARTS, SolutionArchitectAnswer
 from schemas.case_file import CaseFile
 from schemas.step import StepRecord
 
 AGENT_ID = "solution_architect"
 
 
+def max_parts(requirements: int) -> int:
+    """Up to SA_PARTS_MANY parts for a brief with many requirements, else the usual maximum."""
+    return SA_PARTS_MANY if requirements >= MANY_REQUIREMENTS else SA_PARTS[1]
+
+
 async def run(case_file: CaseFile, runtime: Runtime) -> AgentResult[SolutionArchitectAnswer]:
     user = inputs_block({"case_file": dump(case_file)})
+    most = max_parts(len(case_file.requirements))
     system = system_prompt(
         AGENT_ID,
         min_parts=SA_PARTS[0],
-        max_parts=SA_PARTS[1],
+        max_parts=most,
         min_phases=SA_PHASES[0],
         max_phases=SA_PHASES[1],
     )
@@ -27,6 +33,7 @@ async def run(case_file: CaseFile, runtime: Runtime) -> AgentResult[SolutionArch
         SolutionArchitectAnswer,
         runtime=runtime,
         default=SolutionArchitectAnswer(),
+        check={MAX_PARTS: most},
     )
 
 

@@ -7,13 +7,16 @@ working-day schedule. The verdict follows section 4.7.
 import re
 
 import config
+from domain.brief_check import brief_check
 from domain.claims import format_date, format_money, normalize_text, same_client_action
+from domain.duration import duration_statement, from_case_file, plan_differs, planned_working_days
 from domain.loop import average_score, final_verdict
-from domain.requirements import coverage_line, requirement_gaps
+from domain.requirements import coverage_line, coverage_note, distinct, requirement_gaps
 from domain.tracker import checklist_text, decision_title
 from schemas.board import BoardRound, SeatResult
 from schemas.case_file import Requirement
 from schemas.revision import (
+    BriefCheck,
     KeyNumber,
     MemoRow,
     Report,
@@ -209,11 +212,14 @@ def go_live_number(state: RunState) -> KeyNumber:
     schedule = state.schedule
     if schedule is None:
         return KeyNumber(label="Go-live", value=TO_CONFIRM, note="The start date is to confirm")
-    note = (
-        "Weekends and national public holidays skipped"
-        if schedule.holidays_checked
-        else "Weekends skipped; public holidays not checked yet"
-    )
+    country = state.case_file.country if state.case_file else ""
+    if schedule.holidays_checked:
+        note = "Weekends and national public holidays skipped"
+    elif country:
+        note = f"Weekends skipped. Public holidays were not checked for {country}"
+    else:
+        note = "Weekends skipped; public holidays not checked yet"
+
     return KeyNumber(label="Go-live", value=format_date(schedule.go_live), note=note)
 
 
@@ -297,6 +303,38 @@ def decision_details(tracker: list[TrackerItem]) -> list[ReportDecision]:
     ]
 
 
+PLAN_LENGTH_TITLE = "The plan length differs from the brief"
+PLAN_LENGTH_OPTIONS = [
+    "Plan to the stated duration",
+    "Deliver a smaller first release in the shorter plan",
+    "Ask the client",
+]
+
+
+def final_checks(state: RunState) -> list[BriefCheck]:
+    """The Brief check on the final draft (fixed rules; the statements are not changed here)."""
+    if state.case_file is None:
+        return []
+    return brief_check(
+        state.claims, state.case_file, state.brief, state.schedule, state.estimate
+    ).checks
+
+
+def plan_length_decision(state: RunState) -> ReportDecision | None:
+    """A plan more than 25 percent off the duration the brief states is not settled: it is a
+    decision for us, like the commercial ones."""
+    stated = from_case_file(state.case_file)
+    planned = planned_working_days(state.schedule, state.estimate)
+    if stated is None or not plan_differs(planned, stated):
+        return None
+    return ReportDecision(
+        id="plan_length",
+        title=PLAN_LENGTH_TITLE,
+        text=duration_statement(stated, planned),
+        options=list(PLAN_LENGTH_OPTIONS),
+    )
+
+
 def decisions(tracker: list[TrackerItem]) -> list[str]:
     """Each open decision for Lumen Works, by its code-written title (never a seat's hint)."""
     return [decision_title(t) for t in open_decisions(tracker)]
@@ -323,10 +361,15 @@ def gaps_of(state: RunState) -> list[Requirement]:
 
 
 def requirements_number(state: RunState) -> list[KeyNumber]:
-    """ "Requirements from the brief: 7 of 8 covered", only when the brief listed any."""
+    """ "7 of 8 extracted requirements covered", only when the brief listed any; with a plain
+    note when the brief's own count of requirement sentences suggests the list is incomplete."""
     requirements = state.case_file.requirements if state.case_file else []
     line = coverage_line(requirements, state.claims)
-    return [KeyNumber(label=REQUIREMENTS_LABEL, value=line)] if line else []
+    if not line:
+        return []
+    candidates = state.case_file.requirement_candidates if state.case_file else 0
+    note = coverage_note(len(distinct(requirements)[0]), candidates)
+    return [KeyNumber(label=REQUIREMENTS_LABEL, value=line, note=note)]
 
 
 def build_report(state: RunState) -> Report:
@@ -336,6 +379,8 @@ def build_report(state: RunState) -> Report:
     # The client list, written as questions to the client.
     client = state.case_file.client if state.case_file else "the client"
     confirm = [as_question(a, client) for a in open_conditions(tracker, state.brief)]
+    plan = plan_length_decision(state)
+    checks = final_checks(state)
     return Report(
         verdict_code=verdict.code,
         verdict=verdict.label,
@@ -353,8 +398,14 @@ def build_report(state: RunState) -> Report:
         confirm_with_client=confirm,
         stop=state.stop or NO_STOP,
         not_answered=not_answered(state),
-        decisions=decisions(tracker),
-        decision_details=decision_details(tracker),
-        check_before_sending=[c.text for c in state.claims if c.origin == "commitment"],
+        decisions=[*decisions(tracker), *([plan.title] if plan else [])],
+        decision_details=[*decision_details(tracker), *([plan] if plan else [])],
+        check_before_sending=[
+            *(c.text for c in state.claims if c.origin == "commitment"),
+            *(c.text for c in checks if not c.passed),
+            *state.brief_changes,
+        ],
         requirement_gaps=[r.text for r in gaps_of(state)],
+        brief_notes=state.case_file.fact_notes if state.case_file else [],
+        brief_checks=checks,
     )

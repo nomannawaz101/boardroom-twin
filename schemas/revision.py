@@ -86,6 +86,16 @@ class ReportDecision(BaseModel):
     options: list[str] = []
 
 
+class BriefCheck(BaseModel):
+    """One Brief check result (fixed rules, no model): a code name and a plain line."""
+
+    name: Literal[
+        "client", "foreign_client", "country", "duration", "commercial_basis", "requirements"
+    ]
+    passed: bool
+    text: str
+
+
 class Report(BaseModel):
     verdict_code: str
     verdict: str
@@ -101,3 +111,5 @@ class Report(BaseModel):
     decision_details: list[ReportDecision] = []  # the same decisions, with their options
     requirement_gaps: list[str] = []  # brief requirements no statement covers
     check_before_sending: list[str] = []  # OUR COMMITMENT statements Lumen Works must check
+    brief_notes: list[str] = []  # facts code decided from the brief (client, country), plainly
+    brief_checks: list[BriefCheck] = []  # "Checks against your brief", on the final draft

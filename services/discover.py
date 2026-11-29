@@ -1,5 +1,6 @@
 """Stage 1: input guards G1 to G8, the Business Analyst, then the board composer."""
 
+import asyncio
 import uuid
 from datetime import date
 
@@ -7,22 +8,28 @@ import config
 from agents import bid_manager, business_analyst
 from config import RunMode
 from domain.board_composer import compose_board
+from domain.brief_facts import resolve_client, resolve_country
+from domain.duration import stated_duration
 from domain.errors import NotABrief, StepFailed, cause_of
 from domain.requirements import (
+    brief_chunks,
     checked_peak,
     contract_type_from_brief,
     distinct,
     merged_case_file,
+    must_first,
     numbered,
+    requirement_candidates,
     thin_problems,
     with_peak,
 )
-from guards.input import check_discover_request
+from guards.input import CheckedInput, check_discover_request
 from guards.output import contains_quote, split_signals
 from llm.client import Runtime
 from schemas.case_file import BoardFlags, CaseFile, Requirement, RequirementsAnswer
 from schemas.requests import DiscoverRequest
 from schemas.responses import DiscoverResponse, InputChecks
+from schemas.step import StepRecord
 from services.logs import log_step
 
 
@@ -38,6 +45,48 @@ def with_assumed_seniority(flags: BoardFlags) -> BoardFlags:
     return flags.model_copy(
         update={"seniority": config.DEFAULT_SENIORITY, "assumed": ["seniority"]}
     )
+
+
+async def requirements_in_parts(
+    case_file: CaseFile, checked: CheckedInput, runtime: Runtime, run_id: str
+) -> tuple[CaseFile, StepRecord]:
+    """A long brief, split by code at headings or blank lines, read again part by part on the
+    fast tier. Every answer's requirements and systems join the case file (quotes are checked
+    against the whole brief later, as for any answer)."""
+    parts = brief_chunks(checked.brief)
+    answers = await asyncio.gather(
+        *(
+            business_analyst.run_requirements_part(part, n, len(parts), runtime)
+            for n, part in enumerate(parts, start=1)
+        )
+    )
+    found: list[Requirement] = []
+    systems = list(case_file.systems)
+    step = answers[0].step
+    for i, answer in enumerate(answers):
+        log_step(run_id, answer.step)
+        if i:
+            step = bid_manager.merge_steps(step, answer.step)
+        if answer.answer is not None:
+            found.extend(answer.answer.requirements)
+            systems.extend(answer.answer.systems)
+    merged = case_file.model_copy(
+        update={"requirements": [*case_file.requirements, *found], "systems": systems}
+    )
+    listed = len([r for r in found if contains_quote(r.quote, checked.brief)])
+    return merged, business_analyst.describe_parts_pass(step, len(parts), listed)
+
+
+def duration_fields(brief: str, start: date | None) -> dict[str, object]:
+    """The case file's stated duration, found by code; none when the brief states none."""
+    found = stated_duration(brief, start)
+    if found is None:
+        return {}
+    return {
+        "duration_quote": found.quote,
+        "duration_min_days": found.min_days,
+        "duration_max_days": found.max_days,
+    }
 
 
 async def discover(
@@ -68,7 +117,11 @@ async def discover(
     still = thin_problems(
         quoted_requirements(case_file, checked.brief), BoardFlags(personal_data=True), checked.brief
     )
-    if problems and still:  # still thin on requirements: one focused extra pass
+    long_brief = len(checked.brief) > config.LONG_BRIEF_CHARS
+    if long_brief:  # read again in parts, each for its own requirements
+        case_file, parts_step = await requirements_in_parts(case_file, checked, runtime, run_id)
+        extra_steps.append(parts_step)
+    elif problems and still:  # still thin on requirements: one focused extra pass
         extra = await business_analyst.run_requirements_pass(checked, runtime, still)
         log_step(run_id, extra.step)
         found = extra.answer or RequirementsAnswer()
@@ -96,13 +149,27 @@ async def discover(
         case_file.peak_quote,
         contains_quote(case_file.peak_quote, checked.brief),
     )
-    # Each requirement once (the main answer and the extra pass can list the same one), then
-    # numbered R1, R2, ...
-    requirements = numbered(with_peak(distinct(quoted)[0], peak, peak_quote))
+    # Each requirement once (the main answer and the extra passes can list the same one),
+    # must-style first, within the cap, then numbered R1, R2, ...
+    kept_requirements = must_first(distinct(quoted)[0])[: config.MAX_REQUIREMENTS]
+    requirements = numbered(with_peak(kept_requirements, peak, peak_quote))
+    # The client and the country: the form's, when given and not a sample's leftover, else the
+    # brief's; never a default (domain/brief_facts.py).
+    client = resolve_client(checked.client, case_file.client, checked.brief)
+    country = resolve_country(checked.country, case_file.country, checked.brief)
+    notes = [n for n in (client.note, country.note) if n]
+    codes = [name for name, fact in (("client", client), ("country", country)) if fact.note]
+    flags = case_file.flags.model_copy(update={"assumed": [*case_file.flags.assumed, *codes]})
     case_file = case_file.model_copy(
         update={
-            "client": checked.client,
-            "country": checked.country,
+            "client": client.value,
+            "country": country.value,
+            "client_source": client.source,
+            "country_source": country.source,
+            "flags": flags,
+            "fact_notes": notes,
+            "requirement_candidates": requirement_candidates(checked.brief),
+            **duration_fields(checked.brief, case_file.start or today),
             "warnings": kept,
             "requirements": requirements,
             "peak": peak,
@@ -115,7 +182,7 @@ async def discover(
         run_id=run_id,
         mode=mode,
         brief=checked.brief,
-        country_code=checked.country_code,
+        country_code=country.code,
         checks=InputChecks(injection="notice" if checked.notices else "passed", is_brief=True),
         notices=checked.notices,
         case_file=case_file,

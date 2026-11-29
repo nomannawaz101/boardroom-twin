@@ -10,7 +10,7 @@ from schemas.board import BoardPlan, BoardRound, Verdict
 from schemas.case_file import BoardFlags, CaseFile, Signal
 from schemas.claims import Claim
 from schemas.cost import CostEstimate, PhaseEffort
-from schemas.revision import BidRound, Report, StopDecision
+from schemas.revision import BidRound, BriefCheck, Report, StopDecision
 from schemas.state import RunState, TrackerItem
 from schemas.step import StepRecord
 from schemas.timeline import Schedule
@@ -57,6 +57,8 @@ class DraftResponse(BaseModel):
     draft_no: int
     retagged: list[str]
     steps: list[StepRecord]
+    brief_checks: list[BriefCheck] = []  # the Brief check on this draft (fixed rules)
+    brief_changes: list[str] = []  # what the Brief check changed, for "Check before sending"
     state: RunState | None = None  # the next run state, sealed by the server
 
 
@@ -82,6 +84,8 @@ class RevisionResponse(BaseModel):
     stop: StopDecision
     steps: list[StepRecord]
     failed: RoundFailure | None = None
+    brief_checks: list[BriefCheck] = []  # the Brief check on the revised draft
+    brief_changes: list[str] = []
     state: RunState | None = None  # the next run state, sealed by the server
 
 

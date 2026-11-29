@@ -101,7 +101,7 @@ const take = await import(pathToFileURL(path.join(here, "..", "..", "static", "j
 {
   const caseFile = { requirements: [{ id: "R1" }, { id: "R2" }, { id: "R3" }] };
   const claims = [{ covers: ["R1"] }, { covers: ["R3", "R9"] }, {}];
-  assert.equal(take.requirementsLine(caseFile, claims), "Requirements from the brief: 2 of 3 covered");
+  assert.equal(take.requirementsLine(caseFile, claims), "Extracted requirements: 2 of 3 covered");
   assert.equal(take.requirementsLine({ requirements: [] }, claims), null);
   assert.equal(take.requirementsLine(null, claims), null);
 }

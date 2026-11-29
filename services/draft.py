@@ -19,14 +19,19 @@ from agents import (
     risk_analyst,
     solution_architect,
 )
+from domain.brief_check import brief_check
+from domain.brief_facts import holiday_library_code
 from domain.claims import (
     assemble_claims,
     clean_statements,
     grounded_assumption,
     honest_commercial_model,
+    next_claim_id,
+    no_unstated_basis,
 )
 from domain.cost import choose_efforts, choose_rate, estimate_cost, stage_days
 from domain.design import checked_design, without_unsupported_read_only
+from domain.duration import duration_statement, from_case_file, plan_differs, planned_working_days
 from domain.errors import StepFailed, cause_of
 from domain.requirements import assumed_constraints, committed_constraints, requirement_gaps
 from domain.risks import CheckedRisks, allowed_rules, check_answer
@@ -50,6 +55,7 @@ from schemas.step import StepRecord, ToolCallRecord
 from schemas.timeline import Schedule
 from services.logs import log_step
 from tools import cost_calculator, currency_rate, public_holidays
+from tools.cost_calculator import RATE_NOT_STATED
 from tools.currency_rate import RateLookup, reference_rate
 from tools.public_holidays import HolidayLookup, national_holidays
 from tools.registry import ToolContext, run_tool
@@ -90,7 +96,11 @@ async def holiday_lookup(
     working_days = sum(stage_days(efforts))
     span = math.ceil(working_days * config.HOLIDAY_WINDOW_FACTOR) + config.HOLIDAY_WINDOW_SLACK_DAYS
     code = config.COUNTRIES.get(country, "")
-    return await national_holidays(code, start, start + timedelta(days=span))
+    if code:
+        return await national_holidays(code, start, start + timedelta(days=span))
+    # A country the brief names that is not on the form's list: the holidays library only.
+    other = holiday_library_code(country)
+    return await national_holidays(other, start, start + timedelta(days=span), library_only=True)
 
 
 async def rate_lookup(
@@ -156,6 +166,19 @@ def is_assumption_draft(claim: DraftClaim) -> bool:
     return claim.origin == "assumption" or claim.section == "assumptions" or asks
 
 
+def without_refused_costs(step: StepRecord) -> StepRecord:
+    """A cost the model tried with a rate the brief does not state is not shown anywhere: no
+    number worked out from that rate reaches the activity rail or the statements' checks."""
+    kept = [
+        call
+        for call in step.tool_calls
+        if not (call.tool == cost_calculator.NAME and call.result.get("error") == RATE_NOT_STATED)
+    ]
+    if len(kept) == len(step.tool_calls):
+        return step
+    return step.model_copy(update={"tool_calls": kept})
+
+
 def with_cost_tool(
     step: StepRecord, efforts: list[PhaseEffort], rate: float | None, currency: str
 ) -> StepRecord:
@@ -180,6 +203,29 @@ def with_cost_tool(
         tool=outcome.name, input=outcome.input, result=outcome.result, ok=outcome.ok, ms=outcome.ms
     )
     return step.model_copy(update={"tool_calls": [*step.tool_calls, record]})
+
+
+def with_duration_check(
+    claims: list[Claim],
+    case_file: CaseFile,
+    schedule: Schedule | None,
+    estimate: CostEstimate | None,
+) -> list[Claim]:
+    """When the plan is more than 25 percent off the duration the brief states, the timeline
+    says so in the brief's own words (FROM BRIEF), and the report asks for a decision."""
+    stated = from_case_file(case_file)
+    planned = planned_working_days(schedule, estimate)
+    if not plan_differs(planned, stated) or stated is None:
+        return claims
+    statement = Claim(
+        id=next_claim_id(claims),
+        section="timeline",
+        text=duration_statement(stated, planned),
+        origin="brief",
+        quote=stated.quote,
+        locked=True,
+    )
+    return [*claims, statement]
 
 
 async def analyst_safely(
@@ -224,12 +270,14 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
     sa = await solution_architect.run(case_file, runtime)
     design = checked_design(require(sa, state.run_id), case_file.systems, brief)
 
+    # The cost calculator may use only a day rate the brief states.
+    runtime.tool_context = ToolContext(brief=brief, brief_numbers=frozenset(brief_numbers))
     dm = await delivery_manager.run(case_file, design, runtime)
     sizing = require(dm, state.run_id)
     efforts = choose_efforts(sizing, case_file.team)
     rate, currency = choose_rate(sizing.day_rate, case_file.rate, brief_numbers)
     estimate = estimate_cost(efforts, rate, currency) if efforts and rate else None
-    dm_step = with_cost_tool(dm.step, efforts, rate, currency)
+    dm_step = with_cost_tool(without_refused_costs(dm.step), efforts, rate, currency)
     start = choose_start([case_file.start, sizing.start], brief_numbers, today)
     # The two public tools run at the same time: holidays for the dates, a reference rate
     # for the cost.
@@ -290,13 +338,16 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
     drafted = [*drafted, *checked_risks.risks, *checked_risks.notes]
     assembled = assemble_claims(drafted, estimate, schedule, efforts)
     honest = without_unsupported_read_only(
-        honest_commercial_model(assembled, contract, brief), brief
+        no_unstated_basis(honest_commercial_model(assembled, contract, brief), contract), brief
     )
     claims, retagged = checked_claims(honest, brief, tool_results, efforts)
     # A stated fact is a note, not TO CONFIRM; a promise on a stated constraint is ours.
     claims = brief_facts_as_notes(claims, brief, case_file.requirements)
     claims = committed_constraints(claims, case_file.requirements)
     claims = clean_statements(claims)  # one "Confirm with the client:" prefix, no tag words
+    claims = with_duration_check(claims, case_file, schedule, estimate)
+    checked = brief_check(claims, case_file, brief, schedule, estimate)  # fixed rules
+    claims = checked.claims
 
     return DraftResponse(
         design=design,
@@ -306,6 +357,8 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
         claims=claims,
         draft_no=DRAFT_NO,
         retagged=retagged,
+        brief_checks=checked.checks,
+        brief_changes=checked.removed,
         steps=[
             solution_architect.describe(sa.step, design),
             delivery_manager.describe(dm_step, efforts, estimate),

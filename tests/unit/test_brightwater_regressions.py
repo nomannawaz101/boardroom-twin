@@ -245,7 +245,7 @@ def test_the_requirements_the_runs_missed_are_quoted_and_show_as_gaps(name: str)
     reqs = numbered([Requirement(text=t, kind=k, quote=q) for t, k, q in MISSED])
     # The recorded claims have no covers: every requirement is a gap, and the line says so.
     assert [r.id for r in requirement_gaps(reqs, run.claims)] == ["R1", "R2", "R3", "R4", "R5"]
-    assert coverage_line(reqs, run.claims) == "0 of 5 covered"
+    assert coverage_line(reqs, run.claims) == "0 of 5 extracted requirements covered"
 
 
 def test_the_report_shows_the_coverage_tile_and_lists_the_gaps() -> None:
@@ -260,7 +260,7 @@ def test_the_report_shows_the_coverage_tile_and_lists_the_gaps() -> None:
     case_file = run.case_file.model_copy(update={"requirements": reqs})
     report = build_report(run.model_copy(update={"case_file": case_file, "claims": claims}))
     tile = next(n for n in report.numbers if n.label == "Requirements from the brief")
-    assert tile.value == "1 of 5 covered"
+    assert tile.value == "1 of 5 extracted requirements covered"
     assert report.requirement_gaps == [t for t, _, _ in MISSED[1:]]
 
 

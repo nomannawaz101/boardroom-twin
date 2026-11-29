@@ -2,9 +2,10 @@
 
 from datetime import date
 
+import config
 from agents.common import inputs_block, plural, system_prompt, with_text
 from agents.registry import passed_line, received_line
-from guards.input import CheckedInput
+from guards.input import CheckedInput, wrap_brief
 from llm.client import AgentResult, Runtime, run_agent
 from schemas.case_file import FLAG_NAMES, CaseFile, RequirementsAnswer
 from schemas.step import StepRecord
@@ -39,11 +40,46 @@ async def run_requirements_pass(
     user = "\n".join([inputs_block({"still_missing": still_missing}), checked.wrapped_brief])
     return await run_agent(
         AGENT_ID,
-        system_prompt(REQUIREMENTS_PASS_PROMPT),
+        system_prompt(REQUIREMENTS_PASS_PROMPT, max_requirements=config.FIRST_PASS_REQUIREMENTS),
         user,
         RequirementsAnswer,
         runtime=runtime,
         default=RequirementsAnswer(),
+    )
+
+
+CHUNK_PASS_LABEL = "Business Analyst (requirements, brief read in parts)"
+
+
+async def run_requirements_part(
+    part: str, number: int, parts: int, runtime: Runtime
+) -> AgentResult[RequirementsAnswer]:
+    """One part of a long brief, read for its requirements only, on the fast tier."""
+    user = "\n".join([inputs_block({"part": f"{number} of {parts}"}), wrap_brief(part)])
+    return await run_agent(
+        AGENT_ID,
+        system_prompt(REQUIREMENTS_PASS_PROMPT, max_requirements=config.CHUNK_REQUIREMENTS),
+        user,
+        RequirementsAnswer,
+        runtime=runtime,
+        default=RequirementsAnswer(),
+        tier=config.FAST_TIER,
+    )
+
+
+def describe_parts_pass(step: StepRecord, parts: int, requirements: int) -> StepRecord:
+    """The parts of a long brief, read for requirements, as one step record."""
+    flags = [*step.flags, "extra_requirements_pass"]
+    marked = step.model_copy(update={"label": CHUNK_PASS_LABEL, "flags": flags})
+    summary = (
+        f"Read the long brief again in {plural(parts, 'part')} and listed "
+        f"{plural(requirements, 'requirement')}, each with an exact quote."
+    )
+    return with_text(
+        marked,
+        summary,
+        received_line(AGENT_ID, "the brief again, in parts, because it is long."),
+        passed_line(AGENT_ID, "the requirements found in each part, added to the case file."),
     )
 
 

@@ -53,6 +53,10 @@ def signed(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("STATE_SECRET", SIGNING)
 
 
+# A long brief is read again in parts (4 for the Meridian briefs): one answer each.
+PARTS_ANSWERS = [reply_json({"requirements": [], "systems": []})] * 4
+
+
 def as_the_page(value: Any) -> Any:  # noqa: ANN401 - any JSON value
     """What the browser's JSON.parse then JSON.stringify does to numbers: a whole float loses
     its ".0", a large integer becomes the nearest double, and -0 becomes 0."""
@@ -72,7 +76,7 @@ def discover_body(scripted: Scripted, brief: str | None = None) -> dict[str, Any
         [
             reply_json(NORTHWIND_CASE),
             reply_json(NORTHWIND_CASE),
-            reply_json({"requirements": [], "systems": []}),
+            *PARTS_ANSWERS,
         ]
     )
     return client.post("/api/discover", json=form(brief) if brief else form()).json()

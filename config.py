@@ -165,6 +165,38 @@ REGULATIONS: dict[str, tuple[str, ...]] = {
     "GB": ("UK GDPR",),
 }
 LOCAL_RULES_PHRASE = "local data protection rules"
+# The sample briefs' clients and countries: a form still holding one of these while the brief
+# does not name it is a leftover, so the brief decides (domain/brief_facts.py).
+SAMPLE_CLIENTS = ("Northwind Insurance", "Harbor Freight Logistics", "Summit Ridge Credit Union")
+SAMPLE_COUNTRIES = ("Germany", "United States")
+# Other ways a brief names a listed country. Short capital forms (US, UK, UAE) count only when
+# written in capitals.
+COUNTRY_ALIASES: dict[str, str] = {
+    "USA": "United States",
+    "US": "United States",
+    "U.S.": "United States",
+    "U.S.A.": "United States",
+    "United States of America": "United States",
+    "UK": "United Kingdom",
+    "U.K.": "United Kingdom",
+    "Great Britain": "United Kingdom",
+    "Britain": "United Kingdom",
+    "England": "United Kingdom",
+    "UAE": "United Arab Emirates",
+    "U.A.E.": "United Arab Emirates",
+    "Deutschland": "Germany",
+    "Holland": "Netherlands",
+    "Österreich": "Austria",
+    "España": "Spain",
+    "Italia": "Italy",
+    "Schweiz": "Switzerland",
+    "Suisse": "Switzerland",
+    "Sverige": "Sweden",
+    "Danmark": "Denmark",
+    "Polska": "Poland",
+    "Belgique": "Belgium",
+    "België": "Belgium",
+}
 WORKING_DAYS_PER_WEEK = 5
 WEEKS_DECIMALS = 1
 
@@ -230,6 +262,13 @@ SA_PARTS = (2, 5)
 SA_PHASES = (1, 3)
 DM_MIN_PHASES = 1
 PM_TARGET_CLAIMS = (10, 24)  # live Gemini drafts held 9 to 14 claims (Phase 2 gate)
+# A brief with many requirements gets room for them: up to 8 parts in the design, and the
+# Proposal Writer's minimum statement count follows the requirement count (10 to 30), with the
+# maximum kept that much above it. First-call output caps do not change.
+MANY_REQUIREMENTS = 12
+SA_PARTS_MANY = 8
+PM_MIN_CLAIMS_RANGE = (10, 30)
+PM_CLAIMS_HEADROOM = 6
 
 # --- Client board (plan section 4). ---
 RATING_MIN = 0.0
@@ -378,7 +417,16 @@ RESTATED_MIN_WORDS = 3
 # much (shared words / all words) are one item ("Confirm the start date" and "... with the client").
 CLIENT_ACTION_STOPWORDS = ("the", "a", "an", "to", "with", "client", "confirm", "please")
 CLIENT_ACTION_SIMILARITY = 0.8
-MAX_REQUIREMENTS = 10
+MAX_REQUIREMENTS = 24  # in all, after every pass; must-style requirements are kept first
+FIRST_PASS_REQUIREMENTS = 10  # asked of the main and the single extra pass
+# A long brief is read again in parts for requirements, on the fast tier: split at headings or
+# blank lines into parts of at most CHUNK_CHARS, each asked for up to CHUNK_REQUIREMENTS.
+LONG_BRIEF_CHARS = 5_000
+CHUNK_CHARS = 3_500
+CHUNK_REQUIREMENTS = 6
+# Fewer extracted requirements than this share of the brief's requirement sentences (counted
+# by code) means the list may be incomplete, and the report says so.
+REQUIREMENT_SHARE = 0.6
 MIN_REQUIREMENTS = 3  # fewer quoted requirements than this is a thin answer: retried once
 # Characters allowed between a billing word and a contract type in the brief.
 BILLING_PHRASE_WINDOW = 40

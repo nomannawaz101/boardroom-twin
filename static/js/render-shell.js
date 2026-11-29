@@ -1,7 +1,7 @@
 // The page shell: stage list states, the Agent activity rail and short model labels. Every value
 // shown comes from the step records the server measured; AI text goes in as text nodes.
 
-import { ROLES, WORDS, calculationCount, codeText, failureReason } from "./labels.js";
+import { BRIEF_CHECK, ROLES, WORDS, briefCheckSummary, calculationCount, codeText, failureReason } from "./labels.js";
 import { h, modelTitle, seconds, shortModel } from "./render.js";
 
 const IDLE_AGENTS = ["Business Analyst", "Solution Architect", "Delivery Manager", ROLES.proposal_manager];
@@ -71,8 +71,16 @@ export function idleRail(facts) {
 }
 
 // One stage: each measured step, a running line while a request is out, and the stage total.
-export function stageRail(steps, { parallel = false, running = null } = {}) {
+// The Brief check's line in the rail: fixed rules, no model, so no time or cost of its own.
+export function briefCheckItem(checks) {
+  return h("li", { class: "brief-check" },
+    h("span", { class: "rail-name" }, BRIEF_CHECK.label),
+    h("span", { class: "rail-st" }, briefCheckSummary(checks)));
+}
+
+export function stageRail(steps, { parallel = false, running = null, checks = null } = {}) {
   const items = steps.map(stepItem);
+  if (checks && checks.length) items.push(briefCheckItem(checks));
   const live = running ? runningItem(running) : null;
   const total = `Stage: ${Math.round(stageSeconds(steps, parallel))} s · about $${cost(steps).toFixed(2)} (${WORDS.estimate})`;
   const parts = [

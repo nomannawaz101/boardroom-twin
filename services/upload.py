@@ -2,6 +2,7 @@
 text is never logged. The brief box then goes through the same checks as pasted text."""
 
 import config
+from domain.brief_facts import labelled_client
 from domain.errors import UploadRefused
 from domain.extract import (
     NO_NAME,
@@ -29,4 +30,11 @@ def extract_brief(name: str, data: bytes) -> ExtractResponse:
         raise UploadRefused(NO_TEXT)
     text, cut = cut_to_limit(text, config.BRIEF_MAX_CHARS)
     notices = [*([PAGES_NOTICE] if more_pages else []), *([CUT_NOTICE] if cut else [])]
-    return ExtractResponse(file_name=name, text=text, chars=len(text), cut=cut, notices=notices)
+    return ExtractResponse(
+        file_name=name,
+        text=text,
+        chars=len(text),
+        cut=cut,
+        notices=notices,
+        client=labelled_client(text),
+    )

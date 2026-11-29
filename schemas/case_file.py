@@ -75,6 +75,15 @@ class RequirementsAnswer(BaseModel):
 class CaseFile(BaseModel):
     client: str = ""
     country: str = ""
+    # Where code took the client and the country from (domain/brief_facts.py): the form, the
+    # brief, or neither ("assumed"). Set by code after the analyst answers.
+    client_source: Literal["form", "brief", "assumed"] = "assumed"
+    country_source: Literal["form", "brief", "assumed"] = "assumed"
+    # Plain lines about facts code had to decide (a leftover form value, a missing name), shown
+    # on the report. Written by code only.
+    fact_notes: list[str] = []
+    # Sentences and list items in the brief that state a requirement, counted by code.
+    requirement_candidates: int = 0
     is_brief: bool
     goals: Annotated[list[str], capped(config.LIST_CAP_SHORT)] = []
     warnings: Annotated[list[Signal], capped(config.LIST_CAP_MEDIUM)] = []
@@ -83,6 +92,11 @@ class CaseFile(BaseModel):
     start: date | None = None
     peak: str | None = None
     peak_quote: str | None = None  # the exact words from the brief that state the peak
+    # The duration the brief states, found by code (domain/duration.py): its exact words and the
+    # working days they mean (a range: the lower end, then the plan length).
+    duration_quote: str | None = None
+    duration_min_days: int | None = None
+    duration_max_days: int | None = None
     flags: BoardFlags = BoardFlags()
     requirements: Annotated[list[Requirement], capped(config.MAX_REQUIREMENTS)] = []
     systems: Annotated[list[NamedSystem], capped(config.LIST_CAP_MEDIUM)] = []

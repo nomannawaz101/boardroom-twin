@@ -53,9 +53,17 @@ def test_architect_needs_a_phase() -> None:
 
 
 def test_architect_extra_parts_and_phases_are_cut_to_the_maximum() -> None:
-    answer = strict(SolutionArchitectAnswer, design(parts=7, phases=4))
-    assert len(answer.parts) == config.SA_PARTS[1]  # type: ignore[attr-defined]
-    assert len(answer.phases) == config.SA_PHASES[1]  # type: ignore[attr-defined]
+    # The run's maximum comes with the call: 5 parts usually, 8 for a brief with many
+    # requirements (item 4 of Phase 4g).
+    usual = SolutionArchitectAnswer.model_validate(
+        design(parts=9, phases=4), context={**STRICT, "max_parts": config.SA_PARTS[1]}
+    )
+    assert len(usual.parts) == config.SA_PARTS[1]
+    assert len(usual.phases) == config.SA_PHASES[1]
+    many = SolutionArchitectAnswer.model_validate(
+        design(parts=9), context={**STRICT, "max_parts": config.SA_PARTS_MANY}
+    )
+    assert len(many.parts) == config.SA_PARTS_MANY
 
 
 # --- Delivery Manager: at least one phase, each with engineers and weeks ---
@@ -89,8 +97,25 @@ def test_a_claim_over_the_word_limit_fails_the_answer() -> None:
 
 
 def test_extra_claims_are_cut_to_the_maximum() -> None:
-    answer = strict(ProposalManagerAnswer, {"claims": [claim()] * 30})
-    assert len(answer.claims) == config.PM_TARGET_CLAIMS[1]  # type: ignore[attr-defined]
+    answer = ProposalManagerAnswer.model_validate(
+        {"claims": [claim()] * 40}, context={**STRICT, "max_claims": config.PM_TARGET_CLAIMS[1]}
+    )
+    assert len(answer.claims) == config.PM_TARGET_CLAIMS[1]
+
+
+def test_the_writers_minimum_follows_the_requirement_count() -> None:
+    from agents.proposal_manager import claim_counts
+    from agents.solution_architect import max_parts
+
+    assert claim_counts(4) == (10, 24)
+    assert claim_counts(18) == (18, 24)
+    assert claim_counts(24) == (24, 30)
+    assert claim_counts(40) == (30, 36)
+    assert (max_parts(11), max_parts(12)) == (config.SA_PARTS[1], config.SA_PARTS_MANY)
+    with pytest.raises(ValidationError, match="needs at least 18"):
+        ProposalManagerAnswer.model_validate(
+            {"claims": [claim()] * 12}, context={**STRICT, "min_claims": 18}
+        )
 
 
 # --- The rules bind model replies only ---

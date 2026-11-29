@@ -23,7 +23,10 @@ def test_country_options_match_the_server_list() -> None:
     html = (STATIC / "index.html").read_text(encoding="utf-8")
     select = html.split('id="country"', 1)[1].split("</select>", 1)[0]
     options = re.findall(r"<option[^>]*>([^<]+)</option>", select)
-    assert options == list(config.COUNTRIES)
+    # "Detect from the brief" first, the listed countries, then "Other (named in the brief)".
+    assert options == ["Detect from the brief", *config.COUNTRIES, "Other (named in the brief)"]
+    assert 'value="" selected>Detect from the brief' in select and 'value="other"' in select
+    assert "selected>Germany" not in html and "Northwind" not in html
 
 
 def test_brief_limit_matches_the_server() -> None:
