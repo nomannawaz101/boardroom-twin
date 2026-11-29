@@ -122,12 +122,13 @@
         </div>
 
         <div>
-          <label class="label" for="brief">Client brief</label>
-          <textarea class="field brief-box" id="brief" rows="8"></textarea>
+          <label class="label" for="brief" id="brief-label">Client brief *</label>
+          <textarea class="field brief-box" id="brief" rows="8" aria-required="true" aria-describedby="brief-check"></textarea>
           <div class="brief-foot">
             <span class="hint">Free text is fine: an email, meeting notes or bullet points. Agents use only what is written here. Missing details are marked "to confirm", never invented.</span>
             <span class="num counter" id="brief-counter" aria-live="polite">0 / 15,000 characters</span>
           </div>
+          <p class="field-msg" id="brief-check" aria-live="polite" hidden></p>
         </div>
 
         <div class="upload-box" id="upload-box">
@@ -145,9 +146,11 @@
         </div>
 
         <label class="confirm-box">
-          <input type="checkbox" id="confirmed">
-          <span>This is public or made-up information. It is not real client, customer or company data.</span>
+          <input type="checkbox" id="confirmed" aria-required="true" aria-describedby="confirm-check">
+          <span id="confirm-label">I confirm this brief uses made-up or public data *</span>
         </label>
+        <p class="field-msg" id="confirm-check" aria-live="polite" hidden></p>
+        <p class="hint required-note" id="required-note">* required</p>
 
         <div class="codechk" aria-label="Checks that run before any AI call">
           <span class="strong">Code checks before any AI call:</span>
@@ -174,8 +177,10 @@
             <label class="label" for="passcode">Passcode for live runs</label>
             <input class="field" id="passcode" type="password" autocomplete="off" aria-describedby="passcode-note">
           </div>
-          <button type="button" class="btn btn-primary" id="start-live">Start a live run with my brief</button>
+          <button type="button" class="btn btn-primary" id="start-live" aria-disabled="true" aria-describedby="start-ready">Start a live run with my brief</button>
+          <span class="start-ready" id="start-ready" aria-live="polite"></span>
         </div>
+        <p class="brief-facts" id="brief-facts" hidden></p>
         <span class="hint" id="passcode-note" hidden>Live runs need the passcode you were given. The recorded sample run needs none.</span>
         <div id="start-message" role="alert"></div>
       </section>

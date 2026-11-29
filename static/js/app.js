@@ -19,6 +19,7 @@ import {
 import { inFlight, setFlightButtons } from "./flight.js";
 import { buildClientProposal } from "./clientProposal.js";
 import { afterUpload, readBrief } from "./upload.js";
+import { factsLine, startState } from "./start-form.js";
 import { clientDocument } from "./render-client.js";
 
 // Errors the user fixes on the brief screen (the brief or the passcode), so they show there.
@@ -61,6 +62,8 @@ const els = {
   reportMemo: $("report-memo"), reportPrep: $("report-prep"), reportNext: $("report-next"), reportMoves: $("report-moves"), reportPrototype: $("report-prototype"),
   newBrief: $("new-brief"),
   clientView: $("client-view"), clientPaper: $("client-paper"),
+  briefCheck: $("brief-check"), confirmCheck: $("confirm-check"), startReady: $("start-ready"),
+  briefFacts: $("brief-facts"),
 };
 // Each stage's takeaway line: shown when there is something to say, hidden otherwise.
 function setTakeaway(id, text) {
@@ -211,10 +214,31 @@ function setMode(mode) {
 
 // --- Brief form ---
 
+// The required fields, checked as the user types, ticks or uploads. Start stays disabled (with
+// aria-disabled, so it can still be focused and its reason read) until both are valid.
+let startReady = false;
+
+function showFieldMessage(node, text) {
+  node.textContent = text || "";
+  node.hidden = !text;
+}
+
+function refreshStart() {
+  const state = startState({ brief: els.brief.value, confirmed: els.confirmed.checked });
+  showFieldMessage(els.briefCheck, state.briefMessage);
+  // The box's own message once there is a brief to start with, so an empty page is quiet.
+  showFieldMessage(els.confirmCheck, els.brief.value.trim() ? state.confirmMessage : "");
+  els.startReady.textContent = state.line;
+  els.startReady.classList.toggle("ok", state.ready);
+  startReady = state.ready;
+  els.start.setAttribute("aria-disabled", String(!state.ready));
+}
+
 function updateCounter() {
   const length = els.brief.value.length;
   els.counter.textContent = `${length.toLocaleString("en-US")} / ${BRIEF_MAX_CHARS.toLocaleString("en-US")} characters`;
   els.counter.classList.toggle("over", length > BRIEF_MAX_CHARS);
+  refreshStart();
 }
 
 let pickedSample = null; // the sample whose text is in the brief box, while it still matches
@@ -350,6 +374,7 @@ function setBusy(busy) {
 
 async function startLive() {
   if (run.busy || starting) return;
+  if (!startReady && facts.mode !== "Sample") return; // the line beside Start says what is missing
   if (facts.mode === "Sample") {
     // Live runs are paused: the recorded sample replays instead, and the brief is not used.
     showStartMessage(message("m-info", null, WORDS.livePaused));
@@ -383,6 +408,7 @@ function resetRun() {
   els.title.textContent = "The proposal team is writing draft 1";
   setTakeaway("team-takeaway", null);
   setTakeaway("team-requirements", null);
+  showFieldMessage(els.briefFacts, "");
 }
 
 async function startRunFromBrief() {
@@ -467,6 +493,7 @@ async function discover(body) {
   }
   startRun(result);
   setMode(result.mode);
+  showFieldMessage(els.briefFacts, factsLine(result.case_file)); // on the Brief page
   els.notices.replaceChildren(...result.notices.map((n) => message("m-warn", "Instructions aimed at an AI.", n)));
   els.relay.replaceChildren(analystCard(run.data));
   showView(2);
@@ -836,6 +863,7 @@ async function init() {
     field.addEventListener("input", () => showStartMessage(null));
     field.addEventListener("change", () => showStartMessage(null));
   }
+  els.confirmed.addEventListener("change", refreshStart);
   setFlightCheck(inProgress);
   els.start.addEventListener("click", inFlight(inProgress, startLive));
   const watch = inFlight(inProgress, () => watchSample());

@@ -30,6 +30,24 @@ export const UPLOAD = {
   failed: "This file could not be read. Please paste the brief instead.",
 };
 
+// The start page's required fields and what it says while they are not valid.
+export const START_FORM = {
+  briefLabel: "Client brief *",
+  confirmLabel: "I confirm this brief uses made-up or public data *",
+  requiredNote: "* required",
+  tooShort: (n) => `The brief is too short: add at least ${n} more ${n === 1 ? "character" : "characters"}.`,
+  tooLong: (n, limit) => `The brief has ${n} characters. The limit is ${limit}.`,
+  tickBox: "Tick this box to continue",
+  missingBrief: "a client brief",
+  missingLonger: "a longer brief",
+  missingShorter: "a shorter brief",
+  missingConfirm: "the made-up data confirmation",
+  missing: (items) => `To start, add ${items.join(" and ")}.`,
+  ready: "Ready to start",
+  sources: { form: "as you entered it", brief: "read from your brief", assumed: "assumed" },
+  noCountry: "not named",
+};
+
 // The Brief check: fixed rules, no model, after draft 1 and each revision.
 export const BRIEF_CHECK = {
   label: "Brief check (fixed rules)",
