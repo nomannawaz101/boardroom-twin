@@ -118,7 +118,14 @@ def restates_brief(action: str, brief: str | None) -> bool:
     return bool(brief) and len(body.split()) >= 3 and body in normalize_text(brief or "")
 
 
-ASK_VERBS = ("confirm", "state", "set", "define", "provide", "share", "name", "tell", "give")
+# A client item that starts with one of these is an instruction: "Secure board approval" is asked
+# as "Can you secure board approval?", never "Can you confirm that Secure ...".
+ASK_VERBS = (
+    "confirm", "state", "set", "define", "provide", "share", "name", "tell", "give", "secure",
+    "obtain", "agree", "approve", "send", "add", "explain", "decide", "choose", "sign",
+    "allocate", "nominate", "appoint", "assign", "schedule", "book", "review", "check", "list",
+    "prepare", "supply", "arrange", "identify", "clarify", "specify", "describe", "document",
+)  # fmt: skip
 
 
 OUR_PART = re.compile(r",?\s+(?:and|or)\s+(?:lumen works|we|the plan|the proposal)\b.*$", re.I)

@@ -23,6 +23,8 @@ export const CLIENT_SECTIONS = [
 const CONFIRM_PREFIX = /^\s*confirm with the client\s*:\s*/i;
 const TAG_WORDS = /\b(?:TO CONFIRM|FROM BRIEF|CALCULATED|OUR COMMITMENT)\b\s*:?\s*/g;
 const ID_GROUP = /\s*\((?:\s*[SCROQ]\d+\s*,?)+\)/g;
+// Our simulated board is internal: "... with the client board" is left out of the client view.
+const OUR_BOARD = /\s+(?:with|for|to|by|from) the client board\b/gi;
 // "Model" means a pricing basis in these statements; the client reads "basis".
 const MODEL_WORDS = /\b(commercial|pricing|billing|engagement|delivery|time and materials|fixed-price) model\b/gi;
 const HOLIDAYS_NOT_CHECKED = /^the dates count weekdays only; public holidays are not checked yet\.?$/i;
@@ -41,7 +43,7 @@ const STOP_WORDS = new Set([
 // text taken from the brief, which stays as written: a whole statement from the brief, or a
 // phrase such as "a second phase" that the brief itself uses.
 export function clientText(text, fromBrief = false, brief = "") {
-  let out = String(text || "").replace(CONFIRM_PREFIX, "").replace(TAG_WORDS, "").replace(ID_GROUP, "");
+  let out = String(text || "").replace(CONFIRM_PREFIX, "").replace(TAG_WORDS, "").replace(ID_GROUP, "").replace(OUR_BOARD, "");
   out = out.replace(MODEL_WORDS, (_, kind) => `${kind} basis`);
   if (!fromBrief) {
     const said = String(brief || "").toLowerCase();
@@ -99,9 +101,16 @@ export const NO_ITEMS = "No open items at this time.";
 // "Can you state ...?". Read the request inside, so rule a judges what is really asked.
 // "Can you confirm that <client> confirms X" is left whole for rule c.
 const IMPERATIVE = /^(?:have|clarify|agree|require|switch|acknowledge|reschedule|state|set|add|provide|explain|define|include|restate|specify|describe|document|show|confirm|make|offer|commit|deliver|replace|limit|reduce|change|use|list)\b/i;
+// Actions only the client can take: "Can you confirm that Secure board approval?" is asked as
+// "Can you secure board approval?" (the report's own rule). Other instructions are ours.
+const CLIENT_ACTIONS = /^(?:secure|obtain|approve|share|name|give|send|decide|choose|sign|allocate|nominate|appoint|assign|schedule|book|review|check|prepare|supply|arrange|identify|confirm)\b/i;
 export function unwrapAsk(text) {
   const t = text.trim();
   const that = /^can you confirm that\s+(.+?)\??$/i.exec(t);
+  if (that && /^[A-Z]/.test(that[1]) && CLIENT_ACTIONS.test(that[1])) {
+    const [verb, ...rest] = that[1].split(" ");
+    return `Can you ${verb.toLowerCase()} ${rest.join(" ")}?`;
+  }
   if (that) return IMPERATIVE.test(that[1]) && /^[A-Z]/.test(that[1]) ? sentence(that[1]) : t;
   const plain = /^can you confirm\s+(.+?)\??$/i.exec(t);
   if (plain) return sentence(`Please confirm ${plain[1]}`);

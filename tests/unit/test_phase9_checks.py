@@ -160,3 +160,32 @@ def test_a_chosen_country_outside_the_list_also_conflicts() -> None:
     brief = "A grocery chain with 40 stores in Brazil wants online ordering."
     assert detect_country(brief) == "Brazil"
     assert country_conflict("France", "Brazil") == "You chose France. The brief names Brazil."
+
+
+# --- Item 4: instructions asked as "Can you <verb> ...?" ---
+
+
+def test_run_2s_three_questions() -> None:
+    from domain.report import build_report
+
+    assert build_report(run_state("meridian-gemini-run-2.json")).confirm_with_client == [
+        "Can you secure internal board approval for the budget once clear costs are provided?",
+        "Can you confirm the applicable local data protection and compliance rules with the "
+        "client board?",
+        "Can you confirm which data rules apply and how the work meets them?",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("action", "question"),
+    [
+        ("Obtain sign-off from finance.", "Can you obtain sign-off from finance?"),
+        ("Approve the budget for 2027.", "Can you approve the budget for 2027?"),
+        ("Send the interface specification.", "Can you send the interface specification?"),
+        ("The budget covers 2027.", "Can you confirm that the budget covers 2027?"),
+    ],
+)
+def test_an_instruction_keeps_its_own_verb(action: str, question: str) -> None:
+    from domain.report import as_question
+
+    assert as_question(action) == question

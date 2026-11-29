@@ -82,7 +82,7 @@ for (const [name, run] of runs) {
     assert.doesNotMatch(item, /Lumen Works|Can you confirm that|secure link|\.\.\.|…/, `${name}: ${item}`);
     if (name.startsWith("brightwater")) assert.doesNotMatch(item, /\bclaims?\b/i, `${name}: ${item}`);
     assert.ok(item.length <= 220, `${name}: too long: ${item}`);
-    assert.match(item, /^(?:Please confirm\b.*[.?]|(?:Which|What|When|Who|How many)\b.*\?)$/, `${name}: one plain sentence: ${item}`);
+    assert.match(item, /^(?:Please confirm\b.*[.?]|(?:Which|What|When|Who|How many|Can you)\b.*\?)$/, `${name}: one plain sentence: ${item}`);
   }
   // Facts the client already told us are not asked again.
   for (const fact of ["A decision on a second phase will be taken in March", "Budget is tight this year"]) {
@@ -304,6 +304,18 @@ const made = (claims, questions = [], brief = "Acme Ltd wants a new portal.") =>
   const doc = cp.buildClientProposal(northwind, "2026-11-29");
   assert.doesNotMatch(cp.documentText(doc), /\bflags?\b/i);
   assert.doesNotMatch(holderOf([clientDocument(doc)]).textContent, /\bflags?\b/i);
+}
+
+// Run 2's questions (item 4 of Phase 9): an instruction the client can act on is asked as
+// "Can you secure ...?", never "Can you confirm that Secure ...", and our board is not named.
+{
+  const run2 = JSON.parse(fs.readFileSync(path.join(FIXTURES, "meridian-gemini-run-2.json"), "utf8"));
+  const items = cp.itemsToConfirm(run2);
+  assert.ok(items.includes("Can you secure internal board approval for the budget once clear costs are provided?"), items.join(" | "));
+  assert.ok(items.includes("Please confirm the applicable local data protection and compliance rules."), items.join(" | "));
+  for (const item of items) assert.doesNotMatch(item, /Can you confirm that [A-Z]|client board/, item);
+  assert.equal(cp.unwrapAsk("Can you confirm that Obtain sign-off from finance?"), "Can you obtain sign-off from finance?");
+  assert.equal(cp.unwrapAsk("Can you confirm that State the cache age?"), "State the cache age."); // ours: dropped by rule a
 }
 
 // The text rules on their own.
