@@ -3,7 +3,7 @@
 // and reasons behind them are written by AI.
 
 import {
-  SECTION_TITLES, button, decisionPill, decisionText, h, handLine, modelChip, proposal, scoreText, seconds,
+  SECTION_TITLES, button, scrollRegion, decisionPill, decisionText, h, handLine, modelChip, proposal, scoreText, seconds,
 } from "./render.js";
 import {
   KIND_SHORT, raisedBy, voteCounts, SCORES_MOVE, keyLabel, keyNote, notAnsweredText, needsText, outOf10, WEEKDAYS, OUTCOMES, ROLES, WORDS as W, STATUS, WORDS, codeText, objectionId, reviewerCount, statementId,
@@ -270,7 +270,7 @@ export function objectionsTable(tracker, seats, revisions) {
     h("div", { class: "log-head" },
       h("h2", {}, "Objection tracker"),
       h("span", { class: "muted small" }, "The latest change code applied for each objection; full text in the tooltip.")),
-    h("div", { class: "table-wrap" }, h("table", {},
+    scrollRegion("Objections and what changed table", h("table", {},
       h("thead", {}, h("tr", {}, ...["ID", "Raised by", "Challenge", "What changed", "Status"].map((c) => h("th", { scope: "col" }, c)))),
       h("tbody", {}, ...rows))),
     h("p", { class: "log-foot muted small" }, `An objection counts as resolved only after the reviewer who raised it has read the new text and agreed. "${STATUS.awaiting}" means the ${ROLES.bid_manager} changed the proposal; the reviewer has not agreed yet.`),
@@ -382,11 +382,12 @@ export function requirementsTable(requirements, claims) {
     h("td", {}, row.covered.length
       ? row.covered.map((c) => `${c.id} (${c.section})`).join(", ")
       : h("span", { class: "pill-cond" }, REQ_TABLE.notCovered))));
-  const table = h("div", { class: "table-wrap", id: tableId, hidden: true },
+  const table = scrollRegion(REQ_TABLE.title,
     h("table", { class: "req-table" },
       h("caption", { class: "sr-only" }, REQ_TABLE.title),
       h("thead", {}, h("tr", {}, ...REQ_TABLE.columns.map((c) => h("th", { scope: "col" }, c)))),
-      h("tbody", {}, ...body)));
+      h("tbody", {}, ...body)),
+    { id: tableId, hidden: true });
   toggle.addEventListener("click", () => setTableOpen(toggle, table, toggle.getAttribute("aria-expanded") !== "true"));
   return [
     h("div", { class: "card-title-row" }, h("h2", { id: "req-h" }, REQ_TABLE.title), toggle),
@@ -503,7 +504,7 @@ export function decisionMemo(memo) {
     h("td", {}, notAnsweredText(m.reason))));
   return [
     h("div", { class: "log-head" }, h("h2", { id: "memo-h" }, "Board decision memo")),
-    h("div", { class: "table-wrap" }, h("table", {},
+    scrollRegion("Board decision memo table", h("table", {},
       h("thead", {}, h("tr", {}, ...["Reviewer", "Result", "Score", "What they need"].map((c) => h("th", { scope: "col" }, c)))),
       h("tbody", {}, ...rows))),
   ];

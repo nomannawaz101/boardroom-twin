@@ -293,7 +293,7 @@ a:hover { color: var(--primary-ink); }
 .sec h3 { margin: 0; font-size: 14.5px; color: var(--text-3); }
 .sec ul { margin: 0; padding-left: 18px; font-size: 14.5px; line-height: 1.6; }
 .sec li { margin-bottom: 2px; }
-.claim-id { font-size: 11.5px; color: #98a2b3; margin-right: 6px; }
+.claim-id { font-size: 11.5px; color: var(--muted); margin-right: 6px; }
 
 /* Stage 3: the client board (design screen 3) */
 .plan-card { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }

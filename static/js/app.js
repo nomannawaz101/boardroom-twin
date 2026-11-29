@@ -109,9 +109,24 @@ function syncLabels() {
   setClientIds(run.data ? run.data.tracker : []);
 }
 
+// Smooth scrolling only for people who have not asked for less motion.
+function scrollBehavior() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
+
+// After a stage change, focus goes to the new stage's heading, so keyboard and screen reader
+// users start at the top of what changed.
+function focusHeading(stage) {
+  const heading = VIEWS[stage] && VIEWS[stage].querySelector("h1");
+  if (!heading) return;
+  heading.setAttribute("tabindex", "-1");
+  heading.focus({ preventScroll: true });
+}
+
 function showView(stage) {
   closeClientView();
   syncLabels();
+  const changed = stage !== currentStage;
   currentStage = stage;
   document.title = tabTitle(stage);
   for (const [n, view] of Object.entries(VIEWS)) view.hidden = Number(n) !== stage;
@@ -127,6 +142,7 @@ function showView(stage) {
   els.clientChip.hidden = !run.data;
   renderRail();
   window.scrollTo({ top: 0 });
+  if (changed) focusHeading(stage);
 }
 
 // --- Agent activity rail ---
@@ -197,7 +213,7 @@ function storage() {
 function setActivity(on) {
   document.body.classList.toggle("rail-off", !on);
   els.toggle.textContent = `Agent activity: ${on ? "On" : "Off"}`;
-  els.toggle.setAttribute("aria-pressed", String(on));
+  els.toggle.setAttribute("aria-expanded", String(on));
 }
 
 function fitRail() {
@@ -803,6 +819,7 @@ function openClientView(print) {
   els.clientView.hidden = false;
   document.title = doc.title;
   window.scrollTo({ top: 0 });
+  els.clientView.focus({ preventScroll: true });
   if (print) setTimeout(() => window.print(), 50); // after the view is drawn
 }
 
@@ -824,7 +841,7 @@ function openRequirements(event) {
   const toggle = section.querySelector("button[aria-expanded]");
   const table = section.querySelector("#req-table");
   if (toggle && table) setTableOpen(toggle, table, true);
-  section.scrollIntoView({ behavior: "smooth", block: "start" });
+  section.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   if (toggle) toggle.focus({ preventScroll: true });
 }
 
@@ -869,6 +886,7 @@ async function showReport() {
   showView(5);
   if (hasReport()) {
     renderReport();
+    focusHeading(5); // the report's heading exists once it is drawn
     return;
   }
   setBusy(true);
@@ -888,6 +906,7 @@ async function showReport() {
   setReport(result.report);
   renderReport();
   showView(5);
+  focusHeading(5); // the report's heading exists once it is drawn
 }
 
 // --- Start up ---
@@ -933,7 +952,7 @@ async function init() {
   els.watch.addEventListener("click", watch);
   els.watch2.addEventListener("click", watch);
   $("start-with-brief").addEventListener("click", () => {
-    $("brief-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("brief-card").scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     els.brief.focus({ preventScroll: true });
   });
   els.newBrief.addEventListener("click", () => showView(1));
