@@ -2,7 +2,7 @@
 // no HTML string is ever parsed (guard G12).
 
 import {
-  BOARD_SUBTITLE, FAILURE_ACTIONS, ROLES, failureFor, raisedBy, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, NO_OPEN, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
+  BOARD_SUBTITLE, FAILURE_ACTIONS, FIRM_NAME, ROLES, failureFor, raisedBy, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, NO_OPEN, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
   statementCount, statementId,
 } from "./labels.js";
 import { inFlight } from "./flight.js";
@@ -26,7 +26,7 @@ const TAGS = {
   assumption: ["TO CONFIRM", "t-conf"],
   commitment: ["OUR COMMITMENT", "t-commit"],
 };
-const COMMITMENT_LEGEND = "OUR COMMITMENT: a promise Lumen Works makes; check it before sending.";
+const COMMITMENT_LEGEND = `OUR COMMITMENT: a promise ${FIRM_NAME} makes; check it before sending.`;
 // Where the holidays came from: the public holiday API, the holidays library, or nothing.
 const HOLIDAY_SOURCES = { api: "public holiday API", library: "holidays library" };
 

@@ -14,5 +14,5 @@ Rules:
 - previous: {previous_rule}
 
 JSON shape:
-{"ratings": [{"criterion": "criterion_id", "rating": 7, "reason": "..."}], "objections": [{"claim_id": "C7", "text": "...", "severity": "blocker", "needs_client": false, "resolve_hint": "..."}], "condition": null, "quote": "...", "previous": [{"id": "O1", "state": "open"}]}
+{"ratings": [{"criterion": "criterion_id", "rating": <0 to 10>, "reason": "..."}], "objections": [{"claim_id": "C7", "text": "...", "severity": "blocker", "needs_client": false, "resolve_hint": "..."}], "condition": null, "quote": "...", "previous": [{"id": "O1", "state": "open"}]}
 (In the first round "previous" is an empty list.)

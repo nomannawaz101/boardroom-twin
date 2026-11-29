@@ -77,7 +77,7 @@ class ReportChange(BaseModel):
 
 
 class ReportDecision(BaseModel):
-    """One open decision for Lumen Works: what to decide, and the options code wrote for it."""
+    """One open decision for the firm: what to decide, and the options code wrote for it."""
 
     id: str
     title: str = ""  # code-written: "Choose the commercial model", "Choose how to handle the dates"
@@ -116,6 +116,6 @@ class Report(BaseModel):
     decisions: list[str] = []  # open objections that ask to change our commercial terms
     decision_details: list[ReportDecision] = []  # the same decisions, with their options
     requirement_gaps: list[str] = []  # brief requirements no statement covers
-    check_before_sending: list[str] = []  # OUR COMMITMENT statements Lumen Works must check
+    check_before_sending: list[str] = []  # OUR COMMITMENT statements the firm must check
     brief_notes: list[str] = []  # facts code decided from the brief (client, country), plainly
     brief_checks: list[BriefCheck] = []  # "Checks against your brief", on the final draft

@@ -298,11 +298,11 @@ def flag_decisions(
     estimate: CostEstimate | None = None,
     claims: list[Claim] | None = None,
 ) -> list[TrackerItem]:
-    """Objections about the pricing model become decisions for Lumen Works, whatever their kind
+    """Objections about the pricing model become decisions for the firm, whatever their kind
     (O or C) and whichever seat raised them. So does any objection whose claims are all locked
     calculated claims: no statement can change a figure code computed. The Bid Manager never
     gets a decision to change, and a decision is never resolved by an assumption: it stays open
-    until Lumen Works decides. Each carries the options code writes for its kind."""
+    until the firm decides. Each carries the options code writes for its kind."""
     flagged = []
     for t in tracker:
         kind: DecisionKind | None = None
@@ -336,7 +336,7 @@ def budget_question(item: TrackerItem) -> TrackerItem:
 
 def unaddressed_blockers(tracker: list[TrackerItem]) -> list[str]:
     """Open fixable blockers and must-have gate items no applied change has answered yet.
-    Decisions for Lumen Works are left out: no proposal change can settle them."""
+    Decisions for the firm are left out: no proposal change can settle them."""
     return [
         t.id
         for t in tracker
@@ -486,7 +486,7 @@ def apply_reread(
             updated.append(item)
             continue
         history = [*item.history, HistoryEntry(round=round_no, state=state)]  # type: ignore[arg-type]
-        # A decision stays open: only Lumen Works can settle it, never a re-read of the draft.
+        # A decision stays open: only the firm can settle it, never a re-read of the draft.
         status = "fixed" if state == "resolved" and not item.decision else "open"
         updated.append(item.model_copy(update={"history": history, "status": status}))
     return updated

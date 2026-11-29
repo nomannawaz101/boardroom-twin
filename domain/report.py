@@ -128,14 +128,16 @@ ASK_VERBS = (
 )  # fmt: skip
 
 
-OUR_PART = re.compile(r",?\s+(?:and|or)\s+(?:lumen works|we|the plan|the proposal)\b.*$", re.I)
+OUR_PART = re.compile(
+    rf",?\s+(?:and|or)\s+(?:{re.escape(config.FIRM_NAME)}|we|the plan|the proposal)\b.*$", re.I
+)
 STARTERS = (*ASK_VERBS, "the", "a", "an", "which", "how", "what", "when", "who", "their", "your")
 
 
 def as_question(action: str, client: str = "") -> str:
     """A client item as a question to the client: "Confirm which data rules apply." becomes
     "Can you confirm which data rules apply?". A hint naming the client as the subject
-    ("Northwind confirms the interface, and Lumen Works restates the estimate") keeps only the
+    ("<client> confirms the interface, and <the firm> restates the estimate") keeps only the
     client's part: "Can you confirm the interface?". A question stays as it is; a name keeps
     its capital."""
     text = action.strip().rstrip(".").strip()
@@ -343,7 +345,7 @@ def plan_length_decision(state: RunState) -> ReportDecision | None:
 
 
 def decisions(tracker: list[TrackerItem]) -> list[str]:
-    """Each open decision for Lumen Works, by its code-written title (never a seat's hint)."""
+    """Each open decision for the firm, by its code-written title (never a seat's hint)."""
     return [decision_title(t) for t in open_decisions(tracker)]
 
 

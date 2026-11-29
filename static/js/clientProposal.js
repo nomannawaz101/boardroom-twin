@@ -3,7 +3,9 @@
 // this document leaves out everything internal (ids, tags, reviewers, scores, verdicts,
 // objections, decisions, gaps, agents, models, run cost and timing, pre-send checks).
 
-export const FIRM = "Lumen Works";
+import { FIRM_NAME } from "./labels.js";
+
+export const FIRM = FIRM_NAME;
 export const STATUS = "Draft for discussion";
 export const EMPTY_SECTION = "We will agree this with you.";
 

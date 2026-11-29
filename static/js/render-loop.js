@@ -7,7 +7,7 @@ import {
 } from "./render.js";
 import {
   KIND_SHORT, raisedBy, voteCounts, SCORES_MOVE, keyLabel, keyNote, notAnsweredText, needsText, outOf10, WEEKDAYS, OUTCOMES, ROLES, WORDS as W, STATUS, WORDS, codeText, objectionId, reviewerCount, statementId,
-  BRIEF_CHECK, REPORT_ACTIONS, notClearedNote,
+  BRIEF_CHECK, FIRM_NAME, REPORT_ACTIONS, notClearedNote,
 } from "./labels.js";
 
 const GATE_CLASSES = { pass: "pill-good", pass_with_conditions: "pill-cond", blocked: "pill-bad" };
@@ -24,7 +24,7 @@ const REFUSAL_WORDS = {
   client_only: "only the client can settle this, so it can only be an assumption",
   protected: "commercial facts, dates and brief statements can only change through an assumption",
   duplicate: "the proposal already says the same",
-  decision: "this is Lumen Works' decision",
+  decision: `this is ${FIRM_NAME}' decision`,
   status: "it states something as already done or in place",
   unsupported: "the brief does not say this",
   no_change: "the new text is the same as the old",

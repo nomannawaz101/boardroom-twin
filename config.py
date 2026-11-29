@@ -15,6 +15,9 @@ SKIP_ENV_FILE_VAR = "BOARDROOM_SKIP_ENV_FILE"
 if not os.getenv(SKIP_ENV_FILE_VAR):
     load_dotenv(PROJECT_ROOT / ".env.local")
 
+# The fictional firm the proposal team works for: written once here (and once in labels.js)
+# so the name appears only where it is meant to.
+FIRM_NAME = "Lumen Works"
 APP_NAME = "Boardroom Twin"
 APP_VERSION = "0.2.0"
 
@@ -283,7 +286,7 @@ MIN_SEATS_ANSWERED = 2  # fewer seats answering stops the run with a Retry card 
 EDITOR_MAX_CALLS_PER_ROUND = 2
 MAX_BID_ROUNDS = 2  # so at most 3 board votes
 LITE_MAX_BID_ROUNDS = 1
-# Pricing-model phrases: an objection that uses one is a Lumen Works decision, and no statement
+# Pricing-model phrases: an objection that uses one is the firm's decision, and no statement
 # or assumption may use one (the code-made contract-type statement is the only exception).
 PRICING_PHRASES = (
     "fixed price",
@@ -296,7 +299,7 @@ PRICING_PHRASES = (
     "time-and-materials",
 )
 # Schedule phrases: an objection about a locked date that uses one is a decision about the
-# dates for Lumen Works, with the options below.
+# dates for the firm, with the options below.
 SCHEDULE_PHRASES = ("go-live", "go live", "timeline", "start date", "peak", "deadline", "dates")
 SCHEDULE_OPTIONS = (
     "Keep the dates",
@@ -313,7 +316,7 @@ BUDGET_PERIOD_PHRASES = (
 BUDGET_PERIOD_WORDS = ("quarter", "fiscal", "financial year", "this year", "annual")
 BUDGET_MONEY_WORDS = ("budget", "funds", "funding", "disbursement", "spend")
 BUDGET_PERIOD_QUESTION = "Which dates does the approved budget period cover?"
-LOCKED_OPTIONS = ("Keep as planned", "Change the plan (Lumen Works decides)")
+LOCKED_OPTIONS = ("Keep as planned", f"Change the plan ({FIRM_NAME} decides)")
 # The code-written title that leads the Report for each kind of decision.
 DECISION_TITLES = {
     "pricing": "Choose the commercial model",
@@ -373,7 +376,7 @@ STATUS_PHRASES = (
 # Generic names a design may not use for an integration: the case file names the real systems.
 GENERIC_SYSTEM_NAMES = ("existing systems", "existing system", "legacy systems", "client systems")
 # A statement that promises one of our own terms carries the OUR COMMITMENT tag: something
-# Lumen Works must check before sending, not a fact the client must confirm.
+# the firm must check before sending, not a fact the client must confirm.
 COMMITMENT_PHRASES = (
     "change request",
     "change control",

@@ -35,7 +35,7 @@ class TrackerItem(BaseModel):
     text: str
     resolve_hint: str = ""  # what the seat says would resolve it; the Bid Manager reads this
     must: bool = False  # from a must-have gate checklist line
-    decision: bool = False  # asks to change our commercial terms: a Lumen Works decision
+    decision: bool = False  # asks to change our commercial terms: the firm's decision
     # What the decision is about: the commercial model, the dates, or another locked fact.
     decision_kind: Literal["pricing", "schedule", "locked"] | None = None
     decision_title: str = ""  # code-written, such as "Decide about the total cost"
