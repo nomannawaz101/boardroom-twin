@@ -11,8 +11,9 @@ from collections.abc import Sequence
 from typing import Protocol
 
 import config
-from domain.claims import normalize_text
+from domain.claims import normalize_text, statement_text, stems
 from schemas.case_file import BoardFlags, CaseFile, Requirement
+from schemas.claims import Claim
 
 REQUIREMENT_PREFIX = "R"
 # Words that pin a busy period to a time: a month, a week or day, a season or a number.
@@ -251,6 +252,37 @@ def assumed_constraints(
     return [
         r for r in kept if r.kind == "constraint" and covering.get(r.id) and all(covering[r.id])
     ]
+
+
+def restated_requirement(text: str, requirements: list[Requirement]) -> Requirement | None:
+    """The brief requirement a statement only restates: the same words, or word stems that
+    overlap by at least config.NEAR_DUPLICATE_SIMILARITY."""
+    body = statement_text(text, False)
+    words = stems(body)
+    for requirement in requirements:
+        if normalize_text(body) == normalize_text(requirement.text):
+            return requirement
+        other = stems(requirement.text) | stems(requirement.quote)
+        if words and len(words & other) / len(words | stems(requirement.text)) >= (
+            config.NEAR_DUPLICATE_SIMILARITY
+        ):
+            return requirement
+    return None
+
+
+PROMISE_ORIGINS = ("proposal", "derived", "architect")
+
+
+def committed_constraints(claims: list[Claim], requirements: list[Requirement]) -> list[Claim]:
+    """A statement that covers a constraint the client stated, and is neither the client's own
+    words (FROM BRIEF) nor TO CONFIRM, is our promise: OUR COMMITMENT, checked before sending."""
+    constraints = {r.id for r in requirements if r.kind == "constraint"}
+    tagged = []
+    for claim in claims:
+        if not claim.locked and claim.origin in PROMISE_ORIGINS and constraints & set(claim.covers):
+            claim = claim.model_copy(update={"origin": "commitment", "quote": None})
+        tagged.append(claim)
+    return tagged
 
 
 def coverage_line(requirements: list[Requirement], statements: Sequence[Covering]) -> str:

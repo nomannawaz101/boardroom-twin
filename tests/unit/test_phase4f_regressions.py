@@ -64,3 +64,75 @@ def test_a_locked_fact_decision_names_its_subject_never_make_this_decision() -> 
     assert "Make this decision" not in json.dumps(
         [d.model_dump() for d in decision_details(tracker)]
     )
+
+
+# --- 3. Code writes the "Confirm with the client:" prefix once, with no tag words ---
+
+
+def test_northwind_tag_words_and_repeated_prefixes_leave_the_statement_text() -> None:
+    from domain.claims import clean_statements, statement_text
+
+    run = state("northwind-run-3.json")
+    c10 = next(c for c in run.claims if c.id == "C10")
+    # The live run: "Confirm with the client: TO CONFIRM additional support requirements..."
+    assert "TO CONFIRM" in c10.text
+    [cleaned] = clean_statements([c10])
+    assert cleaned.text == (
+        "Confirm with the client: additional support requirements during the peak period."
+    )
+    twice = "Confirm with the client: confirm with the client: TO CONFIRM: who joins the pilot."
+    assert statement_text(twice, True) == "Confirm with the client: who joins the pilot."
+    assert statement_text("TO CONFIRM - We will deliver a runbook.", False) == (
+        "We will deliver a runbook."
+    )
+
+
+# --- 4. A drafted TO CONFIRM line that names something invented is dropped ---
+
+
+def test_northwind_an_invented_drafted_assumption_is_not_grounded() -> None:
+    from domain.claims import grounded_assumption
+
+    run = state("northwind-run-3.json")
+    source = f"{run.brief} {run.case_file.model_dump_json()}"  # type: ignore[union-attr]
+    c10 = next(c for c in run.claims if c.id == "C10")
+    assert not grounded_assumption(c10.text, source)
+    for unknown in (
+        "Confirm with the client: the client must provide timely access to existing systems.",
+        "Confirm with the client: Budget is tight this year.",
+    ):
+        assert grounded_assumption(unknown, source)
+
+
+# --- 5. A statement covering a stated constraint is OUR COMMITMENT ---
+
+
+def test_brightwater_statements_on_stated_constraints_are_our_commitments() -> None:
+    from domain.requirements import committed_constraints
+
+    run = state("brightwater-run-5.json")
+    claims = {
+        c.id: c
+        for c in committed_constraints(run.claims, run.case_file.requirements)  # type: ignore[union-attr]
+    }
+    # The live run left "We will keep all customer data in the EU." (R6) and the handover
+    # documentation and runbook (R8) untagged, so they were missing from Check before sending.
+    assert claims["C4"].origin == "commitment" and claims["C6"].origin == "commitment"
+    assert claims["C8"].origin == "brief" and claims["C9"].origin == "brief"
+    assert claims["C1"].origin == "proposal"  # covers goals only
+
+
+# --- 6. A statement that only restates a brief fact is FROM BRIEF ---
+
+
+def test_brightwater_the_second_phase_decision_is_from_the_brief() -> None:
+    from guards.output import brief_facts_as_notes
+
+    run = state("brightwater-run-5.json")
+    c10 = next(c for c in run.claims if c.id == "C10")
+    requirements = run.case_file.requirements  # type: ignore[union-attr]
+    [note] = brief_facts_as_notes([c10], run.brief, requirements)
+    # The live run tagged "A decision on a second phase will be taken in March" TO CONFIRM.
+    r9 = next(r for r in requirements if r.id == "R9")
+    assert (note.origin, note.section, note.quote) == ("brief", "client_situation", r9.quote)
+    assert note.text == "A decision on a second phase will be taken in March."

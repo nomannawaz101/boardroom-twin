@@ -6,6 +6,7 @@ stopped, so there are never more than 3 board votes.
 """
 
 from agents import bid_manager
+from domain.claims import clean_statements
 from domain.errors import (
     PLAIN_REASONS,
     RETRYABLE,
@@ -141,7 +142,7 @@ async def run_round(
         changes = [*changes, *more]
         step = bid_manager.merge_steps(step, retry.step)
         missing = bid_manager.missing_ids(open_now, changes)
-    claims = guard_changed(claims, changes, brief, state)
+    claims = clean_statements(guard_changed(claims, changes, brief, state))
     draft = Draft(claims=claims, draft_no=state.draft_no + 1, changes=changes)
     try:
         board_round, tracker, seat_steps = await vote(state, draft, tracker, round_no + 1, runtime)

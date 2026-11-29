@@ -9,11 +9,16 @@ from typing import Any
 from pydantic import BaseModel
 
 from agents import bid_manager, delivery_manager, proposal_manager, solution_architect
-from domain.claims import assemble_claims, honest_commercial_model
+from domain.claims import (
+    assemble_claims,
+    clean_statements,
+    grounded_assumption,
+    honest_commercial_model,
+)
 from domain.cost import choose_efforts, choose_rate, estimate_cost, weeks_to_days
 from domain.design import checked_design, without_unsupported_read_only
 from domain.errors import StepFailed, cause_of
-from domain.requirements import assumed_constraints, requirement_gaps
+from domain.requirements import assumed_constraints, committed_constraints, requirement_gaps
 from domain.timeline import choose_start, plan_schedule
 from guards.input import recheck_brief
 from guards.output import (
@@ -24,7 +29,7 @@ from guards.output import (
     quote_guard,
 )
 from llm.client import AgentResult, Runtime
-from schemas.claims import Claim
+from schemas.claims import ASSUMPTION_PREFIX, Claim, DraftClaim
 from schemas.cost import CostEstimate, PhaseEffort
 from schemas.responses import DraftResponse
 from schemas.state import RunState
@@ -61,6 +66,12 @@ def schedule_for(start: date | None, efforts: list[PhaseEffort]) -> Schedule | N
     if start is None or not efforts:
         return None
     return plan_schedule(start, [(e.no, weeks_to_days(e.weeks)) for e in efforts])
+
+
+def is_assumption_draft(claim: DraftClaim) -> bool:
+    """A drafted line that will show TO CONFIRM (see domain.claims.tagged)."""
+    asks = claim.text.strip().lower().startswith(ASSUMPTION_PREFIX.strip().lower())
+    return claim.origin == "assumption" or claim.section == "assumptions" or asks
 
 
 def code_results(estimate: CostEstimate | None, schedule: Schedule | None) -> list[dict[str, Any]]:
@@ -113,12 +124,23 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
         pm_step = bid_manager.merge_steps(pm_step, retry.step)
     tool_results = [call.result for call in dm.step.tool_calls] + code_results(estimate, schedule)
     contract = case_file.flags.contract_type if case_file.flags else None
-    assembled = assemble_claims(written.claims, estimate, schedule, efforts)
+    # A drafted TO CONFIRM line that names something the brief and case file do not is
+    # dropped, like an editor's invented assumption.
+    source = f"{brief} {case_file.model_dump_json()}"
+    drafted = [
+        c
+        for c in written.claims
+        if not (is_assumption_draft(c) and not grounded_assumption(c.text, source))
+    ]
+    assembled = assemble_claims(drafted, estimate, schedule, efforts)
     honest = without_unsupported_read_only(
         honest_commercial_model(assembled, contract, brief), brief
     )
     claims, retagged = checked_claims(honest, brief, tool_results, efforts)
-    claims = brief_facts_as_notes(claims, brief)  # a stated fact is a note, not TO CONFIRM
+    # A stated fact is a note, not TO CONFIRM; a promise on a stated constraint is ours.
+    claims = brief_facts_as_notes(claims, brief, case_file.requirements)
+    claims = committed_constraints(claims, case_file.requirements)
+    claims = clean_statements(claims)  # one "Confirm with the client:" prefix, no tag words
 
     return DraftResponse(
         design=design,

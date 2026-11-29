@@ -279,6 +279,15 @@ INVENTED_TERMS = (
     "regulation", "rule", "law", "act", "standard", "compliance", "certified", "certification",
     "retention", "gdpr", "hipaa", "iso", "sox", "pci", "soc", "nist",
 )  # fmt: skip
+# A TO CONFIRM line the Proposal Writer drafts must be grounded: at least this share of its
+# content words (stems of 4+ letters) appear in the brief, the case file or this short list of
+# words any question to a client may use. Otherwise it names something invented and is dropped.
+DRAFT_ASSUMPTION_COVERAGE = 0.6
+CLIENT_QUESTION_WORDS = (
+    "client", "internal", "team", "availability", "access", "provide", "timely", "approval",
+    "approve", "pilot", "staff", "sign", "confirm", "fit", "rules", "data", "applies", "flag",
+    "holidays", "public", "schedule", "system", "systems", "existing",
+)  # fmt: skip
 # A new statement that restates an existing claim: their word stems overlap at least this much
 # (shared over all), with at least RESTATED_MIN_WORDS stems in common.
 RESTATED_SIMILARITY = 0.6
