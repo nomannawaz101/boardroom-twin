@@ -592,6 +592,12 @@ a:hover { color: var(--primary-ink); }
   #view-report { zoom: 0.92; }
   .proposal-card, .report-card, .side-card { padding: 12px 16px; }
   .sec { padding: 8px 0; }
+  /* The final draft starts under its heading: a long section may break between statements
+     (never inside one), and each section heading stays with its first statements. */
+  .proposal-card .sec { break-inside: auto; page-break-inside: auto; }
+  .proposal-card .sec h3 { break-after: avoid; page-break-after: avoid; }
+  .proposal-card .sec li { break-inside: avoid; page-break-inside: avoid; }
+  .proposal-card .legend { break-after: avoid; page-break-after: avoid; }
   .log-card th, .log-card td { padding: 6px 8px; }
   /* A heading always stays with what follows it. */
   h1, h2, h3, .card-title-row, .log-head { break-after: avoid; page-break-after: avoid; }
