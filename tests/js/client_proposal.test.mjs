@@ -69,12 +69,34 @@ for (const [name, run] of runs) {
   assert.equal(doc.title, `Proposal for ${run.case_file.client}`);
   assert.equal(doc.date, "November 29, 2026");
   assert.deepEqual(doc.sections.map((s) => s.heading), HEADINGS);
-  for (const s of doc.sections) assert.ok(s.bullets.length || s.table || s.notes.length || (s.items || []).length, `${name}: ${s.id} is empty`);
+  for (const s of doc.sections) assert.ok(s.bullets.length || s.table || s.notes.length || (s.items || []).length || s.noItems, `${name}: ${s.id} is empty`);
 
   // Items to confirm: listed once, no internal prefix, never a commitment or a brief fact.
   const items = doc.itemsToConfirm;
-  assert.ok(items.length > 0, `${name}: items to confirm`);
-  for (const item of items) assert.doesNotMatch(item, /confirm with the client:/i, name);
+  const assumptions = doc.sections.find((s) => s.id === "assumptions");
+  assert.equal(assumptions.noItems, items.length ? "" : "No open items at this time.");
+  assert.ok(items.length <= 8, `${name}: at most 8 items`);
+  for (const item of items) {
+    assert.doesNotMatch(item, /confirm with the client:/i, name);
+    assert.doesNotMatch(item, /^(?:State|Set|Acknowledge|Reschedule|The proposal|There are)\b/, `${name}: ${item}`);
+    assert.doesNotMatch(item, /Lumen Works|Can you confirm that|secure link|\.\.\.|…/, `${name}: ${item}`);
+    if (name.startsWith("brightwater")) assert.doesNotMatch(item, /\bclaims?\b/i, `${name}: ${item}`);
+    assert.ok(item.length <= 220, `${name}: too long: ${item}`);
+    assert.match(item, /^(?:Please confirm\b.*[.?]|(?:Which|What|When|Who|How many)\b.*\?)$/, `${name}: one plain sentence: ${item}`);
+  }
+  // Facts the client already told us are not asked again.
+  for (const fact of ["A decision on a second phase will be taken in March", "Budget is tight this year"]) {
+    assert.ok(!items.some((i) => i.includes(fact)), `${name}: restates the brief: ${fact}`);
+  }
+  // Our own practices are statements in their sections, never items.
+  const OURS = /encrypt|change request|role-based|acceptance criteria|payment (?:terms|milestones)/i;
+  for (const c of run.claims.filter((x) => x.origin === "assumption" && OURS.test(x.text))) {
+    const t = cp.bulletText(c, run);
+    assert.ok(!items.some((i) => i.toLowerCase().includes(t.toLowerCase().replace(/\.$/, ""))), `${name}: our practice listed: ${t}`);
+    // Shown in its section (once: a near-repeat of a line already there is not shown again).
+    const sectionBullets = doc.sections.find((s) => s.id === c.section).bullets;
+    assert.ok(sectionBullets.includes(t) || sectionBullets.some((b) => cp.nearSame(b, t)), `${name}: our practice missing from ${c.section}: ${t}`);
+  }
   for (let i = 0; i < items.length; i += 1) {
     for (let j = i + 1; j < items.length; j += 1) assert.ok(!cp.nearSame(items[i], items[j]), `${name}: near-identical items: ${items[i]} | ${items[j]}`);
   }
@@ -92,7 +114,7 @@ for (const [name, run] of runs) {
 
   // Statements keep their order within each section.
   for (const s of doc.sections) {
-    const order = run.claims.filter((c) => c.section === s.id).map((c) => cp.clientText(c.text, c.origin === "brief" || Boolean(c.quote)));
+    const order = run.claims.filter((c) => c.section === s.id).map((c) => cp.bulletText(c, run));
     const positions = s.bullets.map((b) => order.indexOf(b)).filter((i) => i >= 0);
     assert.deepEqual(positions, [...positions].sort((a, b) => a - b), `${name}: ${s.id} order`);
   }
@@ -131,6 +153,112 @@ for (const [name, run] of runs) {
   assert.equal(doc.date, "January 5, 2027");
   const rendered = holderOf([clientDocument(doc)]).textContent;
   assert.ok(rendered.includes(holiday.text) && rendered.includes(reference.text));
+}
+
+// Items to confirm, rule by rule, on small made-up runs.
+const made = (claims, questions = [], brief = "Acme Ltd wants a new portal.") => ({
+  brief,
+  case_file: { client: "Acme Ltd", requirements: [{ id: "R1", text: "A new portal", quote: "a new portal" }] },
+  claims: claims.map((text, i) => ({ id: `C${i + 1}`, section: "assumptions", origin: "assumption", locked: false, quote: null, text })),
+  report: { confirm_with_client: questions },
+});
+{
+  // The report's own wording of a request ("Can you confirm that <Request>?") is read for
+  // what it asks, as a live run writes it.
+  assert.equal(cp.unwrapAsk("Can you confirm that Agree to a binding cap on the time and materials basis?"), "Agree to a binding cap on the time and materials basis.");
+  assert.equal(cp.unwrapAsk("Can you state how personal data is protected?"), "State how personal data is protected.");
+  assert.equal(cp.unwrapAsk("Can you confirm the interface?"), "Please confirm the interface.");
+  assert.equal(cp.unwrapAsk("Can you confirm that northwind confirms the interface?"), "Can you confirm that northwind confirms the interface?");
+  assert.equal(cp.unwrapAsk("Which dates does the approved budget period cover?"), "Which dates does the approved budget period cover?");
+  const live = made([], [
+    "Can you confirm that Have internal HR formally confirm the working days and public holidays?",
+    "Can you define formal acceptance milestones and payment terms tied to the budget constraints?",
+    "Can you confirm that Clarify compliance with local data regulations?",
+    "Can you confirm a binding cost ceiling or fixed-price cap to respect our budget?",
+    "Can you set a date for the interface agreement?",
+    "Can you confirm the claims system interface and identity approach?",
+  ]);
+  assert.deepEqual(cp.itemsToConfirm(live), ["Please confirm the claims system interface and identity approach."]);
+
+  // Statements kept by rule e are shown once: a near-repeat is left out.
+  const repeats = cp.buildClientProposal(made([
+    "Confirm with the client: Lumen Works could offer a not-to-exceed cap on time and materials.",
+    "Confirm with the client: Lumen Works could agree to a strict not-to-exceed cap for the time and materials billing.",
+  ]), "2026-11-29");
+  assert.deepEqual(repeats.sections.find((s) => s.id === "assumptions").bullets, ["Lumen Works could offer a not-to-exceed cap on time and materials."]);
+
+  // a. Only real questions to the client from the report.
+  assert.ok(cp.isClientQuestion("Which dates does the budget cover?"));
+  assert.ok(cp.isClientQuestion("Confirm which data rules apply."));
+  assert.ok(cp.isClientQuestion("How many users log in each day"));
+  for (const line of ["State how personal data is protected.", "Set a date for the interface.", "Acknowledge the budget limit.",
+    "Reschedule the window.", "The proposal fails to say who owns support.", "There are no payment terms.",
+    "No owner is named.", "The time and materials basis is risky.", "Acceptance terms are absent from it?"]) {
+    assert.ok(!cp.isClientQuestion(line), line);
+  }
+  assert.deepEqual(cp.itemsToConfirm(made([], ["State who can access which systems.", "Which dates does the budget cover?"])),
+    ["Which dates does the budget cover?"]);
+
+  // b. Our own action is never the client's to confirm.
+  assert.ok(cp.weAct("Lumen Works could offer a cap on the budget."));
+  assert.ok(cp.weAct("We will name a contact by Monday."));
+  assert.ok(cp.weAct("Our team provides the interface."));
+  assert.ok(!cp.weAct("The budget period covers our fiscal year."));
+  assert.deepEqual(cp.itemsToConfirm(made(["Confirm with the client: Lumen Works could agree a budget ceiling."])), []);
+
+  // c. The awkward "Can you confirm that <client> confirms X" form, and our part after it.
+  assert.equal(cp.tidyAsk("Can you confirm that acme confirms the interface, and Lumen Works restates the estimate against it?"),
+    "Please confirm the interface.");
+  assert.equal(cp.tidyAsk("can you confirm that ACME LTD states the budget period, or the plan states a dated checkpoint?"),
+    "Please confirm the budget period.");
+  assert.equal(cp.tidyAsk("Can you confirm that the API is ready?"), "Please confirm that the API is ready?");
+  assert.deepEqual(cp.itemsToConfirm(made([], ["Can you confirm that acme confirms the interface date, and Lumen Works lists the fields?"])),
+    ["Please confirm the interface date."]);
+
+  // d. Facts the brief already gives are not asked again; questions always ask something new.
+  const brief = "Budget is tight this year. Acme Ltd wants a new portal before the March deadline.";
+  assert.ok(cp.restatesBrief("Please confirm: Budget is tight this year.", made([], [], brief)));
+  assert.ok(!cp.restatesBrief("Please confirm: the budget amount and the dates it covers.", made([], [], brief)));
+  assert.ok(!cp.restatesBrief("Which budget period applies?", made([], [], brief)));
+  assert.ok(cp.restatesBrief("The new portals are wanted.", made([], [], "Nothing here.")), "requirement texts count too");
+  assert.equal(cp.stem("messages"), cp.stem("message"));
+  assert.equal(cp.stem("detected"), "detect");
+  assert.deepEqual(cp.itemsToConfirm(made(["Confirm with the client: Budget is tight this year."], [], brief)), []);
+
+  // e. Only what the client supplies or decides; our practices stay as statements.
+  assert.ok(cp.clientOwned("the approved budget amount and the dates it covers"));
+  assert.ok(cp.clientOwned("which data rules apply to the cache"));
+  assert.ok(cp.clientOwned("a named technical contact for the interface"));
+  for (const ours of ["Personal data is encrypted at rest.", "Scope changes are handled by a written change request.",
+    "Access uses role-based permissions.", "acceptance criteria and payment milestones", "public holidays are checked",
+    "a fixed-price arrangement capped at the approved budget", "support hours cover weekends"]) {
+    assert.ok(!cp.clientOwned(ours), ours);
+  }
+  const run = made(["Confirm with the client: Personal data is encrypted at rest.", "Confirm with the client: which data rules apply to the cache."]);
+  const doc = cp.buildClientProposal(run, "2026-11-29");
+  assert.deepEqual(doc.itemsToConfirm, ["Please confirm: which data rules apply to the cache."]);
+  assert.deepEqual(doc.sections.find((s) => s.id === "assumptions").bullets, ["Personal data is encrypted at rest."]);
+
+  // f. Near-identical items once, after the rules.
+  assert.deepEqual(cp.itemsToConfirm(made(["Confirm with the client: which data rules apply to the work."], ["Confirm which data rules apply and how the work meets them."])),
+    ["Please confirm: which data rules apply to the work."]);
+
+  // g. At most 8: budget, dates, interfaces and data rules first, then the rest in order.
+  const many = ["Who signs off the design?", "Who owns the help desk?", "Which budget code is used?", "How many users are there?",
+    "Who is the named contact?", "Which interface carries orders?", "Who approves releases?", "Which volumes are expected?",
+    "Which data rules apply?", "Which go-live window suits?"];
+  const capped = cp.capItems(many);
+  assert.equal(capped.length, 8);
+  assert.ok(capped.includes("Which budget code is used?") && capped.includes("Which interface carries orders?") && capped.includes("Which data rules apply?"));
+  assert.deepEqual(capped, many.filter((q) => capped.includes(q)), "kept items stay in their order");
+  assert.ok(!capped.includes("Which go-live window suits?") && !capped.includes("Which volumes are expected?"));
+
+  // Nothing left: the section says so instead of an empty list.
+  const none = cp.buildClientProposal(made(["Confirm with the client: Personal data is encrypted at rest."]), "2026-11-29");
+  assert.deepEqual(none.itemsToConfirm, []);
+  const section = none.sections.find((s) => s.id === "assumptions");
+  assert.equal(section.noItems, "No open items at this time.");
+  assert.match(holderOf([clientDocument(none)]).textContent, /Items to confirmNo open items at this time\./);
 }
 
 // The text rules on their own.

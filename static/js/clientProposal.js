@@ -84,19 +84,147 @@ function sentence(text) {
   return /[.?!]$/.test(t) ? t : `${t}.`;
 }
 
-// (a) every TO CONFIRM statement as "Please confirm: ...", then (b) the report's questions
-// for the client; near-identical items are listed once.
+// --- Items to confirm: only what the client can answer or provide (rules a to g) ---
+
+export const MAX_ITEMS = 8;
+export const NO_ITEMS = "No open items at this time.";
+
+// The report words a reviewer's request as a question: "Can you confirm that <Request>?",
+// "Can you state ...?". Read the request inside, so rule a judges what is really asked.
+// "Can you confirm that <client> confirms X" is left whole for rule c.
+const IMPERATIVE = /^(?:have|clarify|agree|require|switch|acknowledge|reschedule|state|set|add|provide|explain|define|include|restate|specify|describe|document|show|confirm|make|offer|commit|deliver|replace|limit|reduce|change|use|list)\b/i;
+export function unwrapAsk(text) {
+  const t = text.trim();
+  const that = /^can you confirm that\s+(.+?)\??$/i.exec(t);
+  if (that) return IMPERATIVE.test(that[1]) && /^[A-Z]/.test(that[1]) ? sentence(that[1]) : t;
+  const plain = /^can you confirm\s+(.+?)\??$/i.exec(t);
+  if (plain) return sentence(`Please confirm ${plain[1]}`);
+  const other = /^can you\s+(\w+)\s+(.+?)\??$/i.exec(t);
+  if (other && IMPERATIVE.test(other[1])) return sentence(`${other[1][0].toUpperCase()}${other[1].slice(1)} ${other[2]}`);
+  return t;
+}
+
+// a. A report line is kept only when it is a real question to the client.
+const QUESTION_START = /^(?:confirm|which|what|when|who|how many|please confirm|can you confirm)\b/i;
+const INSTRUCTION_START = /^(?:state|set|acknowledge|reschedule|add|provide|explain|define|have|clarify|agree|require|switch|include|restate|specify|describe|document|show|make|offer|commit|deliver|replace|limit|reduce|change|use|list)\b/i;
+const COMPLAINT_START = /^(?:the proposal|there is|there are|no |the time and materials)/i;
+const COMPLAINT_WORDS = /\b(?:fails to|is absent|are absent|is missing)\b/i;
+export function isClientQuestion(text) {
+  const t = text.trim();
+  if (INSTRUCTION_START.test(t) || COMPLAINT_START.test(t) || COMPLAINT_WORDS.test(t)) return false;
+  return t.endsWith("?") || QUESTION_START.test(t);
+}
+
+// b. Our own action ("the firm could offer", "we will") is not something the client confirms.
+const WE_ACT = new RegExp(
+  `^(?:${FIRM}|we|our)\\b|\\b(?:${FIRM}|we)\\s+(?:could|can|will|would|shall|should|may|restates?|lists?|offers?|provides?|agrees?|commits?|delivers?|states?)\\b|\\bour (?:team|engineers|staff|people)\\b`,
+  "i");
+export function weAct(text) {
+  return WE_ACT.test(text.trim());
+}
+
+// c. "Can you confirm that <client> confirms X, and <the firm> ..." becomes "Please confirm X."
+const ASK_ABOUT_CLIENT = /^can you confirm that\s+[\w&.' -]+?\s+(?:confirms?|states?|provides?|agrees?|decides?)\s+(.+)$/i;
+const OUR_TAIL = new RegExp(`,?\\s+(?:and ${FIRM}\\b|or the plan states\\b).*$`, "i");
+export function tidyAsk(text) {
+  let t = text.trim();
+  const asked = ASK_ABOUT_CLIENT.exec(t);
+  if (asked) t = `Please confirm ${asked[1]}`;
+  else t = t.replace(/^can you confirm that\s+/i, "Please confirm that ");
+  t = t.replace(OUR_TAIL, "").replace(/[\s,;:]+$/, "");
+  if (asked) t = t.replace(/\?$/, "");
+  return sentence(t);
+}
+
+// d. Word stems, the same light rule as the server's statement checks (domain/claims.py
+// `stem`): one ending off (ion, ing, ed, es, ly, s), then a final "e".
+const STEM_ENDINGS = ["ion", "ing", "ed", "es", "ly", "s"];
+export function stem(word) {
+  let w = word;
+  for (const ending of STEM_ENDINGS) {
+    if (w.length > ending.length + 2 && w.endsWith(ending)) {
+      w = w.slice(0, -ending.length);
+      break;
+    }
+  }
+  return w.length > 3 && w.endsWith("e") ? w.slice(0, -1) : w;
+}
+const contentStems = (text) => new Set([...words(text)].filter((w) => w.length >= 3).map(stem));
+const ASKS = /^(?:please confirm\s*:?\s*)?(?:which|what|when|who|how)\b|\?$/i;
+// A statement whose content words are mostly the brief's own is a fact the client already
+// told us. A question ("which data rules apply") asks for something new, so it is never one.
+export function restatesBrief(text, run) {
+  if (ASKS.test(text.trim())) return false;
+  const own = contentStems(text.replace(/^please confirm\s*:?\s*/i, ""));
+  if (!own.size) return false;
+  const requirements = ((run.case_file && run.case_file.requirements) || []).flatMap((r) => [r.text, r.quote]);
+  const told = contentStems([run.brief || "", ...requirements].join(" "));
+  let shared = 0;
+  for (const w of own) if (told.has(w)) shared += 1;
+  return shared / own.size >= OVERLAP;
+}
+
+// e. A TO CONFIRM statement is the client's to answer only when it is about something they
+// supply or decide. Our own promises and practices stay in their sections as statements.
+const CLIENT_TOPICS = /\b(?:budgets?|dates?|deadlines?|period|timeline|peak|contacts?|named|owners?|interfaces?|api|access to|provide|provision|data rules?|regulations?|retention|polic(?:y|ies)|approv\w*|sign[- ]?off|volumes?|limits?|maximum)\b/i;
+const OUR_PRACTICES = /\b(?:encrypt\w*|change requests?|change control|scope changes?|role-based|least-privilege|acceptance (?:criteria|milestones?|terms)|payment (?:terms|milestones?)|support hours|on-call|holidays?|cap|capped|ceiling|not-to-exceed|fixed[- ]price|commercial basis|pricing basis|time and materials)\b/i;
+export function clientOwned(text) {
+  return CLIENT_TOPICS.test(text) && !OUR_PRACTICES.test(text);
+}
+
+// g. At most MAX_ITEMS: budget, dates, interfaces and data rules first, then the rest, each
+// group in its original order.
+const FIRST_TOPICS = /\b(?:budgets?|dates?|deadlines?|period|interfaces?|api|data rules?)\b/i;
+export function capItems(items, max = MAX_ITEMS) {
+  const first = items.filter((i) => FIRST_TOPICS.test(i));
+  const rest = items.filter((i) => !FIRST_TOPICS.test(i));
+  const kept = new Set([...first, ...rest].slice(0, max));
+  return items.filter((i) => kept.has(i));
+}
+
+// One sentence a client can answer: "Please confirm ..." or the question as asked.
+function asItem(text) {
+  const t = text.trim();
+  if (/^please confirm\b/i.test(t)) return sentence(t);
+  if (/^confirm\b/i.test(t)) return sentence(`Please confirm${t.slice("confirm".length)}`);
+  if (/^(?:which|what|when|who|how many)\b/i.test(t)) return /[.?!]$/.test(t) ? t.replace(/\.$/, "?") : `${t}?`;
+  return sentence(t);
+}
+
+// The list, with which TO CONFIRM statements it took (the others stay in their sections).
+function confirmList(run) {
+  const candidates = [];
+  for (const c of run.claims || []) {
+    if (!isToConfirm(c) || isHolidaysNotChecked(c)) continue;
+    const text = clientText(c.text, fromBrief(c), run.brief);
+    if (!text) continue;
+    // b, d and e decide whether this statement is the client's to answer.
+    if (weAct(text) || restatesBrief(text, run) || !clientOwned(text)) continue;
+    candidates.push({ text: `Please confirm: ${sentence(text)}`, claim: c });
+  }
+  for (const line of (run.report && run.report.confirm_with_client) || []) {
+    const raw = unwrapAsk(clientText(line));
+    if (!raw || !isClientQuestion(raw)) continue; // a
+    const text = asItem(tidyAsk(raw)); // c (before b, so only our part of the line goes)
+    // b, d, and our own practices (rule e's list): never the client's to answer.
+    if (weAct(text) || restatesBrief(text, run) || OUR_PRACTICES.test(text)) continue;
+    candidates.push({ text, claim: null });
+  }
+  const kept = [];
+  for (const cand of candidates) if (!kept.some((k) => nearSame(k.text, cand.text))) kept.push(cand); // f
+  const items = capItems(kept.map((k) => k.text)); // g
+  return { items, taken: new Set(candidates.filter((c) => c.claim).map((c) => c.claim)) };
+}
+
 export function itemsToConfirm(run) {
-  const fromStatements = (run.claims || [])
-    .filter((c) => isToConfirm(c) && !isHolidaysNotChecked(c))
-    .map((c) => clientText(c.text, fromBrief(c), run.brief))
-    .filter(Boolean)
-    .map((t) => `Please confirm: ${sentence(t)}`);
-  const questions = ((run.report && run.report.confirm_with_client) || [])
-    .map((q) => clientText(q))
-    .filter(Boolean)
-    .map(sentence);
-  return dedupe([...fromStatements, ...questions]);
+  return confirmList(run).items;
+}
+
+// A statement as a bullet. A TO CONFIRM line kept as a statement ("Confirm with the client: x")
+// reads "X".
+export function bulletText(claim, run) {
+  const text = clientText(claim.text, fromBrief(claim), run.brief);
+  return isToConfirm(claim) && text ? text[0].toUpperCase() + text.slice(1) : text;
 }
 
 export function money(amount, currency = "USD") {
@@ -158,15 +286,22 @@ export function buildClientProposal(run, today) {
   }
   // The table stands in for the locked calculated lines of its own section.
   const inTable = (c) => c.origin === "calculated" && c.locked && Boolean(tables[c.section]);
-  const items = itemsToConfirm(run);
+  const { items, taken } = confirmList(run);
+  // A TO CONFIRM statement the list did not take is shown as a normal statement, untagged.
+  const shown = (c) => !isNote(c) && !inTable(c) && !taken.has(c) && !(isToConfirm(c) && isHolidaysNotChecked(c));
   const sections = CLIENT_SECTIONS.map(([id, heading]) => {
-    const bullets = claims
-      .filter((c) => c.section === id && !isToConfirm(c) && !isNote(c) && !inTable(c))
-      .map((c) => clientText(c.text, fromBrief(c), run.brief))
-      .filter(Boolean);
+    // A TO CONFIRM line kept as a statement is left out when it repeats one already shown.
+    const bullets = [];
+    for (const c of claims.filter((x) => x.section === id && shown(x))) {
+      const text = bulletText(c, run);
+      if (text && !(isToConfirm(c) && bullets.some((b) => nearSame(b, text)))) bullets.push(text);
+    }
     const section = { id, heading, bullets, table: tables[id] || null, notes: notes[id] ? dedupe(notes[id]) : [] };
-    if (id === "assumptions") section.items = items;
-    const empty = !bullets.length && !section.table && !section.notes.length && !(section.items || []).length;
+    if (id === "assumptions") {
+      section.items = items;
+      section.noItems = items.length ? "" : NO_ITEMS;
+    }
+    const empty = !bullets.length && !section.table && !section.notes.length && !(section.items || []).length && !section.noItems;
     if (empty) section.bullets = [EMPTY_SECTION];
     return section;
   });
@@ -188,6 +323,7 @@ export function documentText(doc) {
   const parts = [doc.firm, doc.status, doc.title, doc.date];
   for (const s of doc.sections) {
     parts.push(s.heading, ...s.bullets, ...s.notes, ...(s.items || []));
+    if (s.noItems) parts.push(s.noItems);
     if (s.table) parts.push(...s.table.columns, ...s.table.rows.flat(), ...s.table.total);
   }
   return parts.join("\n");

@@ -19,6 +19,8 @@ function section(s) {
   for (const note of s.notes) parts.push(h("p", { class: "cd-note" }, note));
   if (s.items && s.items.length) {
     parts.push(h("h3", {}, "Items to confirm"), h("ul", { class: "cd-list cd-items" }, ...s.items.map((i) => h("li", {}, i))));
+  } else if (s.noItems) {
+    parts.push(h("h3", {}, "Items to confirm"), h("p", { class: "cd-note" }, s.noItems));
   }
   return h("section", { class: "cd-sec", "data-section": s.id }, ...parts);
 }
