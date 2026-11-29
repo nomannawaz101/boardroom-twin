@@ -17,6 +17,19 @@ const ROLE_WORDS = [
   ["QA Reviewer", ROLES.qa_reviewer],
 ];
 
+// Brief upload on the first page. The refusals for a file's content come from the server
+// (docs/wording.md lists them); these are the page's own lines.
+export const UPLOAD = {
+  label: "Upload a brief (PDF, Word or text)",
+  hint: "Up to 3 MB. The text goes into the box above for you to check before you start. The file is not kept.",
+  reading: "Reading the file…",
+  remove: "Remove",
+  noFile: "Please choose a file to upload.",
+  tooBig: "This file is larger than 3 MB. Please use a smaller file or paste the brief instead.",
+  sendFailed: "The file could not be sent. Please try again or paste the brief instead.",
+  failed: "This file could not be read. Please paste the brief instead.",
+};
+
 // The Report page's actions: the client proposal first, then the internal record.
 export const REPORT_ACTIONS = {
   clientPdf: "Proposal for the client (PDF)",

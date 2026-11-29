@@ -668,3 +668,9 @@ body.client-open .shell, body.client-open .site-footer { display: none; }
   .cd-table, .cd-list li, .cd-note { break-inside: avoid; page-break-inside: avoid; }
   .cd-list li, .cd-note { orphans: 3; widows: 3; }
 }
+
+/* Brief upload: the chosen file's name, a Remove link, and one plain message. */
+.upload-file { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px; font-size: 14px; }
+.upload-name { font-weight: 600; overflow-wrap: anywhere; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline; cursor: pointer; font: inherit; }
+.upload-message { margin: 8px 0 0; }

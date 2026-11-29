@@ -7,7 +7,7 @@ import {
   bidRoundCard, changesSince, decisionMemo, finalProposal, gatesByRound, keyNumbers, loopChips,
   loopStats, meetingPrep, objectionsTable, scoreMoves, whatNext, prototypeCard, scoresByRound, verdictBanner, whyStopped,
 } from "./render-loop.js";
-import { BUSY_RETRYING, MODES, PAGE_TEXT, ROLES, WORDS, reviewerCount, setClientIds, stepName, tabTitle } from "./labels.js";
+import { BUSY_RETRYING, MODES, PAGE_TEXT, ROLES, UPLOAD, WORDS, reviewerCount, setClientIds, stepName, tabTitle } from "./labels.js";
 import { boardTakeaway, loopTakeaway, reportTakeaway, requirementsLine, teamTakeaway } from "./takeaways.js";
 import {
   idleRail, railChip, readActivity, runSummary, setRecorded, stageRail, stageState, writeActivity,
@@ -18,6 +18,7 @@ import {
 } from "./state.js";
 import { inFlight, setFlightButtons } from "./flight.js";
 import { buildClientProposal } from "./clientProposal.js";
+import { afterUpload, readBrief } from "./upload.js";
 import { clientDocument } from "./render-client.js";
 
 // Errors the user fixes on the brief screen (the brief or the passcode), so they show there.
@@ -40,6 +41,8 @@ const els = {
   confirmed: $("confirmed"), start: $("start-live"), startMessage: $("start-message"),
   watch: $("watch-sample"), watch2: $("watch-sample-2"), recordedBanner: $("recorded-banner"),
   busyNote: $("busy-note"),
+  file: $("file"), uploadBox: $("upload-box"), uploadFile: $("upload-file"), uploadName: $("upload-name"),
+  uploadRemove: $("upload-remove"), uploadMessage: $("upload-message"),
   passcode: $("passcode"), passField: document.querySelector(".pass-field"),
   samples: $("sample-row"), modeChip: $("mode-chip"), clientChip: $("client-chip"),
   toggle: $("activity-toggle"), railDetails: $("rail-details"), railBody: $("rail-body"), railChip: $("rail-chip"),
@@ -212,6 +215,57 @@ function updateCounter() {
 
 let pickedSample = null; // the sample whose text is in the brief box, while it still matches
 
+function unpickSample() {
+  pickedSample = null;
+  for (const b of els.samples.querySelectorAll(".sample")) b.setAttribute("aria-pressed", "false");
+}
+
+// --- Brief upload: the file's text goes into the box; Start then checks it like pasted text ---
+
+let uploading = false;
+let uploadedText = null; // the text the last upload put in the box
+
+function showUploadMessage(kind, text) {
+  els.uploadMessage.textContent = text || "";
+  els.uploadMessage.className = `upload-message${kind ? ` msg ${kind}` : ""}`;
+  els.uploadMessage.hidden = !text;
+}
+
+async function uploadBrief() {
+  const file = els.file.files && els.file.files[0];
+  if (!file) return;
+  uploading = true;
+  els.file.disabled = true;
+  setBusy(run.busy); // Start and Watch wait while the file is read
+  showUploadMessage("m-info", UPLOAD.reading);
+  try {
+    const shown = afterUpload(els.brief.value, await readBrief(file));
+    showUploadMessage(shown.kind, shown.message);
+    if (!shown.fileName) return; // a failed upload changes nothing in the box
+    els.brief.value = shown.brief;
+    uploadedText = shown.brief;
+    els.uploadName.textContent = shown.fileName;
+    els.uploadFile.hidden = false;
+    unpickSample();
+    updateCounter();
+    showStartMessage(null);
+  } finally {
+    els.file.value = ""; // the same file can be chosen again
+    uploading = false;
+    els.file.disabled = false;
+    setBusy(run.busy);
+  }
+}
+
+function removeUpload() {
+  if (els.brief.value === uploadedText) els.brief.value = "";
+  uploadedText = null;
+  els.uploadFile.hidden = true;
+  els.uploadName.textContent = "";
+  showUploadMessage("", "");
+  updateCounter();
+}
+
 function unpickSampleIfEdited() {
   if (!pickedSample || els.brief.value === pickedSample.brief) return;
   pickedSample = null;
@@ -263,7 +317,7 @@ function precheck(body) {
 // In flight: Start, Watch and every request button are disabled, and their handlers do
 // nothing, so a second click never sends a second request.
 function inProgress() {
-  return run.busy || starting;
+  return run.busy || starting || uploading;
 }
 
 function setBusy(busy) {
@@ -755,6 +809,11 @@ async function init() {
   setFlightCheck(inProgress);
   els.start.addEventListener("click", inFlight(inProgress, startLive));
   const watch = inFlight(inProgress, () => watchSample());
+  els.file.addEventListener("change", inFlight(() => run.busy || starting, uploadBrief));
+  els.uploadRemove.addEventListener("click", removeUpload);
+  $("upload-label").textContent = UPLOAD.label;
+  $("upload-hint").textContent = UPLOAD.hint;
+  els.uploadRemove.textContent = UPLOAD.remove;
   els.watch.addEventListener("click", watch);
   els.watch2.addEventListener("click", watch);
   $("start-with-brief").addEventListener("click", () => {
@@ -783,6 +842,7 @@ async function init() {
     setMode(health.mode);
     facts.agents = agentsText(health);
     sampleReady = Boolean(health.sample_available);
+    els.uploadBox.hidden = !(health.features && health.features.upload);
     // The passcode field shows only when live runs need one.
     els.passField.hidden = !health.passcode_required;
     $("passcode-note").hidden = !health.passcode_required;
