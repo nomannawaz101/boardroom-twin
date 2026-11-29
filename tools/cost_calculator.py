@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, Field
 
+import config
 from domain.cost import PhaseDays, price_phases
 
 if TYPE_CHECKING:
@@ -53,7 +54,16 @@ class CostInput(BaseModel):
     currency: str = DEFAULT_CURRENCY
 
 
+RATE_NOT_STATED = "rate_not_stated"
+
+
 def handle(request: CostInput, context: "ToolContext") -> dict[str, Any]:
+    stated = context.brief_numbers
+    if stated is not None and round(request.rate, config.MONEY_DECIMALS) not in stated:
+        return {
+            "error": RATE_NOT_STATED,
+            "message": "The brief states no such day rate. Leave the cost to confirm.",
+        }
     phases = [PhaseDays(p.no, p.people, p.days) for p in request.phases]
     estimate = price_phases(phases, request.rate, request.currency)
     return {

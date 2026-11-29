@@ -59,6 +59,14 @@ CAP_TERMS = re.compile(r"\b(?:cap|capped|ceiling)\b|not[- ]to[- ]exceed", re.IGN
 CONTRACT_WORDS = {"fixed": "fixed price", "tm": "time and materials"}
 COMMERCIAL_MODEL_TEXT = "The commercial model is {kind}."
 UNKNOWN_MODEL = "the commercial model (fixed price or time and materials)."
+# With no contract type in the case file, a statement that names a commercial basis is
+# invented: it gives way to one line asking the client.
+BASIS_TERMS = re.compile(
+    r"\b(?:fixed[- ]price|fixed[- ]fee|time[- ]and[- ]materials|time & materials|T&M|capped|"
+    r"cap|ceiling|retainer|commercial model|pricing model|commercial basis)\b|not[- ]to[- ]exceed",
+    re.IGNORECASE,
+)
+UNSTATED_BASIS = "the commercial basis for the engagement"
 MISSING_COST = "the day rate and team size, so the cost can be calculated."
 MISSING_START = "the start date, so the dates can be calculated."
 HOLIDAYS_NOT_CHECKED = "the dates count weekdays only; public holidays are not checked yet."
@@ -456,6 +464,33 @@ def tagged(claim: Claim) -> Claim:
     if claim.origin in PROMISE_ORIGINS and promises_our_terms(claim.text):
         return claim.model_copy(update={"origin": "commitment", "quote": None})
     return claim
+
+
+def no_unstated_basis(claims: list[Claim], contract_type: str | None) -> list[Claim]:
+    """No contract type in the case file: every unlocked statement that names a commercial
+    basis (fixed price, time and materials, a cap, not-to-exceed) is replaced by one TO CONFIRM
+    line, "Confirm with the client: the commercial basis for the engagement", at the place of
+    the first. With a contract type, nothing changes here."""
+    if contract_type:
+        return claims
+    kept: list[Claim] = []
+    asked = False
+    for claim in claims:
+        if claim.locked or not BASIS_TERMS.search(claim.text):
+            kept.append(claim)
+        elif not asked:
+            asked = True
+            kept.append(
+                claim.model_copy(
+                    update={
+                        "text": ASSUMPTION_PREFIX + UNSTATED_BASIS,
+                        "origin": "assumption",
+                        "quote": None,
+                        "section": "assumptions",
+                    }
+                )
+            )
+    return kept
 
 
 def honest_commercial_model(

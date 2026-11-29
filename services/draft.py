@@ -26,6 +26,7 @@ from domain.claims import (
     grounded_assumption,
     honest_commercial_model,
     next_claim_id,
+    no_unstated_basis,
 )
 from domain.cost import choose_efforts, choose_rate, estimate_cost, stage_days
 from domain.design import checked_design, without_unsupported_read_only
@@ -53,6 +54,7 @@ from schemas.step import StepRecord, ToolCallRecord
 from schemas.timeline import Schedule
 from services.logs import log_step
 from tools import cost_calculator, currency_rate, public_holidays
+from tools.cost_calculator import RATE_NOT_STATED
 from tools.currency_rate import RateLookup, reference_rate
 from tools.public_holidays import HolidayLookup, national_holidays
 from tools.registry import ToolContext, run_tool
@@ -163,6 +165,19 @@ def is_assumption_draft(claim: DraftClaim) -> bool:
     return claim.origin == "assumption" or claim.section == "assumptions" or asks
 
 
+def without_refused_costs(step: StepRecord) -> StepRecord:
+    """A cost the model tried with a rate the brief does not state is not shown anywhere: no
+    number worked out from that rate reaches the activity rail or the statements' checks."""
+    kept = [
+        call
+        for call in step.tool_calls
+        if not (call.tool == cost_calculator.NAME and call.result.get("error") == RATE_NOT_STATED)
+    ]
+    if len(kept) == len(step.tool_calls):
+        return step
+    return step.model_copy(update={"tool_calls": kept})
+
+
 def with_cost_tool(
     step: StepRecord, efforts: list[PhaseEffort], rate: float | None, currency: str
 ) -> StepRecord:
@@ -254,12 +269,14 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
     sa = await solution_architect.run(case_file, runtime)
     design = checked_design(require(sa, state.run_id), case_file.systems, brief)
 
+    # The cost calculator may use only a day rate the brief states.
+    runtime.tool_context = ToolContext(brief=brief, brief_numbers=frozenset(brief_numbers))
     dm = await delivery_manager.run(case_file, design, runtime)
     sizing = require(dm, state.run_id)
     efforts = choose_efforts(sizing, case_file.team)
     rate, currency = choose_rate(sizing.day_rate, case_file.rate, brief_numbers)
     estimate = estimate_cost(efforts, rate, currency) if efforts and rate else None
-    dm_step = with_cost_tool(dm.step, efforts, rate, currency)
+    dm_step = with_cost_tool(without_refused_costs(dm.step), efforts, rate, currency)
     start = choose_start([case_file.start, sizing.start], brief_numbers, today)
     # The two public tools run at the same time: holidays for the dates, a reference rate
     # for the cost.
@@ -320,7 +337,7 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
     drafted = [*drafted, *checked_risks.risks, *checked_risks.notes]
     assembled = assemble_claims(drafted, estimate, schedule, efforts)
     honest = without_unsupported_read_only(
-        honest_commercial_model(assembled, contract, brief), brief
+        no_unstated_basis(honest_commercial_model(assembled, contract, brief), contract), brief
     )
     claims, retagged = checked_claims(honest, brief, tool_results, efforts)
     # A stated fact is a note, not TO CONFIRM; a promise on a stated constraint is ours.
