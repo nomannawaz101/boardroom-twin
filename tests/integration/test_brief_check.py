@@ -97,9 +97,10 @@ def test_each_failed_check_says_why() -> None:
     assert checks["country"].text == (
         "The draft names Germany and names GDPR, but the client is in United States."
     )
-    assert (
-        not checks["duration"].passed
-        and "this plan covers 20 working days" in checks["duration"].text
+    assert not checks["duration"].passed
+    assert checks["duration"].text == (
+        "The plan covers 20 working days; the brief states 8 to 10 months "
+        "(174 to 217 working days)."
     )
     assert (
         checks["commercial_basis"].text

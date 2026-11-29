@@ -2,14 +2,14 @@
 // no HTML string is ever parsed (guard G12).
 
 import {
-  BOARD_SUBTITLE, FAILURE_ACTIONS, ROLES, failureFor, raisedBy, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, NO_OPEN, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
+  BOARD_SUBTITLE, FAILURE_ACTIONS, FIRM_NAME, ROLES, failureFor, raisedBy, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, NO_OPEN, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
   statementCount, statementId,
 } from "./labels.js";
 import { inFlight } from "./flight.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-const SECTION_TITLES = {
+export const SECTION_TITLES = {
   executive_summary: "Executive summary",
   client_situation: "Client situation",
   proposed_solution: "Proposed solution",
@@ -26,7 +26,7 @@ const TAGS = {
   assumption: ["TO CONFIRM", "t-conf"],
   commitment: ["OUR COMMITMENT", "t-commit"],
 };
-const COMMITMENT_LEGEND = "OUR COMMITMENT: a promise Lumen Works makes; check it before sending.";
+const COMMITMENT_LEGEND = `OUR COMMITMENT: a promise ${FIRM_NAME} makes; check it before sending.`;
 // Where the holidays came from: the public holiday API, the holidays library, or nothing.
 const HOLIDAY_SOURCES = { api: "public holiday API", library: "holidays library" };
 
@@ -234,7 +234,7 @@ function keyFacts(flags) {
     ["Deal level", (LEVEL[flags.seniority] || "unclear") + ((flags.assumed || []).includes("seniority") ? " (assumed by code)" : "")],
   ];
   return [
-    h("h3", { class: "block-h" }, WORDS.keyFacts),
+    h("h2", { class: "block-h" }, WORDS.keyFacts),
     h("table", { class: "kv-table" }, h("tbody", {}, ...rows.map(([k, v]) => h("tr", {}, h("th", { scope: "row" }, k), h("td", {}, v))))),
     h("p", { class: "muted small" }, "Set by the Business Analyst. Code uses these to choose the board."),
   ];
@@ -255,16 +255,16 @@ export function analystCard(data) {
   const top = h("strong", { class: "block-top" },
     `${plural(caseFile.goals.length, "goal", "goals")}, ${plural(caseFile.warnings.length, "warning sign", "warning signs")}, ${facts} key facts.`);
   const wants = [
-    h("h3", { class: "block-h" }, "What the client wants"),
+    h("h2", { class: "block-h" }, "What the client wants"),
     h("ul", { class: "plain-list" }, ...caseFile.goals.map((g) => h("li", {}, g))),
-    h("h3", { class: "block-h" }, "Watch out for"),
+    h("h2", { class: "block-h" }, "Watch out for"),
     h("ul", { class: "plain-list watch-list" }, ...caseFile.warnings.map((w) => h("li", {},
       h("span", {}, w.text), h("span", { class: "quote-line" }, `"${w.quote}"`)))),
   ];
   const columns = h("div", { class: "two-cols" }, h("div", {}, ...wants), h("div", {}, ...keyFacts(data.flags)));
   const requirements = caseFile.requirements || [];
   const listed = requirements.length
-    ? [h("h3", { class: "block-h" }, "Requirements from the brief"),
+    ? [h("h2", { class: "block-h" }, "Requirements from the brief"),
       h("ul", { class: "plain-list req-list" }, ...requirements.map((r) => h("li", {},
         h("span", { class: "num claim-id" }, r.id), r.text, " ", h("span", { class: "muted small" }, `(${r.kind || "constraint"})`))))]
     : [];
@@ -337,6 +337,12 @@ export function failurePanel(result, onRetry, onSample) {
 
 export function retryCard(index, result, onRetry, onSample) {
   return h("li", {}, rail(index, true, true), failurePanel(result, onRetry, onSample));
+}
+
+// A wide table in a box that scrolls sideways: focusable and named, so keyboard users can
+// scroll it too.
+export function scrollRegion(label, table, attrs = {}) {
+  return h("div", { class: "table-wrap", tabindex: "0", role: "region", "aria-label": label, ...attrs }, table);
 }
 
 export function button(text, className, onClick, disabled = false) {
@@ -610,7 +616,7 @@ export function objectionsLog(tracker, seats, next = null) {
       t.quote ? h("span", { class: "quote-line wrap-text" }, `"${t.quote}"`) : null),
     h("td", {}, trackerPill(t))));
   const table = rows.length
-    ? h("div", { class: "table-wrap" }, h("table", { class: "objections-table" },
+    ? scrollRegion("Objections log table", h("table", { class: "objections-table" },
         h("thead", {}, h("tr", {}, ...["Fix first", "ID", "Raised by", "Challenge", "Status"].map((c) => h("th", { scope: "col" }, c)))),
         h("tbody", {}, ...rows)))
     : h("p", { class: "log-foot muted" }, "No objections were raised.");
@@ -670,7 +676,7 @@ export function scoreboard(round, tracker, plan = { seats: [], skipped: [] }) {
   return [
     h("div", { class: "log-head" }, h("h2", {}, "Board scoreboard"),
       h("span", { class: "muted small" }, "Scores out of 10, with the score each reviewer needs; biggest open issue picked by fixed rules")),
-    h("div", { class: "table-wrap" }, h("table", { class: "scoreboard" },
+    scrollRegion("Board scoreboard table", h("table", { class: "scoreboard" },
       h("thead", {}, h("tr", {}, ...["Reviewer", "Role", "Score", "Result", "Biggest issue", "Why on the board"].map((c) => h("th", { scope: "col" }, c)))),
       h("tbody", {}, ...rows))),
     h("div", { class: "log-foot stack-8" }, notInvited(plan), h("span", { class: "muted small" }, BOARD_RULE)),

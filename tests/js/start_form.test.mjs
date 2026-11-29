@@ -61,6 +61,16 @@ assert.equal(
 assert.equal(form.factsLine({ client: "Acme", client_source: "form", country: "France", country_source: "form" }),
   "Client: Acme (as you entered it) · Country: France (as you entered it)");
 
+// A chosen country the brief contradicts (amber on the page).
+{
+  const conflict = { client: "Meridian Distribution Group", client_source: "brief", country: "Pakistan", country_source: "form", brief_country: "United States" };
+  assert.equal(form.factsLine(conflict),
+    "Client: Meridian Distribution Group (read from your brief) · Country: Pakistan (chosen), the brief names United States");
+  assert.equal(form.countryConflict(conflict), true);
+  assert.equal(form.countryConflict({ ...conflict, country_source: "brief", country: "United States" }), false);
+  assert.equal(form.countryConflict({ ...conflict, brief_country: "" }), false);
+}
+
 // The labels.
 assert.equal(START_FORM.briefLabel, "Client brief *");
 assert.equal(START_FORM.confirmLabel, "I confirm this brief uses made-up or public data *");

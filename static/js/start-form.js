@@ -38,5 +38,15 @@ export function factsLine(caseFile) {
   const source = (s) => START_FORM.sources[s] || START_FORM.sources.assumed;
   const client = caseFile.client || "the client";
   const country = caseFile.country || START_FORM.noCountry;
-  return `Client: ${client} (${source(caseFile.client_source)}) · Country: ${country} (${source(caseFile.country_source)})`;
+  const clientPart = `Client: ${client} (${source(caseFile.client_source)})`;
+  if (countryConflict(caseFile)) {
+    return `${clientPart} · Country: ${country} (${START_FORM.chosen}), the brief names ${caseFile.brief_country}`;
+  }
+  return `${clientPart} · Country: ${country} (${source(caseFile.country_source)})`;
+}
+
+// The user chose a country and the brief names another one.
+export function countryConflict(caseFile) {
+  return Boolean(caseFile && caseFile.country_source === "form" && caseFile.country
+    && caseFile.brief_country && caseFile.brief_country !== caseFile.country);
 }

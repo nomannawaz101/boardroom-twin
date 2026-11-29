@@ -4,6 +4,7 @@ Code applies the changes (domain/revision.py): locked claims cannot change, unkn
 ignored, and an objection is fixed only when its seat re-reads the new text and agrees.
 """
 
+import config
 from agents.board_seat import proposal_lines
 from agents.common import inputs_block, plural, system_prompt
 from agents.registry import passed_line, received_line
@@ -28,7 +29,7 @@ REFUSALS = {
     "protected": "commercial facts, dates and brief statements can only change through an "
     "assumption",
     "duplicate": "the proposal already says the same",
-    "decision": "this is Lumen Works' decision",
+    "decision": f"this is {config.FIRM_NAME}' decision",
     "status": "it states something as already done or in place",
     "unsupported": "the brief does not say this",
     "no_change": "the new text is the same as the old",
@@ -53,12 +54,13 @@ FIXES = {
     "unknown_objection": "Use an open objection id from the inputs.",
     "client_only": 'Answer an objection whose id starts with C only with "assume".',
     "duplicate": "The proposal already says this; answer with something it does not say yet.",
-    "decision": "Leave pricing and the contract model alone: they are Lumen Works' decision.",
+    "decision": "Leave pricing and the contract model alone: they are "
+    f"{config.FIRM_NAME}' decision.",
     "status": 'Write a commitment as a "We will ..." sentence; never say it is already done.',
     "unsupported": "Say only what the brief states; leave out read-only unless the brief says it.",
     "no_change": "Write text that changes what the claim says, or leave the objection open.",
-    "no_deliverable": '"add" one commitment naming the deliverable and when, such as "Lumen '
-    'Works will deliver a data-flow diagram in Stage 1." Do not restate the scope.',
+    "no_deliverable": '"add" one commitment naming the deliverable and when, in the form "'
+    f'{config.FIRM_NAME} will deliver <the deliverable> in <the stage>." Do not restate the scope.',
     "invented": "Use only terms from the objection, the brief or the case file; name no rule, "
     "standard or figure they do not.",
     "ours_to_answer": 'Answer it with "add" or "replace" in our voice ("We will ..."); '
@@ -68,7 +70,7 @@ FIXES = {
 
 def missing_ids(open_items: list[TrackerItem], changes: list[AppliedChange]) -> list[str]:
     """Open fixable objections without an applied change, blockers first. A refused change
-    does not answer anything. Decisions for Lumen Works are not the Bid Manager's to answer."""
+    does not answer anything. Decisions for the firm are not the Bid Manager's to answer."""
     answered = {c.objection_id for c in changes if c.outcome == "applied"}
     refused = {c.objection_id for c in changes if c.outcome != "applied"}
     # Every open objection the proposal can fix, and any item whose change code refused: the
@@ -143,7 +145,7 @@ async def run(
 ) -> AgentResult[BidManagerAnswer]:
     """`missing` names the objections a first answer left unanswered, `refused` the changes
     code refused for them, with why and how to fix: the retry answers those."""
-    # Decisions for Lumen Works are never offered as something to change. Client items sit in
+    # Decisions for the firm are never offered as something to change. Client items sit in
     # their own block: the only thing the proposal can do for them is an assumption.
     offered = [i for i in open_items if not i.decision]
     payload: dict[str, object] = {

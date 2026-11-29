@@ -73,7 +73,7 @@ class DeliveryManagerAnswer(BaseModel):
 
 
 class Risk(BaseModel):
-    """One delivery risk and what Lumen Works does about it, with the requirement ids behind it."""
+    """One delivery risk and what the firm does about it, with the requirement ids behind it."""
 
     text: Annotated[str, max_words(config.CLAIM_MAX_WORDS)]
     covers: list[str] = []

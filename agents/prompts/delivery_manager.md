@@ -12,4 +12,4 @@ Rules:
 - notes: one sentence on the main sizing assumption.
 
 JSON shape:
-{"phases": [{"no": 1, "engineers": 2, "weeks": 2}], "day_rate": null, "start": "YYYY-MM-DD", "notes": "..."}
+{"phases": [{"no": 1, "engineers": <number>, "weeks": <number>}], "day_rate": <the stated rate or null>, "start": "<date as YYYY-MM-DD or null>", "notes": "..."}

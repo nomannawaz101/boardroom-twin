@@ -10,7 +10,18 @@ from fastapi.staticfiles import StaticFiles
 
 import config
 from domain.errors import RETRYABLE, AppError, InputBlocked, StepFailed
-from routers import board, discover, draft, health, report, revise, sample, upload, version
+from routers import (
+    board,
+    discover,
+    draft,
+    health,
+    read_brief,
+    report,
+    revise,
+    sample,
+    upload,
+    version,
+)
 from services.sealed import log_signing_status
 
 STATIC_DIR = config.PROJECT_ROOT / "static"
@@ -19,7 +30,7 @@ BAD_SHAPE = "The request was not in the expected shape. Please start again from 
 log = logging.getLogger("boardroom")
 
 app = FastAPI(title=config.APP_NAME, version=config.APP_VERSION)
-for module in (health, version, discover, draft, board, revise, report, sample, upload):
+for module in (health, version, discover, draft, board, revise, report, sample, upload, read_brief):
     app.include_router(module.router)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 log_signing_status()  # one line at startup when the signing key is not in order

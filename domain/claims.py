@@ -628,7 +628,7 @@ def apply_change(
             return ChangeOutcome(claims, refused="protected")
     if change.action == "replace" and target is not None and same_text(target.text, change.text):
         return ChangeOutcome(claims, refused="no_change")  # never counts as an answer
-    # Pricing is Lumen Works' decision: no statement or assumption from the Bid Manager may name
+    # Pricing is the firm's decision: no statement or assumption from the Bid Manager may name
     # a pricing model. The contract-type statement code writes is never a Bid Manager change.
     if change.action in ("replace", "add", "assume") and mentions_pricing(change.text):
         return ChangeOutcome(claims, refused="decision")

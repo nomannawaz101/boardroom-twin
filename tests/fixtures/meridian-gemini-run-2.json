@@ -1,0 +1,2499 @@
+{
+ "run_id": "f7e3c3f317c54934b86e00c76b54fb40",
+ "mode": "full",
+ "brief": "Enterprise Logistics Platform Modernization Client Brief\n\nClient Meridian Distribution Group Fictional\nIndustry Logistics and Supply Chain\nEngagement Enterprise Platform Modernization\nTarget Duration 8 to 10 months\nClassification Fictional test data only\n\n1. Background\n\nMeridian operates 12 distribution centers across the United States and serves 2400 business customers. It coordinates 850 vehicles, 300 contracted carriers, 1100 warehouse and operations employees, and approximately 18000 shipments every month.\n\nFollowing several acquisitions, order intake, warehouse execution, carrier allocation, shipment tracking, proof of delivery and billing are spread across legacy applications, spreadsheets and email.\n\nMeridian wants a unified logistics operations platform connecting the complete lifecycle from order intake and inventory availability to fulfillment, carrier allocation, shipment visibility, delivery confirmation and customer billing.\n\nThe organization needs a realistic first release and an architecture that can grow without unnecessary complexity.\n\n2. Business Problems and Objectives\n\nCurrent problems include inconsistent order channels, unreliable inventory visibility, manual carrier allocation, delayed shipment updates, fragmented proof of delivery records, manual freight invoice checks and inconsistent reporting.\n\nThe platform should achieve the following objectives.\n\n1. Centralize orders and shipment visibility.\n2. Improve inventory and fulfillment coordination.\n3. Reduce manual carrier allocation.\n4. Improve on time delivery.\n5. Detect shipment delays and missing events.\n6. Securely manage proof of delivery records.\n7. Reconcile freight invoices against shipment and contract data.\n8. Provide operational and executive dashboards.\n9. Support new facilities, customers and carriers.\n\nSuccess must be measured against agreed baseline data.\n\n3. Functional Scope\n\nCustomer and Order Management\n\nManage customer accounts, delivery locations, service agreements and customer specific rules.\n\nOrders may arrive through APIs, customer portals, electronic files or internal users.\n\nCapture order lines, quantities, requested dates, destination, handling instructions and service level.\n\nSupport received, validated, on hold, accepted, allocated, dispatched, completed and cancelled states.\n\nValidate required fields, customer eligibility and duplicate references. Changes after fulfillment begins must be controlled and auditable.\n\nInventory and Warehouse Fulfillment\n\nShow available, reserved, damaged and in transit inventory by facility and product. Distinguish physical stock from stock available for new orders.\n\nSupport reservation, release, adjustment and transfer workflows.\n\nInventory updates may arrive from existing warehouse systems. The solution must address delayed, conflicting and duplicate events.\n\nAllocate order lines to suitable facilities based on stock, location, capacity, customer rules and delivery commitments.\n\nTrack picking, packing, staging and dispatch, including short picks, damaged goods and substitutions.\n\nDo not assume that all warehouse management capabilities must be replaced. Explain what should remain in existing specialist systems.\n\nCarrier Management and Allocation\n\nMaintain carrier profiles, service regions, vehicle types, capacity, contracts, rate cards, insurance records and contacts.\n\nSupport carrier onboarding, approval, suspension and performance reporting.\n\nCarrier users must only access shipments assigned to their organization.\n\nRecommend or assign carriers based on destination, vehicle requirements, capacity, price, promised delivery time, service history and contractual rules.\n\nAuthorized dispatchers may override a recommendation but must provide a reason.\n\nAI or optimization may assist allocation, but contractual constraints and final authorization must remain enforceable through deterministic application logic.\n\nExplain how failed allocation, unavailable capacity and disruption driven replanning will work.\n\nShipment Tracking and Exceptions\n\nMaintain a shipment timeline from dispatch to delivery.\n\nReceive updates from carrier APIs, telematics, mobile applications or manual operations.\n\nTrack pickup, transit, delay, arrival, out for delivery, attempted delivery and completion.\n\nDetect missing or late updates and raise alerts.\n\nDuplicate or out of order events must not corrupt shipment state.\n\nCustomer service needs a reliable view of current status, history and exceptions.\n\nProof of Delivery\n\nCapture delivery time, recipient confirmation, signature or image where appropriate, and supporting documents.\n\nStore documents securely with access controls, retention rules and audit history.\n\nAddress failed uploads and duplicate submissions.\n\nFreight Billing and Reconciliation\n\nReconcile carrier invoices against shipment records, rate cards, approved surcharges and delivery evidence.\n\nDetect duplicate charges, incorrect rates, missing shipment references and unexpected fees.\n\nExplain discrepancies and allow finance users to approve, reject or request corrections.\n\nPreserve original invoices and decision history.\n\nFinancial calculations must be reproducible and auditable.\n\nReporting\n\nProvide role specific dashboards for executives, dispatchers, warehouse managers, customer service and finance.\n\nMeasures may include order volume, fulfillment time, on time delivery, exceptions, carrier utilization, cost per shipment and invoice discrepancy rate.\n\nEnforce organizational access and display data freshness.\n\n4. Architecture and Technology\n\nMeridian prefers AWS and Microsoft technologies but expects justified technical decisions.\n\nBackend\n\nUse .NET and C sharp with versioned REST APIs.\n\nFrontend\n\nUse Angular or an equivalent enterprise framework.\n\nData\n\nPostgreSQL or Aurora PostgreSQL may be considered.\n\nCloud\n\nAWS ECS Fargate, S3, SQS, SNS, Lambda and CloudWatch may be considered.\n\nIntegration\n\nSupport REST APIs, webhooks, scheduled files and asynchronous messaging.\n\nObservability\n\nProvide structured logs, metrics and distributed tracing. Consider OpenTelemetry.\n\nPropose service boundaries based on business ownership and scaling needs.\n\nA modular application may be appropriate. Microservices must be justified by independent ownership, deployment or scaling requirements.\n\nDefine data ownership, transaction boundaries, consistency, API versioning, idempotency, retries and reconciliation.\n\nAvoid direct database dependencies between independently owned services.\n\nIntegrations may include ERP, warehouse systems, customer platforms, carrier systems, identity provider and finance applications.\n\nTheir exact capabilities are not yet known. Identify discovery dependencies.\n\n5. Non Functional Requirements\n\nThese are initial targets subject to validation.\n\nPerformance\n\n1. Support 400 concurrent internal users at launch.\n2. Support growth to 1500 concurrent users.\n3. Standard API response time should target a 95th percentile below 500 milliseconds under agreed load.\n4. Common dashboards should load within three seconds under agreed conditions.\n\nAvailability\n\n1. Target 99.9 percent monthly availability for critical capabilities.\n2. Support safe retry and recovery for critical workflows.\n3. Prevent silent loss or duplication of business transactions during peak periods.\n4. Test backup and restoration procedures.\n\nSecurity\n\nImplement strong authentication, server side authorization, least privilege, encryption, secrets management, audit logging, secure document access, API rate limiting and vulnerability scanning.\n\nSensitive customer, employee and commercial data must not appear in logs, error messages or unauthorized reports.\n\nObservability\n\nMonitor API latency, errors, database performance, queue depth, background processing, integration failures and business workflow health.\n\n6. AI and Optimization\n\nPotential use cases include late delivery prediction, carrier recommendations, unusual freight charge detection, facility workload forecasting and shipment exception summaries.\n\nDistinguish predictions from authoritative decisions.\n\nAI must not bypass contractual constraints, authorization or financial controls.\n\nExplain required data, evaluation methods, human oversight, explainability, privacy, usage costs and provider dependency.\n\nCore workflows must continue if AI is unavailable.\n\n7. Migration and Delivery\n\nData from acquired businesses may contain inconsistent customer, product, carrier and shipment identifiers.\n\nPropose source discovery, data profiling, mapping, cleansing, duplicate resolution, migration validation, reconciliation, rollback and cutover.\n\nExpected delivery duration is 8 to 10 months.\n\nMonth 1\n\nDiscovery, process mapping, integration assessment and architecture.\n\nMonths 2 and 3\n\nCloud foundation, identity, APIs, data model and observability.\n\nMonths 3 to 5\n\nCustomer, order, inventory visibility and carrier management.\n\nMonths 5 to 7\n\nAllocation, tracking, exceptions and proof of delivery.\n\nMonths 7 and 8\n\nBilling, reporting and priority integrations.\n\nMonths 9 and 10\n\nMigration, testing, pilot and rollout.\n\nRecommend a realistic sequence and explain dependencies.\n\nDemonstrate working software throughout delivery.\n\nPropose a team covering delivery management, architecture, business analysis, backend and frontend engineering, QA, DevOps, security and migration.\n\nState team size and responsibilities.\n\n8. Testing and Acceptance\n\nInclude unit, integration, API, contract, end to end, performance, security, migration and user acceptance testing.\n\nCritical scenarios include:\n\n1. Receive an API order and prevent duplicate processing.\n2. Reserve inventory despite delayed updates.\n3. Allocate a carrier while enforcing capacity and contract rules.\n4. Record a justified manual allocation override.\n5. Process duplicate or out of order tracking events safely.\n6. Detect missing shipment updates.\n7. Securely upload and retrieve proof of delivery.\n8. Detect incorrect or duplicate freight charges.\n9. Deny one carrier access to another carrier shipments.\n10. Recover from an external warehouse or carrier API outage.\n\n9. Risks, Commercials and Success Measures\n\nAssess inconsistent legacy data, undocumented integrations, carrier API reliability, peak season continuity, facility specific workflows, security, microservice complexity, cloud costs, AI accuracy and user adoption.\n\nFor each major risk, state likelihood, impact, mitigation and owner.\n\nThe budget is not approved.\n\nEstimate discovery, implementation, cloud infrastructure, licensing, integrations, migration, testing, training and support.\n\nSeparate one time and recurring costs.\n\nState assumptions, exclusions and dependencies.\n\nInitial success targets subject to validation are:\n\n1. Reduce order to dispatch time by 20 percent.\n2. Improve on time delivery by 12 percentage points.\n3. Reduce manual carrier allocation effort by 35 percent.\n4. Reduce invoice discrepancy processing time by 30 percent.\n5. Achieve 99.9 percent availability for critical capabilities.\n6. Provide status visibility for 95 percent of active shipments.\n7. Prevent duplicate order processing through idempotent controls.\n\nExplain measurement methods and baseline requirements.\n\n10. Open Questions\n\nDiscovery must confirm the following:\n\n1. Which warehouse systems will remain?\n2. Which ERP and finance platforms are involved?\n3. Are carrier APIs available and contractually accessible?\n4. What are actual peak order and shipment volumes?\n5. Which facilities will participate in the pilot?\n6. How are inventory reservations managed?\n7. Which delivery events are mandatory?\n8. What proof of delivery retention rules apply?\n9. How are fuel and waiting time surcharges calculated?\n10. What recovery time and recovery point objectives are required?\n11. Which historical data must be migrated?\n12. What customer data may be shared with external AI providers?\n\nDo not invent answers. Record assumptions, dependencies and questions requiring client confirmation.\n\n11. Requested Proposal\n\nThe proposal must address the following areas.\n\nA. Executive Summary\n\nExplain business value, the proposed solution and partner suitability.\n\nB. Target Architecture\n\nDescribe components, service boundaries, data architecture, integrations, security and observability.\n\nC. Functional Strategy\n\nExplain module sequencing, dependencies and incremental delivery.\n\nD. AI Strategy\n\nDescribe use cases, benefits, risks and governance.\n\nE. Migration and Integration\n\nExplain discovery, mapping, validation and recovery.\n\nF. Security and Operations\n\nDescribe security controls, monitoring and production support.\n\nG. Delivery Team\n\nExplain roles, responsibilities and team structure.\n\nH. Timeline\n\nProvide milestones and acceptance criteria.\n\nI. Risks and Assumptions\n\nIdentify mitigation strategies and unresolved decisions.\n\nJ. Commercial Proposal\n\nProvide cost estimates, recurring expenses and exclusions.\n\nFinal Client Position\n\nNorthStar seeks a partner that balances enterprise ambition with practical delivery.\n\nThe partner must demonstrate sound engineering decisions and propose a credible path to a reliable first release.\n\nThe solution should provide a maintainable enterprise platform that can evolve as the organization grows.\n\nEnd of Client Brief",
+ "case_file": {
+  "client": "Meridian Distribution Group",
+  "country": "Pakistan",
+  "client_source": "form",
+  "country_source": "form",
+  "fact_notes": [],
+  "requirement_candidates": 66,
+  "is_brief": true,
+  "goals": [
+   "Centralize orders and shipment visibility",
+   "Improve inventory and fulfillment coordination",
+   "Reduce manual carrier allocation",
+   "Improve on time delivery"
+  ],
+  "warnings": [
+   {
+    "text": "The budget is not approved.",
+    "quote": "The budget is not approved."
+   }
+  ],
+  "rate": null,
+  "team": null,
+  "start": null,
+  "peak": null,
+  "peak_quote": null,
+  "duration_quote": "Target Duration 8 to 10 months",
+  "duration_min_days": 174,
+  "duration_max_days": 217,
+  "flags": {
+   "personal_data": true,
+   "existing_systems": true,
+   "contract_type": "none",
+   "function": "Operations",
+   "seniority": "large",
+   "assumed": []
+  },
+  "requirements": [
+   {
+    "id": "R1",
+    "text": "Carrier users must only access shipments assigned to their organization.",
+    "kind": "constraint",
+    "quote": "Carrier users must only access shipments assigned to their organization."
+   },
+   {
+    "id": "R2",
+    "text": "Authorized dispatchers may override a recommendation but must provide a reason.",
+    "kind": "constraint",
+    "quote": "Authorized dispatchers may override a recommendation but must provide a reason."
+   },
+   {
+    "id": "R3",
+    "text": "Sensitive customer, employee and commercial data must not appear in logs, error messages or unauthorized reports.",
+    "kind": "constraint",
+    "quote": "Sensitive customer, employee and commercial data must not appear in logs, error messages or unauthorized reports."
+   },
+   {
+    "id": "R4",
+    "text": "Core workflows must continue if AI is unavailable.",
+    "kind": "constraint",
+    "quote": "Core workflows must continue if AI is unavailable."
+   },
+   {
+    "id": "R5",
+    "text": "Do not assume that all warehouse management capabilities must be replaced.",
+    "kind": "constraint",
+    "quote": "Do not assume that all warehouse management capabilities must be replaced."
+   },
+   {
+    "id": "R6",
+    "text": "Changes after fulfillment begins must be controlled",
+    "kind": "constraint",
+    "quote": "Changes after fulfillment begins must be controlled and auditable."
+   },
+   {
+    "id": "R7",
+    "text": "Duplicate or out of order events must not corrupt shipment state.",
+    "kind": "constraint",
+    "quote": "Duplicate or out of order events must not corrupt shipment state."
+   },
+   {
+    "id": "R8",
+    "text": "Financial calculations must be reproducible and auditable.",
+    "kind": "constraint",
+    "quote": "Financial calculations must be reproducible and auditable."
+   },
+   {
+    "id": "R9",
+    "text": "Microservices must be justified by independent ownership, deployment or scaling requirements.",
+    "kind": "constraint",
+    "quote": "Microservices must be justified by independent ownership, deployment or scaling requirements."
+   },
+   {
+    "id": "R10",
+    "text": "Manage customer accounts, delivery locations, service agreements and customer specific rules.",
+    "kind": "goal",
+    "quote": "Manage customer accounts, delivery locations, service agreements and customer specific rules."
+   },
+   {
+    "id": "R11",
+    "text": "Store documents securely with access controls, retention rules and audit history.",
+    "kind": "constraint",
+    "quote": "Store documents securely with access controls, retention rules and audit history."
+   },
+   {
+    "id": "R12",
+    "text": "Target 99.9 percent monthly availability for critical capabilities.",
+    "kind": "goal",
+    "quote": "Target 99.9 percent monthly availability for critical capabilities."
+   },
+   {
+    "id": "R13",
+    "text": "Explain what should remain in existing specialist systems.",
+    "kind": "constraint",
+    "quote": "Explain what should remain in existing specialist systems."
+   },
+   {
+    "id": "R14",
+    "text": "Support 400 concurrent internal users at launch.",
+    "kind": "constraint",
+    "quote": "Support 400 concurrent internal users at launch."
+   },
+   {
+    "id": "R15",
+    "text": "Support growth to 1500 concurrent users.",
+    "kind": "constraint",
+    "quote": "Support growth to 1500 concurrent users."
+   },
+   {
+    "id": "R16",
+    "text": "Target duration is 8 to 10 months",
+    "kind": "deadline",
+    "quote": "Target Duration 8 to 10 months"
+   },
+   {
+    "id": "R17",
+    "text": "Enforce organizational access and display data freshness.",
+    "kind": "constraint",
+    "quote": "Enforce organizational access and display data freshness."
+   },
+   {
+    "id": "R18",
+    "text": "Expected delivery duration is 8 to 10 months.",
+    "kind": "deadline",
+    "quote": "Expected delivery duration is 8 to 10 months."
+   },
+   {
+    "id": "R19",
+    "text": "The budget is not approved.",
+    "kind": "constraint",
+    "quote": "The budget is not approved."
+   },
+   {
+    "id": "R20",
+    "text": "Separate one time and recurring costs.",
+    "kind": "constraint",
+    "quote": "Separate one time and recurring costs."
+   },
+   {
+    "id": "R21",
+    "text": "Do not invent answers.",
+    "kind": "constraint",
+    "quote": "Do not invent answers."
+   },
+   {
+    "id": "R22",
+    "text": "Record assumptions, dependencies and questions requiring client confirmation.",
+    "kind": "constraint",
+    "quote": "Record assumptions, dependencies and questions requiring client confirmation."
+   },
+   {
+    "id": "R23",
+    "text": "For each major risk, state likelihood, impact, mitigation and owner.",
+    "kind": "constraint",
+    "quote": "For each major risk, state likelihood, impact, mitigation and owner."
+   }
+  ],
+  "systems": [
+   {
+    "name": "ERP",
+    "quote": "Integrations may include ERP, warehouse systems, customer platforms, carrier systems, identity provider and finance applications."
+   },
+   {
+    "name": "warehouse systems",
+    "quote": "Inventory updates may arrive from existing warehouse systems."
+   },
+   {
+    "name": "customer platforms",
+    "quote": "Integrations may include ERP, warehouse systems, customer platforms, carrier systems, identity provider and finance applications."
+   },
+   {
+    "name": "carrier systems",
+    "quote": "Integrations may include ERP, warehouse systems, customer platforms, carrier systems, identity provider and finance applications."
+   },
+   {
+    "name": "identity provider",
+    "quote": "Integrations may include ERP, warehouse systems, customer platforms, carrier systems, identity provider and finance applications."
+   },
+   {
+    "name": "finance applications",
+    "quote": "Integrations may include ERP, warehouse systems, customer platforms, carrier systems, identity provider and finance applications."
+   },
+   {
+    "name": "AWS ECS Fargate",
+    "quote": "AWS ECS Fargate, S3, SQS, SNS, Lambda and CloudWatch may be considered."
+   },
+   {
+    "name": "AWS S3",
+    "quote": "AWS ECS Fargate, S3, SQS, SNS, Lambda and CloudWatch may be considered."
+   },
+   {
+    "name": "AWS SQS",
+    "quote": "AWS ECS Fargate, S3, SQS, SNS, Lambda and CloudWatch may be considered."
+   },
+   {
+    "name": "AWS SNS",
+    "quote": "AWS ECS Fargate, S3, SQS, SNS, Lambda and CloudWatch may be considered."
+   },
+   {
+    "name": "AWS Lambda",
+    "quote": "AWS ECS Fargate, S3, SQS, SNS, Lambda and CloudWatch may be considered."
+   },
+   {
+    "name": "CloudWatch",
+    "quote": "AWS ECS Fargate, S3, SQS, SNS, Lambda and CloudWatch may be considered."
+   }
+  ]
+ },
+ "flags": {
+  "personal_data": true,
+  "existing_systems": true,
+  "contract_type": "none",
+  "function": "Operations",
+  "seniority": "large",
+  "assumed": []
+ },
+ "board_plan": {
+  "seats": [
+   {
+    "id": "cfo",
+    "kind": "scoring",
+    "title": "CFO",
+    "why": "Always on the board: owns the budget."
+   },
+   {
+    "id": "vp_director",
+    "kind": "scoring",
+    "title": "VP, Operations",
+    "why": "Always on the board: owns the business outcome."
+   },
+   {
+    "id": "enterprise_architect",
+    "kind": "scoring",
+    "title": "Enterprise Architect",
+    "why": "Existing systems are touched."
+   },
+   {
+    "id": "security",
+    "kind": "gate",
+    "title": "Security Officer",
+    "why": "Personal data is involved."
+   }
+  ],
+  "skipped": [
+   {
+    "id": "procurement",
+    "title": "Procurement & Contracts",
+    "why_not": "No vendor contract."
+   }
+  ]
+ },
+ "design": {
+  "parts": [
+   {
+    "name": "Order Hub",
+    "purpose": "Centralize orders and shipment visibility."
+   },
+   {
+    "name": "Fulfillment Coordinator",
+    "purpose": "Improve inventory and fulfillment coordination."
+   },
+   {
+    "name": "Carrier Allocator",
+    "purpose": "Reduce manual carrier allocation."
+   },
+   {
+    "name": "Delivery Optimizer",
+    "purpose": "Improve on time delivery."
+   }
+  ],
+  "integrations": [
+   {
+    "system": "ERP",
+    "how": "Synchronizes orders and master data via APIs.",
+    "read_only": null
+   },
+   {
+    "system": "warehouse systems",
+    "how": "Receives inventory updates from existing warehouse systems.",
+    "read_only": null
+   },
+   {
+    "system": "customer platforms",
+    "how": "Exposes visibility data to customer platforms.",
+    "read_only": null
+   },
+   {
+    "system": "carrier systems",
+    "how": "Interfaces with carrier systems for shipment tracking.",
+    "read_only": null
+   },
+   {
+    "system": "identity provider",
+    "how": "Authenticates users via identity provider integration.",
+    "read_only": null
+   },
+   {
+    "system": "finance applications",
+    "how": "Sends auditable financial calculations to finance applications.",
+    "read_only": null
+   }
+  ],
+  "phases": [
+   {
+    "no": 1,
+    "name": "Visibility and Core Hub",
+    "scope": [
+     "Deploy order and shipment visibility",
+     "Integrate core systems",
+     "Enable basic tracking"
+    ]
+   },
+   {
+    "no": 2,
+    "name": "Allocation and Optimization",
+    "scope": [
+     "Automate carrier allocation rules",
+     "Optimize on time delivery",
+     "Support scaling requirements"
+    ]
+   }
+  ],
+  "out_of_scope": [
+   "Complete replacement of existing warehouse management capabilities",
+   "Direct budget approval processes"
+  ]
+ },
+ "estimate": null,
+ "schedule": null,
+ "risks": null,
+ "claims": [
+  {
+   "id": "C1",
+   "section": "executive_summary",
+   "text": "We will centralize orders and shipment visibility for Meridian Distribution Group.",
+   "origin": "proposal",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C2",
+   "section": "executive_summary",
+   "text": "Our proposal targets delivery duration is 8 to 10 months.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Target Duration 8 to 10 months",
+   "covers": [
+    "R16",
+    "R18"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C3",
+   "section": "client_situation",
+   "text": "The budget is not approved.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "The budget is not approved.",
+   "covers": [
+    "R19"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C4",
+   "section": "proposed_solution",
+   "text": "We deploy an Order Hub to centralize orders and shipment visibility.",
+   "origin": "architect",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C5",
+   "section": "proposed_solution",
+   "text": "A Fulfillment Coordinator will improve inventory and fulfillment coordination.",
+   "origin": "architect",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C6",
+   "section": "proposed_solution",
+   "text": "The Carrier Allocator component will reduce manual carrier allocation.",
+   "origin": "architect",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C7",
+   "section": "proposed_solution",
+   "text": "Our Delivery Optimizer will improve on time delivery.",
+   "origin": "architect",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C8",
+   "section": "scope",
+   "text": "Carrier users must only access shipments assigned to their organization.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Carrier users must only access shipments assigned to their organization.",
+   "covers": [
+    "R1",
+    "R17"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C9",
+   "section": "scope",
+   "text": "Authorized dispatchers may override a recommendation but must provide a reason.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Authorized dispatchers may override a recommendation but must provide a reason.",
+   "covers": [
+    "R2"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C10",
+   "section": "scope",
+   "text": "Sensitive customer, employee and commercial data must not appear in logs, error messages or unauthorized reports.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Sensitive customer, employee and commercial data must not appear in logs, error messages or unauthorized reports.",
+   "covers": [
+    "R3"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C11",
+   "section": "scope",
+   "text": "Core workflows must continue if AI is unavailable.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Core workflows must continue if AI is unavailable.",
+   "covers": [
+    "R4"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C12",
+   "section": "scope",
+   "text": "Do not assume that all warehouse management capabilities must be replaced.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Do not assume that all warehouse management capabilities must be replaced.",
+   "covers": [
+    "R5"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C13",
+   "section": "scope",
+   "text": "Changes after fulfillment begins must be controlled and auditable.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Changes after fulfillment begins must be controlled and auditable.",
+   "covers": [
+    "R6"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C14",
+   "section": "scope",
+   "text": "Duplicate or out of order events must not corrupt shipment state.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Duplicate or out of order events must not corrupt shipment state.",
+   "covers": [
+    "R7"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C15",
+   "section": "scope",
+   "text": "Financial calculations must be reproducible and auditable.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Financial calculations must be reproducible and auditable.",
+   "covers": [
+    "R8"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C16",
+   "section": "scope",
+   "text": "Microservices must be justified by independent ownership, deployment or scaling requirements.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Microservices must be justified by independent ownership, deployment or scaling requirements.",
+   "covers": [
+    "R9"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C17",
+   "section": "scope",
+   "text": "We will store documents securely with access controls, retention rules and audit history.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Store documents securely with access controls, retention rules and audit history.",
+   "covers": [
+    "R11"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C18",
+   "section": "scope",
+   "text": "We will explain what should remain in existing specialist systems.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Explain what should remain in existing specialist systems.",
+   "covers": [
+    "R13"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C19",
+   "section": "scope",
+   "text": "We will support 400 concurrent internal users at launch.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Support 400 concurrent internal users at launch.",
+   "covers": [
+    "R14"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C20",
+   "section": "scope",
+   "text": "We will support growth to 1500 concurrent users.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Support growth to 1500 concurrent users.",
+   "covers": [
+    "R15"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C21",
+   "section": "scope",
+   "text": "We will separate one time and recurring costs.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Separate one time and recurring costs.",
+   "covers": [
+    "R20"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C22",
+   "section": "team_cost",
+   "text": "The commercial model is fixed price.",
+   "origin": "derived",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C23",
+   "section": "risks",
+   "text": "For each major risk, state likelihood, impact, mitigation and owner.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "For each major risk, state likelihood, impact, mitigation and owner.",
+   "covers": [
+    "R23"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C24",
+   "section": "client_situation",
+   "text": "Target 99.9 percent monthly availability for critical capabilities.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Target 99.9 percent monthly availability for critical capabilities",
+   "covers": [
+    "R12"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C25",
+   "section": "client_situation",
+   "text": "Do not invent answers.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Do not invent answers",
+   "covers": [
+    "R21"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C26",
+   "section": "next_steps",
+   "text": "Record assumptions, dependencies and questions requiring client confirmation.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Record assumptions, dependencies and questions requiring client confirmation.",
+   "covers": [
+    "R22"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C27",
+   "section": "risks",
+   "text": "The budget is not approved, so we will align spending with the client's phased approval milestones.",
+   "origin": "analyst",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R19"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C28",
+   "section": "risks",
+   "text": "Core workflows might fail if AI is unavailable, so we will ensure fallback mechanisms are built.",
+   "origin": "analyst",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R4"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C29",
+   "section": "risks",
+   "text": "Sensitive data might appear in logs, so we will sanitize all error messages and outputs.",
+   "origin": "analyst",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R3"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C30",
+   "section": "assumptions",
+   "text": "Confirm with the client: The client must confirm local data protection rules for storing sensitive customer, employee and commercial data.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C31",
+   "section": "assumptions",
+   "text": "Confirm with the client: the day rate and team size, so the cost can be calculated.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C32",
+   "section": "assumptions",
+   "text": "Confirm with the client: the start date, so the dates can be calculated.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C33",
+   "section": "team_cost",
+   "text": "Effort: 645 engineer-days over 2 stages. Cost to confirm: no day rate.",
+   "origin": "calculated",
+   "locked": true,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C34",
+   "section": "timeline",
+   "text": "Duration: 43 weeks (215 working days) from the start date. Start date to confirm.",
+   "origin": "calculated",
+   "locked": true,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C35",
+   "section": "proposed_solution",
+   "text": "Lumen Works will deliver an architectural specification for workflow transition in Stage 1.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O3"
+  },
+  {
+   "id": "C36",
+   "section": "risks",
+   "text": "Personal data is encrypted in transit and at rest across all system components.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O4"
+  },
+  {
+   "id": "C37",
+   "section": "assumptions",
+   "text": "Confirm with the client: Internal board approval of the budget is required before proceeding.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "C1"
+  },
+  {
+   "id": "C38",
+   "section": "assumptions",
+   "text": "Confirm with the client: The applicable local data protection and compliance rules.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "C2"
+  },
+  {
+   "id": "C39",
+   "section": "assumptions",
+   "text": "Confirm with the client: Which data rules apply and how the work meets them.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "C3"
+  }
+ ],
+ "draft_no": 3,
+ "rounds": [
+  {
+   "no": 1,
+   "seats": [
+    {
+     "seat_id": "cfo",
+     "kind": "scoring",
+     "title": "CFO",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "cost_clarity",
+       "label": "Cost clarity",
+       "weight": 0.4,
+       "rating": 1,
+       "reason": "The proposal completely lacks concrete pricing numbers, stating that the day rate and team size are yet to be confirmed."
+      },
+      {
+       "id": "value",
+       "label": "Value",
+       "weight": 0.35,
+       "rating": 2,
+       "reason": "Without a clear cost breakdown or total price, it is impossible to evaluate whether the 645 engineer-days represent good value for our money."
+      },
+      {
+       "id": "budget_fit",
+       "label": "Budget fit",
+       "weight": 0.25,
+       "rating": 1,
+       "reason": "Since our budget is not yet approved and the proposal omits specific costs, we cannot determine how this fits into our financial planning."
+      }
+     ],
+     "score": 1.35,
+     "needed": 7,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "I cannot support moving forward with this proposal until Lumen Works provides explicit cost figures and we secure formal budget approval.",
+     "quote": "As CFO, I cannot approve a proposal that lacks any concrete pricing or cost clarity, especially when our budget is not yet approved."
+    },
+    {
+     "seat_id": "vp_director",
+     "kind": "scoring",
+     "title": "VP, Operations",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "customer_benefit",
+       "label": "Customer benefit",
+       "weight": 0.4,
+       "rating": 7,
+       "reason": "The proposal directly addresses our core goals by centralizing orders and improving fulfillment coordination."
+      },
+      {
+       "id": "timing",
+       "label": "Timing",
+       "weight": 0.35,
+       "rating": 6,
+       "reason": "The delivery duration of 8 to 10 months is acceptable, but the exact start date and schedule remain unconfirmed."
+      },
+      {
+       "id": "disruption",
+       "label": "Disruption",
+       "weight": 0.25,
+       "rating": 7,
+       "reason": "The plan includes fallbacks and maintains core workflows, minimizing potential disruption to daily operations."
+      }
+     ],
+     "score": 6.65,
+     "needed": 7,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "We can proceed only once the budget is formally approved and the start date is confirmed.",
+     "quote": "As VP of Operations, I need our budget and start date locked down before we can commit daily teams to an 8-to-10 month rollout."
+    },
+    {
+     "seat_id": "enterprise_architect",
+     "kind": "scoring",
+     "title": "Enterprise Architect",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "system_fit",
+       "label": "Fit with our systems",
+       "weight": 0.4,
+       "rating": 6,
+       "reason": "The proposal outlines an Order Hub and components that align with our operational goals, but lacks specific technical architecture details for integration with our existing specialist systems."
+      },
+      {
+       "id": "risk_recovery",
+       "label": "Risk and recovery plan",
+       "weight": 0.35,
+       "rating": 5,
+       "reason": "While some risks like AI unavailability and data sanitization are addressed, the overall risk and recovery plan lacks a comprehensive structure covering all major technical and operational failure modes."
+      },
+      {
+       "id": "maintainability",
+       "label": "Maintainability",
+       "weight": 0.25,
+       "rating": 6,
+       "reason": "The proposal touches on user concurrency and auditing requirements, but does not provide sufficient details on how our internal team will sustainably maintain and operate the proposed microservices and custom components."
+      }
+     ],
+     "score": 5.65,
+     "needed": 8,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "We will accept the proposal only if Lumen Works provides a comprehensive integration architecture that guarantees seamless compatibility with our existing systems and clearly defines maintainability for our internal team.",
+     "quote": "As Enterprise Architect, I need to see a much clearer picture of how these proposed components integrate with our current landscape and whether our internal team can actually support them long-term."
+    },
+    {
+     "seat_id": "security",
+     "kind": "gate",
+     "title": "Security Officer",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "data_protection",
+       "label": "Data protection",
+       "must": true,
+       "status": "partly",
+       "reason": "The proposal mentions sanitizing error messages and outputs to protect sensitive data in logs, but relies on unconfirmed client rules for overall data protection storage."
+      },
+      {
+       "id": "access_control",
+       "label": "Access control",
+       "must": true,
+       "status": "met",
+       "reason": "The proposal states that carrier users must only access shipments assigned to their organization and that documents will be stored securely with access controls."
+      },
+      {
+       "id": "data_rules_fit",
+       "label": "Fit with the client's data rules",
+       "must": false,
+       "status": "partly",
+       "reason": "The proposal correctly identifies that local data protection rules for storing sensitive customer, employee, and commercial data still need to be confirmed with the client."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "As Security Officer, I must ensure our sensitive customer and employee records are strictly protected and that we adhere to all internal data rules before this proposal moves forward."
+    }
+   ],
+   "progress": {
+    "able": 1,
+    "total": 4
+   }
+  },
+  {
+   "no": 2,
+   "seats": [
+    {
+     "seat_id": "cfo",
+     "kind": "scoring",
+     "title": "CFO",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "cost_clarity",
+       "label": "Cost clarity",
+       "weight": 0.4,
+       "rating": 1,
+       "reason": "The proposal completely lacks day rates, team size, and total figures, making costs entirely uncalculated."
+      },
+      {
+       "id": "value",
+       "label": "Value",
+       "weight": 0.35,
+       "rating": 3,
+       "reason": "Without any price tag provided, it is impossible to assess the value for money of the proposed 645 engineer-days."
+      },
+      {
+       "id": "budget_fit",
+       "label": "Budget fit",
+       "weight": 0.25,
+       "rating": 0,
+       "reason": "The budget is explicitly unapproved and no financial figures are given to evaluate against our fiscal limits."
+      }
+     ],
+     "score": 1.45,
+     "needed": 7,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "We cannot approve this proposal until the day rates are provided and the internal budget is fully approved by our board.",
+     "quote": "As CFO, I cannot sign off on 645 engineer-days when we have zero visibility into the day rates, team size, or total cost."
+    },
+    {
+     "seat_id": "vp_director",
+     "kind": "scoring",
+     "title": "VP, Operations",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "customer_benefit",
+       "label": "Customer benefit",
+       "weight": 0.4,
+       "rating": 7,
+       "reason": "The proposal includes centralized order visibility and fulfillment components that align well with our operational goals."
+      },
+      {
+       "id": "timing",
+       "label": "Timing",
+       "weight": 0.35,
+       "rating": 6,
+       "reason": "The duration of 8 to 10 months is reasonable, but the lack of a confirmed start date leaves the timeline speculative."
+      },
+      {
+       "id": "disruption",
+       "label": "Disruption",
+       "weight": 0.25,
+       "rating": 7,
+       "reason": "The scope protects existing warehouse management capabilities and ensures fallback mechanisms, which minimizes operational risk."
+      }
+     ],
+     "score": 6.65,
+     "needed": 7,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "We can proceed once the start date and internal budget approvals are formally confirmed.",
+     "quote": "We need a firm start date before we can commit operational resources to this rollout."
+    },
+    {
+     "seat_id": "enterprise_architect",
+     "kind": "scoring",
+     "title": "Enterprise Architect",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "system_fit",
+       "label": "Fit with our systems",
+       "weight": 0.4,
+       "rating": 6,
+       "reason": "The proposal touches on integration and architecture requirements, but lacks specific details on how the Order Hub will fit with our existing specialist systems."
+      },
+      {
+       "id": "risk_recovery",
+       "label": "Risk and recovery plan",
+       "weight": 0.35,
+       "rating": 7,
+       "reason": "Risk mitigations are outlined including budget alignment and fallback mechanisms, though fallback technical specs are deferred to Stage 1."
+      },
+      {
+       "id": "maintainability",
+       "label": "Maintainability",
+       "weight": 0.25,
+       "rating": 6,
+       "reason": "While basic user concurrency and data protection are acknowledged, there is insufficient detail on how our internal team will maintain the microservices architecture long-term."
+      }
+     ],
+     "score": 6.35,
+     "needed": 8,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "We can proceed only if the AI fallback architecture is detailed before contract signing and local compliance rules are fully identified.",
+     "quote": "As Enterprise Architect, I need to see the concrete technical design for AI fallbacks and data protection compliance before we commit our systems to this architecture."
+    },
+    {
+     "seat_id": "security",
+     "kind": "gate",
+     "title": "Security Officer",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "data_protection",
+       "label": "Data protection",
+       "must": true,
+       "status": "met",
+       "reason": "The proposal explicitly commits that personal data is encrypted in transit and at rest across all system components."
+      },
+      {
+       "id": "access_control",
+       "label": "Access control",
+       "must": true,
+       "status": "met",
+       "reason": "The scope specifies that carrier users must only access shipments assigned to their organization and includes secure document access controls."
+      },
+      {
+       "id": "data_rules_fit",
+       "label": "Fit with the client's data rules",
+       "must": false,
+       "status": "partly",
+       "reason": "The proposal lists local data protection confirmation items as pending, meaning compliance with the client's specific data rules is not yet fully confirmed."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "As Security Officer, I am pleased to see encryption commitments in place, but we still need final confirmation on how the solution aligns with our internal data rules."
+    }
+   ],
+   "progress": {
+    "able": 1,
+    "total": 4
+   }
+  },
+  {
+   "no": 3,
+   "seats": [
+    {
+     "seat_id": "cfo",
+     "kind": "scoring",
+     "title": "CFO",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "cost_clarity",
+       "label": "Cost clarity",
+       "weight": 0.4,
+       "rating": 1,
+       "reason": "The proposal still lacks day rates, team size, and a total cost figure."
+      },
+      {
+       "id": "value",
+       "label": "Value",
+       "weight": 0.35,
+       "rating": 3,
+       "reason": "Without financial figures, it is impossible to evaluate the value for money."
+      },
+      {
+       "id": "budget_fit",
+       "label": "Budget fit",
+       "weight": 0.25,
+       "rating": 1,
+       "reason": "The budget is not approved and no concrete financial proposal has been provided to fit against our limits."
+      }
+     ],
+     "score": 1.7,
+     "needed": 7,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "I will only approve this proposal once the full financial figures, including day rates and total costs, are explicitly stated and aligned with our budget.",
+     "quote": "As CFO, I cannot approve a proposal where the day rates, team size, and total costs are completely missing."
+    },
+    {
+     "seat_id": "vp_director",
+     "kind": "scoring",
+     "title": "VP, Operations",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "customer_benefit",
+       "label": "Customer benefit",
+       "weight": 0.4,
+       "rating": 8,
+       "reason": "The proposal addresses our core goals around order centralization and fulfillment coordination well."
+      },
+      {
+       "id": "timing",
+       "label": "Timing",
+       "weight": 0.35,
+       "rating": 5,
+       "reason": "The timeline of 43 weeks is lengthy and the start date remains unconfirmed."
+      },
+      {
+       "id": "disruption",
+       "label": "Disruption",
+       "weight": 0.25,
+       "rating": 7,
+       "reason": "Mitigations for operational risks are included, but team disruptions during the 43 weeks need careful management."
+      }
+     ],
+     "score": 6.7,
+     "needed": 7,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "We can proceed only if the budget is approved by our board and the start date is finalized.",
+     "quote": "We need a firm start date and an approved budget before we can commit our operational teams to a 43-week rollout."
+    },
+    {
+     "seat_id": "enterprise_architect",
+     "kind": "scoring",
+     "title": "Enterprise Architect",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "system_fit",
+       "label": "Fit with our systems",
+       "weight": 0.4,
+       "rating": 7,
+       "reason": "The proposal includes components like an Order Hub and Carrier Allocator that align with our distribution goals, though architectural details are still sparse."
+      },
+      {
+       "id": "risk_recovery",
+       "label": "Risk and recovery plan",
+       "weight": 0.35,
+       "rating": 6,
+       "reason": "Fallback mechanisms are noted for AI unavailability, but concrete implementation details are deferred to Stage 1."
+      },
+      {
+       "id": "maintainability",
+       "label": "Maintainability",
+       "weight": 0.25,
+       "rating": 7,
+       "reason": "The system scope respects existing specialist systems and addresses data protection requirements, but lacks a full maintenance handover plan."
+      }
+     ],
+     "score": 6.65,
+     "needed": 8,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": null,
+     "quote": "As Enterprise Architect, I need to see the architectural specifications for workflow transition and fallback mechanisms now, rather than waiting for Stage 1."
+    },
+    {
+     "seat_id": "security",
+     "kind": "gate",
+     "title": "Security Officer",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "data_protection",
+       "label": "Data protection",
+       "must": true,
+       "status": "partly",
+       "reason": "The proposal states that personal data is encrypted in transit and at rest and that error messages will be sanitized, but leaves local data protection rules and compliance requirements unconfirmed."
+      },
+      {
+       "id": "access_control",
+       "label": "Access control",
+       "must": true,
+       "status": "met",
+       "reason": "The scope requires that carrier users only access shipments assigned to their organization and that documents are stored securely with access controls and audit history."
+      },
+      {
+       "id": "data_rules_fit",
+       "label": "Fit with the client's data rules",
+       "must": false,
+       "status": "partly",
+       "reason": "The applicable local data protection and compliance rules remain marked as TO CONFIRM items requiring client input."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "As Security Officer, I need formal sign-off on our data rules and compliance requirements before I can approve how sensitive customer and employee data will be handled."
+    }
+   ],
+   "progress": {
+    "able": 1,
+    "total": 4
+   }
+  }
+ ],
+ "revisions": [
+  {
+   "no": 1,
+   "draft_no": 2,
+   "changes": [
+    {
+     "objection_id": "O1",
+     "action": "replace",
+     "claim_id": "C31",
+     "old_text": "Confirm with the client: the day rate and team size, so the cost can be calculated.",
+     "new_text": null,
+     "proposed_text": "We will separate one time and recurring costs once the day rate and team size are confirmed.",
+     "outcome": "protected"
+    },
+    {
+     "objection_id": "O3",
+     "action": "add",
+     "claim_id": "C35",
+     "old_text": null,
+     "new_text": "Lumen Works will deliver a technical specification detailing the AI fallback mechanisms in Stage 1.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O4",
+     "action": "add",
+     "claim_id": "C36",
+     "old_text": null,
+     "new_text": "Personal data is encrypted in transit and at rest across all system components.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "C1",
+     "action": "assume",
+     "claim_id": "C37",
+     "old_text": null,
+     "new_text": "Confirm with the client: Internal board approval of the budget is required before proceeding.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "C2",
+     "action": "assume",
+     "claim_id": "C38",
+     "old_text": null,
+     "new_text": "Confirm with the client: The applicable local data protection and compliance rules.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "C3",
+     "action": "assume",
+     "claim_id": "C39",
+     "old_text": null,
+     "new_text": "Confirm with the client: Which data rules apply and how the work meets them.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O1",
+     "action": "replace",
+     "claim_id": "C31",
+     "old_text": null,
+     "new_text": null,
+     "proposed_text": "Confirm with the client: the day rate and team size, so the cost can be calculated.",
+     "outcome": "ours_to_answer"
+    }
+   ],
+   "answered": [
+    "C1",
+    "C2",
+    "C3",
+    "O3",
+    "O4"
+   ],
+   "not_answered": [
+    "O1"
+   ]
+  },
+  {
+   "no": 2,
+   "draft_no": 3,
+   "changes": [
+    {
+     "objection_id": "O1",
+     "action": "replace",
+     "claim_id": "C31",
+     "old_text": "Confirm with the client: the day rate and team size, so the cost can be calculated.",
+     "new_text": null,
+     "proposed_text": "We will provide the day rate and team size in the final contract.",
+     "outcome": "protected"
+    },
+    {
+     "objection_id": "O5",
+     "action": "replace",
+     "claim_id": "C35",
+     "old_text": "Lumen Works will deliver a technical specification detailing the AI fallback mechanisms in Stage 1.",
+     "new_text": null,
+     "proposed_text": "Lumen Works will deliver a technical specification detailing the AI fallback mechanisms during Stage 1.",
+     "outcome": "no_deliverable"
+    },
+    {
+     "objection_id": "O3",
+     "action": "replace",
+     "claim_id": "C28",
+     "old_text": "Core workflows might fail if AI is unavailable, so we will ensure fallback mechanisms are built.",
+     "new_text": null,
+     "proposed_text": "We will transition core workflows to fallback mechanisms when AI is unavailable.",
+     "outcome": "no_deliverable"
+    },
+    {
+     "objection_id": "O1",
+     "action": "replace",
+     "claim_id": "C31",
+     "old_text": null,
+     "new_text": null,
+     "proposed_text": "Confirm with the client: the day rate and team size to calculate the total cost.",
+     "outcome": "ours_to_answer"
+    },
+    {
+     "objection_id": "O5",
+     "action": "add",
+     "claim_id": null,
+     "old_text": null,
+     "new_text": null,
+     "proposed_text": "Lumen Works will deliver a technical specification for AI fallback mechanisms in Stage 1.",
+     "outcome": "duplicate"
+    },
+    {
+     "objection_id": "O3",
+     "action": "replace",
+     "claim_id": "C35",
+     "old_text": "Lumen Works will deliver a technical specification detailing the AI fallback mechanisms in Stage 1.",
+     "new_text": "Lumen Works will deliver an architectural specification for workflow transition in Stage 1.",
+     "proposed_text": null,
+     "outcome": "applied"
+    }
+   ],
+   "answered": [
+    "O3"
+   ],
+   "not_answered": [
+    "O1",
+    "O5"
+   ]
+  }
+ ],
+ "stop": {
+  "stopped": true,
+  "reasons": [
+   "max_rounds"
+  ],
+  "lines": [
+   "The limit of Revision Editor rounds was reached."
+  ]
+ },
+ "tracker": [
+  {
+   "id": "O1",
+   "seat": "cfo",
+   "kind": "O",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C31"
+   ],
+   "text": "The day rate and team size are missing, meaning total cost cannot be determined.",
+   "resolve_hint": "Provide the day rate and team size so the total cost can be calculated.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "open"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "C1",
+   "seat": "cfo",
+   "kind": "C",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C3"
+   ],
+   "text": "The budget is not approved and no financial ceiling or pricing has been provided.",
+   "resolve_hint": "Secure internal board approval for the budget once clear costs are provided.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [
+    "vp_director"
+   ],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "open"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "O2",
+   "seat": "vp_director",
+   "kind": "O",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C32"
+   ],
+   "text": "The start date is not confirmed, making the operational schedule speculative.",
+   "resolve_hint": "Confirm the official project start date so operations can plan around peak fulfillment periods.",
+   "must": false,
+   "decision": true,
+   "decision_kind": "schedule",
+   "decision_title": "Choose how to handle the dates",
+   "also_raised_by": [],
+   "options": [
+    "Keep the dates",
+    "Start later, after the peak",
+    "Start earlier, so go-live is before the peak"
+   ],
+   "quote": "",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "open"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "O3",
+   "seat": "enterprise_architect",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C28"
+   ],
+   "text": "The mitigation for AI unavailability mentions fallback mechanisms, but lacks concrete architectural details on how core workflows will seamlessly transition.",
+   "resolve_hint": "Provide a detailed technical specification of the fallback mechanisms for AI-dependent workflows.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    1,
+    2
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "partly"
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "seat": "enterprise_architect",
+   "kind": "C",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C30"
+   ],
+   "text": "Local data protection rules for sensitive data remain unconfirmed, posing a compliance risk to our system architecture.",
+   "resolve_hint": "Confirm the applicable local data protection and compliance rules with the client board.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "open"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "O4",
+   "seat": "security",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": "data_protection",
+   "claim_ids": [],
+   "text": "State how personal data is protected.",
+   "resolve_hint": "State how personal data is protected.",
+   "must": true,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "We need explicit documentation on how sensitive customer and employee data will be encrypted at rest and in transit across all system components.",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "resolved"
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "seat": "security",
+   "kind": "C",
+   "severity": "condition",
+   "item_id": "data_rules_fit",
+   "claim_ids": [],
+   "text": "Confirm which data rules apply and how the work meets them.",
+   "resolve_hint": "Confirm which data rules apply and how the work meets them.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "Local data protection rules for storing sensitive data are currently marked as TO CONFIRM and have not been finalized.",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "open"
+    },
+    {
+     "round": 3,
+     "state": "partly"
+    }
+   ]
+  },
+  {
+   "id": "O5",
+   "seat": "enterprise_architect",
+   "kind": "O",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C35"
+   ],
+   "text": "Deffering the architectural specification for workflow transition to Stage 1 leaves us without critical design details during evaluation.",
+   "resolve_hint": "Provide the architectural specification for workflow transition in the current draft rather than deferring it.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 2,
+   "history": [
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  }
+ ],
+ "verdict": "not_ready",
+ "steps": [
+  {
+   "agent": "business_analyst",
+   "label": "Business Analyst",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 1,
+   "start_ms": 6,
+   "duration_ms": 3544,
+   "tokens_in": 7369,
+   "tokens_out": 1313,
+   "cost_usd": 0.0013939999999999998,
+   "tool_calls": [],
+   "flags": [
+    "retried"
+   ],
+   "handoff_in": "Received from You: the brief (13,256 characters), checked by code first.",
+   "handoff_out": "Hands to Solution Architect and Board composer: the case file. The 5 flags choose the board.",
+   "summary": "Read the brief once. Wrote a case file with 4 goals and 1 warning sign, each backed by an exact quote, listed 23 requirements from the brief, and set 5 context flags.",
+   "status": "retried",
+   "error": null,
+   "attempts": 2,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "business_analyst",
+   "label": "Business Analyst (requirements, brief read in parts)",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 1,
+   "start_ms": 3560,
+   "duration_ms": 801,
+   "tokens_in": 4375,
+   "tokens_out": 906,
+   "cost_usd": 0.0008910000000000001,
+   "tool_calls": [],
+   "flags": [
+    "retried",
+    "extra_requirements_pass"
+   ],
+   "handoff_in": "Received from You: the brief again, in parts, because it is long.",
+   "handoff_out": "Hands to Solution Architect and Board composer: the requirements found in each part, added to the case file.",
+   "summary": "Read the long brief again in 4 parts and listed 19 requirements, each with an exact quote.",
+   "status": "retried",
+   "error": null,
+   "attempts": 4,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "solution_architect",
+   "label": "Solution Architect",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 2,
+   "start_ms": 4,
+   "duration_ms": 1526,
+   "tokens_in": 2070,
+   "tokens_out": 463,
+   "cost_usd": 0.00877,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Business Analyst: the case file, not the full brief.",
+   "handoff_out": "Hands to Delivery Manager: the 4-part design.",
+   "summary": "Designed the solution in 4 parts, with 6 integrations and 2 delivery stages.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "delivery_manager",
+   "label": "Delivery Manager",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 2,
+   "start_ms": 1531,
+   "duration_ms": 1613,
+   "tokens_in": 2668,
+   "tokens_out": 169,
+   "cost_usd": 0.007026,
+   "tool_calls": [
+    {
+     "tool": "cost_calculator",
+     "input": {
+      "phases": [
+       {
+        "days": 108,
+        "no": 1,
+        "people": 3
+       },
+       {
+        "days": 109,
+        "no": 2,
+        "people": 3
+       }
+      ],
+      "rate": 0
+     },
+     "result": {
+      "error": "invalid_arguments"
+     },
+     "ok": false,
+     "ms": 0
+    },
+    {
+     "tool": "cost_calculator",
+     "input": {
+      "phases": [
+       {
+        "days": 105,
+        "no": 1,
+        "people": 3
+       },
+       {
+        "days": 105,
+        "no": 2,
+        "people": 3
+       }
+      ],
+      "rate": 1
+     },
+     "result": {
+      "currency": "USD",
+      "engineer_days": 630,
+      "phases": [
+       {
+        "cost": 315,
+        "no": 1
+       },
+       {
+        "cost": 315,
+        "no": 2
+       }
+      ],
+      "total": 630
+     },
+     "ok": true,
+     "ms": 0
+    }
+   ],
+   "flags": [],
+   "handoff_in": "Received from Solution Architect: the design phases.",
+   "handoff_out": "Hands to Proposal Writer and Risk & Compliance Analyst: the effort. The cost needs a day rate the client confirms.",
+   "summary": "Sized 2 stages: up to 3 engineers for 43 weeks. No day rate is stated, so the cost stays TO CONFIRM.",
+   "status": "ok",
+   "error": null,
+   "attempts": 3,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "proposal_manager",
+   "label": "Proposal Writer",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 2,
+   "start_ms": 3145,
+   "duration_ms": 53753,
+   "tokens_in": 5851,
+   "tokens_out": 2978,
+   "cost_usd": 0.041482,
+   "tool_calls": [],
+   "flags": [
+    "retried"
+   ],
+   "handoff_in": "Received from Delivery Manager: the case file, the design and the locked cost and dates.",
+   "handoff_out": "Hands to Client board: draft 1 and the context flags.",
+   "summary": "Wrote draft 1 as 34 short statements in 9 sections. Facts carry a tag, recommendations do not, and calculated statements are locked.",
+   "status": "retried",
+   "error": null,
+   "attempts": 2,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "risk_analyst",
+   "label": "Risk & Compliance Analyst",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 2,
+   "start_ms": 3147,
+   "duration_ms": 1030,
+   "tokens_in": 2355,
+   "tokens_out": 189,
+   "cost_usd": 0.00033,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Delivery Manager: the case file, the design and the schedule.",
+   "handoff_out": "Hands to Client board: the checked risks and compliance notes, in the proposal.",
+   "summary": "Named 3 risks and 1 compliance note that code kept: the risks go to Risks and mitigations, the notes to Assumptions as TO CONFIRM.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "cfo",
+   "label": "CFO",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 3,
+   "duration_ms": 1538,
+   "tokens_in": 2048,
+   "tokens_out": 419,
+   "cost_usd": 0.008286,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 34 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 1.35 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "vp_director",
+   "label": "VP or Director",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 100,
+   "duration_ms": 1367,
+   "tokens_in": 2048,
+   "tokens_out": 380,
+   "cost_usd": 0.007896,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 34 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 6.65 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "enterprise_architect",
+   "label": "Enterprise Architect",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 102,
+   "duration_ms": 1662,
+   "tokens_in": 2058,
+   "tokens_out": 457,
+   "cost_usd": 0.008686,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 34 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 5.65 against the 8.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "security",
+   "label": "Security Officer",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 106,
+   "duration_ms": 1461,
+   "tokens_in": 2035,
+   "tokens_out": 325,
+   "cost_usd": 0.000366,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 34 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "bid_manager",
+   "label": "Revision Editor",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 4,
+   "start_ms": 5,
+   "duration_ms": 2106,
+   "tokens_in": 6968,
+   "tokens_out": 506,
+   "cost_usd": 0.018996,
+   "tool_calls": [],
+   "flags": [
+    "retried"
+   ],
+   "handoff_in": "Received from Client board: the open objections, each with its id.",
+   "handoff_out": "Hands to Client board: draft 2 for the board to re-read.",
+   "summary": "Round 1: answered C1, C2, C3, O3, O4 with 5 changes. Code refused 2 changes: commercial facts, dates and brief statements can only change through an assumption, this objection is ours to answer, not a question for the client. Not answered by the Revision Editor: O1.",
+   "status": "retried",
+   "error": null,
+   "attempts": 2,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "cfo",
+   "label": "CFO",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 2127,
+   "duration_ms": 1640,
+   "tokens_in": 2654,
+   "tokens_out": 450,
+   "cost_usd": 0.009808,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 39 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 1.45 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "vp_director",
+   "label": "VP or Director",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 2128,
+   "duration_ms": 1319,
+   "tokens_in": 2611,
+   "tokens_out": 319,
+   "cost_usd": 0.008412,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 39 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 6.65 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "enterprise_architect",
+   "label": "Enterprise Architect",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 2130,
+   "duration_ms": 1716,
+   "tokens_in": 2669,
+   "tokens_out": 488,
+   "cost_usd": 0.010218,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 39 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 6.35 against the 8.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "security",
+   "label": "Security Officer",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 2132,
+   "duration_ms": 1288,
+   "tokens_in": 2619,
+   "tokens_out": 350,
+   "cost_usd": 0.000437,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 39 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "bid_manager",
+   "label": "Revision Editor",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 4,
+   "start_ms": 4,
+   "duration_ms": 1658,
+   "tokens_in": 6862,
+   "tokens_out": 329,
+   "cost_usd": 0.017014,
+   "tool_calls": [],
+   "flags": [
+    "retried"
+   ],
+   "handoff_in": "Received from Client board: the open objections, each with its id.",
+   "handoff_out": "Hands to Client board: draft 3 for the board to re-read.",
+   "summary": "Round 2: answered O3 with 1 change. Code refused 5 changes: commercial facts, dates and brief statements can only change through an assumption, it does not name the deliverable the objection asks for, the proposal already says the same, this objection is ours to answer, not a question for the client. Not answered by the Revision Editor: O1, O5.",
+   "status": "retried",
+   "error": null,
+   "attempts": 2,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "cfo",
+   "label": "CFO",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 1677,
+   "duration_ms": 47692,
+   "tokens_in": 2505,
+   "tokens_out": 436,
+   "cost_usd": 0.00937,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 39 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 1.70 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "vp_director",
+   "label": "VP or Director",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 1677,
+   "duration_ms": 47422,
+   "tokens_in": 2464,
+   "tokens_out": 244,
+   "cost_usd": 0.007368,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 39 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 6.70 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "enterprise_architect",
+   "label": "Enterprise Architect",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 1677,
+   "duration_ms": 47694,
+   "tokens_in": 2570,
+   "tokens_out": 385,
+   "cost_usd": 0.00899,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 39 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 6.65 against the 8.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "security",
+   "label": "Security Officer",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 1677,
+   "duration_ms": 47364,
+   "tokens_in": 2447,
+   "tokens_out": 347,
+   "cost_usd": 0.000418,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 39 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  }
+ ],
+ "brief_checks": [
+  {
+   "name": "client",
+   "passed": true,
+   "text": "The draft names the client as Meridian Distribution Group."
+  },
+  {
+   "name": "foreign_client",
+   "passed": true,
+   "text": "No other client is named."
+  },
+  {
+   "name": "country",
+   "passed": true,
+   "text": "Country and data rules match Pakistan."
+  },
+  {
+   "name": "duration",
+   "passed": true,
+   "text": "There is no plan length to compare with the brief's yet."
+  },
+  {
+   "name": "commercial_basis",
+   "passed": true,
+   "text": "The commercial basis is the brief's."
+  },
+  {
+   "name": "requirements",
+   "passed": false,
+   "text": "The brief may contain more requirements: about 66 requirement sentences were found."
+  }
+ ],
+ "brief_changes": [],
+ "stage": "revise",
+ "state_version": 2,
+ "seal": "v2.eyJib2FyZF9wbGFuIjp7InNlYXRzIjpbeyJpZCI6ImNmbyIsImtpbmQiOiJzY29yaW5nIiwidGl0bGUiOiJDRk8iLCJ3aHkiOiJBbHdheXMgb24gdGhlIGJvYXJkOiBvd25zIHRoZSBidWRnZXQuIn0seyJpZCI6InZwX2RpcmVjdG9yIiwia2luZCI6InNjb3JpbmciLCJ0aXRsZSI6IlZQLCBPcGVyYXRpb25zIiwid2h5IjoiQWx3YXlzIG9uIHRoZSBib2FyZDogb3ducyB0aGUgYnVzaW5lc3Mgb3V0Y29tZS4ifSx7ImlkIjoiZW50ZXJwcmlzZV9hcmNoaXRlY3QiLCJraW5kIjoic2NvcmluZyIsInRpdGxlIjoiRW50ZXJwcmlzZSBBcmNoaXRlY3QiLCJ3aHkiOiJFeGlzdGluZyBzeXN0ZW1zIGFyZSB0b3VjaGVkLiJ9LHsiaWQiOiJzZWN1cml0eSIsImtpbmQiOiJnYXRlIiwidGl0bGUiOiJTZWN1cml0eSBPZmZpY2VyIiwid2h5IjoiUGVyc29uYWwgZGF0YSBpcyBpbnZvbHZlZC4ifV0sInNraXBwZWQiOlt7ImlkIjoicHJvY3VyZW1lbnQiLCJ0aXRsZSI6IlByb2N1cmVtZW50ICYgQ29udHJhY3RzIiwid2h5X25vdCI6Ik5vIHZlbmRvciBjb250cmFjdC4ifV19LCJicmllZiI6IkVudGVycHJpc2UgTG9naXN0aWNzIFBsYXRmb3JtIE1vZGVybml6YXRpb24gQ2xpZW50IEJyaWVmXG5cbkNsaWVudCBNZXJpZGlhbiBEaXN0cmlidXRpb24gR3JvdXAgRmljdGlvbmFsXG5JbmR1c3RyeSBMb2dpc3RpY3MgYW5kIFN1cHBseSBDaGFpblxuRW5nYWdlbWVudCBFbnRlcnByaXNlIFBsYXRmb3JtIE1vZGVybml6YXRpb25cblRhcmdldCBEdXJhdGlvbiA4IHRvIDEwIG1vbnRoc1xuQ2xhc3NpZmljYXRpb24gRmljdGlvbmFsIHRlc3QgZGF0YSBvbmx5XG5cbjEuIEJhY2tncm91bmRcblxuTWVyaWRpYW4gb3BlcmF0ZXMgMTIgZGlzdHJpYnV0aW9uIGNlbnRlcnMgYWNyb3NzIHRoZSBVbml0ZWQgU3RhdGVzIGFuZCBzZXJ2ZXMgMjQwMCBidXNpbmVzcyBjdXN0b21lcnMuIEl0IGNvb3JkaW5hdGVzIDg1MCB2ZWhpY2xlcywgMzAwIGNvbnRyYWN0ZWQgY2FycmllcnMsIDExMDAgd2FyZWhvdXNlIGFuZCBvcGVyYXRpb25zIGVtcGxveWVlcywgYW5kIGFwcHJveGltYXRlbHkgMTgwMDAgc2hpcG1lbnRzIGV2ZXJ5IG1vbnRoLlxuXG5Gb2xsb3dpbmcgc2V2ZXJhbCBhY3F1aXNpdGlvbnMsIG9yZGVyIGludGFrZSwgd2FyZWhvdXNlIGV4ZWN1dGlvbiwgY2FycmllciBhbGxvY2F0aW9uLCBzaGlwbWVudCB0cmFja2luZywgcHJvb2Ygb2YgZGVsaXZlcnkgYW5kIGJpbGxpbmcgYXJlIHNwcmVhZCBhY3Jvc3MgbGVnYWN5IGFwcGxpY2F0aW9ucywgc3ByZWFkc2hlZXRzIGFuZCBlbWFpbC5cblxuTWVyaWRpYW4gd2FudHMgYSB1bmlmaWVkIGxvZ2lzdGljcyBvcGVyYXRpb25zIHBsYXRmb3JtIGNvbm5lY3RpbmcgdGhlIGNvbXBsZXRlIGxpZmVjeWNsZSBmcm9tIG9yZGVyIGludGFrZSBhbmQgaW52ZW50b3J5IGF2YWlsYWJpbGl0eSB0byBmdWxmaWxsbWVudCwgY2FycmllciBhbGxvY2F0aW9uLCBzaGlwbWVudCB2aXNpYmlsaXR5LCBkZWxpdmVyeSBjb25maXJtYXRpb24gYW5kIGN1c3RvbWVyIGJpbGxpbmcuXG5cblRoZSBvcmdhbml6YXRpb24gbmVlZHMgYSByZWFsaXN0aWMgZmlyc3QgcmVsZWFzZSBhbmQgYW4gYXJjaGl0ZWN0dXJlIHRoYXQgY2FuIGdyb3cgd2l0aG91dCB1bm5lY2Vzc2FyeSBjb21wbGV4aXR5LlxuXG4yLiBCdXNpbmVzcyBQcm9ibGVtcyBhbmQgT2JqZWN0aXZlc1xuXG5DdXJyZW50IHByb2JsZW1zIGluY2x1ZGUgaW5jb25zaXN0ZW50IG9yZGVyIGNoYW5uZWxzLCB1bnJlbGlhYmxlIGludmVudG9yeSB2aXNpYmlsaXR5LCBtYW51YWwgY2FycmllciBhbGxvY2F0aW9uLCBkZWxheWVkIHNoaXBtZW50IHVwZGF0ZXMsIGZyYWdtZW50ZWQgcHJvb2Ygb2YgZGVsaXZlcnkgcmVjb3JkcywgbWFudWFsIGZyZWlnaHQgaW52b2ljZSBjaGVja3MgYW5kIGluY29uc2lzdGVudCByZXBvcnRpbmcuXG5cblRoZSBwbGF0Zm9ybSBzaG91bGQgYWNoaWV2ZSB0aGUgZm9sbG93aW5nIG9iamVjdGl2ZXMuXG5cbjEuIENlbnRyYWxpemUgb3JkZXJzIGFuZCBzaGlwbWVudCB2aXNpYmlsaXR5LlxuMi4gSW1wcm92ZSBpbnZlbnRvcnkgYW5kIGZ1bGZpbGxtZW50IGNvb3JkaW5hdGlvbi5cbjMuIFJlZHVjZSBtYW51YWwgY2FycmllciBhbGxvY2F0aW9uLlxuNC4gSW1wcm92ZSBvbiB0aW1lIGRlbGl2ZXJ5LlxuNS4gRGV0ZWN0IHNoaXBtZW50IGRlbGF5cyBhbmQgbWlzc2luZyBldmVudHMuXG42LiBTZWN1cmVseSBtYW5hZ2UgcHJvb2Ygb2YgZGVsaXZlcnkgcmVjb3Jkcy5cbjcuIFJlY29uY2lsZSBmcmVpZ2h0IGludm9pY2VzIGFnYWluc3Qgc2hpcG1lbnQgYW5kIGNvbnRyYWN0IGRhdGEuXG44LiBQcm92aWRlIG9wZXJhdGlvbmFsIGFuZCBleGVjdXRpdmUgZGFzaGJvYXJkcy5cbjkuIFN1cHBvcnQgbmV3IGZhY2lsaXRpZXMsIGN1c3RvbWVycyBhbmQgY2FycmllcnMuXG5cblN1Y2Nlc3MgbXVzdCBiZSBtZWFzdXJlZCBhZ2FpbnN0IGFncmVlZCBiYXNlbGluZSBkYXRhLlxuXG4zLiBGdW5jdGlvbmFsIFNjb3BlXG5cbkN1c3RvbWVyIGFuZCBPcmRlciBNYW5hZ2VtZW50XG5cbk1hbmFnZSBjdXN0b21lciBhY2NvdW50cywgZGVsaXZlcnkgbG9jYXRpb25zLCBzZXJ2aWNlIGFncmVlbWVudHMgYW5kIGN1c3RvbWVyIHNwZWNpZmljIHJ1bGVzLlxuXG5PcmRlcnMgbWF5IGFycml2ZSB0aHJvdWdoIEFQSXMsIGN1c3RvbWVyIHBvcnRhbHMsIGVsZWN0cm9uaWMgZmlsZXMgb3IgaW50ZXJuYWwgdXNlcnMuXG5cbkNhcHR1cmUgb3JkZXIgbGluZXMsIHF1YW50aXRpZXMsIHJlcXVlc3RlZCBkYXRlcywgZGVzdGluYXRpb24sIGhhbmRsaW5nIGluc3RydWN0aW9ucyBhbmQgc2VydmljZSBsZXZlbC5cblxuU3VwcG9ydCByZWNlaXZlZCwgdmFsaWRhdGVkLCBvbiBob2xkLCBhY2NlcHRlZCwgYWxsb2NhdGVkLCBkaXNwYXRjaGVkLCBjb21wbGV0ZWQgYW5kIGNhbmNlbGxlZCBzdGF0ZXMuXG5cblZhbGlkYXRlIHJlcXVpcmVkIGZpZWxkcywgY3VzdG9tZXIgZWxpZ2liaWxpdHkgYW5kIGR1cGxpY2F0ZSByZWZlcmVuY2VzLiBDaGFuZ2VzIGFmdGVyIGZ1bGZpbGxtZW50IGJlZ2lucyBtdXN0IGJlIGNvbnRyb2xsZWQgYW5kIGF1ZGl0YWJsZS5cblxuSW52ZW50b3J5IGFuZCBXYXJlaG91c2UgRnVsZmlsbG1lbnRcblxuU2hvdyBhdmFpbGFibGUsIHJlc2VydmVkLCBkYW1hZ2VkIGFuZCBpbiB0cmFuc2l0IGludmVudG9yeSBieSBmYWNpbGl0eSBhbmQgcHJvZHVjdC4gRGlzdGluZ3Vpc2ggcGh5c2ljYWwgc3RvY2sgZnJvbSBzdG9jayBhdmFpbGFibGUgZm9yIG5ldyBvcmRlcnMuXG5cblN1cHBvcnQgcmVzZXJ2YXRpb24sIHJlbGVhc2UsIGFkanVzdG1lbnQgYW5kIHRyYW5zZmVyIHdvcmtmbG93cy5cblxuSW52ZW50b3J5IHVwZGF0ZXMgbWF5IGFycml2ZSBmcm9tIGV4aXN0aW5nIHdhcmVob3VzZSBzeXN0ZW1zLiBUaGUgc29sdXRpb24gbXVzdCBhZGRyZXNzIGRlbGF5ZWQsIGNvbmZsaWN0aW5nIGFuZCBkdXBsaWNhdGUgZXZlbnRzLlxuXG5BbGxvY2F0ZSBvcmRlciBsaW5lcyB0byBzdWl0YWJsZSBmYWNpbGl0aWVzIGJhc2VkIG9uIHN0b2NrLCBsb2NhdGlvbiwgY2FwYWNpdHksIGN1c3RvbWVyIHJ1bGVzIGFuZCBkZWxpdmVyeSBjb21taXRtZW50cy5cblxuVHJhY2sgcGlja2luZywgcGFja2luZywgc3RhZ2luZyBhbmQgZGlzcGF0Y2gsIGluY2x1ZGluZyBzaG9ydCBwaWNrcywgZGFtYWdlZCBnb29kcyBhbmQgc3Vic3RpdHV0aW9ucy5cblxuRG8gbm90IGFzc3VtZSB0aGF0IGFsbCB3YXJlaG91c2UgbWFuYWdlbWVudCBjYXBhYmlsaXRpZXMgbXVzdCBiZSByZXBsYWNlZC4gRXhwbGFpbiB3aGF0IHNob3VsZCByZW1haW4gaW4gZXhpc3Rpbmcgc3BlY2lhbGlzdCBzeXN0ZW1zLlxuXG5DYXJyaWVyIE1hbmFnZW1lbnQgYW5kIEFsbG9jYXRpb25cblxuTWFpbnRhaW4gY2FycmllciBwcm9maWxlcywgc2VydmljZSByZWdpb25zLCB2ZWhpY2xlIHR5cGVzLCBjYXBhY2l0eSwgY29udHJhY3RzLCByYXRlIGNhcmRzLCBpbnN1cmFuY2UgcmVjb3JkcyBhbmQgY29udGFjdHMuXG5cblN1cHBvcnQgY2FycmllciBvbmJvYXJkaW5nLCBhcHByb3ZhbCwgc3VzcGVuc2lvbiBhbmQgcGVyZm9ybWFuY2UgcmVwb3J0aW5nLlxuXG5DYXJyaWVyIHVzZXJzIG11c3Qgb25seSBhY2Nlc3Mgc2hpcG1lbnRzIGFzc2lnbmVkIHRvIHRoZWlyIG9yZ2FuaXphdGlvbi5cblxuUmVjb21tZW5kIG9yIGFzc2lnbiBjYXJyaWVycyBiYXNlZCBvbiBkZXN0aW5hdGlvbiwgdmVoaWNsZSByZXF1aXJlbWVudHMsIGNhcGFjaXR5LCBwcmljZSwgcHJvbWlzZWQgZGVsaXZlcnkgdGltZSwgc2VydmljZSBoaXN0b3J5IGFuZCBjb250cmFjdHVhbCBydWxlcy5cblxuQXV0aG9yaXplZCBkaXNwYXRjaGVycyBtYXkgb3ZlcnJpZGUgYSByZWNvbW1lbmRhdGlvbiBidXQgbXVzdCBwcm92aWRlIGEgcmVhc29uLlxuXG5BSSBvciBvcHRpbWl6YXRpb24gbWF5IGFzc2lzdCBhbGxvY2F0aW9uLCBidXQgY29udHJhY3R1YWwgY29uc3RyYWludHMgYW5kIGZpbmFsIGF1dGhvcml6YXRpb24gbXVzdCByZW1haW4gZW5mb3JjZWFibGUgdGhyb3VnaCBkZXRlcm1pbmlzdGljIGFwcGxpY2F0aW9uIGxvZ2ljLlxuXG5FeHBsYWluIGhvdyBmYWlsZWQgYWxsb2NhdGlvbiwgdW5hdmFpbGFibGUgY2FwYWNpdHkgYW5kIGRpc3J1cHRpb24gZHJpdmVuIHJlcGxhbm5pbmcgd2lsbCB3b3JrLlxuXG5TaGlwbWVudCBUcmFja2luZyBhbmQgRXhjZXB0aW9uc1xuXG5NYWludGFpbiBhIHNoaXBtZW50IHRpbWVsaW5lIGZyb20gZGlzcGF0Y2ggdG8gZGVsaXZlcnkuXG5cblJlY2VpdmUgdXBkYXRlcyBmcm9tIGNhcnJpZXIgQVBJcywgdGVsZW1hdGljcywgbW9iaWxlIGFwcGxpY2F0aW9ucyBvciBtYW51YWwgb3BlcmF0aW9ucy5cblxuVHJhY2sgcGlja3VwLCB0cmFuc2l0LCBkZWxheSwgYXJyaXZhbCwgb3V0IGZvciBkZWxpdmVyeSwgYXR0ZW1wdGVkIGRlbGl2ZXJ5IGFuZCBjb21wbGV0aW9uLlxuXG5EZXRlY3QgbWlzc2luZyBvciBsYXRlIHVwZGF0ZXMgYW5kIHJhaXNlIGFsZXJ0cy5cblxuRHVwbGljYXRlIG9yIG91dCBvZiBvcmRlciBldmVudHMgbXVzdCBub3QgY29ycnVwdCBzaGlwbWVudCBzdGF0ZS5cblxuQ3VzdG9tZXIgc2VydmljZSBuZWVkcyBhIHJlbGlhYmxlIHZpZXcgb2YgY3VycmVudCBzdGF0dXMsIGhpc3RvcnkgYW5kIGV4Y2VwdGlvbnMuXG5cblByb29mIG9mIERlbGl2ZXJ5XG5cbkNhcHR1cmUgZGVsaXZlcnkgdGltZSwgcmVjaXBpZW50IGNvbmZpcm1hdGlvbiwgc2lnbmF0dXJlIG9yIGltYWdlIHdoZXJlIGFwcHJvcHJpYXRlLCBhbmQgc3VwcG9ydGluZyBkb2N1bWVudHMuXG5cblN0b3JlIGRvY3VtZW50cyBzZWN1cmVseSB3aXRoIGFjY2VzcyBjb250cm9scywgcmV0ZW50aW9uIHJ1bGVzIGFuZCBhdWRpdCBoaXN0b3J5LlxuXG5BZGRyZXNzIGZhaWxlZCB1cGxvYWRzIGFuZCBkdXBsaWNhdGUgc3VibWlzc2lvbnMuXG5cbkZyZWlnaHQgQmlsbGluZyBhbmQgUmVjb25jaWxpYXRpb25cblxuUmVjb25jaWxlIGNhcnJpZXIgaW52b2ljZXMgYWdhaW5zdCBzaGlwbWVudCByZWNvcmRzLCByYXRlIGNhcmRzLCBhcHByb3ZlZCBzdXJjaGFyZ2VzIGFuZCBkZWxpdmVyeSBldmlkZW5jZS5cblxuRGV0ZWN0IGR1cGxpY2F0ZSBjaGFyZ2VzLCBpbmNvcnJlY3QgcmF0ZXMsIG1pc3Npbmcgc2hpcG1lbnQgcmVmZXJlbmNlcyBhbmQgdW5leHBlY3RlZCBmZWVzLlxuXG5FeHBsYWluIGRpc2NyZXBhbmNpZXMgYW5kIGFsbG93IGZpbmFuY2UgdXNlcnMgdG8gYXBwcm92ZSwgcmVqZWN0IG9yIHJlcXVlc3QgY29ycmVjdGlvbnMuXG5cblByZXNlcnZlIG9yaWdpbmFsIGludm9pY2VzIGFuZCBkZWNpc2lvbiBoaXN0b3J5LlxuXG5GaW5hbmNpYWwgY2FsY3VsYXRpb25zIG11c3QgYmUgcmVwcm9kdWNpYmxlIGFuZCBhdWRpdGFibGUuXG5cblJlcG9ydGluZ1xuXG5Qcm92aWRlIHJvbGUgc3BlY2lmaWMgZGFzaGJvYXJkcyBmb3IgZXhlY3V0aXZlcywgZGlzcGF0Y2hlcnMsIHdhcmVob3VzZSBtYW5hZ2VycywgY3VzdG9tZXIgc2VydmljZSBhbmQgZmluYW5jZS5cblxuTWVhc3VyZXMgbWF5IGluY2x1ZGUgb3JkZXIgdm9sdW1lLCBmdWxmaWxsbWVudCB0aW1lLCBvbiB0aW1lIGRlbGl2ZXJ5LCBleGNlcHRpb25zLCBjYXJyaWVyIHV0aWxpemF0aW9uLCBjb3N0IHBlciBzaGlwbWVudCBhbmQgaW52b2ljZSBkaXNjcmVwYW5jeSByYXRlLlxuXG5FbmZvcmNlIG9yZ2FuaXphdGlvbmFsIGFjY2VzcyBhbmQgZGlzcGxheSBkYXRhIGZyZXNobmVzcy5cblxuNC4gQXJjaGl0ZWN0dXJlIGFuZCBUZWNobm9sb2d5XG5cbk1lcmlkaWFuIHByZWZlcnMgQVdTIGFuZCBNaWNyb3NvZnQgdGVjaG5vbG9naWVzIGJ1dCBleHBlY3RzIGp1c3RpZmllZCB0ZWNobmljYWwgZGVjaXNpb25zLlxuXG5CYWNrZW5kXG5cblVzZSAuTkVUIGFuZCBDIHNoYXJwIHdpdGggdmVyc2lvbmVkIFJFU1QgQVBJcy5cblxuRnJvbnRlbmRcblxuVXNlIEFuZ3VsYXIgb3IgYW4gZXF1aXZhbGVudCBlbnRlcnByaXNlIGZyYW1ld29yay5cblxuRGF0YVxuXG5Qb3N0Z3JlU1FMIG9yIEF1cm9yYSBQb3N0Z3JlU1FMIG1heSBiZSBjb25zaWRlcmVkLlxuXG5DbG91ZFxuXG5BV1MgRUNTIEZhcmdhdGUsIFMzLCBTUVMsIFNOUywgTGFtYmRhIGFuZCBDbG91ZFdhdGNoIG1heSBiZSBjb25zaWRlcmVkLlxuXG5JbnRlZ3JhdGlvblxuXG5TdXBwb3J0IFJFU1QgQVBJcywgd2ViaG9va3MsIHNjaGVkdWxlZCBmaWxlcyBhbmQgYXN5bmNocm9ub3VzIG1lc3NhZ2luZy5cblxuT2JzZXJ2YWJpbGl0eVxuXG5Qcm92aWRlIHN0cnVjdHVyZWQgbG9ncywgbWV0cmljcyBhbmQgZGlzdHJpYnV0ZWQgdHJhY2luZy4gQ29uc2lkZXIgT3BlblRlbGVtZXRyeS5cblxuUHJvcG9zZSBzZXJ2aWNlIGJvdW5kYXJpZXMgYmFzZWQgb24gYnVzaW5lc3Mgb3duZXJzaGlwIGFuZCBzY2FsaW5nIG5lZWRzLlxuXG5BIG1vZHVsYXIgYXBwbGljYXRpb24gbWF5IGJlIGFwcHJvcHJpYXRlLiBNaWNyb3NlcnZpY2VzIG11c3QgYmUganVzdGlmaWVkIGJ5IGluZGVwZW5kZW50IG93bmVyc2hpcCwgZGVwbG95bWVudCBvciBzY2FsaW5nIHJlcXVpcmVtZW50cy5cblxuRGVmaW5lIGRhdGEgb3duZXJzaGlwLCB0cmFuc2FjdGlvbiBib3VuZGFyaWVzLCBjb25zaXN0ZW5jeSwgQVBJIHZlcnNpb25pbmcsIGlkZW1wb3RlbmN5LCByZXRyaWVzIGFuZCByZWNvbmNpbGlhdGlvbi5cblxuQXZvaWQgZGlyZWN0IGRhdGFiYXNlIGRlcGVuZGVuY2llcyBiZXR3ZWVuIGluZGVwZW5kZW50bHkgb3duZWQgc2VydmljZXMuXG5cbkludGVncmF0aW9ucyBtYXkgaW5jbHVkZSBFUlAsIHdhcmVob3VzZSBzeXN0ZW1zLCBjdXN0b21lciBwbGF0Zm9ybXMsIGNhcnJpZXIgc3lzdGVtcywgaWRlbnRpdHkgcHJvdmlkZXIgYW5kIGZpbmFuY2UgYXBwbGljYXRpb25zLlxuXG5UaGVpciBleGFjdCBjYXBhYmlsaXRpZXMgYXJlIG5vdCB5ZXQga25vd24uIElkZW50aWZ5IGRpc2NvdmVyeSBkZXBlbmRlbmNpZXMuXG5cbjUuIE5vbiBGdW5jdGlvbmFsIFJlcXVpcmVtZW50c1xuXG5UaGVzZSBhcmUgaW5pdGlhbCB0YXJnZXRzIHN1YmplY3QgdG8gdmFsaWRhdGlvbi5cblxuUGVyZm9ybWFuY2VcblxuMS4gU3VwcG9ydCA0MDAgY29uY3VycmVudCBpbnRlcm5hbCB1c2VycyBhdCBsYXVuY2guXG4yLiBTdXBwb3J0IGdyb3d0aCB0byAxNTAwIGNvbmN1cnJlbnQgdXNlcnMuXG4zLiBTdGFuZGFyZCBBUEkgcmVzcG9uc2UgdGltZSBzaG91bGQgdGFyZ2V0IGEgOTV0aCBwZXJjZW50aWxlIGJlbG93IDUwMCBtaWxsaXNlY29uZHMgdW5kZXIgYWdyZWVkIGxvYWQuXG40LiBDb21tb24gZGFzaGJvYXJkcyBzaG91bGQgbG9hZCB3aXRoaW4gdGhyZWUgc2Vjb25kcyB1bmRlciBhZ3JlZWQgY29uZGl0aW9ucy5cblxuQXZhaWxhYmlsaXR5XG5cbjEuIFRhcmdldCA5OS45IHBlcmNlbnQgbW9udGhseSBhdmFpbGFiaWxpdHkgZm9yIGNyaXRpY2FsIGNhcGFiaWxpdGllcy5cbjIuIFN1cHBvcnQgc2FmZSByZXRyeSBhbmQgcmVjb3ZlcnkgZm9yIGNyaXRpY2FsIHdvcmtmbG93cy5cbjMuIFByZXZlbnQgc2lsZW50IGxvc3Mgb3IgZHVwbGljYXRpb24gb2YgYnVzaW5lc3MgdHJhbnNhY3Rpb25zIGR1cmluZyBwZWFrIHBlcmlvZHMuXG40LiBUZXN0IGJhY2t1cCBhbmQgcmVzdG9yYXRpb24gcHJvY2VkdXJlcy5cblxuU2VjdXJpdHlcblxuSW1wbGVtZW50IHN0cm9uZyBhdXRoZW50aWNhdGlvbiwgc2VydmVyIHNpZGUgYXV0aG9yaXphdGlvbiwgbGVhc3QgcHJpdmlsZWdlLCBlbmNyeXB0aW9uLCBzZWNyZXRzIG1hbmFnZW1lbnQsIGF1ZGl0IGxvZ2dpbmcsIHNlY3VyZSBkb2N1bWVudCBhY2Nlc3MsIEFQSSByYXRlIGxpbWl0aW5nIGFuZCB2dWxuZXJhYmlsaXR5IHNjYW5uaW5nLlxuXG5TZW5zaXRpdmUgY3VzdG9tZXIsIGVtcGxveWVlIGFuZCBjb21tZXJjaWFsIGRhdGEgbXVzdCBub3QgYXBwZWFyIGluIGxvZ3MsIGVycm9yIG1lc3NhZ2VzIG9yIHVuYXV0aG9yaXplZCByZXBvcnRzLlxuXG5PYnNlcnZhYmlsaXR5XG5cbk1vbml0b3IgQVBJIGxhdGVuY3ksIGVycm9ycywgZGF0YWJhc2UgcGVyZm9ybWFuY2UsIHF1ZXVlIGRlcHRoLCBiYWNrZ3JvdW5kIHByb2Nlc3NpbmcsIGludGVncmF0aW9uIGZhaWx1cmVzIGFuZCBidXNpbmVzcyB3b3JrZmxvdyBoZWFsdGguXG5cbjYuIEFJIGFuZCBPcHRpbWl6YXRpb25cblxuUG90ZW50aWFsIHVzZSBjYXNlcyBpbmNsdWRlIGxhdGUgZGVsaXZlcnkgcHJlZGljdGlvbiwgY2FycmllciByZWNvbW1lbmRhdGlvbnMsIHVudXN1YWwgZnJlaWdodCBjaGFyZ2UgZGV0ZWN0aW9uLCBmYWNpbGl0eSB3b3JrbG9hZCBmb3JlY2FzdGluZyBhbmQgc2hpcG1lbnQgZXhjZXB0aW9uIHN1bW1hcmllcy5cblxuRGlzdGluZ3Vpc2ggcHJlZGljdGlvbnMgZnJvbSBhdXRob3JpdGF0aXZlIGRlY2lzaW9ucy5cblxuQUkgbXVzdCBub3QgYnlwYXNzIGNvbnRyYWN0dWFsIGNvbnN0cmFpbnRzLCBhdXRob3JpemF0aW9uIG9yIGZpbmFuY2lhbCBjb250cm9scy5cblxuRXhwbGFpbiByZXF1aXJlZCBkYXRhLCBldmFsdWF0aW9uIG1ldGhvZHMsIGh1bWFuIG92ZXJzaWdodCwgZXhwbGFpbmFiaWxpdHksIHByaXZhY3ksIHVzYWdlIGNvc3RzIGFuZCBwcm92aWRlciBkZXBlbmRlbmN5LlxuXG5Db3JlIHdvcmtmbG93cyBtdXN0IGNvbnRpbnVlIGlmIEFJIGlzIHVuYXZhaWxhYmxlLlxuXG43LiBNaWdyYXRpb24gYW5kIERlbGl2ZXJ5XG5cbkRhdGEgZnJvbSBhY3F1aXJlZCBidXNpbmVzc2VzIG1heSBjb250YWluIGluY29uc2lzdGVudCBjdXN0b21lciwgcHJvZHVjdCwgY2FycmllciBhbmQgc2hpcG1lbnQgaWRlbnRpZmllcnMuXG5cblByb3Bvc2Ugc291cmNlIGRpc2NvdmVyeSwgZGF0YSBwcm9maWxpbmcsIG1hcHBpbmcsIGNsZWFuc2luZywgZHVwbGljYXRlIHJlc29sdXRpb24sIG1pZ3JhdGlvbiB2YWxpZGF0aW9uLCByZWNvbmNpbGlhdGlvbiwgcm9sbGJhY2sgYW5kIGN1dG92ZXIuXG5cbkV4cGVjdGVkIGRlbGl2ZXJ5IGR1cmF0aW9uIGlzIDggdG8gMTAgbW9udGhzLlxuXG5Nb250aCAxXG5cbkRpc2NvdmVyeSwgcHJvY2VzcyBtYXBwaW5nLCBpbnRlZ3JhdGlvbiBhc3Nlc3NtZW50IGFuZCBhcmNoaXRlY3R1cmUuXG5cbk1vbnRocyAyIGFuZCAzXG5cbkNsb3VkIGZvdW5kYXRpb24sIGlkZW50aXR5LCBBUElzLCBkYXRhIG1vZGVsIGFuZCBvYnNlcnZhYmlsaXR5LlxuXG5Nb250aHMgMyB0byA1XG5cbkN1c3RvbWVyLCBvcmRlciwgaW52ZW50b3J5IHZpc2liaWxpdHkgYW5kIGNhcnJpZXIgbWFuYWdlbWVudC5cblxuTW9udGhzIDUgdG8gN1xuXG5BbGxvY2F0aW9uLCB0cmFja2luZywgZXhjZXB0aW9ucyBhbmQgcHJvb2Ygb2YgZGVsaXZlcnkuXG5cbk1vbnRocyA3IGFuZCA4XG5cbkJpbGxpbmcsIHJlcG9ydGluZyBhbmQgcHJpb3JpdHkgaW50ZWdyYXRpb25zLlxuXG5Nb250aHMgOSBhbmQgMTBcblxuTWlncmF0aW9uLCB0ZXN0aW5nLCBwaWxvdCBhbmQgcm9sbG91dC5cblxuUmVjb21tZW5kIGEgcmVhbGlzdGljIHNlcXVlbmNlIGFuZCBleHBsYWluIGRlcGVuZGVuY2llcy5cblxuRGVtb25zdHJhdGUgd29ya2luZyBzb2Z0d2FyZSB0aHJvdWdob3V0IGRlbGl2ZXJ5LlxuXG5Qcm9wb3NlIGEgdGVhbSBjb3ZlcmluZyBkZWxpdmVyeSBtYW5hZ2VtZW50LCBhcmNoaXRlY3R1cmUsIGJ1c2luZXNzIGFuYWx5c2lzLCBiYWNrZW5kIGFuZCBmcm9udGVuZCBlbmdpbmVlcmluZywgUUEsIERldk9wcywgc2VjdXJpdHkgYW5kIG1pZ3JhdGlvbi5cblxuU3RhdGUgdGVhbSBzaXplIGFuZCByZXNwb25zaWJpbGl0aWVzLlxuXG44LiBUZXN0aW5nIGFuZCBBY2NlcHRhbmNlXG5cbkluY2x1ZGUgdW5pdCwgaW50ZWdyYXRpb24sIEFQSSwgY29udHJhY3QsIGVuZCB0byBlbmQsIHBlcmZvcm1hbmNlLCBzZWN1cml0eSwgbWlncmF0aW9uIGFuZCB1c2VyIGFjY2VwdGFuY2UgdGVzdGluZy5cblxuQ3JpdGljYWwgc2NlbmFyaW9zIGluY2x1ZGU6XG5cbjEuIFJlY2VpdmUgYW4gQVBJIG9yZGVyIGFuZCBwcmV2ZW50IGR1cGxpY2F0ZSBwcm9jZXNzaW5nLlxuMi4gUmVzZXJ2ZSBpbnZlbnRvcnkgZGVzcGl0ZSBkZWxheWVkIHVwZGF0ZXMuXG4zLiBBbGxvY2F0ZSBhIGNhcnJpZXIgd2hpbGUgZW5mb3JjaW5nIGNhcGFjaXR5IGFuZCBjb250cmFjdCBydWxlcy5cbjQuIFJlY29yZCBhIGp1c3RpZmllZCBtYW51YWwgYWxsb2NhdGlvbiBvdmVycmlkZS5cbjUuIFByb2Nlc3MgZHVwbGljYXRlIG9yIG91dCBvZiBvcmRlciB0cmFja2luZyBldmVudHMgc2FmZWx5LlxuNi4gRGV0ZWN0IG1pc3Npbmcgc2hpcG1lbnQgdXBkYXRlcy5cbjcuIFNlY3VyZWx5IHVwbG9hZCBhbmQgcmV0cmlldmUgcHJvb2Ygb2YgZGVsaXZlcnkuXG44LiBEZXRlY3QgaW5jb3JyZWN0IG9yIGR1cGxpY2F0ZSBmcmVpZ2h0IGNoYXJnZXMuXG45LiBEZW55IG9uZSBjYXJyaWVyIGFjY2VzcyB0byBhbm90aGVyIGNhcnJpZXIgc2hpcG1lbnRzLlxuMTAuIFJlY292ZXIgZnJvbSBhbiBleHRlcm5hbCB3YXJlaG91c2Ugb3IgY2FycmllciBBUEkgb3V0YWdlLlxuXG45LiBSaXNrcywgQ29tbWVyY2lhbHMgYW5kIFN1Y2Nlc3MgTWVhc3VyZXNcblxuQXNzZXNzIGluY29uc2lzdGVudCBsZWdhY3kgZGF0YSwgdW5kb2N1bWVudGVkIGludGVncmF0aW9ucywgY2FycmllciBBUEkgcmVsaWFiaWxpdHksIHBlYWsgc2Vhc29uIGNvbnRpbnVpdHksIGZhY2lsaXR5IHNwZWNpZmljIHdvcmtmbG93cywgc2VjdXJpdHksIG1pY3Jvc2VydmljZSBjb21wbGV4aXR5LCBjbG91ZCBjb3N0cywgQUkgYWNjdXJhY3kgYW5kIHVzZXIgYWRvcHRpb24uXG5cbkZvciBlYWNoIG1ham9yIHJpc2ssIHN0YXRlIGxpa2VsaWhvb2QsIGltcGFjdCwgbWl0aWdhdGlvbiBhbmQgb3duZXIuXG5cblRoZSBidWRnZXQgaXMgbm90IGFwcHJvdmVkLlxuXG5Fc3RpbWF0ZSBkaXNjb3ZlcnksIGltcGxlbWVudGF0aW9uLCBjbG91ZCBpbmZyYXN0cnVjdHVyZSwgbGljZW5zaW5nLCBpbnRlZ3JhdGlvbnMsIG1pZ3JhdGlvbiwgdGVzdGluZywgdHJhaW5pbmcgYW5kIHN1cHBvcnQuXG5cblNlcGFyYXRlIG9uZSB0aW1lIGFuZCByZWN1cnJpbmcgY29zdHMuXG5cblN0YXRlIGFzc3VtcHRpb25zLCBleGNsdXNpb25zIGFuZCBkZXBlbmRlbmNpZXMuXG5cbkluaXRpYWwgc3VjY2VzcyB0YXJnZXRzIHN1YmplY3QgdG8gdmFsaWRhdGlvbiBhcmU6XG5cbjEuIFJlZHVjZSBvcmRlciB0byBkaXNwYXRjaCB0aW1lIGJ5IDIwIHBlcmNlbnQuXG4yLiBJbXByb3ZlIG9uIHRpbWUgZGVsaXZlcnkgYnkgMTIgcGVyY2VudGFnZSBwb2ludHMuXG4zLiBSZWR1Y2UgbWFudWFsIGNhcnJpZXIgYWxsb2NhdGlvbiBlZmZvcnQgYnkgMzUgcGVyY2VudC5cbjQuIFJlZHVjZSBpbnZvaWNlIGRpc2NyZXBhbmN5IHByb2Nlc3NpbmcgdGltZSBieSAzMCBwZXJjZW50LlxuNS4gQWNoaWV2ZSA5OS45IHBlcmNlbnQgYXZhaWxhYmlsaXR5IGZvciBjcml0aWNhbCBjYXBhYmlsaXRpZXMuXG42LiBQcm92aWRlIHN0YXR1cyB2aXNpYmlsaXR5IGZvciA5NSBwZXJjZW50IG9mIGFjdGl2ZSBzaGlwbWVudHMuXG43LiBQcmV2ZW50IGR1cGxpY2F0ZSBvcmRlciBwcm9jZXNzaW5nIHRocm91Z2ggaWRlbXBvdGVudCBjb250cm9scy5cblxuRXhwbGFpbiBtZWFzdXJlbWVudCBtZXRob2RzIGFuZCBiYXNlbGluZSByZXF1aXJlbWVudHMuXG5cbjEwLiBPcGVuIFF1ZXN0aW9uc1xuXG5EaXNjb3ZlcnkgbXVzdCBjb25maXJtIHRoZSBmb2xsb3dpbmc6XG5cbjEuIFdoaWNoIHdhcmVob3VzZSBzeXN0ZW1zIHdpbGwgcmVtYWluP1xuMi4gV2hpY2ggRVJQIGFuZCBmaW5hbmNlIHBsYXRmb3JtcyBhcmUgaW52b2x2ZWQ_XG4zLiBBcmUgY2FycmllciBBUElzIGF2YWlsYWJsZSBhbmQgY29udHJhY3R1YWxseSBhY2Nlc3NpYmxlP1xuNC4gV2hhdCBhcmUgYWN0dWFsIHBlYWsgb3JkZXIgYW5kIHNoaXBtZW50IHZvbHVtZXM_XG41LiBXaGljaCBmYWNpbGl0aWVzIHdpbGwgcGFydGljaXBhdGUgaW4gdGhlIHBpbG90P1xuNi4gSG93IGFyZSBpbnZlbnRvcnkgcmVzZXJ2YXRpb25zIG1hbmFnZWQ_XG43LiBXaGljaCBkZWxpdmVyeSBldmVudHMgYXJlIG1hbmRhdG9yeT9cbjguIFdoYXQgcHJvb2Ygb2YgZGVsaXZlcnkgcmV0ZW50aW9uIHJ1bGVzIGFwcGx5P1xuOS4gSG93IGFyZSBmdWVsIGFuZCB3YWl0aW5nIHRpbWUgc3VyY2hhcmdlcyBjYWxjdWxhdGVkP1xuMTAuIFdoYXQgcmVjb3ZlcnkgdGltZSBhbmQgcmVjb3ZlcnkgcG9pbnQgb2JqZWN0aXZlcyBhcmUgcmVxdWlyZWQ_XG4xMS4gV2hpY2ggaGlzdG9yaWNhbCBkYXRhIG11c3QgYmUgbWlncmF0ZWQ_XG4xMi4gV2hhdCBjdXN0b21lciBkYXRhIG1heSBiZSBzaGFyZWQgd2l0aCBleHRlcm5hbCBBSSBwcm92aWRlcnM_XG5cbkRvIG5vdCBpbnZlbnQgYW5zd2Vycy4gUmVjb3JkIGFzc3VtcHRpb25zLCBkZXBlbmRlbmNpZXMgYW5kIHF1ZXN0aW9ucyByZXF1aXJpbmcgY2xpZW50IGNvbmZpcm1hdGlvbi5cblxuMTEuIFJlcXVlc3RlZCBQcm9wb3NhbFxuXG5UaGUgcHJvcG9zYWwgbXVzdCBhZGRyZXNzIHRoZSBmb2xsb3dpbmcgYXJlYXMuXG5cbkEuIEV4ZWN1dGl2ZSBTdW1tYXJ5XG5cbkV4cGxhaW4gYnVzaW5lc3MgdmFsdWUsIHRoZSBwcm9wb3NlZCBzb2x1dGlvbiBhbmQgcGFydG5lciBzdWl0YWJpbGl0eS5cblxuQi4gVGFyZ2V0IEFyY2hpdGVjdHVyZVxuXG5EZXNjcmliZSBjb21wb25lbnRzLCBzZXJ2aWNlIGJvdW5kYXJpZXMsIGRhdGEgYXJjaGl0ZWN0dXJlLCBpbnRlZ3JhdGlvbnMsIHNlY3VyaXR5IGFuZCBvYnNlcnZhYmlsaXR5LlxuXG5DLiBGdW5jdGlvbmFsIFN0cmF0ZWd5XG5cbkV4cGxhaW4gbW9kdWxlIHNlcXVlbmNpbmcsIGRlcGVuZGVuY2llcyBhbmQgaW5jcmVtZW50YWwgZGVsaXZlcnkuXG5cbkQuIEFJIFN0cmF0ZWd5XG5cbkRlc2NyaWJlIHVzZSBjYXNlcywgYmVuZWZpdHMsIHJpc2tzIGFuZCBnb3Zlcm5hbmNlLlxuXG5FLiBNaWdyYXRpb24gYW5kIEludGVncmF0aW9uXG5cbkV4cGxhaW4gZGlzY292ZXJ5LCBtYXBwaW5nLCB2YWxpZGF0aW9uIGFuZCByZWNvdmVyeS5cblxuRi4gU2VjdXJpdHkgYW5kIE9wZXJhdGlvbnNcblxuRGVzY3JpYmUgc2VjdXJpdHkgY29udHJvbHMsIG1vbml0b3JpbmcgYW5kIHByb2R1Y3Rpb24gc3VwcG9ydC5cblxuRy4gRGVsaXZlcnkgVGVhbVxuXG5FeHBsYWluIHJvbGVzLCByZXNwb25zaWJpbGl0aWVzIGFuZCB0ZWFtIHN0cnVjdHVyZS5cblxuSC4gVGltZWxpbmVcblxuUHJvdmlkZSBtaWxlc3RvbmVzIGFuZCBhY2NlcHRhbmNlIGNyaXRlcmlhLlxuXG5JLiBSaXNrcyBhbmQgQXNzdW1wdGlvbnNcblxuSWRlbnRpZnkgbWl0aWdhdGlvbiBzdHJhdGVnaWVzIGFuZCB1bnJlc29sdmVkIGRlY2lzaW9ucy5cblxuSi4gQ29tbWVyY2lhbCBQcm9wb3NhbFxuXG5Qcm92aWRlIGNvc3QgZXN0aW1hdGVzLCByZWN1cnJpbmcgZXhwZW5zZXMgYW5kIGV4Y2x1c2lvbnMuXG5cbkZpbmFsIENsaWVudCBQb3NpdGlvblxuXG5Ob3J0aFN0YXIgc2Vla3MgYSBwYXJ0bmVyIHRoYXQgYmFsYW5jZXMgZW50ZXJwcmlzZSBhbWJpdGlvbiB3aXRoIHByYWN0aWNhbCBkZWxpdmVyeS5cblxuVGhlIHBhcnRuZXIgbXVzdCBkZW1vbnN0cmF0ZSBzb3VuZCBlbmdpbmVlcmluZyBkZWNpc2lvbnMgYW5kIHByb3Bvc2UgYSBjcmVkaWJsZSBwYXRoIHRvIGEgcmVsaWFibGUgZmlyc3QgcmVsZWFzZS5cblxuVGhlIHNvbHV0aW9uIHNob3VsZCBwcm92aWRlIGEgbWFpbnRhaW5hYmxlIGVudGVycHJpc2UgcGxhdGZvcm0gdGhhdCBjYW4gZXZvbHZlIGFzIHRoZSBvcmdhbml6YXRpb24gZ3Jvd3MuXG5cbkVuZCBvZiBDbGllbnQgQnJpZWYiLCJicmllZl9jaGFuZ2VzIjpbXSwiYnJpZWZfY2hlY2tzIjpbeyJuYW1lIjoiY2xpZW50IiwicGFzc2VkIjp0cnVlLCJ0ZXh0IjoiVGhlIGRyYWZ0IG5hbWVzIHRoZSBjbGllbnQgYXMgTWVyaWRpYW4gRGlzdHJpYnV0aW9uIEdyb3VwLiJ9LHsibmFtZSI6ImZvcmVpZ25fY2xpZW50IiwicGFzc2VkIjp0cnVlLCJ0ZXh0IjoiTm8gb3RoZXIgY2xpZW50IGlzIG5hbWVkLiJ9LHsibmFtZSI6ImNvdW50cnkiLCJwYXNzZWQiOnRydWUsInRleHQiOiJDb3VudHJ5IGFuZCBkYXRhIHJ1bGVzIG1hdGNoIFBha2lzdGFuLiJ9LHsibmFtZSI6ImR1cmF0aW9uIiwicGFzc2VkIjp0cnVlLCJ0ZXh0IjoiVGhlcmUgaXMgbm8gcGxhbiBsZW5ndGggdG8gY29tcGFyZSB3aXRoIHRoZSBicmllZidzIHlldC4ifSx7Im5hbWUiOiJjb21tZXJjaWFsX2Jhc2lzIiwicGFzc2VkIjp0cnVlLCJ0ZXh0IjoiVGhlIGNvbW1lcmNpYWwgYmFzaXMgaXMgdGhlIGJyaWVmJ3MuIn0seyJuYW1lIjoicmVxdWlyZW1lbnRzIiwicGFzc2VkIjpmYWxzZSwidGV4dCI6IlRoZSBicmllZiBtYXkgY29udGFpbiBtb3JlIHJlcXVpcmVtZW50czogYWJvdXQgNjYgcmVxdWlyZW1lbnQgc2VudGVuY2VzIHdlcmUgZm91bmQuIn1dLCJjYXNlX2ZpbGUiOnsiY2xpZW50IjoiTWVyaWRpYW4gRGlzdHJpYnV0aW9uIEdyb3VwIiwiY2xpZW50X3NvdXJjZSI6ImZvcm0iLCJjb3VudHJ5IjoiUGFraXN0YW4iLCJjb3VudHJ5X3NvdXJjZSI6ImZvcm0iLCJkdXJhdGlvbl9tYXhfZGF5cyI6MjE3LCJkdXJhdGlvbl9taW5fZGF5cyI6MTc0LCJkdXJhdGlvbl9xdW90ZSI6IlRhcmdldCBEdXJhdGlvbiA4IHRvIDEwIG1vbnRocyIsImZhY3Rfbm90ZXMiOltdLCJmbGFncyI6eyJhc3N1bWVkIjpbXSwiY29udHJhY3RfdHlwZSI6Im5vbmUiLCJleGlzdGluZ19zeXN0ZW1zIjp0cnVlLCJmdW5jdGlvbiI6Ik9wZXJhdGlvbnMiLCJwZXJzb25hbF9kYXRhIjp0cnVlLCJzZW5pb3JpdHkiOiJsYXJnZSJ9LCJnb2FscyI6WyJDZW50cmFsaXplIG9yZGVycyBhbmQgc2hpcG1lbnQgdmlzaWJpbGl0eSIsIkltcHJvdmUgaW52ZW50b3J5IGFuZCBmdWxmaWxsbWVudCBjb29yZGluYXRpb24iLCJSZWR1Y2UgbWFudWFsIGNhcnJpZXIgYWxsb2NhdGlvbiIsIkltcHJvdmUgb24gdGltZSBkZWxpdmVyeSJdLCJpc19icmllZiI6dHJ1ZSwicGVhayI6bnVsbCwicGVha19xdW90ZSI6bnVsbCwicmF0ZSI6bnVsbCwicmVxdWlyZW1lbnRfY2FuZGlkYXRlcyI6NjYsInJlcXVpcmVtZW50cyI6W3siaWQiOiJSMSIsImtpbmQiOiJjb25zdHJhaW50IiwicXVvdGUiOiJDYXJyaWVyIHVzZXJzIG11c3Qgb25seSBhY2Nlc3Mgc2hpcG1lbnRzIGFzc2lnbmVkIHRvIHRoZWlyIG9yZ2FuaXphdGlvbi4iLCJ0ZXh0IjoiQ2FycmllciB1c2VycyBtdXN0IG9ubHkgYWNjZXNzIHNoaXBtZW50cyBhc3NpZ25lZCB0byB0aGVpciBvcmdhbml6YXRpb24uIn0seyJpZCI6IlIyIiwia2luZCI6ImNvbnN0cmFpbnQiLCJxdW90ZSI6IkF1dGhvcml6ZWQgZGlzcGF0Y2hlcnMgbWF5IG92ZXJyaWRlIGEgcmVjb21tZW5kYXRpb24gYnV0IG11c3QgcHJvdmlkZSBhIHJlYXNvbi4iLCJ0ZXh0IjoiQXV0aG9yaXplZCBkaXNwYXRjaGVycyBtYXkgb3ZlcnJpZGUgYSByZWNvbW1lbmRhdGlvbiBidXQgbXVzdCBwcm92aWRlIGEgcmVhc29uLiJ9LHsiaWQiOiJSMyIsImtpbmQiOiJjb25zdHJhaW50IiwicXVvdGUiOiJTZW5zaXRpdmUgY3VzdG9tZXIsIGVtcGxveWVlIGFuZCBjb21tZXJjaWFsIGRhdGEgbXVzdCBub3QgYXBwZWFyIGluIGxvZ3MsIGVycm9yIG1lc3NhZ2VzIG9yIHVuYXV0aG9yaXplZCByZXBvcnRzLiIsInRleHQiOiJTZW5zaXRpdmUgY3VzdG9tZXIsIGVtcGxveWVlIGFuZCBjb21tZXJjaWFsIGRhdGEgbXVzdCBub3QgYXBwZWFyIGluIGxvZ3MsIGVycm9yIG1lc3NhZ2VzIG9yIHVuYXV0aG9yaXplZCByZXBvcnRzLiJ9LHsiaWQiOiJSNCIsImtpbmQiOiJjb25zdHJhaW50IiwicXVvdGUiOiJDb3JlIHdvcmtmbG93cyBtdXN0IGNvbnRpbnVlIGlmIEFJIGlzIHVuYXZhaWxhYmxlLiIsInRleHQiOiJDb3JlIHdvcmtmbG93cyBtdXN0IGNvbnRpbnVlIGlmIEFJIGlzIHVuYXZhaWxhYmxlLiJ9LHsiaWQiOiJSNSIsImtpbmQiOiJjb25zdHJhaW50IiwicXVvdGUiOiJEbyBub3QgYXNzdW1lIHRoYXQgYWxsIHdhcmVob3VzZSBtYW5hZ2VtZW50IGNhcGFiaWxpdGllcyBtdXN0IGJlIHJlcGxhY2VkLiIsInRleHQiOiJEbyBub3QgYXNzdW1lIHRoYXQgYWxsIHdhcmVob3VzZSBtYW5hZ2VtZW50IGNhcGFiaWxpdGllcyBtdXN0IGJlIHJlcGxhY2VkLiJ9LHsiaWQiOiJSNiIsImtpbmQiOiJjb25zdHJhaW50IiwicXVvdGUiOiJDaGFuZ2VzIGFmdGVyIGZ1bGZpbGxtZW50IGJlZ2lucyBtdXN0IGJlIGNvbnRyb2xsZWQgYW5kIGF1ZGl0YWJsZS4iLCJ0ZXh0IjoiQ2hhbmdlcyBhZnRlciBmdWxmaWxsbWVudCBiZWdpbnMgbXVzdCBiZSBjb250cm9sbGVkIn0seyJpZCI6IlI3Iiwia2luZCI6ImNvbnN0cmFpbnQiLCJxdW90ZSI6IkR1cGxpY2F0ZSBvciBvdXQgb2Ygb3JkZXIgZXZlbnRzIG11c3Qgbm90IGNvcnJ1cHQgc2hpcG1lbnQgc3RhdGUuIiwidGV4dCI6IkR1cGxpY2F0ZSBvciBvdXQgb2Ygb3JkZXIgZXZlbnRzIG11c3Qgbm90IGNvcnJ1cHQgc2hpcG1lbnQgc3RhdGUuIn0seyJpZCI6IlI4Iiwia2luZCI6ImNvbnN0cmFpbnQiLCJxdW90ZSI6IkZpbmFuY2lhbCBjYWxjdWxhdGlvbnMgbXVzdCBiZSByZXByb2R1Y2libGUgYW5kIGF1ZGl0YWJsZS4iLCJ0ZXh0IjoiRmluYW5jaWFsIGNhbGN1bGF0aW9ucyBtdXN0IGJlIHJlcHJvZHVjaWJsZSBhbmQgYXVkaXRhYmxlLiJ9LHsiaWQiOiJSOSIsImtpbmQiOiJjb25zdHJhaW50IiwicXVvdGUiOiJNaWNyb3NlcnZpY2VzIG11c3QgYmUganVzdGlmaWVkIGJ5IGluZGVwZW5kZW50IG93bmVyc2hpcCwgZGVwbG95bWVudCBvciBzY2FsaW5nIHJlcXVpcmVtZW50cy4iLCJ0ZXh0IjoiTWljcm9zZXJ2aWNlcyBtdXN0IGJlIGp1c3RpZmllZCBieSBpbmRlcGVuZGVudCBvd25lcnNoaXAsIGRlcGxveW1lbnQgb3Igc2NhbGluZyByZXF1aXJlbWVudHMuIn0seyJpZCI6IlIxMCIsImtpbmQiOiJnb2FsIiwicXVvdGUiOiJNYW5hZ2UgY3VzdG9tZXIgYWNjb3VudHMsIGRlbGl2ZXJ5IGxvY2F0aW9ucywgc2VydmljZSBhZ3JlZW1lbnRzIGFuZCBjdXN0b21lciBzcGVjaWZpYyBydWxlcy4iLCJ0ZXh0IjoiTWFuYWdlIGN1c3RvbWVyIGFjY291bnRzLCBkZWxpdmVyeSBsb2NhdGlvbnMsIHNlcnZpY2UgYWdyZWVtZW50cyBhbmQgY3VzdG9tZXIgc3BlY2lmaWMgcnVsZXMuIn0seyJpZCI6IlIxMSIsImtpbmQiOiJjb25zdHJhaW50IiwicXVvdGUiOiJTdG9yZSBkb2N1bWVudHMgc2VjdXJlbHkgd2l0aCBhY2Nlc3MgY29udHJvbHMsIHJldGVudGlvbiBydWxlcyBhbmQgYXVkaXQgaGlzdG9yeS4iLCJ0ZXh0IjoiU3RvcmUgZG9jdW1lbnRzIHNlY3VyZWx5IHdpdGggYWNjZXNzIGNvbnRyb2xzLCByZXRlbnRpb24gcnVsZXMgYW5kIGF1ZGl0IGhpc3RvcnkuIn0seyJpZCI6IlIxMiIsImtpbmQiOiJnb2FsIiwicXVvdGUiOiJUYXJnZXQgOTkuOSBwZXJjZW50IG1vbnRobHkgYXZhaWxhYmlsaXR5IGZvciBjcml0aWNhbCBjYXBhYmlsaXRpZXMuIiwidGV4dCI6IlRhcmdldCA5OS45IHBlcmNlbnQgbW9udGhseSBhdmFpbGFiaWxpdHkgZm9yIGNyaXRpY2FsIGNhcGFiaWxpdGllcy4ifSx7ImlkIjoiUjEzIiwia2luZCI6ImNvbnN0cmFpbnQiLCJxdW90ZSI6IkV4cGxhaW4gd2hhdCBzaG91bGQgcmVtYWluIGluIGV4aXN0aW5nIHNwZWNpYWxpc3Qgc3lzdGVtcy4iLCJ0ZXh0IjoiRXhwbGFpbiB3aGF0IHNob3VsZCByZW1haW4gaW4gZXhpc3Rpbmcgc3BlY2lhbGlzdCBzeXN0ZW1zLiJ9LHsiaWQiOiJSMTQiLCJraW5kIjoiY29uc3RyYWludCIsInF1b3RlIjoiU3VwcG9ydCA0MDAgY29uY3VycmVudCBpbnRlcm5hbCB1c2VycyBhdCBsYXVuY2guIiwidGV4dCI6IlN1cHBvcnQgNDAwIGNvbmN1cnJlbnQgaW50ZXJuYWwgdXNlcnMgYXQgbGF1bmNoLiJ9LHsiaWQiOiJSMTUiLCJraW5kIjoiY29uc3RyYWludCIsInF1b3RlIjoiU3VwcG9ydCBncm93dGggdG8gMTUwMCBjb25jdXJyZW50IHVzZXJzLiIsInRleHQiOiJTdXBwb3J0IGdyb3d0aCB0byAxNTAwIGNvbmN1cnJlbnQgdXNlcnMuIn0seyJpZCI6IlIxNiIsImtpbmQiOiJkZWFkbGluZSIsInF1b3RlIjoiVGFyZ2V0IER1cmF0aW9uIDggdG8gMTAgbW9udGhzIiwidGV4dCI6IlRhcmdldCBkdXJhdGlvbiBpcyA4IHRvIDEwIG1vbnRocyJ9LHsiaWQiOiJSMTciLCJraW5kIjoiY29uc3RyYWludCIsInF1b3RlIjoiRW5mb3JjZSBvcmdhbml6YXRpb25hbCBhY2Nlc3MgYW5kIGRpc3BsYXkgZGF0YSBmcmVzaG5lc3MuIiwidGV4dCI6IkVuZm9yY2Ugb3JnYW5pemF0aW9uYWwgYWNjZXNzIGFuZCBkaXNwbGF5IGRhdGEgZnJlc2huZXNzLiJ9LHsiaWQiOiJSMTgiLCJraW5kIjoiZGVhZGxpbmUiLCJxdW90ZSI6IkV4cGVjdGVkIGRlbGl2ZXJ5IGR1cmF0aW9uIGlzIDggdG8gMTAgbW9udGhzLiIsInRleHQiOiJFeHBlY3RlZCBkZWxpdmVyeSBkdXJhdGlvbiBpcyA4IHRvIDEwIG1vbnRocy4ifSx7ImlkIjoiUjE5Iiwia2luZCI6ImNvbnN0cmFpbnQiLCJxdW90ZSI6IlRoZSBidWRnZXQgaXMgbm90IGFwcHJvdmVkLiIsInRleHQiOiJUaGUgYnVkZ2V0IGlzIG5vdCBhcHByb3ZlZC4ifSx7ImlkIjoiUjIwIiwia2luZCI6ImNvbnN0cmFpbnQiLCJxdW90ZSI6IlNlcGFyYXRlIG9uZSB0aW1lIGFuZCByZWN1cnJpbmcgY29zdHMuIiwidGV4dCI6IlNlcGFyYXRlIG9uZSB0aW1lIGFuZCByZWN1cnJpbmcgY29zdHMuIn0seyJpZCI6IlIyMSIsImtpbmQiOiJjb25zdHJhaW50IiwicXVvdGUiOiJEbyBub3QgaW52ZW50IGFuc3dlcnMuIiwidGV4dCI6IkRvIG5vdCBpbnZlbnQgYW5zd2Vycy4ifSx7ImlkIjoiUjIyIiwia2luZCI6ImNvbnN0cmFpbnQiLCJxdW90ZSI6IlJlY29yZCBhc3N1bXB0aW9ucywgZGVwZW5kZW5jaWVzIGFuZCBxdWVzdGlvbnMgcmVxdWlyaW5nIGNsaWVudCBjb25maXJtYXRpb24uIiwidGV4dCI6IlJlY29yZCBhc3N1bXB0aW9ucywgZGVwZW5kZW5jaWVzIGFuZCBxdWVzdGlvbnMgcmVxdWlyaW5nIGNsaWVudCBjb25maXJtYXRpb24uIn0seyJpZCI6IlIyMyIsImtpbmQiOiJjb25zdHJhaW50IiwicXVvdGUiOiJGb3IgZWFjaCBtYWpvciByaXNrLCBzdGF0ZSBsaWtlbGlob29kLCBpbXBhY3QsIG1pdGlnYXRpb24gYW5kIG93bmVyLiIsInRleHQiOiJGb3IgZWFjaCBtYWpvciByaXNrLCBzdGF0ZSBsaWtlbGlob29kLCBpbXBhY3QsIG1pdGlnYXRpb24gYW5kIG93bmVyLiJ9XSwic3RhcnQiOm51bGwsInN5c3RlbXMiOlt7Im5hbWUiOiJFUlAiLCJxdW90ZSI6IkludGVncmF0aW9ucyBtYXkgaW5jbHVkZSBFUlAsIHdhcmVob3VzZSBzeXN0ZW1zLCBjdXN0b21lciBwbGF0Zm9ybXMsIGNhcnJpZXIgc3lzdGVtcywgaWRlbnRpdHkgcHJvdmlkZXIgYW5kIGZpbmFuY2UgYXBwbGljYXRpb25zLiJ9LHsibmFtZSI6IndhcmVob3VzZSBzeXN0ZW1zIiwicXVvdGUiOiJJbnZlbnRvcnkgdXBkYXRlcyBtYXkgYXJyaXZlIGZyb20gZXhpc3Rpbmcgd2FyZWhvdXNlIHN5c3RlbXMuIn0seyJuYW1lIjoiY3VzdG9tZXIgcGxhdGZvcm1zIiwicXVvdGUiOiJJbnRlZ3JhdGlvbnMgbWF5IGluY2x1ZGUgRVJQLCB3YXJlaG91c2Ugc3lzdGVtcywgY3VzdG9tZXIgcGxhdGZvcm1zLCBjYXJyaWVyIHN5c3RlbXMsIGlkZW50aXR5IHByb3ZpZGVyIGFuZCBmaW5hbmNlIGFwcGxpY2F0aW9ucy4ifSx7Im5hbWUiOiJjYXJyaWVyIHN5c3RlbXMiLCJxdW90ZSI6IkludGVncmF0aW9ucyBtYXkgaW5jbHVkZSBFUlAsIHdhcmVob3VzZSBzeXN0ZW1zLCBjdXN0b21lciBwbGF0Zm9ybXMsIGNhcnJpZXIgc3lzdGVtcywgaWRlbnRpdHkgcHJvdmlkZXIgYW5kIGZpbmFuY2UgYXBwbGljYXRpb25zLiJ9LHsibmFtZSI6ImlkZW50aXR5IHByb3ZpZGVyIiwicXVvdGUiOiJJbnRlZ3JhdGlvbnMgbWF5IGluY2x1ZGUgRVJQLCB3YXJlaG91c2Ugc3lzdGVtcywgY3VzdG9tZXIgcGxhdGZvcm1zLCBjYXJyaWVyIHN5c3RlbXMsIGlkZW50aXR5IHByb3ZpZGVyIGFuZCBmaW5hbmNlIGFwcGxpY2F0aW9ucy4ifSx7Im5hbWUiOiJmaW5hbmNlIGFwcGxpY2F0aW9ucyIsInF1b3RlIjoiSW50ZWdyYXRpb25zIG1heSBpbmNsdWRlIEVSUCwgd2FyZWhvdXNlIHN5c3RlbXMsIGN1c3RvbWVyIHBsYXRmb3JtcywgY2FycmllciBzeXN0ZW1zLCBpZGVudGl0eSBwcm92aWRlciBhbmQgZmluYW5jZSBhcHBsaWNhdGlvbnMuIn0seyJuYW1lIjoiQVdTIEVDUyBGYXJnYXRlIiwicXVvdGUiOiJBV1MgRUNTIEZhcmdhdGUsIFMzLCBTUVMsIFNOUywgTGFtYmRhIGFuZCBDbG91ZFdhdGNoIG1heSBiZSBjb25zaWRlcmVkLiJ9LHsibmFtZSI6IkFXUyBTMyIsInF1b3RlIjoiQVdTIEVDUyBGYXJnYXRlLCBTMywgU1FTLCBTTlMsIExhbWJkYSBhbmQgQ2xvdWRXYXRjaCBtYXkgYmUgY29uc2lkZXJlZC4ifSx7Im5hbWUiOiJBV1MgU1FTIiwicXVvdGUiOiJBV1MgRUNTIEZhcmdhdGUsIFMzLCBTUVMsIFNOUywgTGFtYmRhIGFuZCBDbG91ZFdhdGNoIG1heSBiZSBjb25zaWRlcmVkLiJ9LHsibmFtZSI6IkFXUyBTTlMiLCJxdW90ZSI6IkFXUyBFQ1MgRmFyZ2F0ZSwgUzMsIFNRUywgU05TLCBMYW1iZGEgYW5kIENsb3VkV2F0Y2ggbWF5IGJlIGNvbnNpZGVyZWQuIn0seyJuYW1lIjoiQVdTIExhbWJkYSIsInF1b3RlIjoiQVdTIEVDUyBGYXJnYXRlLCBTMywgU1FTLCBTTlMsIExhbWJkYSBhbmQgQ2xvdWRXYXRjaCBtYXkgYmUgY29uc2lkZXJlZC4ifSx7Im5hbWUiOiJDbG91ZFdhdGNoIiwicXVvdGUiOiJBV1MgRUNTIEZhcmdhdGUsIFMzLCBTUVMsIFNOUywgTGFtYmRhIGFuZCBDbG91ZFdhdGNoIG1heSBiZSBjb25zaWRlcmVkLiJ9XSwidGVhbSI6bnVsbCwid2FybmluZ3MiOlt7InF1b3RlIjoiVGhlIGJ1ZGdldCBpcyBub3QgYXBwcm92ZWQuIiwidGV4dCI6IlRoZSBidWRnZXQgaXMgbm90IGFwcHJvdmVkLiJ9XX0sImNsYWltcyI6W3siYW5zd2VycyI6bnVsbCwiY292ZXJzIjpbXSwiaWQiOiJDMSIsImxvY2tlZCI6ZmFsc2UsIm9yaWdpbiI6InByb3Bvc2FsIiwicXVvdGUiOm51bGwsInNlY3Rpb24iOiJleGVjdXRpdmVfc3VtbWFyeSIsInRleHQiOiJXZSB3aWxsIGNlbnRyYWxpemUgb3JkZXJzIGFuZCBzaGlwbWVudCB2aXNpYmlsaXR5IGZvciBNZXJpZGlhbiBEaXN0cmlidXRpb24gR3JvdXAuIn0seyJhbnN3ZXJzIjpudWxsLCJjb3ZlcnMiOlsiUjE2IiwiUjE4Il0sImlkIjoiQzIiLCJsb2NrZWQiOmZhbHNlLCJvcmlnaW4iOiJicmllZiIsInF1b3RlIjoiVGFyZ2V0IER1cmF0aW9uIDggdG8gMTAgbW9udGhzIiwic2VjdGlvbiI6ImV4ZWN1dGl2ZV9zdW1tYXJ5IiwidGV4dCI6Ik91ciBwcm9wb3NhbCB0YXJnZXRzIGRlbGl2ZXJ5IGR1cmF0aW9uIGlzIDggdG8gMTAgbW9udGhzLiJ9LHsiYW5zd2VycyI6bnVsbCwiY292ZXJzIjpbIlIxOSJdLCJpZCI6IkMzIiwibG9ja2VkIjpmYWxzZSwib3JpZ2luIjoiYnJpZWYiLCJxdW90ZSI6IlRoZSBidWRnZXQgaXMgbm90IGFwcHJvdmVkLiIsInNlY3Rpb24iOiJjbGllbnRfc2l0dWF0aW9uIiwidGV4dCI6IlRoZSBidWRnZXQgaXMgbm90IGFwcHJvdmVkLiJ9LHsiYW5zd2VycyI6bnVsbCwiY292ZXJzIjpbXSwiaWQiOiJDNCIsImxvY2tlZCI6ZmFsc2UsIm9yaWdpbiI6ImFyY2hpdGVjdCIsInF1b3RlIjpudWxsLCJzZWN0aW9uIjoicHJvcG9zZWRfc29sdXRpb24iLCJ0ZXh0IjoiV2UgZGVwbG95IGFuIE9yZGVyIEh1YiB0byBjZW50cmFsaXplIG9yZGVycyBhbmQgc2hpcG1lbnQgdmlzaWJpbGl0eS4ifSx7ImFuc3dlcnMiOm51bGwsImNvdmVycyI6W10sImlkIjoiQzUiLCJsb2NrZWQiOmZhbHNlLCJvcmlnaW4iOiJhcmNoaXRlY3QiLCJxdW90ZSI6bnVsbCwic2VjdGlvbiI6InByb3Bvc2VkX3NvbHV0aW9uIiwidGV4dCI6IkEgRnVsZmlsbG1lbnQgQ29vcmRpbmF0b3Igd2lsbCBpbXByb3ZlIGludmVudG9yeSBhbmQgZnVsZmlsbG1lbnQgY29vcmRpbmF0aW9uLiJ9LHsiYW5zd2VycyI6bnVsbCwiY292ZXJzIjpbXSwiaWQiOiJDNiIsImxvY2tlZCI6ZmFsc2UsIm9yaWdpbiI6ImFyY2hpdGVjdCIsInF1b3RlIjpudWxsLCJzZWN0aW9uIjoicHJvcG9zZWRfc29sdXRpb24iLCJ0ZXh0IjoiVGhlIENhcnJpZXIgQWxsb2NhdG9yIGNvbXBvbmVudCB3aWxsIHJlZHVjZSBtYW51YWwgY2FycmllciBhbGxvY2F0aW9uLiJ9LHsiYW5zd2VycyI6bnVsbCwiY292ZXJzIjpbXSwiaWQiOiJDNyIsImxvY2tlZCI6ZmFsc2UsIm9yaWdpbiI6ImFyY2hpdGVjdCIsInF1b3RlIjpudWxsLCJzZWN0aW9uIjoicHJvcG9zZWRfc29sdXRpb24iLCJ0ZXh0IjoiT3VyIERlbGl2ZXJ5IE9wdGltaXplciB3aWxsIGltcHJvdmUgb24gdGltZSBkZWxpdmVyeS4ifSx7ImFuc3dlcnMiOm51bGwsImNvdmVycyI6WyJSMSIsIlIxNyJdLCJpZCI6IkM4IiwibG9ja2VkIjpmYWxzZSwib3JpZ2luIjoiYnJpZWYiLCJxdW90ZSI6IkNhcnJpZXIgdXNlcnMgbXVzdCBvbmx5IGFjY2VzcyBzaGlwbWVudHMgYXNzaWduZWQgdG8gdGhlaXIgb3JnYW5pemF0aW9uLiIsInNlY3Rpb24iOiJzY29wZSIsInRleHQiOiJDYXJyaWVyIHVzZXJzIG11c3Qgb25seSBhY2Nlc3Mgc2hpcG1lbnRzIGFzc2lnbmVkIHRvIHRoZWlyIG9yZ2FuaXphdGlvbi4ifSx7ImFuc3dlcnMiOm51bGwsImNvdmVycyI6WyJSMiJdLCJpZCI6IkM5IiwibG9ja2VkIjpmYWxzZSwib3JpZ2luIjoiYnJpZWYiLCJxdW90ZSI6IkF1dGhvcml6ZWQgZGlzcGF0Y2hlcnMgbWF5IG92ZXJyaWRlIGEgcmVjb21tZW5kYXRpb24gYnV0IG11c3QgcHJvdmlkZSBhIHJlYXNvbi4iLCJzZWN0aW9uIjoic2NvcGUiLCJ0ZXh0IjoiQXV0aG9yaXplZCBkaXNwYXRjaGVycyBtYXkgb3ZlcnJpZGUgYSByZWNvbW1lbmRhdGlvbiBidXQgbXVzdCBwcm92aWRlIGEgcmVhc29uLiJ9LHsiYW5zd2VycyI6bnVsbCwiY292ZXJzIjpbIlIzIl0sImlkIjoiQzEwIiwibG9ja2VkIjpmYWxzZSwib3JpZ2luIjoiYnJpZWYiLCJxdW90ZSI6IlNlbnNpdGl2ZSBjdXN0b21lciwgZW1wbG95ZWUgYW5kIGNvbW1lcmNpYWwgZGF0YSBtdXN0IG5vdCBhcHBlYXIgaW4gbG9ncywgZXJyb3IgbWVzc2FnZXMgb3IgdW5hdXRob3JpemVkIHJlcG9ydHMuIiwic2VjdGlvbiI6InNjb3BlIiwidGV4dCI6IlNlbnNpdGl2ZSBjdXN0b21lciwgZW1wbG95ZWUgYW5kIGNvbW1lcmNpYWwgZGF0YSBtdXN0IG5vdCBhcHBlYXIgaW4gbG9ncywgZXJyb3IgbWVzc2FnZXMgb3IgdW5hdXRob3JpemVkIHJlcG9ydHMuIn0seyJhbnN3ZXJzIjpudWxsLCJjb3ZlcnMiOlsiUjQiXSwiaWQiOiJDMTEiLCJsb2NrZWQiOmZhbHNlLCJvcmlnaW4iOiJicmllZiIsInF1b3RlIjoiQ29yZSB3b3JrZmxvd3MgbXVzdCBjb250aW51ZSBpZiBBSSBpcyB1bmF2YWlsYWJsZS4iLCJzZWN0aW9uIjoic2NvcGUiLCJ0ZXh0IjoiQ29yZSB3b3JrZmxvd3MgbXVzdCBjb250aW51ZSBpZiBBSSBpcyB1bmF2YWlsYWJsZS4ifSx7ImFuc3dlcnMiOm51bGwsImNvdmVycyI6WyJSNSJdLCJpZCI6IkMxMiIsImxvY2tlZCI6ZmFsc2UsIm9yaWdpbiI6ImJyaWVmIiwicXVvdGUiOiJEbyBub3QgYXNzdW1lIHRoYXQgYWxsIHdhcmVob3VzZSBtYW5hZ2VtZW50IGNhcGFiaWxpdGllcyBtdXN0IGJlIHJlcGxhY2VkLiIsInNlY3Rpb24iOiJzY29wZSIsInRleHQiOiJEbyBub3QgYXNzdW1lIHRoYXQgYWxsIHdhcmVob3VzZSBtYW5hZ2VtZW50IGNhcGFiaWxpdGllcyBtdXN0IGJlIHJlcGxhY2VkLiJ9LHsiYW5zd2VycyI6bnVsbCwiY292ZXJzIjpbIlI2Il0sImlkIjoiQzEzIiwibG9ja2VkIjpmYWxzZSwib3JpZ2luIjoiYnJpZWYiLCJxdW90ZSI6IkNoYW5nZXMgYWZ0ZXIgZnVsZmlsbG1lbnQgYmVnaW5zIG11c3QgYmUgY29udHJvbGxlZCBhbmQgYXVkaXRhYmxlLiIsInNlY3Rpb24iOiJzY29wZSIsInRleHQiOiJDaGFuZ2VzIGFmdGVyIGZ1bGZpbGxtZW50IGJlZ2lucyBtdXN0IGJlIGNvbnRyb2xsZWQgYW5kIGF1ZGl0YWJsZS4ifSx7ImFuc3dlcnMiOm51bGwsImNvdmVycyI6WyJSNyJdLCJpZCI6IkMxNCIsImxvY2tlZCI6ZmFsc2UsIm9yaWdpbiI6ImJyaWVmIiwicXVvdGUiOiJEdXBsaWNhdGUgb3Igb3V0IG9mIG9yZGVyIGV2ZW50cyBtdXN0IG5vdCBjb3JydXB0IHNoaXBtZW50IHN0YXRlLiIsInNlY3Rpb24iOiJzY29wZSIsInRleHQiOiJEdXBsaWNhdGUgb3Igb3V0IG9mIG9yZGVyIGV2ZW50cyBtdXN0IG5vdCBjb3JydXB0IHNoaXBtZW50IHN0YXRlLiJ9LHsiYW5zd2VycyI6bnVsbCwiY292ZXJzIjpbIlI4Il0sImlkIjoiQzE1IiwibG9ja2VkIjpmYWxzZSwib3JpZ2luIjoiYnJpZWYiLCJxdW90ZSI6IkZpbmFuY2lhbCBjYWxjdWxhdGlvbnMgbXVzdCBiZSByZXByb2R1Y2libGUgYW5kIGF1ZGl0YWJsZS4iLCJzZWN0aW9uIjoic2NvcGUiLCJ0ZXh0IjoiRmluYW5jaWFsIGNhbGN1bGF0aW9ucyBtdXN0IGJlIHJlcHJvZHVjaWJsZSBhbmQgYXVkaXRhYmxlLiJ9LHsiYW5zd2VycyI6bnVsbCwiY292ZXJzIjpbIlI5Il0sImlkIjoiQzE2IiwibG9ja2VkIjpmYWxzZSwib3JpZ2luIjoiYnJpZWYiLCJxdW90ZSI6Ik1pY3Jvc2VydmljZXMgbXVzdCBiZSBqdXN0aWZpZWQgYnkgaW5kZXBlbmRlbnQgb3duZXJzaGlwLCBkZXBsb3ltZW50IG9yIHNjYWxpbmcgcmVxdWlyZW1lbnRzLiIsInNlY3Rpb24iOiJzY29wZSIsInRleHQiOiJNaWNyb3NlcnZpY2VzIG11c3QgYmUganVzdGlmaWVkIGJ5IGluZGVwZW5kZW50IG93bmVyc2hpcCwgZGVwbG95bWVudCBvciBzY2FsaW5nIHJlcXVpcmVtZW50cy4ifSx7ImFuc3dlcnMiOm51bGwsImNvdmVycyI6WyJSMTEiXSwiaWQiOiJDMTciLCJsb2NrZWQiOmZhbHNlLCJvcmlnaW4iOiJicmllZiIsInF1b3RlIjoiU3RvcmUgZG9jdW1lbnRzIHNlY3VyZWx5IHdpdGggYWNjZXNzIGNvbnRyb2xzLCByZXRlbnRpb24gcnVsZXMgYW5kIGF1ZGl0IGhpc3RvcnkuIiwic2VjdGlvbiI6InNjb3BlIiwidGV4dCI6IldlIHdpbGwgc3RvcmUgZG9jdW1lbnRzIHNlY3VyZWx5IHdpdGggYWNjZXNzIGNvbnRyb2xzLCByZXRlbnRpb24gcnVsZXMgYW5kIGF1ZGl0IGhpc3RvcnkuIn0seyJhbnN3ZXJzIjpudWxsLCJjb3ZlcnMiOlsiUjEzIl0sImlkIjoiQzE4IiwibG9ja2VkIjpmYWxzZSwib3JpZ2luIjoiYnJpZWYiLCJxdW90ZSI6IkV4cGxhaW4gd2hhdCBzaG91bGQgcmVtYWluIGluIGV4aXN0aW5nIHNwZWNpYWxpc3Qgc3lzdGVtcy4iLCJzZWN0aW9uIjoic2NvcGUiLCJ0ZXh0IjoiV2Ugd2lsbCBleHBsYWluIHdoYXQgc2hvdWxkIHJlbWFpbiBpbiBleGlzdGluZyBzcGVjaWFsaXN0IHN5c3RlbXMuIn0seyJhbnN3ZXJzIjpudWxsLCJjb3ZlcnMiOlsiUjE0Il0sImlkIjoiQzE5IiwibG9ja2VkIjpmYWxzZSwib3JpZ2luIjoiYnJpZWYiLCJxdW90ZSI6IlN1cHBvcnQgNDAwIGNvbmN1cnJlbnQgaW50ZXJuYWwgdXNlcnMgYXQgbGF1bmNoLiIsInNlY3Rpb24iOiJzY29wZSIsInRleHQiOiJXZSB3aWxsIHN1cHBvcnQgNDAwIGNvbmN1cnJlbnQgaW50ZXJuYWwgdXNlcnMgYXQgbGF1bmNoLiJ9LHsiYW5zd2VycyI6bnVsbCwiY292ZXJzIjpbIlIxNSJdLCJpZCI6IkMyMCIsImxvY2tlZCI6ZmFsc2UsIm9yaWdpbiI6ImJyaWVmIiwicXVvdGUiOiJTdXBwb3J0IGdyb3d0aCB0byAxNTAwIGNvbmN1cnJlbnQgdXNlcnMuIiwic2VjdGlvbiI6InNjb3BlIiwidGV4dCI6IldlIHdpbGwgc3VwcG9ydCBncm93dGggdG8gMTUwMCBjb25jdXJyZW50IHVzZXJzLiJ9LHsiYW5zd2VycyI6bnVsbCwiY292ZXJzIjpbIlIyMCJdLCJpZCI6IkMyMSIsImxvY2tlZCI6ZmFsc2UsIm9yaWdpbiI6ImJyaWVmIiwicXVvdGUiOiJTZXBhcmF0ZSBvbmUgdGltZSBhbmQgcmVjdXJyaW5nIGNvc3RzLiIsInNlY3Rpb24iOiJzY29wZSIsInRleHQiOiJXZSB3aWxsIHNlcGFyYXRlIG9uZSB0aW1lIGFuZCByZWN1cnJpbmcgY29zdHMuIn0seyJhbnN3ZXJzIjpudWxsLCJjb3ZlcnMiOltdLCJpZCI6IkMyMiIsImxvY2tlZCI6ZmFsc2UsIm9yaWdpbiI6ImRlcml2ZWQiLCJxdW90ZSI6bnVsbCwic2VjdGlvbiI6InRlYW1fY29zdCIsInRleHQiOiJUaGUgY29tbWVyY2lhbCBtb2RlbCBpcyBmaXhlZCBwcmljZS4ifSx7ImFuc3dlcnMiOm51bGwsImNvdmVycyI6WyJSMjMiXSwiaWQiOiJDMjMiLCJsb2NrZWQiOmZhbHNlLCJvcmlnaW4iOiJicmllZiIsInF1b3RlIjoiRm9yIGVhY2ggbWFqb3Igcmlzaywgc3RhdGUgbGlrZWxpaG9vZCwgaW1wYWN0LCBtaXRpZ2F0aW9uIGFuZCBvd25lci4iLCJzZWN0aW9uIjoicmlza3MiLCJ0ZXh0IjoiRm9yIGVhY2ggbWFqb3Igcmlzaywgc3RhdGUgbGlrZWxpaG9vZCwgaW1wYWN0LCBtaXRpZ2F0aW9uIGFuZCBvd25lci4ifSx7ImFuc3dlcnMiOm51bGwsImNvdmVycyI6WyJSMTIiXSwiaWQiOiJDMjQiLCJsb2NrZWQiOmZhbHNlLCJvcmlnaW4iOiJicmllZiIsInF1b3RlIjoiVGFyZ2V0IDk5LjkgcGVyY2VudCBtb250aGx5IGF2YWlsYWJpbGl0eSBmb3IgY3JpdGljYWwgY2FwYWJpbGl0aWVzIiwic2VjdGlvbiI6ImNsaWVudF9zaXR1YXRpb24iLCJ0ZXh0IjoiVGFyZ2V0IDk5LjkgcGVyY2VudCBtb250aGx5IGF2YWlsYWJpbGl0eSBmb3IgY3JpdGljYWwgY2FwYWJpbGl0aWVzLiJ9LHsiYW5zd2VycyI6bnVsbCwiY292ZXJzIjpbIlIyMSJdLCJpZCI6IkMyNSIsImxvY2tlZCI6ZmFsc2UsIm9yaWdpbiI6ImJyaWVmIiwicXVvdGUiOiJEbyBub3QgaW52ZW50IGFuc3dlcnMiLCJzZWN0aW9uIjoiY2xpZW50X3NpdHVhdGlvbiIsInRleHQiOiJEbyBub3QgaW52ZW50IGFuc3dlcnMuIn0seyJhbnN3ZXJzIjpudWxsLCJjb3ZlcnMiOlsiUjIyIl0sImlkIjoiQzI2IiwibG9ja2VkIjpmYWxzZSwib3JpZ2luIjoiYnJpZWYiLCJxdW90ZSI6IlJlY29yZCBhc3N1bXB0aW9ucywgZGVwZW5kZW5jaWVzIGFuZCBxdWVzdGlvbnMgcmVxdWlyaW5nIGNsaWVudCBjb25maXJtYXRpb24uIiwic2VjdGlvbiI6Im5leHRfc3RlcHMiLCJ0ZXh0IjoiUmVjb3JkIGFzc3VtcHRpb25zLCBkZXBlbmRlbmNpZXMgYW5kIHF1ZXN0aW9ucyByZXF1aXJpbmcgY2xpZW50IGNvbmZpcm1hdGlvbi4ifSx7ImFuc3dlcnMiOm51bGwsImNvdmVycyI6WyJSMTkiXSwiaWQiOiJDMjciLCJsb2NrZWQiOmZhbHNlLCJvcmlnaW4iOiJhbmFseXN0IiwicXVvdGUiOm51bGwsInNlY3Rpb24iOiJyaXNrcyIsInRleHQiOiJUaGUgYnVkZ2V0IGlzIG5vdCBhcHByb3ZlZCwgc28gd2Ugd2lsbCBhbGlnbiBzcGVuZGluZyB3aXRoIHRoZSBjbGllbnQncyBwaGFzZWQgYXBwcm92YWwgbWlsZXN0b25lcy4ifSx7ImFuc3dlcnMiOm51bGwsImNvdmVycyI6WyJSNCJdLCJpZCI6IkMyOCIsImxvY2tlZCI6ZmFsc2UsIm9yaWdpbiI6ImFuYWx5c3QiLCJxdW90ZSI6bnVsbCwic2VjdGlvbiI6InJpc2tzIiwidGV4dCI6IkNvcmUgd29ya2Zsb3dzIG1pZ2h0IGZhaWwgaWYgQUkgaXMgdW5hdmFpbGFibGUsIHNvIHdlIHdpbGwgZW5zdXJlIGZhbGxiYWNrIG1lY2hhbmlzbXMgYXJlIGJ1aWx0LiJ9LHsiYW5zd2VycyI6bnVsbCwiY292ZXJzIjpbIlIzIl0sImlkIjoiQzI5IiwibG9ja2VkIjpmYWxzZSwib3JpZ2luIjoiYW5hbHlzdCIsInF1b3RlIjpudWxsLCJzZWN0aW9uIjoicmlza3MiLCJ0ZXh0IjoiU2Vuc2l0aXZlIGRhdGEgbWlnaHQgYXBwZWFyIGluIGxvZ3MsIHNvIHdlIHdpbGwgc2FuaXRpemUgYWxsIGVycm9yIG1lc3NhZ2VzIGFuZCBvdXRwdXRzLiJ9LHsiYW5zd2VycyI6bnVsbCwiY292ZXJzIjpbXSwiaWQiOiJDMzAiLCJsb2NrZWQiOmZhbHNlLCJvcmlnaW4iOiJhc3N1bXB0aW9uIiwicXVvdGUiOm51bGwsInNlY3Rpb24iOiJhc3N1bXB0aW9ucyIsInRleHQiOiJDb25maXJtIHdpdGggdGhlIGNsaWVudDogVGhlIGNsaWVudCBtdXN0IGNvbmZpcm0gbG9jYWwgZGF0YSBwcm90ZWN0aW9uIHJ1bGVzIGZvciBzdG9yaW5nIHNlbnNpdGl2ZSBjdXN0b21lciwgZW1wbG95ZWUgYW5kIGNvbW1lcmNpYWwgZGF0YS4ifSx7ImFuc3dlcnMiOm51bGwsImNvdmVycyI6W10sImlkIjoiQzMxIiwibG9ja2VkIjpmYWxzZSwib3JpZ2luIjoiYXNzdW1wdGlvbiIsInF1b3RlIjpudWxsLCJzZWN0aW9uIjoiYXNzdW1wdGlvbnMiLCJ0ZXh0IjoiQ29uZmlybSB3aXRoIHRoZSBjbGllbnQ6IHRoZSBkYXkgcmF0ZSBhbmQgdGVhbSBzaXplLCBzbyB0aGUgY29zdCBjYW4gYmUgY2FsY3VsYXRlZC4ifSx7ImFuc3dlcnMiOm51bGwsImNvdmVycyI6W10sImlkIjoiQzMyIiwibG9ja2VkIjpmYWxzZSwib3JpZ2luIjoiYXNzdW1wdGlvbiIsInF1b3RlIjpudWxsLCJzZWN0aW9uIjoiYXNzdW1wdGlvbnMiLCJ0ZXh0IjoiQ29uZmlybSB3aXRoIHRoZSBjbGllbnQ6IHRoZSBzdGFydCBkYXRlLCBzbyB0aGUgZGF0ZXMgY2FuIGJlIGNhbGN1bGF0ZWQuIn0seyJhbnN3ZXJzIjpudWxsLCJjb3ZlcnMiOltdLCJpZCI6IkMzMyIsImxvY2tlZCI6dHJ1ZSwib3JpZ2luIjoiY2FsY3VsYXRlZCIsInF1b3RlIjpudWxsLCJzZWN0aW9uIjoidGVhbV9jb3N0IiwidGV4dCI6IkVmZm9ydDogNjQ1IGVuZ2luZWVyLWRheXMgb3ZlciAyIHN0YWdlcy4gQ29zdCB0byBjb25maXJtOiBubyBkYXkgcmF0ZS4ifSx7ImFuc3dlcnMiOm51bGwsImNvdmVycyI6W10sImlkIjoiQzM0IiwibG9ja2VkIjp0cnVlLCJvcmlnaW4iOiJjYWxjdWxhdGVkIiwicXVvdGUiOm51bGwsInNlY3Rpb24iOiJ0aW1lbGluZSIsInRleHQiOiJEdXJhdGlvbjogNDMgd2Vla3MgKDIxNSB3b3JraW5nIGRheXMpIGZyb20gdGhlIHN0YXJ0IGRhdGUuIFN0YXJ0IGRhdGUgdG8gY29uZmlybS4ifSx7ImFuc3dlcnMiOiJPMyIsImNvdmVycyI6W10sImlkIjoiQzM1IiwibG9ja2VkIjpmYWxzZSwib3JpZ2luIjoiY29tbWl0bWVudCIsInF1b3RlIjpudWxsLCJzZWN0aW9uIjoicHJvcG9zZWRfc29sdXRpb24iLCJ0ZXh0IjoiTHVtZW4gV29ya3Mgd2lsbCBkZWxpdmVyIGFuIGFyY2hpdGVjdHVyYWwgc3BlY2lmaWNhdGlvbiBmb3Igd29ya2Zsb3cgdHJhbnNpdGlvbiBpbiBTdGFnZSAxLiJ9LHsiYW5zd2VycyI6Ik80IiwiY292ZXJzIjpbXSwiaWQiOiJDMzYiLCJsb2NrZWQiOmZhbHNlLCJvcmlnaW4iOiJjb21taXRtZW50IiwicXVvdGUiOm51bGwsInNlY3Rpb24iOiJyaXNrcyIsInRleHQiOiJQZXJzb25hbCBkYXRhIGlzIGVuY3J5cHRlZCBpbiB0cmFuc2l0IGFuZCBhdCByZXN0IGFjcm9zcyBhbGwgc3lzdGVtIGNvbXBvbmVudHMuIn0seyJhbnN3ZXJzIjoiQzEiLCJjb3ZlcnMiOltdLCJpZCI6IkMzNyIsImxvY2tlZCI6ZmFsc2UsIm9yaWdpbiI6ImFzc3VtcHRpb24iLCJxdW90ZSI6bnVsbCwic2VjdGlvbiI6ImFzc3VtcHRpb25zIiwidGV4dCI6IkNvbmZpcm0gd2l0aCB0aGUgY2xpZW50OiBJbnRlcm5hbCBib2FyZCBhcHByb3ZhbCBvZiB0aGUgYnVkZ2V0IGlzIHJlcXVpcmVkIGJlZm9yZSBwcm9jZWVkaW5nLiJ9LHsiYW5zd2VycyI6IkMyIiwiY292ZXJzIjpbXSwiaWQiOiJDMzgiLCJsb2NrZWQiOmZhbHNlLCJvcmlnaW4iOiJhc3N1bXB0aW9uIiwicXVvdGUiOm51bGwsInNlY3Rpb24iOiJhc3N1bXB0aW9ucyIsInRleHQiOiJDb25maXJtIHdpdGggdGhlIGNsaWVudDogVGhlIGFwcGxpY2FibGUgbG9jYWwgZGF0YSBwcm90ZWN0aW9uIGFuZCBjb21wbGlhbmNlIHJ1bGVzLiJ9LHsiYW5zd2VycyI6IkMzIiwiY292ZXJzIjpbXSwiaWQiOiJDMzkiLCJsb2NrZWQiOmZhbHNlLCJvcmlnaW4iOiJhc3N1bXB0aW9uIiwicXVvdGUiOm51bGwsInNlY3Rpb24iOiJhc3N1bXB0aW9ucyIsInRleHQiOiJDb25maXJtIHdpdGggdGhlIGNsaWVudDogV2hpY2ggZGF0YSBydWxlcyBhcHBseSBhbmQgaG93IHRoZSB3b3JrIG1lZXRzIHRoZW0uIn1dLCJkZXNpZ24iOnsiaW50ZWdyYXRpb25zIjpbeyJob3ciOiJTeW5jaHJvbml6ZXMgb3JkZXJzIGFuZCBtYXN0ZXIgZGF0YSB2aWEgQVBJcy4iLCJyZWFkX29ubHkiOm51bGwsInN5c3RlbSI6IkVSUCJ9LHsiaG93IjoiUmVjZWl2ZXMgaW52ZW50b3J5IHVwZGF0ZXMgZnJvbSBleGlzdGluZyB3YXJlaG91c2Ugc3lzdGVtcy4iLCJyZWFkX29ubHkiOm51bGwsInN5c3RlbSI6IndhcmVob3VzZSBzeXN0ZW1zIn0seyJob3ciOiJFeHBvc2VzIHZpc2liaWxpdHkgZGF0YSB0byBjdXN0b21lciBwbGF0Zm9ybXMuIiwicmVhZF9vbmx5IjpudWxsLCJzeXN0ZW0iOiJjdXN0b21lciBwbGF0Zm9ybXMifSx7ImhvdyI6IkludGVyZmFjZXMgd2l0aCBjYXJyaWVyIHN5c3RlbXMgZm9yIHNoaXBtZW50IHRyYWNraW5nLiIsInJlYWRfb25seSI6bnVsbCwic3lzdGVtIjoiY2FycmllciBzeXN0ZW1zIn0seyJob3ciOiJBdXRoZW50aWNhdGVzIHVzZXJzIHZpYSBpZGVudGl0eSBwcm92aWRlciBpbnRlZ3JhdGlvbi4iLCJyZWFkX29ubHkiOm51bGwsInN5c3RlbSI6ImlkZW50aXR5IHByb3ZpZGVyIn0seyJob3ciOiJTZW5kcyBhdWRpdGFibGUgZmluYW5jaWFsIGNhbGN1bGF0aW9ucyB0byBmaW5hbmNlIGFwcGxpY2F0aW9ucy4iLCJyZWFkX29ubHkiOm51bGwsInN5c3RlbSI6ImZpbmFuY2UgYXBwbGljYXRpb25zIn1dLCJvdXRfb2Zfc2NvcGUiOlsiQ29tcGxldGUgcmVwbGFjZW1lbnQgb2YgZXhpc3Rpbmcgd2FyZWhvdXNlIG1hbmFnZW1lbnQgY2FwYWJpbGl0aWVzIiwiRGlyZWN0IGJ1ZGdldCBhcHByb3ZhbCBwcm9jZXNzZXMiXSwicGFydHMiOlt7Im5hbWUiOiJPcmRlciBIdWIiLCJwdXJwb3NlIjoiQ2VudHJhbGl6ZSBvcmRlcnMgYW5kIHNoaXBtZW50IHZpc2liaWxpdHkuIn0seyJuYW1lIjoiRnVsZmlsbG1lbnQgQ29vcmRpbmF0b3IiLCJwdXJwb3NlIjoiSW1wcm92ZSBpbnZlbnRvcnkgYW5kIGZ1bGZpbGxtZW50IGNvb3JkaW5hdGlvbi4ifSx7Im5hbWUiOiJDYXJyaWVyIEFsbG9jYXRvciIsInB1cnBvc2UiOiJSZWR1Y2UgbWFudWFsIGNhcnJpZXIgYWxsb2NhdGlvbi4ifSx7Im5hbWUiOiJEZWxpdmVyeSBPcHRpbWl6ZXIiLCJwdXJwb3NlIjoiSW1wcm92ZSBvbiB0aW1lIGRlbGl2ZXJ5LiJ9XSwicGhhc2VzIjpbeyJuYW1lIjoiVmlzaWJpbGl0eSBhbmQgQ29yZSBIdWIiLCJubyI6MSwic2NvcGUiOlsiRGVwbG95IG9yZGVyIGFuZCBzaGlwbWVudCB2aXNpYmlsaXR5IiwiSW50ZWdyYXRlIGNvcmUgc3lzdGVtcyIsIkVuYWJsZSBiYXNpYyB0cmFja2luZyJdfSx7Im5hbWUiOiJBbGxvY2F0aW9uIGFuZCBPcHRpbWl6YXRpb24iLCJubyI6Miwic2NvcGUiOlsiQXV0b21hdGUgY2FycmllciBhbGxvY2F0aW9uIHJ1bGVzIiwiT3B0aW1pemUgb24gdGltZSBkZWxpdmVyeSIsIlN1cHBvcnQgc2NhbGluZyByZXF1aXJlbWVudHMiXX1dfSwiZHJhZnRfbm8iOjMsImVzdGltYXRlIjpudWxsLCJmbGFncyI6eyJhc3N1bWVkIjpbXSwiY29udHJhY3RfdHlwZSI6Im5vbmUiLCJleGlzdGluZ19zeXN0ZW1zIjp0cnVlLCJmdW5jdGlvbiI6Ik9wZXJhdGlvbnMiLCJwZXJzb25hbF9kYXRhIjp0cnVlLCJzZW5pb3JpdHkiOiJsYXJnZSJ9LCJtb2RlIjoiZnVsbCIsInJldmlzaW9ucyI6W3siYW5zd2VyZWQiOlsiQzEiLCJDMiIsIkMzIiwiTzMiLCJPNCJdLCJjaGFuZ2VzIjpbeyJhY3Rpb24iOiJyZXBsYWNlIiwiY2xhaW1faWQiOiJDMzEiLCJuZXdfdGV4dCI6bnVsbCwib2JqZWN0aW9uX2lkIjoiTzEiLCJvbGRfdGV4dCI6IkNvbmZpcm0gd2l0aCB0aGUgY2xpZW50OiB0aGUgZGF5IHJhdGUgYW5kIHRlYW0gc2l6ZSwgc28gdGhlIGNvc3QgY2FuIGJlIGNhbGN1bGF0ZWQuIiwib3V0Y29tZSI6InByb3RlY3RlZCIsInByb3Bvc2VkX3RleHQiOiJXZSB3aWxsIHNlcGFyYXRlIG9uZSB0aW1lIGFuZCByZWN1cnJpbmcgY29zdHMgb25jZSB0aGUgZGF5IHJhdGUgYW5kIHRlYW0gc2l6ZSBhcmUgY29uZmlybWVkLiJ9LHsiYWN0aW9uIjoiYWRkIiwiY2xhaW1faWQiOiJDMzUiLCJuZXdfdGV4dCI6Ikx1bWVuIFdvcmtzIHdpbGwgZGVsaXZlciBhIHRlY2huaWNhbCBzcGVjaWZpY2F0aW9uIGRldGFpbGluZyB0aGUgQUkgZmFsbGJhY2sgbWVjaGFuaXNtcyBpbiBTdGFnZSAxLiIsIm9iamVjdGlvbl9pZCI6Ik8zIiwib2xkX3RleHQiOm51bGwsIm91dGNvbWUiOiJhcHBsaWVkIiwicHJvcG9zZWRfdGV4dCI6bnVsbH0seyJhY3Rpb24iOiJhZGQiLCJjbGFpbV9pZCI6IkMzNiIsIm5ld190ZXh0IjoiUGVyc29uYWwgZGF0YSBpcyBlbmNyeXB0ZWQgaW4gdHJhbnNpdCBhbmQgYXQgcmVzdCBhY3Jvc3MgYWxsIHN5c3RlbSBjb21wb25lbnRzLiIsIm9iamVjdGlvbl9pZCI6Ik80Iiwib2xkX3RleHQiOm51bGwsIm91dGNvbWUiOiJhcHBsaWVkIiwicHJvcG9zZWRfdGV4dCI6bnVsbH0seyJhY3Rpb24iOiJhc3N1bWUiLCJjbGFpbV9pZCI6IkMzNyIsIm5ld190ZXh0IjoiQ29uZmlybSB3aXRoIHRoZSBjbGllbnQ6IEludGVybmFsIGJvYXJkIGFwcHJvdmFsIG9mIHRoZSBidWRnZXQgaXMgcmVxdWlyZWQgYmVmb3JlIHByb2NlZWRpbmcuIiwib2JqZWN0aW9uX2lkIjoiQzEiLCJvbGRfdGV4dCI6bnVsbCwib3V0Y29tZSI6ImFwcGxpZWQiLCJwcm9wb3NlZF90ZXh0IjpudWxsfSx7ImFjdGlvbiI6ImFzc3VtZSIsImNsYWltX2lkIjoiQzM4IiwibmV3X3RleHQiOiJDb25maXJtIHdpdGggdGhlIGNsaWVudDogVGhlIGFwcGxpY2FibGUgbG9jYWwgZGF0YSBwcm90ZWN0aW9uIGFuZCBjb21wbGlhbmNlIHJ1bGVzLiIsIm9iamVjdGlvbl9pZCI6IkMyIiwib2xkX3RleHQiOm51bGwsIm91dGNvbWUiOiJhcHBsaWVkIiwicHJvcG9zZWRfdGV4dCI6bnVsbH0seyJhY3Rpb24iOiJhc3N1bWUiLCJjbGFpbV9pZCI6IkMzOSIsIm5ld190ZXh0IjoiQ29uZmlybSB3aXRoIHRoZSBjbGllbnQ6IFdoaWNoIGRhdGEgcnVsZXMgYXBwbHkgYW5kIGhvdyB0aGUgd29yayBtZWV0cyB0aGVtLiIsIm9iamVjdGlvbl9pZCI6IkMzIiwib2xkX3RleHQiOm51bGwsIm91dGNvbWUiOiJhcHBsaWVkIiwicHJvcG9zZWRfdGV4dCI6bnVsbH0seyJhY3Rpb24iOiJyZXBsYWNlIiwiY2xhaW1faWQiOiJDMzEiLCJuZXdfdGV4dCI6bnVsbCwib2JqZWN0aW9uX2lkIjoiTzEiLCJvbGRfdGV4dCI6bnVsbCwib3V0Y29tZSI6Im91cnNfdG9fYW5zd2VyIiwicHJvcG9zZWRfdGV4dCI6IkNvbmZpcm0gd2l0aCB0aGUgY2xpZW50OiB0aGUgZGF5IHJhdGUgYW5kIHRlYW0gc2l6ZSwgc28gdGhlIGNvc3QgY2FuIGJlIGNhbGN1bGF0ZWQuIn1dLCJkcmFmdF9ubyI6Miwibm8iOjEsIm5vdF9hbnN3ZXJlZCI6WyJPMSJdfSx7ImFuc3dlcmVkIjpbIk8zIl0sImNoYW5nZXMiOlt7ImFjdGlvbiI6InJlcGxhY2UiLCJjbGFpbV9pZCI6IkMzMSIsIm5ld190ZXh0IjpudWxsLCJvYmplY3Rpb25faWQiOiJPMSIsIm9sZF90ZXh0IjoiQ29uZmlybSB3aXRoIHRoZSBjbGllbnQ6IHRoZSBkYXkgcmF0ZSBhbmQgdGVhbSBzaXplLCBzbyB0aGUgY29zdCBjYW4gYmUgY2FsY3VsYXRlZC4iLCJvdXRjb21lIjoicHJvdGVjdGVkIiwicHJvcG9zZWRfdGV4dCI6IldlIHdpbGwgcHJvdmlkZSB0aGUgZGF5IHJhdGUgYW5kIHRlYW0gc2l6ZSBpbiB0aGUgZmluYWwgY29udHJhY3QuIn0seyJhY3Rpb24iOiJyZXBsYWNlIiwiY2xhaW1faWQiOiJDMzUiLCJuZXdfdGV4dCI6bnVsbCwib2JqZWN0aW9uX2lkIjoiTzUiLCJvbGRfdGV4dCI6Ikx1bWVuIFdvcmtzIHdpbGwgZGVsaXZlciBhIHRlY2huaWNhbCBzcGVjaWZpY2F0aW9uIGRldGFpbGluZyB0aGUgQUkgZmFsbGJhY2sgbWVjaGFuaXNtcyBpbiBTdGFnZSAxLiIsIm91dGNvbWUiOiJub19kZWxpdmVyYWJsZSIsInByb3Bvc2VkX3RleHQiOiJMdW1lbiBXb3JrcyB3aWxsIGRlbGl2ZXIgYSB0ZWNobmljYWwgc3BlY2lmaWNhdGlvbiBkZXRhaWxpbmcgdGhlIEFJIGZhbGxiYWNrIG1lY2hhbmlzbXMgZHVyaW5nIFN0YWdlIDEuIn0seyJhY3Rpb24iOiJyZXBsYWNlIiwiY2xhaW1faWQiOiJDMjgiLCJuZXdfdGV4dCI6bnVsbCwib2JqZWN0aW9uX2lkIjoiTzMiLCJvbGRfdGV4dCI6IkNvcmUgd29ya2Zsb3dzIG1pZ2h0IGZhaWwgaWYgQUkgaXMgdW5hdmFpbGFibGUsIHNvIHdlIHdpbGwgZW5zdXJlIGZhbGxiYWNrIG1lY2hhbmlzbXMgYXJlIGJ1aWx0LiIsIm91dGNvbWUiOiJub19kZWxpdmVyYWJsZSIsInByb3Bvc2VkX3RleHQiOiJXZSB3aWxsIHRyYW5zaXRpb24gY29yZSB3b3JrZmxvd3MgdG8gZmFsbGJhY2sgbWVjaGFuaXNtcyB3aGVuIEFJIGlzIHVuYXZhaWxhYmxlLiJ9LHsiYWN0aW9uIjoicmVwbGFjZSIsImNsYWltX2lkIjoiQzMxIiwibmV3X3RleHQiOm51bGwsIm9iamVjdGlvbl9pZCI6Ik8xIiwib2xkX3RleHQiOm51bGwsIm91dGNvbWUiOiJvdXJzX3RvX2Fuc3dlciIsInByb3Bvc2VkX3RleHQiOiJDb25maXJtIHdpdGggdGhlIGNsaWVudDogdGhlIGRheSByYXRlIGFuZCB0ZWFtIHNpemUgdG8gY2FsY3VsYXRlIHRoZSB0b3RhbCBjb3N0LiJ9LHsiYWN0aW9uIjoiYWRkIiwiY2xhaW1faWQiOm51bGwsIm5ld190ZXh0IjpudWxsLCJvYmplY3Rpb25faWQiOiJPNSIsIm9sZF90ZXh0IjpudWxsLCJvdXRjb21lIjoiZHVwbGljYXRlIiwicHJvcG9zZWRfdGV4dCI6Ikx1bWVuIFdvcmtzIHdpbGwgZGVsaXZlciBhIHRlY2huaWNhbCBzcGVjaWZpY2F0aW9uIGZvciBBSSBmYWxsYmFjayBtZWNoYW5pc21zIGluIFN0YWdlIDEuIn0seyJhY3Rpb24iOiJyZXBsYWNlIiwiY2xhaW1faWQiOiJDMzUiLCJuZXdfdGV4dCI6Ikx1bWVuIFdvcmtzIHdpbGwgZGVsaXZlciBhbiBhcmNoaXRlY3R1cmFsIHNwZWNpZmljYXRpb24gZm9yIHdvcmtmbG93IHRyYW5zaXRpb24gaW4gU3RhZ2UgMS4iLCJvYmplY3Rpb25faWQiOiJPMyIsIm9sZF90ZXh0IjoiTHVtZW4gV29ya3Mgd2lsbCBkZWxpdmVyIGEgdGVjaG5pY2FsIHNwZWNpZmljYXRpb24gZGV0YWlsaW5nIHRoZSBBSSBmYWxsYmFjayBtZWNoYW5pc21zIGluIFN0YWdlIDEuIiwib3V0Y29tZSI6ImFwcGxpZWQiLCJwcm9wb3NlZF90ZXh0IjpudWxsfV0sImRyYWZ0X25vIjozLCJubyI6Miwibm90X2Fuc3dlcmVkIjpbIk8xIiwiTzUiXX1dLCJyaXNrcyI6bnVsbCwicm91bmRzIjpbeyJubyI6MSwicHJvZ3Jlc3MiOnsiYWJsZSI6MSwidG90YWwiOjR9LCJzZWF0cyI6W3siYWJsZSI6ZmFsc2UsImNvbmRpdGlvbiI6IkkgY2Fubm90IHN1cHBvcnQgbW92aW5nIGZvcndhcmQgd2l0aCB0aGlzIHByb3Bvc2FsIHVudGlsIEx1bWVuIFdvcmtzIHByb3ZpZGVzIGV4cGxpY2l0IGNvc3QgZmlndXJlcyBhbmQgd2Ugc2VjdXJlIGZvcm1hbCBidWRnZXQgYXBwcm92YWwuIiwiY3JpdGVyaWEiOlt7ImlkIjoiY29zdF9jbGFyaXR5IiwibGFiZWwiOiJDb3N0IGNsYXJpdHkiLCJyYXRpbmciOjEuMCwicmVhc29uIjoiVGhlIHByb3Bvc2FsIGNvbXBsZXRlbHkgbGFja3MgY29uY3JldGUgcHJpY2luZyBudW1iZXJzLCBzdGF0aW5nIHRoYXQgdGhlIGRheSByYXRlIGFuZCB0ZWFtIHNpemUgYXJlIHlldCB0byBiZSBjb25maXJtZWQuIiwid2VpZ2h0IjowLjR9LHsiaWQiOiJ2YWx1ZSIsImxhYmVsIjoiVmFsdWUiLCJyYXRpbmciOjIuMCwicmVhc29uIjoiV2l0aG91dCBhIGNsZWFyIGNvc3QgYnJlYWtkb3duIG9yIHRvdGFsIHByaWNlLCBpdCBpcyBpbXBvc3NpYmxlIHRvIGV2YWx1YXRlIHdoZXRoZXIgdGhlIDY0NSBlbmdpbmVlci1kYXlzIHJlcHJlc2VudCBnb29kIHZhbHVlIGZvciBvdXIgbW9uZXkuIiwid2VpZ2h0IjowLjM1fSx7ImlkIjoiYnVkZ2V0X2ZpdCIsImxhYmVsIjoiQnVkZ2V0IGZpdCIsInJhdGluZyI6MS4wLCJyZWFzb24iOiJTaW5jZSBvdXIgYnVkZ2V0IGlzIG5vdCB5ZXQgYXBwcm92ZWQgYW5kIHRoZSBwcm9wb3NhbCBvbWl0cyBzcGVjaWZpYyBjb3N0cywgd2UgY2Fubm90IGRldGVybWluZSBob3cgdGhpcyBmaXRzIGludG8gb3VyIGZpbmFuY2lhbCBwbGFubmluZy4iLCJ3ZWlnaHQiOjAuMjV9XSwiZGVjaXNpb24iOiJSZWplY3RlZCIsIml0ZW1zIjpbXSwia2luZCI6InNjb3JpbmciLCJuZWVkZWQiOjcuMCwib3V0Y29tZSI6bnVsbCwicGFydGlhbCI6ZmFsc2UsInF1b3RlIjoiQXMgQ0ZPLCBJIGNhbm5vdCBhcHByb3ZlIGEgcHJvcG9zYWwgdGhhdCBsYWNrcyBhbnkgY29uY3JldGUgcHJpY2luZyBvciBjb3N0IGNsYXJpdHksIGVzcGVjaWFsbHkgd2hlbiBvdXIgYnVkZ2V0IGlzIG5vdCB5ZXQgYXBwcm92ZWQuIiwic2NvcmUiOjEuMzUsInNlYXRfaWQiOiJjZm8iLCJzdGF0dXMiOiJhbnN3ZXJlZCIsInRpdGxlIjoiQ0ZPIiwidm90ZSI6InJlamVjdGVkIn0seyJhYmxlIjpmYWxzZSwiY29uZGl0aW9uIjoiV2UgY2FuIHByb2NlZWQgb25seSBvbmNlIHRoZSBidWRnZXQgaXMgZm9ybWFsbHkgYXBwcm92ZWQgYW5kIHRoZSBzdGFydCBkYXRlIGlzIGNvbmZpcm1lZC4iLCJjcml0ZXJpYSI6W3siaWQiOiJjdXN0b21lcl9iZW5lZml0IiwibGFiZWwiOiJDdXN0b21lciBiZW5lZml0IiwicmF0aW5nIjo3LjAsInJlYXNvbiI6IlRoZSBwcm9wb3NhbCBkaXJlY3RseSBhZGRyZXNzZXMgb3VyIGNvcmUgZ29hbHMgYnkgY2VudHJhbGl6aW5nIG9yZGVycyBhbmQgaW1wcm92aW5nIGZ1bGZpbGxtZW50IGNvb3JkaW5hdGlvbi4iLCJ3ZWlnaHQiOjAuNH0seyJpZCI6InRpbWluZyIsImxhYmVsIjoiVGltaW5nIiwicmF0aW5nIjo2LjAsInJlYXNvbiI6IlRoZSBkZWxpdmVyeSBkdXJhdGlvbiBvZiA4IHRvIDEwIG1vbnRocyBpcyBhY2NlcHRhYmxlLCBidXQgdGhlIGV4YWN0IHN0YXJ0IGRhdGUgYW5kIHNjaGVkdWxlIHJlbWFpbiB1bmNvbmZpcm1lZC4iLCJ3ZWlnaHQiOjAuMzV9LHsiaWQiOiJkaXNydXB0aW9uIiwibGFiZWwiOiJEaXNydXB0aW9uIiwicmF0aW5nIjo3LjAsInJlYXNvbiI6IlRoZSBwbGFuIGluY2x1ZGVzIGZhbGxiYWNrcyBhbmQgbWFpbnRhaW5zIGNvcmUgd29ya2Zsb3dzLCBtaW5pbWl6aW5nIHBvdGVudGlhbCBkaXNydXB0aW9uIHRvIGRhaWx5IG9wZXJhdGlvbnMuIiwid2VpZ2h0IjowLjI1fV0sImRlY2lzaW9uIjoiUmVqZWN0ZWQiLCJpdGVtcyI6W10sImtpbmQiOiJzY29yaW5nIiwibmVlZGVkIjo3LjAsIm91dGNvbWUiOm51bGwsInBhcnRpYWwiOmZhbHNlLCJxdW90ZSI6IkFzIFZQIG9mIE9wZXJhdGlvbnMsIEkgbmVlZCBvdXIgYnVkZ2V0IGFuZCBzdGFydCBkYXRlIGxvY2tlZCBkb3duIGJlZm9yZSB3ZSBjYW4gY29tbWl0IGRhaWx5IHRlYW1zIHRvIGFuIDgtdG8tMTAgbW9udGggcm9sbG91dC4iLCJzY29yZSI6Ni42NSwic2VhdF9pZCI6InZwX2RpcmVjdG9yIiwic3RhdHVzIjoiYW5zd2VyZWQiLCJ0aXRsZSI6IlZQLCBPcGVyYXRpb25zIiwidm90ZSI6InJlamVjdGVkIn0seyJhYmxlIjpmYWxzZSwiY29uZGl0aW9uIjoiV2Ugd2lsbCBhY2NlcHQgdGhlIHByb3Bvc2FsIG9ubHkgaWYgTHVtZW4gV29ya3MgcHJvdmlkZXMgYSBjb21wcmVoZW5zaXZlIGludGVncmF0aW9uIGFyY2hpdGVjdHVyZSB0aGF0IGd1YXJhbnRlZXMgc2VhbWxlc3MgY29tcGF0aWJpbGl0eSB3aXRoIG91ciBleGlzdGluZyBzeXN0ZW1zIGFuZCBjbGVhcmx5IGRlZmluZXMgbWFpbnRhaW5hYmlsaXR5IGZvciBvdXIgaW50ZXJuYWwgdGVhbS4iLCJjcml0ZXJpYSI6W3siaWQiOiJzeXN0ZW1fZml0IiwibGFiZWwiOiJGaXQgd2l0aCBvdXIgc3lzdGVtcyIsInJhdGluZyI6Ni4wLCJyZWFzb24iOiJUaGUgcHJvcG9zYWwgb3V0bGluZXMgYW4gT3JkZXIgSHViIGFuZCBjb21wb25lbnRzIHRoYXQgYWxpZ24gd2l0aCBvdXIgb3BlcmF0aW9uYWwgZ29hbHMsIGJ1dCBsYWNrcyBzcGVjaWZpYyB0ZWNobmljYWwgYXJjaGl0ZWN0dXJlIGRldGFpbHMgZm9yIGludGVncmF0aW9uIHdpdGggb3VyIGV4aXN0aW5nIHNwZWNpYWxpc3Qgc3lzdGVtcy4iLCJ3ZWlnaHQiOjAuNH0seyJpZCI6InJpc2tfcmVjb3ZlcnkiLCJsYWJlbCI6IlJpc2sgYW5kIHJlY292ZXJ5IHBsYW4iLCJyYXRpbmciOjUuMCwicmVhc29uIjoiV2hpbGUgc29tZSByaXNrcyBsaWtlIEFJIHVuYXZhaWxhYmlsaXR5IGFuZCBkYXRhIHNhbml0aXphdGlvbiBhcmUgYWRkcmVzc2VkLCB0aGUgb3ZlcmFsbCByaXNrIGFuZCByZWNvdmVyeSBwbGFuIGxhY2tzIGEgY29tcHJlaGVuc2l2ZSBzdHJ1Y3R1cmUgY292ZXJpbmcgYWxsIG1ham9yIHRlY2huaWNhbCBhbmQgb3BlcmF0aW9uYWwgZmFpbHVyZSBtb2Rlcy4iLCJ3ZWlnaHQiOjAuMzV9LHsiaWQiOiJtYWludGFpbmFiaWxpdHkiLCJsYWJlbCI6Ik1haW50YWluYWJpbGl0eSIsInJhdGluZyI6Ni4wLCJyZWFzb24iOiJUaGUgcHJvcG9zYWwgdG91Y2hlcyBvbiB1c2VyIGNvbmN1cnJlbmN5IGFuZCBhdWRpdGluZyByZXF1aXJlbWVudHMsIGJ1dCBkb2VzIG5vdCBwcm92aWRlIHN1ZmZpY2llbnQgZGV0YWlscyBvbiBob3cgb3VyIGludGVybmFsIHRlYW0gd2lsbCBzdXN0YWluYWJseSBtYWludGFpbiBhbmQgb3BlcmF0ZSB0aGUgcHJvcG9zZWQgbWljcm9zZXJ2aWNlcyBhbmQgY3VzdG9tIGNvbXBvbmVudHMuIiwid2VpZ2h0IjowLjI1fV0sImRlY2lzaW9uIjoiUmVqZWN0ZWQiLCJpdGVtcyI6W10sImtpbmQiOiJzY29yaW5nIiwibmVlZGVkIjo4LjAsIm91dGNvbWUiOm51bGwsInBhcnRpYWwiOmZhbHNlLCJxdW90ZSI6IkFzIEVudGVycHJpc2UgQXJjaGl0ZWN0LCBJIG5lZWQgdG8gc2VlIGEgbXVjaCBjbGVhcmVyIHBpY3R1cmUgb2YgaG93IHRoZXNlIHByb3Bvc2VkIGNvbXBvbmVudHMgaW50ZWdyYXRlIHdpdGggb3VyIGN1cnJlbnQgbGFuZHNjYXBlIGFuZCB3aGV0aGVyIG91ciBpbnRlcm5hbCB0ZWFtIGNhbiBhY3R1YWxseSBzdXBwb3J0IHRoZW0gbG9uZy10ZXJtLiIsInNjb3JlIjo1LjY1LCJzZWF0X2lkIjoiZW50ZXJwcmlzZV9hcmNoaXRlY3QiLCJzdGF0dXMiOiJhbnN3ZXJlZCIsInRpdGxlIjoiRW50ZXJwcmlzZSBBcmNoaXRlY3QiLCJ2b3RlIjoicmVqZWN0ZWQifSx7ImFibGUiOnRydWUsImNvbmRpdGlvbiI6bnVsbCwiY3JpdGVyaWEiOltdLCJkZWNpc2lvbiI6IlBhc3MsIHdpdGggY29uZGl0aW9ucyIsIml0ZW1zIjpbeyJpZCI6ImRhdGFfcHJvdGVjdGlvbiIsImxhYmVsIjoiRGF0YSBwcm90ZWN0aW9uIiwibXVzdCI6dHJ1ZSwicmVhc29uIjoiVGhlIHByb3Bvc2FsIG1lbnRpb25zIHNhbml0aXppbmcgZXJyb3IgbWVzc2FnZXMgYW5kIG91dHB1dHMgdG8gcHJvdGVjdCBzZW5zaXRpdmUgZGF0YSBpbiBsb2dzLCBidXQgcmVsaWVzIG9uIHVuY29uZmlybWVkIGNsaWVudCBydWxlcyBmb3Igb3ZlcmFsbCBkYXRhIHByb3RlY3Rpb24gc3RvcmFnZS4iLCJzdGF0dXMiOiJwYXJ0bHkifSx7ImlkIjoiYWNjZXNzX2NvbnRyb2wiLCJsYWJlbCI6IkFjY2VzcyBjb250cm9sIiwibXVzdCI6dHJ1ZSwicmVhc29uIjoiVGhlIHByb3Bvc2FsIHN0YXRlcyB0aGF0IGNhcnJpZXIgdXNlcnMgbXVzdCBvbmx5IGFjY2VzcyBzaGlwbWVudHMgYXNzaWduZWQgdG8gdGhlaXIgb3JnYW5pemF0aW9uIGFuZCB0aGF0IGRvY3VtZW50cyB3aWxsIGJlIHN0b3JlZCBzZWN1cmVseSB3aXRoIGFjY2VzcyBjb250cm9scy4iLCJzdGF0dXMiOiJtZXQifSx7ImlkIjoiZGF0YV9ydWxlc19maXQiLCJsYWJlbCI6IkZpdCB3aXRoIHRoZSBjbGllbnQncyBkYXRhIHJ1bGVzIiwibXVzdCI6ZmFsc2UsInJlYXNvbiI6IlRoZSBwcm9wb3NhbCBjb3JyZWN0bHkgaWRlbnRpZmllcyB0aGF0IGxvY2FsIGRhdGEgcHJvdGVjdGlvbiBydWxlcyBmb3Igc3RvcmluZyBzZW5zaXRpdmUgY3VzdG9tZXIsIGVtcGxveWVlLCBhbmQgY29tbWVyY2lhbCBkYXRhIHN0aWxsIG5lZWQgdG8gYmUgY29uZmlybWVkIHdpdGggdGhlIGNsaWVudC4iLCJzdGF0dXMiOiJwYXJ0bHkifV0sImtpbmQiOiJnYXRlIiwibmVlZGVkIjpudWxsLCJvdXRjb21lIjoicGFzc193aXRoX2NvbmRpdGlvbnMiLCJwYXJ0aWFsIjpmYWxzZSwicXVvdGUiOiJBcyBTZWN1cml0eSBPZmZpY2VyLCBJIG11c3QgZW5zdXJlIG91ciBzZW5zaXRpdmUgY3VzdG9tZXIgYW5kIGVtcGxveWVlIHJlY29yZHMgYXJlIHN0cmljdGx5IHByb3RlY3RlZCBhbmQgdGhhdCB3ZSBhZGhlcmUgdG8gYWxsIGludGVybmFsIGRhdGEgcnVsZXMgYmVmb3JlIHRoaXMgcHJvcG9zYWwgbW92ZXMgZm9yd2FyZC4iLCJzY29yZSI6bnVsbCwic2VhdF9pZCI6InNlY3VyaXR5Iiwic3RhdHVzIjoiYW5zd2VyZWQiLCJ0aXRsZSI6IlNlY3VyaXR5IE9mZmljZXIiLCJ2b3RlIjpudWxsfV19LHsibm8iOjIsInByb2dyZXNzIjp7ImFibGUiOjEsInRvdGFsIjo0fSwic2VhdHMiOlt7ImFibGUiOmZhbHNlLCJjb25kaXRpb24iOiJXZSBjYW5ub3QgYXBwcm92ZSB0aGlzIHByb3Bvc2FsIHVudGlsIHRoZSBkYXkgcmF0ZXMgYXJlIHByb3ZpZGVkIGFuZCB0aGUgaW50ZXJuYWwgYnVkZ2V0IGlzIGZ1bGx5IGFwcHJvdmVkIGJ5IG91ciBib2FyZC4iLCJjcml0ZXJpYSI6W3siaWQiOiJjb3N0X2NsYXJpdHkiLCJsYWJlbCI6IkNvc3QgY2xhcml0eSIsInJhdGluZyI6MS4wLCJyZWFzb24iOiJUaGUgcHJvcG9zYWwgY29tcGxldGVseSBsYWNrcyBkYXkgcmF0ZXMsIHRlYW0gc2l6ZSwgYW5kIHRvdGFsIGZpZ3VyZXMsIG1ha2luZyBjb3N0cyBlbnRpcmVseSB1bmNhbGN1bGF0ZWQuIiwid2VpZ2h0IjowLjR9LHsiaWQiOiJ2YWx1ZSIsImxhYmVsIjoiVmFsdWUiLCJyYXRpbmciOjMuMCwicmVhc29uIjoiV2l0aG91dCBhbnkgcHJpY2UgdGFnIHByb3ZpZGVkLCBpdCBpcyBpbXBvc3NpYmxlIHRvIGFzc2VzcyB0aGUgdmFsdWUgZm9yIG1vbmV5IG9mIHRoZSBwcm9wb3NlZCA2NDUgZW5naW5lZXItZGF5cy4iLCJ3ZWlnaHQiOjAuMzV9LHsiaWQiOiJidWRnZXRfZml0IiwibGFiZWwiOiJCdWRnZXQgZml0IiwicmF0aW5nIjowLjAsInJlYXNvbiI6IlRoZSBidWRnZXQgaXMgZXhwbGljaXRseSB1bmFwcHJvdmVkIGFuZCBubyBmaW5hbmNpYWwgZmlndXJlcyBhcmUgZ2l2ZW4gdG8gZXZhbHVhdGUgYWdhaW5zdCBvdXIgZmlzY2FsIGxpbWl0cy4iLCJ3ZWlnaHQiOjAuMjV9XSwiZGVjaXNpb24iOiJSZWplY3RlZCIsIml0ZW1zIjpbXSwia2luZCI6InNjb3JpbmciLCJuZWVkZWQiOjcuMCwib3V0Y29tZSI6bnVsbCwicGFydGlhbCI6ZmFsc2UsInF1b3RlIjoiQXMgQ0ZPLCBJIGNhbm5vdCBzaWduIG9mZiBvbiA2NDUgZW5naW5lZXItZGF5cyB3aGVuIHdlIGhhdmUgemVybyB2aXNpYmlsaXR5IGludG8gdGhlIGRheSByYXRlcywgdGVhbSBzaXplLCBvciB0b3RhbCBjb3N0LiIsInNjb3JlIjoxLjQ1LCJzZWF0X2lkIjoiY2ZvIiwic3RhdHVzIjoiYW5zd2VyZWQiLCJ0aXRsZSI6IkNGTyIsInZvdGUiOiJyZWplY3RlZCJ9LHsiYWJsZSI6ZmFsc2UsImNvbmRpdGlvbiI6IldlIGNhbiBwcm9jZWVkIG9uY2UgdGhlIHN0YXJ0IGRhdGUgYW5kIGludGVybmFsIGJ1ZGdldCBhcHByb3ZhbHMgYXJlIGZvcm1hbGx5IGNvbmZpcm1lZC4iLCJjcml0ZXJpYSI6W3siaWQiOiJjdXN0b21lcl9iZW5lZml0IiwibGFiZWwiOiJDdXN0b21lciBiZW5lZml0IiwicmF0aW5nIjo3LjAsInJlYXNvbiI6IlRoZSBwcm9wb3NhbCBpbmNsdWRlcyBjZW50cmFsaXplZCBvcmRlciB2aXNpYmlsaXR5IGFuZCBmdWxmaWxsbWVudCBjb21wb25lbnRzIHRoYXQgYWxpZ24gd2VsbCB3aXRoIG91ciBvcGVyYXRpb25hbCBnb2Fscy4iLCJ3ZWlnaHQiOjAuNH0seyJpZCI6InRpbWluZyIsImxhYmVsIjoiVGltaW5nIiwicmF0aW5nIjo2LjAsInJlYXNvbiI6IlRoZSBkdXJhdGlvbiBvZiA4IHRvIDEwIG1vbnRocyBpcyByZWFzb25hYmxlLCBidXQgdGhlIGxhY2sgb2YgYSBjb25maXJtZWQgc3RhcnQgZGF0ZSBsZWF2ZXMgdGhlIHRpbWVsaW5lIHNwZWN1bGF0aXZlLiIsIndlaWdodCI6MC4zNX0seyJpZCI6ImRpc3J1cHRpb24iLCJsYWJlbCI6IkRpc3J1cHRpb24iLCJyYXRpbmciOjcuMCwicmVhc29uIjoiVGhlIHNjb3BlIHByb3RlY3RzIGV4aXN0aW5nIHdhcmVob3VzZSBtYW5hZ2VtZW50IGNhcGFiaWxpdGllcyBhbmQgZW5zdXJlcyBmYWxsYmFjayBtZWNoYW5pc21zLCB3aGljaCBtaW5pbWl6ZXMgb3BlcmF0aW9uYWwgcmlzay4iLCJ3ZWlnaHQiOjAuMjV9XSwiZGVjaXNpb24iOiJSZWplY3RlZCIsIml0ZW1zIjpbXSwia2luZCI6InNjb3JpbmciLCJuZWVkZWQiOjcuMCwib3V0Y29tZSI6bnVsbCwicGFydGlhbCI6ZmFsc2UsInF1b3RlIjoiV2UgbmVlZCBhIGZpcm0gc3RhcnQgZGF0ZSBiZWZvcmUgd2UgY2FuIGNvbW1pdCBvcGVyYXRpb25hbCByZXNvdXJjZXMgdG8gdGhpcyByb2xsb3V0LiIsInNjb3JlIjo2LjY1LCJzZWF0X2lkIjoidnBfZGlyZWN0b3IiLCJzdGF0dXMiOiJhbnN3ZXJlZCIsInRpdGxlIjoiVlAsIE9wZXJhdGlvbnMiLCJ2b3RlIjoicmVqZWN0ZWQifSx7ImFibGUiOmZhbHNlLCJjb25kaXRpb24iOiJXZSBjYW4gcHJvY2VlZCBvbmx5IGlmIHRoZSBBSSBmYWxsYmFjayBhcmNoaXRlY3R1cmUgaXMgZGV0YWlsZWQgYmVmb3JlIGNvbnRyYWN0IHNpZ25pbmcgYW5kIGxvY2FsIGNvbXBsaWFuY2UgcnVsZXMgYXJlIGZ1bGx5IGlkZW50aWZpZWQuIiwiY3JpdGVyaWEiOlt7ImlkIjoic3lzdGVtX2ZpdCIsImxhYmVsIjoiRml0IHdpdGggb3VyIHN5c3RlbXMiLCJyYXRpbmciOjYuMCwicmVhc29uIjoiVGhlIHByb3Bvc2FsIHRvdWNoZXMgb24gaW50ZWdyYXRpb24gYW5kIGFyY2hpdGVjdHVyZSByZXF1aXJlbWVudHMsIGJ1dCBsYWNrcyBzcGVjaWZpYyBkZXRhaWxzIG9uIGhvdyB0aGUgT3JkZXIgSHViIHdpbGwgZml0IHdpdGggb3VyIGV4aXN0aW5nIHNwZWNpYWxpc3Qgc3lzdGVtcy4iLCJ3ZWlnaHQiOjAuNH0seyJpZCI6InJpc2tfcmVjb3ZlcnkiLCJsYWJlbCI6IlJpc2sgYW5kIHJlY292ZXJ5IHBsYW4iLCJyYXRpbmciOjcuMCwicmVhc29uIjoiUmlzayBtaXRpZ2F0aW9ucyBhcmUgb3V0bGluZWQgaW5jbHVkaW5nIGJ1ZGdldCBhbGlnbm1lbnQgYW5kIGZhbGxiYWNrIG1lY2hhbmlzbXMsIHRob3VnaCBmYWxsYmFjayB0ZWNobmljYWwgc3BlY3MgYXJlIGRlZmVycmVkIHRvIFN0YWdlIDEuIiwid2VpZ2h0IjowLjM1fSx7ImlkIjoibWFpbnRhaW5hYmlsaXR5IiwibGFiZWwiOiJNYWludGFpbmFiaWxpdHkiLCJyYXRpbmciOjYuMCwicmVhc29uIjoiV2hpbGUgYmFzaWMgdXNlciBjb25jdXJyZW5jeSBhbmQgZGF0YSBwcm90ZWN0aW9uIGFyZSBhY2tub3dsZWRnZWQsIHRoZXJlIGlzIGluc3VmZmljaWVudCBkZXRhaWwgb24gaG93IG91ciBpbnRlcm5hbCB0ZWFtIHdpbGwgbWFpbnRhaW4gdGhlIG1pY3Jvc2VydmljZXMgYXJjaGl0ZWN0dXJlIGxvbmctdGVybS4iLCJ3ZWlnaHQiOjAuMjV9XSwiZGVjaXNpb24iOiJSZWplY3RlZCIsIml0ZW1zIjpbXSwia2luZCI6InNjb3JpbmciLCJuZWVkZWQiOjguMCwib3V0Y29tZSI6bnVsbCwicGFydGlhbCI6ZmFsc2UsInF1b3RlIjoiQXMgRW50ZXJwcmlzZSBBcmNoaXRlY3QsIEkgbmVlZCB0byBzZWUgdGhlIGNvbmNyZXRlIHRlY2huaWNhbCBkZXNpZ24gZm9yIEFJIGZhbGxiYWNrcyBhbmQgZGF0YSBwcm90ZWN0aW9uIGNvbXBsaWFuY2UgYmVmb3JlIHdlIGNvbW1pdCBvdXIgc3lzdGVtcyB0byB0aGlzIGFyY2hpdGVjdHVyZS4iLCJzY29yZSI6Ni4zNSwic2VhdF9pZCI6ImVudGVycHJpc2VfYXJjaGl0ZWN0Iiwic3RhdHVzIjoiYW5zd2VyZWQiLCJ0aXRsZSI6IkVudGVycHJpc2UgQXJjaGl0ZWN0Iiwidm90ZSI6InJlamVjdGVkIn0seyJhYmxlIjp0cnVlLCJjb25kaXRpb24iOm51bGwsImNyaXRlcmlhIjpbXSwiZGVjaXNpb24iOiJQYXNzLCB3aXRoIGNvbmRpdGlvbnMiLCJpdGVtcyI6W3siaWQiOiJkYXRhX3Byb3RlY3Rpb24iLCJsYWJlbCI6IkRhdGEgcHJvdGVjdGlvbiIsIm11c3QiOnRydWUsInJlYXNvbiI6IlRoZSBwcm9wb3NhbCBleHBsaWNpdGx5IGNvbW1pdHMgdGhhdCBwZXJzb25hbCBkYXRhIGlzIGVuY3J5cHRlZCBpbiB0cmFuc2l0IGFuZCBhdCByZXN0IGFjcm9zcyBhbGwgc3lzdGVtIGNvbXBvbmVudHMuIiwic3RhdHVzIjoibWV0In0seyJpZCI6ImFjY2Vzc19jb250cm9sIiwibGFiZWwiOiJBY2Nlc3MgY29udHJvbCIsIm11c3QiOnRydWUsInJlYXNvbiI6IlRoZSBzY29wZSBzcGVjaWZpZXMgdGhhdCBjYXJyaWVyIHVzZXJzIG11c3Qgb25seSBhY2Nlc3Mgc2hpcG1lbnRzIGFzc2lnbmVkIHRvIHRoZWlyIG9yZ2FuaXphdGlvbiBhbmQgaW5jbHVkZXMgc2VjdXJlIGRvY3VtZW50IGFjY2VzcyBjb250cm9scy4iLCJzdGF0dXMiOiJtZXQifSx7ImlkIjoiZGF0YV9ydWxlc19maXQiLCJsYWJlbCI6IkZpdCB3aXRoIHRoZSBjbGllbnQncyBkYXRhIHJ1bGVzIiwibXVzdCI6ZmFsc2UsInJlYXNvbiI6IlRoZSBwcm9wb3NhbCBsaXN0cyBsb2NhbCBkYXRhIHByb3RlY3Rpb24gY29uZmlybWF0aW9uIGl0ZW1zIGFzIHBlbmRpbmcsIG1lYW5pbmcgY29tcGxpYW5jZSB3aXRoIHRoZSBjbGllbnQncyBzcGVjaWZpYyBkYXRhIHJ1bGVzIGlzIG5vdCB5ZXQgZnVsbHkgY29uZmlybWVkLiIsInN0YXR1cyI6InBhcnRseSJ9XSwia2luZCI6ImdhdGUiLCJuZWVkZWQiOm51bGwsIm91dGNvbWUiOiJwYXNzX3dpdGhfY29uZGl0aW9ucyIsInBhcnRpYWwiOmZhbHNlLCJxdW90ZSI6IkFzIFNlY3VyaXR5IE9mZmljZXIsIEkgYW0gcGxlYXNlZCB0byBzZWUgZW5jcnlwdGlvbiBjb21taXRtZW50cyBpbiBwbGFjZSwgYnV0IHdlIHN0aWxsIG5lZWQgZmluYWwgY29uZmlybWF0aW9uIG9uIGhvdyB0aGUgc29sdXRpb24gYWxpZ25zIHdpdGggb3VyIGludGVybmFsIGRhdGEgcnVsZXMuIiwic2NvcmUiOm51bGwsInNlYXRfaWQiOiJzZWN1cml0eSIsInN0YXR1cyI6ImFuc3dlcmVkIiwidGl0bGUiOiJTZWN1cml0eSBPZmZpY2VyIiwidm90ZSI6bnVsbH1dfSx7Im5vIjozLCJwcm9ncmVzcyI6eyJhYmxlIjoxLCJ0b3RhbCI6NH0sInNlYXRzIjpbeyJhYmxlIjpmYWxzZSwiY29uZGl0aW9uIjoiSSB3aWxsIG9ubHkgYXBwcm92ZSB0aGlzIHByb3Bvc2FsIG9uY2UgdGhlIGZ1bGwgZmluYW5jaWFsIGZpZ3VyZXMsIGluY2x1ZGluZyBkYXkgcmF0ZXMgYW5kIHRvdGFsIGNvc3RzLCBhcmUgZXhwbGljaXRseSBzdGF0ZWQgYW5kIGFsaWduZWQgd2l0aCBvdXIgYnVkZ2V0LiIsImNyaXRlcmlhIjpbeyJpZCI6ImNvc3RfY2xhcml0eSIsImxhYmVsIjoiQ29zdCBjbGFyaXR5IiwicmF0aW5nIjoxLjAsInJlYXNvbiI6IlRoZSBwcm9wb3NhbCBzdGlsbCBsYWNrcyBkYXkgcmF0ZXMsIHRlYW0gc2l6ZSwgYW5kIGEgdG90YWwgY29zdCBmaWd1cmUuIiwid2VpZ2h0IjowLjR9LHsiaWQiOiJ2YWx1ZSIsImxhYmVsIjoiVmFsdWUiLCJyYXRpbmciOjMuMCwicmVhc29uIjoiV2l0aG91dCBmaW5hbmNpYWwgZmlndXJlcywgaXQgaXMgaW1wb3NzaWJsZSB0byBldmFsdWF0ZSB0aGUgdmFsdWUgZm9yIG1vbmV5LiIsIndlaWdodCI6MC4zNX0seyJpZCI6ImJ1ZGdldF9maXQiLCJsYWJlbCI6IkJ1ZGdldCBmaXQiLCJyYXRpbmciOjEuMCwicmVhc29uIjoiVGhlIGJ1ZGdldCBpcyBub3QgYXBwcm92ZWQgYW5kIG5vIGNvbmNyZXRlIGZpbmFuY2lhbCBwcm9wb3NhbCBoYXMgYmVlbiBwcm92aWRlZCB0byBmaXQgYWdhaW5zdCBvdXIgbGltaXRzLiIsIndlaWdodCI6MC4yNX1dLCJkZWNpc2lvbiI6IlJlamVjdGVkIiwiaXRlbXMiOltdLCJraW5kIjoic2NvcmluZyIsIm5lZWRlZCI6Ny4wLCJvdXRjb21lIjpudWxsLCJwYXJ0aWFsIjpmYWxzZSwicXVvdGUiOiJBcyBDRk8sIEkgY2Fubm90IGFwcHJvdmUgYSBwcm9wb3NhbCB3aGVyZSB0aGUgZGF5IHJhdGVzLCB0ZWFtIHNpemUsIGFuZCB0b3RhbCBjb3N0cyBhcmUgY29tcGxldGVseSBtaXNzaW5nLiIsInNjb3JlIjoxLjcsInNlYXRfaWQiOiJjZm8iLCJzdGF0dXMiOiJhbnN3ZXJlZCIsInRpdGxlIjoiQ0ZPIiwidm90ZSI6InJlamVjdGVkIn0seyJhYmxlIjpmYWxzZSwiY29uZGl0aW9uIjoiV2UgY2FuIHByb2NlZWQgb25seSBpZiB0aGUgYnVkZ2V0IGlzIGFwcHJvdmVkIGJ5IG91ciBib2FyZCBhbmQgdGhlIHN0YXJ0IGRhdGUgaXMgZmluYWxpemVkLiIsImNyaXRlcmlhIjpbeyJpZCI6ImN1c3RvbWVyX2JlbmVmaXQiLCJsYWJlbCI6IkN1c3RvbWVyIGJlbmVmaXQiLCJyYXRpbmciOjguMCwicmVhc29uIjoiVGhlIHByb3Bvc2FsIGFkZHJlc3NlcyBvdXIgY29yZSBnb2FscyBhcm91bmQgb3JkZXIgY2VudHJhbGl6YXRpb24gYW5kIGZ1bGZpbGxtZW50IGNvb3JkaW5hdGlvbiB3ZWxsLiIsIndlaWdodCI6MC40fSx7ImlkIjoidGltaW5nIiwibGFiZWwiOiJUaW1pbmciLCJyYXRpbmciOjUuMCwicmVhc29uIjoiVGhlIHRpbWVsaW5lIG9mIDQzIHdlZWtzIGlzIGxlbmd0aHkgYW5kIHRoZSBzdGFydCBkYXRlIHJlbWFpbnMgdW5jb25maXJtZWQuIiwid2VpZ2h0IjowLjM1fSx7ImlkIjoiZGlzcnVwdGlvbiIsImxhYmVsIjoiRGlzcnVwdGlvbiIsInJhdGluZyI6Ny4wLCJyZWFzb24iOiJNaXRpZ2F0aW9ucyBmb3Igb3BlcmF0aW9uYWwgcmlza3MgYXJlIGluY2x1ZGVkLCBidXQgdGVhbSBkaXNydXB0aW9ucyBkdXJpbmcgdGhlIDQzIHdlZWtzIG5lZWQgY2FyZWZ1bCBtYW5hZ2VtZW50LiIsIndlaWdodCI6MC4yNX1dLCJkZWNpc2lvbiI6IlJlamVjdGVkIiwiaXRlbXMiOltdLCJraW5kIjoic2NvcmluZyIsIm5lZWRlZCI6Ny4wLCJvdXRjb21lIjpudWxsLCJwYXJ0aWFsIjpmYWxzZSwicXVvdGUiOiJXZSBuZWVkIGEgZmlybSBzdGFydCBkYXRlIGFuZCBhbiBhcHByb3ZlZCBidWRnZXQgYmVmb3JlIHdlIGNhbiBjb21taXQgb3VyIG9wZXJhdGlvbmFsIHRlYW1zIHRvIGEgNDMtd2VlayByb2xsb3V0LiIsInNjb3JlIjo2LjcsInNlYXRfaWQiOiJ2cF9kaXJlY3RvciIsInN0YXR1cyI6ImFuc3dlcmVkIiwidGl0bGUiOiJWUCwgT3BlcmF0aW9ucyIsInZvdGUiOiJyZWplY3RlZCJ9LHsiYWJsZSI6ZmFsc2UsImNvbmRpdGlvbiI6bnVsbCwiY3JpdGVyaWEiOlt7ImlkIjoic3lzdGVtX2ZpdCIsImxhYmVsIjoiRml0IHdpdGggb3VyIHN5c3RlbXMiLCJyYXRpbmciOjcuMCwicmVhc29uIjoiVGhlIHByb3Bvc2FsIGluY2x1ZGVzIGNvbXBvbmVudHMgbGlrZSBhbiBPcmRlciBIdWIgYW5kIENhcnJpZXIgQWxsb2NhdG9yIHRoYXQgYWxpZ24gd2l0aCBvdXIgZGlzdHJpYnV0aW9uIGdvYWxzLCB0aG91Z2ggYXJjaGl0ZWN0dXJhbCBkZXRhaWxzIGFyZSBzdGlsbCBzcGFyc2UuIiwid2VpZ2h0IjowLjR9LHsiaWQiOiJyaXNrX3JlY292ZXJ5IiwibGFiZWwiOiJSaXNrIGFuZCByZWNvdmVyeSBwbGFuIiwicmF0aW5nIjo2LjAsInJlYXNvbiI6IkZhbGxiYWNrIG1lY2hhbmlzbXMgYXJlIG5vdGVkIGZvciBBSSB1bmF2YWlsYWJpbGl0eSwgYnV0IGNvbmNyZXRlIGltcGxlbWVudGF0aW9uIGRldGFpbHMgYXJlIGRlZmVycmVkIHRvIFN0YWdlIDEuIiwid2VpZ2h0IjowLjM1fSx7ImlkIjoibWFpbnRhaW5hYmlsaXR5IiwibGFiZWwiOiJNYWludGFpbmFiaWxpdHkiLCJyYXRpbmciOjcuMCwicmVhc29uIjoiVGhlIHN5c3RlbSBzY29wZSByZXNwZWN0cyBleGlzdGluZyBzcGVjaWFsaXN0IHN5c3RlbXMgYW5kIGFkZHJlc3NlcyBkYXRhIHByb3RlY3Rpb24gcmVxdWlyZW1lbnRzLCBidXQgbGFja3MgYSBmdWxsIG1haW50ZW5hbmNlIGhhbmRvdmVyIHBsYW4uIiwid2VpZ2h0IjowLjI1fV0sImRlY2lzaW9uIjoiUmVqZWN0ZWQiLCJpdGVtcyI6W10sImtpbmQiOiJzY29yaW5nIiwibmVlZGVkIjo4LjAsIm91dGNvbWUiOm51bGwsInBhcnRpYWwiOmZhbHNlLCJxdW90ZSI6IkFzIEVudGVycHJpc2UgQXJjaGl0ZWN0LCBJIG5lZWQgdG8gc2VlIHRoZSBhcmNoaXRlY3R1cmFsIHNwZWNpZmljYXRpb25zIGZvciB3b3JrZmxvdyB0cmFuc2l0aW9uIGFuZCBmYWxsYmFjayBtZWNoYW5pc21zIG5vdywgcmF0aGVyIHRoYW4gd2FpdGluZyBmb3IgU3RhZ2UgMS4iLCJzY29yZSI6Ni42NSwic2VhdF9pZCI6ImVudGVycHJpc2VfYXJjaGl0ZWN0Iiwic3RhdHVzIjoiYW5zd2VyZWQiLCJ0aXRsZSI6IkVudGVycHJpc2UgQXJjaGl0ZWN0Iiwidm90ZSI6InJlamVjdGVkIn0seyJhYmxlIjp0cnVlLCJjb25kaXRpb24iOm51bGwsImNyaXRlcmlhIjpbXSwiZGVjaXNpb24iOiJQYXNzLCB3aXRoIGNvbmRpdGlvbnMiLCJpdGVtcyI6W3siaWQiOiJkYXRhX3Byb3RlY3Rpb24iLCJsYWJlbCI6IkRhdGEgcHJvdGVjdGlvbiIsIm11c3QiOnRydWUsInJlYXNvbiI6IlRoZSBwcm9wb3NhbCBzdGF0ZXMgdGhhdCBwZXJzb25hbCBkYXRhIGlzIGVuY3J5cHRlZCBpbiB0cmFuc2l0IGFuZCBhdCByZXN0IGFuZCB0aGF0IGVycm9yIG1lc3NhZ2VzIHdpbGwgYmUgc2FuaXRpemVkLCBidXQgbGVhdmVzIGxvY2FsIGRhdGEgcHJvdGVjdGlvbiBydWxlcyBhbmQgY29tcGxpYW5jZSByZXF1aXJlbWVudHMgdW5jb25maXJtZWQuIiwic3RhdHVzIjoicGFydGx5In0seyJpZCI6ImFjY2Vzc19jb250cm9sIiwibGFiZWwiOiJBY2Nlc3MgY29udHJvbCIsIm11c3QiOnRydWUsInJlYXNvbiI6IlRoZSBzY29wZSByZXF1aXJlcyB0aGF0IGNhcnJpZXIgdXNlcnMgb25seSBhY2Nlc3Mgc2hpcG1lbnRzIGFzc2lnbmVkIHRvIHRoZWlyIG9yZ2FuaXphdGlvbiBhbmQgdGhhdCBkb2N1bWVudHMgYXJlIHN0b3JlZCBzZWN1cmVseSB3aXRoIGFjY2VzcyBjb250cm9scyBhbmQgYXVkaXQgaGlzdG9yeS4iLCJzdGF0dXMiOiJtZXQifSx7ImlkIjoiZGF0YV9ydWxlc19maXQiLCJsYWJlbCI6IkZpdCB3aXRoIHRoZSBjbGllbnQncyBkYXRhIHJ1bGVzIiwibXVzdCI6ZmFsc2UsInJlYXNvbiI6IlRoZSBhcHBsaWNhYmxlIGxvY2FsIGRhdGEgcHJvdGVjdGlvbiBhbmQgY29tcGxpYW5jZSBydWxlcyByZW1haW4gbWFya2VkIGFzIFRPIENPTkZJUk0gaXRlbXMgcmVxdWlyaW5nIGNsaWVudCBpbnB1dC4iLCJzdGF0dXMiOiJwYXJ0bHkifV0sImtpbmQiOiJnYXRlIiwibmVlZGVkIjpudWxsLCJvdXRjb21lIjoicGFzc193aXRoX2NvbmRpdGlvbnMiLCJwYXJ0aWFsIjpmYWxzZSwicXVvdGUiOiJBcyBTZWN1cml0eSBPZmZpY2VyLCBJIG5lZWQgZm9ybWFsIHNpZ24tb2ZmIG9uIG91ciBkYXRhIHJ1bGVzIGFuZCBjb21wbGlhbmNlIHJlcXVpcmVtZW50cyBiZWZvcmUgSSBjYW4gYXBwcm92ZSBob3cgc2Vuc2l0aXZlIGN1c3RvbWVyIGFuZCBlbXBsb3llZSBkYXRhIHdpbGwgYmUgaGFuZGxlZC4iLCJzY29yZSI6bnVsbCwic2VhdF9pZCI6InNlY3VyaXR5Iiwic3RhdHVzIjoiYW5zd2VyZWQiLCJ0aXRsZSI6IlNlY3VyaXR5IE9mZmljZXIiLCJ2b3RlIjpudWxsfV19XSwicnVuX2lkIjoiZjdlM2MzZjMxN2M1NDkzNGI4NmUwMGM3NmI1NGZiNDAiLCJzY2hlZHVsZSI6bnVsbCwic3RhZ2UiOiJyZXZpc2UiLCJzdGF0ZV92ZXJzaW9uIjoyLCJzdGVwcyI6W3siYWdlbnQiOiJidXNpbmVzc19hbmFseXN0IiwiYXR0ZW1wdHMiOjIsImJhZGdlIjoiZ2VtaW5pLTMuNS1mbGFzaC1saXRlIiwiY29zdF91c2QiOjAuMDAxMzkzOTk5OTk5OTk5OTk5OCwiZHVyYXRpb25fbXMiOjM1NDQsImVycm9yIjpudWxsLCJmbGFncyI6WyJyZXRyaWVkIl0sImhhbmRvZmZfaW4iOiJSZWNlaXZlZCBmcm9tIFlvdTogdGhlIGJyaWVmICgxMywyNTYgY2hhcmFjdGVycyksIGNoZWNrZWQgYnkgY29kZSBmaXJzdC4iLCJoYW5kb2ZmX291dCI6IkhhbmRzIHRvIFNvbHV0aW9uIEFyY2hpdGVjdCBhbmQgQm9hcmQgY29tcG9zZXI6IHRoZSBjYXNlIGZpbGUuIFRoZSA1IGZsYWdzIGNob29zZSB0aGUgYm9hcmQuIiwibGFiZWwiOiJCdXNpbmVzcyBBbmFseXN0IiwibW9kZWwiOiJnZW1pbmktMy41LWZsYXNoLWxpdGUiLCJyYXRlX2xpbWl0X3dhaXRzIjowLCJzdGFnZSI6MSwic3RhcnRfbXMiOjYsInN0YXR1cyI6InJldHJpZWQiLCJzdW1tYXJ5IjoiUmVhZCB0aGUgYnJpZWYgb25jZS4gV3JvdGUgYSBjYXNlIGZpbGUgd2l0aCA0IGdvYWxzIGFuZCAxIHdhcm5pbmcgc2lnbiwgZWFjaCBiYWNrZWQgYnkgYW4gZXhhY3QgcXVvdGUsIGxpc3RlZCAyMyByZXF1aXJlbWVudHMgZnJvbSB0aGUgYnJpZWYsIGFuZCBzZXQgNSBjb250ZXh0IGZsYWdzLiIsInRpZXIiOiJoYWlrdSIsInRva2Vuc19pbiI6NzM2OSwidG9rZW5zX291dCI6MTMxMywidG9vbF9jYWxscyI6W10sInZhbGlkYXRpb25fZXJyb3JzIjpbXSwidmFsaWRhdGlvbl9yZXRyaWVzIjowfSx7ImFnZW50IjoiYnVzaW5lc3NfYW5hbHlzdCIsImF0dGVtcHRzIjo0LCJiYWRnZSI6ImdlbWluaS0zLjUtZmxhc2gtbGl0ZSIsImNvc3RfdXNkIjowLjAwMDg5MTAwMDAwMDAwMDAwMDEsImR1cmF0aW9uX21zIjo4MDEsImVycm9yIjpudWxsLCJmbGFncyI6WyJyZXRyaWVkIiwiZXh0cmFfcmVxdWlyZW1lbnRzX3Bhc3MiXSwiaGFuZG9mZl9pbiI6IlJlY2VpdmVkIGZyb20gWW91OiB0aGUgYnJpZWYgYWdhaW4sIGluIHBhcnRzLCBiZWNhdXNlIGl0IGlzIGxvbmcuIiwiaGFuZG9mZl9vdXQiOiJIYW5kcyB0byBTb2x1dGlvbiBBcmNoaXRlY3QgYW5kIEJvYXJkIGNvbXBvc2VyOiB0aGUgcmVxdWlyZW1lbnRzIGZvdW5kIGluIGVhY2ggcGFydCwgYWRkZWQgdG8gdGhlIGNhc2UgZmlsZS4iLCJsYWJlbCI6IkJ1c2luZXNzIEFuYWx5c3QgKHJlcXVpcmVtZW50cywgYnJpZWYgcmVhZCBpbiBwYXJ0cykiLCJtb2RlbCI6ImdlbWluaS0zLjUtZmxhc2gtbGl0ZSIsInJhdGVfbGltaXRfd2FpdHMiOjAsInN0YWdlIjoxLCJzdGFydF9tcyI6MzU2MCwic3RhdHVzIjoicmV0cmllZCIsInN1bW1hcnkiOiJSZWFkIHRoZSBsb25nIGJyaWVmIGFnYWluIGluIDQgcGFydHMgYW5kIGxpc3RlZCAxOSByZXF1aXJlbWVudHMsIGVhY2ggd2l0aCBhbiBleGFjdCBxdW90ZS4iLCJ0aWVyIjoiaGFpa3UiLCJ0b2tlbnNfaW4iOjQzNzUsInRva2Vuc19vdXQiOjkwNiwidG9vbF9jYWxscyI6W10sInZhbGlkYXRpb25fZXJyb3JzIjpbXSwidmFsaWRhdGlvbl9yZXRyaWVzIjowfSx7ImFnZW50Ijoic29sdXRpb25fYXJjaGl0ZWN0IiwiYXR0ZW1wdHMiOjEsImJhZGdlIjoiZ2VtaW5pLTMuNS1mbGFzaC1saXRlIiwiY29zdF91c2QiOjAuMDA4NzcsImR1cmF0aW9uX21zIjoxNTI2LCJlcnJvciI6bnVsbCwiZmxhZ3MiOltdLCJoYW5kb2ZmX2luIjoiUmVjZWl2ZWQgZnJvbSBCdXNpbmVzcyBBbmFseXN0OiB0aGUgY2FzZSBmaWxlLCBub3QgdGhlIGZ1bGwgYnJpZWYuIiwiaGFuZG9mZl9vdXQiOiJIYW5kcyB0byBEZWxpdmVyeSBNYW5hZ2VyOiB0aGUgNC1wYXJ0IGRlc2lnbi4iLCJsYWJlbCI6IlNvbHV0aW9uIEFyY2hpdGVjdCIsIm1vZGVsIjoiZ2VtaW5pLTMuNS1mbGFzaC1saXRlIiwicmF0ZV9saW1pdF93YWl0cyI6MCwic3RhZ2UiOjIsInN0YXJ0X21zIjo0LCJzdGF0dXMiOiJvayIsInN1bW1hcnkiOiJEZXNpZ25lZCB0aGUgc29sdXRpb24gaW4gNCBwYXJ0cywgd2l0aCA2IGludGVncmF0aW9ucyBhbmQgMiBkZWxpdmVyeSBzdGFnZXMuIiwidGllciI6InNvbm5ldCIsInRva2Vuc19pbiI6MjA3MCwidG9rZW5zX291dCI6NDYzLCJ0b29sX2NhbGxzIjpbXSwidmFsaWRhdGlvbl9lcnJvcnMiOltdLCJ2YWxpZGF0aW9uX3JldHJpZXMiOjB9LHsiYWdlbnQiOiJkZWxpdmVyeV9tYW5hZ2VyIiwiYXR0ZW1wdHMiOjMsImJhZGdlIjoiZ2VtaW5pLTMuNS1mbGFzaC1saXRlIiwiY29zdF91c2QiOjAuMDA3MDI2LCJkdXJhdGlvbl9tcyI6MTYxMywiZXJyb3IiOm51bGwsImZsYWdzIjpbXSwiaGFuZG9mZl9pbiI6IlJlY2VpdmVkIGZyb20gU29sdXRpb24gQXJjaGl0ZWN0OiB0aGUgZGVzaWduIHBoYXNlcy4iLCJoYW5kb2ZmX291dCI6IkhhbmRzIHRvIFByb3Bvc2FsIFdyaXRlciBhbmQgUmlzayAmIENvbXBsaWFuY2UgQW5hbHlzdDogdGhlIGVmZm9ydC4gVGhlIGNvc3QgbmVlZHMgYSBkYXkgcmF0ZSB0aGUgY2xpZW50IGNvbmZpcm1zLiIsImxhYmVsIjoiRGVsaXZlcnkgTWFuYWdlciIsIm1vZGVsIjoiZ2VtaW5pLTMuNS1mbGFzaC1saXRlIiwicmF0ZV9saW1pdF93YWl0cyI6MCwic3RhZ2UiOjIsInN0YXJ0X21zIjoxNTMxLCJzdGF0dXMiOiJvayIsInN1bW1hcnkiOiJTaXplZCAyIHN0YWdlczogdXAgdG8gMyBlbmdpbmVlcnMgZm9yIDQzIHdlZWtzLiBObyBkYXkgcmF0ZSBpcyBzdGF0ZWQsIHNvIHRoZSBjb3N0IHN0YXlzIFRPIENPTkZJUk0uIiwidGllciI6InNvbm5ldCIsInRva2Vuc19pbiI6MjY2OCwidG9rZW5zX291dCI6MTY5LCJ0b29sX2NhbGxzIjpbeyJpbnB1dCI6eyJwaGFzZXMiOlt7ImRheXMiOjEwOCwibm8iOjEsInBlb3BsZSI6M30seyJkYXlzIjoxMDksIm5vIjoyLCJwZW9wbGUiOjN9XSwicmF0ZSI6MH0sIm1zIjowLCJvayI6ZmFsc2UsInJlc3VsdCI6eyJlcnJvciI6ImludmFsaWRfYXJndW1lbnRzIn0sInRvb2wiOiJjb3N0X2NhbGN1bGF0b3IifSx7ImlucHV0Ijp7InBoYXNlcyI6W3siZGF5cyI6MTA1LCJubyI6MSwicGVvcGxlIjozfSx7ImRheXMiOjEwNSwibm8iOjIsInBlb3BsZSI6M31dLCJyYXRlIjoxfSwibXMiOjAsIm9rIjp0cnVlLCJyZXN1bHQiOnsiY3VycmVuY3kiOiJVU0QiLCJlbmdpbmVlcl9kYXlzIjo2MzAuMCwicGhhc2VzIjpbeyJjb3N0IjozMTUuMCwibm8iOjF9LHsiY29zdCI6MzE1LjAsIm5vIjoyfV0sInRvdGFsIjo2MzAuMH0sInRvb2wiOiJjb3N0X2NhbGN1bGF0b3IifV0sInZhbGlkYXRpb25fZXJyb3JzIjpbXSwidmFsaWRhdGlvbl9yZXRyaWVzIjowfSx7ImFnZW50IjoicHJvcG9zYWxfbWFuYWdlciIsImF0dGVtcHRzIjoyLCJiYWRnZSI6ImdlbWluaS0zLjUtZmxhc2gtbGl0ZSIsImNvc3RfdXNkIjowLjA0MTQ4MiwiZHVyYXRpb25fbXMiOjUzNzUzLCJlcnJvciI6bnVsbCwiZmxhZ3MiOlsicmV0cmllZCJdLCJoYW5kb2ZmX2luIjoiUmVjZWl2ZWQgZnJvbSBEZWxpdmVyeSBNYW5hZ2VyOiB0aGUgY2FzZSBmaWxlLCB0aGUgZGVzaWduIGFuZCB0aGUgbG9ja2VkIGNvc3QgYW5kIGRhdGVzLiIsImhhbmRvZmZfb3V0IjoiSGFuZHMgdG8gQ2xpZW50IGJvYXJkOiBkcmFmdCAxIGFuZCB0aGUgY29udGV4dCBmbGFncy4iLCJsYWJlbCI6IlByb3Bvc2FsIFdyaXRlciIsIm1vZGVsIjoiZ2VtaW5pLTMuNS1mbGFzaC1saXRlIiwicmF0ZV9saW1pdF93YWl0cyI6MCwic3RhZ2UiOjIsInN0YXJ0X21zIjozMTQ1LCJzdGF0dXMiOiJyZXRyaWVkIiwic3VtbWFyeSI6Ildyb3RlIGRyYWZ0IDEgYXMgMzQgc2hvcnQgc3RhdGVtZW50cyBpbiA5IHNlY3Rpb25zLiBGYWN0cyBjYXJyeSBhIHRhZywgcmVjb21tZW5kYXRpb25zIGRvIG5vdCwgYW5kIGNhbGN1bGF0ZWQgc3RhdGVtZW50cyBhcmUgbG9ja2VkLiIsInRpZXIiOiJzb25uZXQiLCJ0b2tlbnNfaW4iOjU4NTEsInRva2Vuc19vdXQiOjI5NzgsInRvb2xfY2FsbHMiOltdLCJ2YWxpZGF0aW9uX2Vycm9ycyI6W10sInZhbGlkYXRpb25fcmV0cmllcyI6MH0seyJhZ2VudCI6InJpc2tfYW5hbHlzdCIsImF0dGVtcHRzIjoxLCJiYWRnZSI6ImdlbWluaS0zLjUtZmxhc2gtbGl0ZSIsImNvc3RfdXNkIjowLjAwMDMzLCJkdXJhdGlvbl9tcyI6MTAzMCwiZXJyb3IiOm51bGwsImZsYWdzIjpbXSwiaGFuZG9mZl9pbiI6IlJlY2VpdmVkIGZyb20gRGVsaXZlcnkgTWFuYWdlcjogdGhlIGNhc2UgZmlsZSwgdGhlIGRlc2lnbiBhbmQgdGhlIHNjaGVkdWxlLiIsImhhbmRvZmZfb3V0IjoiSGFuZHMgdG8gQ2xpZW50IGJvYXJkOiB0aGUgY2hlY2tlZCByaXNrcyBhbmQgY29tcGxpYW5jZSBub3RlcywgaW4gdGhlIHByb3Bvc2FsLiIsImxhYmVsIjoiUmlzayAmIENvbXBsaWFuY2UgQW5hbHlzdCIsIm1vZGVsIjoiZ2VtaW5pLTMuNS1mbGFzaC1saXRlIiwicmF0ZV9saW1pdF93YWl0cyI6MCwic3RhZ2UiOjIsInN0YXJ0X21zIjozMTQ3LCJzdGF0dXMiOiJvayIsInN1bW1hcnkiOiJOYW1lZCAzIHJpc2tzIGFuZCAxIGNvbXBsaWFuY2Ugbm90ZSB0aGF0IGNvZGUga2VwdDogdGhlIHJpc2tzIGdvIHRvIFJpc2tzIGFuZCBtaXRpZ2F0aW9ucywgdGhlIG5vdGVzIHRvIEFzc3VtcHRpb25zIGFzIFRPIENPTkZJUk0uIiwidGllciI6ImhhaWt1IiwidG9rZW5zX2luIjoyMzU1LCJ0b2tlbnNfb3V0IjoxODksInRvb2xfY2FsbHMiOltdLCJ2YWxpZGF0aW9uX2Vycm9ycyI6W10sInZhbGlkYXRpb25fcmV0cmllcyI6MH0seyJhZ2VudCI6ImNmbyIsImF0dGVtcHRzIjoxLCJiYWRnZSI6ImdlbWluaS0zLjUtZmxhc2gtbGl0ZSIsImNvc3RfdXNkIjowLjAwODI4NiwiZHVyYXRpb25fbXMiOjE1MzgsImVycm9yIjpudWxsLCJmbGFncyI6W10sImhhbmRvZmZfaW4iOiJSZWNlaXZlZCBmcm9tIFByb3Bvc2FsIFdyaXRlcjogZHJhZnQgMSwgMzQgY2xhaW1zLiIsImhhbmRvZmZfb3V0IjoiIiwibGFiZWwiOiJDRk8iLCJtb2RlbCI6ImdlbWluaS0zLjUtZmxhc2gtbGl0ZSIsInJhdGVfbGltaXRfd2FpdHMiOjAsInN0YWdlIjozLCJzdGFydF9tcyI6Mywic3RhdHVzIjoib2siLCJzdW1tYXJ5IjoiUmF0ZWQgMyBjcml0ZXJpYS4gQ29kZSBzY29yZWQgMS4zNSBhZ2FpbnN0IHRoZSA3LjAgbmVlZGVkOiBSZWplY3RlZC4iLCJ0aWVyIjoic29ubmV0IiwidG9rZW5zX2luIjoyMDQ4LCJ0b2tlbnNfb3V0Ijo0MTksInRvb2xfY2FsbHMiOltdLCJ2YWxpZGF0aW9uX2Vycm9ycyI6W10sInZhbGlkYXRpb25fcmV0cmllcyI6MH0seyJhZ2VudCI6InZwX2RpcmVjdG9yIiwiYXR0ZW1wdHMiOjEsImJhZGdlIjoiZ2VtaW5pLTMuNS1mbGFzaC1saXRlIiwiY29zdF91c2QiOjAuMDA3ODk2LCJkdXJhdGlvbl9tcyI6MTM2NywiZXJyb3IiOm51bGwsImZsYWdzIjpbXSwiaGFuZG9mZl9pbiI6IlJlY2VpdmVkIGZyb20gUHJvcG9zYWwgV3JpdGVyOiBkcmFmdCAxLCAzNCBjbGFpbXMuIiwiaGFuZG9mZl9vdXQiOiIiLCJsYWJlbCI6IlZQIG9yIERpcmVjdG9yIiwibW9kZWwiOiJnZW1pbmktMy41LWZsYXNoLWxpdGUiLCJyYXRlX2xpbWl0X3dhaXRzIjowLCJzdGFnZSI6Mywic3RhcnRfbXMiOjEwMCwic3RhdHVzIjoib2siLCJzdW1tYXJ5IjoiUmF0ZWQgMyBjcml0ZXJpYS4gQ29kZSBzY29yZWQgNi42NSBhZ2FpbnN0IHRoZSA3LjAgbmVlZGVkOiBSZWplY3RlZC4iLCJ0aWVyIjoic29ubmV0IiwidG9rZW5zX2luIjoyMDQ4LCJ0b2tlbnNfb3V0IjozODAsInRvb2xfY2FsbHMiOltdLCJ2YWxpZGF0aW9uX2Vycm9ycyI6W10sInZhbGlkYXRpb25fcmV0cmllcyI6MH0seyJhZ2VudCI6ImVudGVycHJpc2VfYXJjaGl0ZWN0IiwiYXR0ZW1wdHMiOjEsImJhZGdlIjoiZ2VtaW5pLTMuNS1mbGFzaC1saXRlIiwiY29zdF91c2QiOjAuMDA4Njg2LCJkdXJhdGlvbl9tcyI6MTY2MiwiZXJyb3IiOm51bGwsImZsYWdzIjpbXSwiaGFuZG9mZl9pbiI6IlJlY2VpdmVkIGZyb20gUHJvcG9zYWwgV3JpdGVyOiBkcmFmdCAxLCAzNCBjbGFpbXMuIiwiaGFuZG9mZl9vdXQiOiIiLCJsYWJlbCI6IkVudGVycHJpc2UgQXJjaGl0ZWN0IiwibW9kZWwiOiJnZW1pbmktMy41LWZsYXNoLWxpdGUiLCJyYXRlX2xpbWl0X3dhaXRzIjowLCJzdGFnZSI6Mywic3RhcnRfbXMiOjEwMiwic3RhdHVzIjoib2siLCJzdW1tYXJ5IjoiUmF0ZWQgMyBjcml0ZXJpYS4gQ29kZSBzY29yZWQgNS42NSBhZ2FpbnN0IHRoZSA4LjAgbmVlZGVkOiBSZWplY3RlZC4iLCJ0aWVyIjoic29ubmV0IiwidG9rZW5zX2luIjoyMDU4LCJ0b2tlbnNfb3V0Ijo0NTcsInRvb2xfY2FsbHMiOltdLCJ2YWxpZGF0aW9uX2Vycm9ycyI6W10sInZhbGlkYXRpb25fcmV0cmllcyI6MH0seyJhZ2VudCI6InNlY3VyaXR5IiwiYXR0ZW1wdHMiOjEsImJhZGdlIjoiZ2VtaW5pLTMuNS1mbGFzaC1saXRlIiwiY29zdF91c2QiOjAuMDAwMzY2LCJkdXJhdGlvbl9tcyI6MTQ2MSwiZXJyb3IiOm51bGwsImZsYWdzIjpbXSwiaGFuZG9mZl9pbiI6IlJlY2VpdmVkIGZyb20gUHJvcG9zYWwgV3JpdGVyOiBkcmFmdCAxLCAzNCBjbGFpbXMuIiwiaGFuZG9mZl9vdXQiOiIiLCJsYWJlbCI6IlNlY3VyaXR5IE9mZmljZXIiLCJtb2RlbCI6ImdlbWluaS0zLjUtZmxhc2gtbGl0ZSIsInJhdGVfbGltaXRfd2FpdHMiOjAsInN0YWdlIjozLCJzdGFydF9tcyI6MTA2LCJzdGF0dXMiOiJvayIsInN1bW1hcnkiOiJBbnN3ZXJlZCAzIG9mIDMgY2hlY2tsaXN0IGl0ZW1zLiBDb2RlIGRlY2lkZWQ6IFBhc3MsIHdpdGggY29uZGl0aW9ucy4iLCJ0aWVyIjoiaGFpa3UiLCJ0b2tlbnNfaW4iOjIwMzUsInRva2Vuc19vdXQiOjMyNSwidG9vbF9jYWxscyI6W10sInZhbGlkYXRpb25fZXJyb3JzIjpbXSwidmFsaWRhdGlvbl9yZXRyaWVzIjowfSx7ImFnZW50IjoiYmlkX21hbmFnZXIiLCJhdHRlbXB0cyI6MiwiYmFkZ2UiOiJnZW1pbmktMy41LWZsYXNoLWxpdGUiLCJjb3N0X3VzZCI6MC4wMTg5OTYsImR1cmF0aW9uX21zIjoyMTA2LCJlcnJvciI6bnVsbCwiZmxhZ3MiOlsicmV0cmllZCJdLCJoYW5kb2ZmX2luIjoiUmVjZWl2ZWQgZnJvbSBDbGllbnQgYm9hcmQ6IHRoZSBvcGVuIG9iamVjdGlvbnMsIGVhY2ggd2l0aCBpdHMgaWQuIiwiaGFuZG9mZl9vdXQiOiJIYW5kcyB0byBDbGllbnQgYm9hcmQ6IGRyYWZ0IDIgZm9yIHRoZSBib2FyZCB0byByZS1yZWFkLiIsImxhYmVsIjoiUmV2aXNpb24gRWRpdG9yIiwibW9kZWwiOiJnZW1pbmktMy41LWZsYXNoLWxpdGUiLCJyYXRlX2xpbWl0X3dhaXRzIjowLCJzdGFnZSI6NCwic3RhcnRfbXMiOjUsInN0YXR1cyI6InJldHJpZWQiLCJzdW1tYXJ5IjoiUm91bmQgMTogYW5zd2VyZWQgQzEsIEMyLCBDMywgTzMsIE80IHdpdGggNSBjaGFuZ2VzLiBDb2RlIHJlZnVzZWQgMiBjaGFuZ2VzOiBjb21tZXJjaWFsIGZhY3RzLCBkYXRlcyBhbmQgYnJpZWYgc3RhdGVtZW50cyBjYW4gb25seSBjaGFuZ2UgdGhyb3VnaCBhbiBhc3N1bXB0aW9uLCB0aGlzIG9iamVjdGlvbiBpcyBvdXJzIHRvIGFuc3dlciwgbm90IGEgcXVlc3Rpb24gZm9yIHRoZSBjbGllbnQuIE5vdCBhbnN3ZXJlZCBieSB0aGUgUmV2aXNpb24gRWRpdG9yOiBPMS4iLCJ0aWVyIjoic29ubmV0IiwidG9rZW5zX2luIjo2OTY4LCJ0b2tlbnNfb3V0Ijo1MDYsInRvb2xfY2FsbHMiOltdLCJ2YWxpZGF0aW9uX2Vycm9ycyI6W10sInZhbGlkYXRpb25fcmV0cmllcyI6MH0seyJhZ2VudCI6ImNmbyIsImF0dGVtcHRzIjoxLCJiYWRnZSI6ImdlbWluaS0zLjUtZmxhc2gtbGl0ZSIsImNvc3RfdXNkIjowLjAwOTgwOCwiZHVyYXRpb25fbXMiOjE2NDAsImVycm9yIjpudWxsLCJmbGFncyI6W10sImhhbmRvZmZfaW4iOiJSZWNlaXZlZCBmcm9tIFByb3Bvc2FsIFdyaXRlcjogZHJhZnQgMiwgMzkgY2xhaW1zLiIsImhhbmRvZmZfb3V0IjoiIiwibGFiZWwiOiJDRk8iLCJtb2RlbCI6ImdlbWluaS0zLjUtZmxhc2gtbGl0ZSIsInJhdGVfbGltaXRfd2FpdHMiOjAsInN0YWdlIjozLCJzdGFydF9tcyI6MjEyNywic3RhdHVzIjoib2siLCJzdW1tYXJ5IjoiUmF0ZWQgMyBjcml0ZXJpYS4gQ29kZSBzY29yZWQgMS40NSBhZ2FpbnN0IHRoZSA3LjAgbmVlZGVkOiBSZWplY3RlZC4iLCJ0aWVyIjoic29ubmV0IiwidG9rZW5zX2luIjoyNjU0LCJ0b2tlbnNfb3V0Ijo0NTAsInRvb2xfY2FsbHMiOltdLCJ2YWxpZGF0aW9uX2Vycm9ycyI6W10sInZhbGlkYXRpb25fcmV0cmllcyI6MH0seyJhZ2VudCI6InZwX2RpcmVjdG9yIiwiYXR0ZW1wdHMiOjEsImJhZGdlIjoiZ2VtaW5pLTMuNS1mbGFzaC1saXRlIiwiY29zdF91c2QiOjAuMDA4NDEyLCJkdXJhdGlvbl9tcyI6MTMxOSwiZXJyb3IiOm51bGwsImZsYWdzIjpbXSwiaGFuZG9mZl9pbiI6IlJlY2VpdmVkIGZyb20gUHJvcG9zYWwgV3JpdGVyOiBkcmFmdCAyLCAzOSBjbGFpbXMuIiwiaGFuZG9mZl9vdXQiOiIiLCJsYWJlbCI6IlZQIG9yIERpcmVjdG9yIiwibW9kZWwiOiJnZW1pbmktMy41LWZsYXNoLWxpdGUiLCJyYXRlX2xpbWl0X3dhaXRzIjowLCJzdGFnZSI6Mywic3RhcnRfbXMiOjIxMjgsInN0YXR1cyI6Im9rIiwic3VtbWFyeSI6IlJhdGVkIDMgY3JpdGVyaWEuIENvZGUgc2NvcmVkIDYuNjUgYWdhaW5zdCB0aGUgNy4wIG5lZWRlZDogUmVqZWN0ZWQuIiwidGllciI6InNvbm5ldCIsInRva2Vuc19pbiI6MjYxMSwidG9rZW5zX291dCI6MzE5LCJ0b29sX2NhbGxzIjpbXSwidmFsaWRhdGlvbl9lcnJvcnMiOltdLCJ2YWxpZGF0aW9uX3JldHJpZXMiOjB9LHsiYWdlbnQiOiJlbnRlcnByaXNlX2FyY2hpdGVjdCIsImF0dGVtcHRzIjoxLCJiYWRnZSI6ImdlbWluaS0zLjUtZmxhc2gtbGl0ZSIsImNvc3RfdXNkIjowLjAxMDIxOCwiZHVyYXRpb25fbXMiOjE3MTYsImVycm9yIjpudWxsLCJmbGFncyI6W10sImhhbmRvZmZfaW4iOiJSZWNlaXZlZCBmcm9tIFByb3Bvc2FsIFdyaXRlcjogZHJhZnQgMiwgMzkgY2xhaW1zLiIsImhhbmRvZmZfb3V0IjoiIiwibGFiZWwiOiJFbnRlcnByaXNlIEFyY2hpdGVjdCIsIm1vZGVsIjoiZ2VtaW5pLTMuNS1mbGFzaC1saXRlIiwicmF0ZV9saW1pdF93YWl0cyI6MCwic3RhZ2UiOjMsInN0YXJ0X21zIjoyMTMwLCJzdGF0dXMiOiJvayIsInN1bW1hcnkiOiJSYXRlZCAzIGNyaXRlcmlhLiBDb2RlIHNjb3JlZCA2LjM1IGFnYWluc3QgdGhlIDguMCBuZWVkZWQ6IFJlamVjdGVkLiIsInRpZXIiOiJzb25uZXQiLCJ0b2tlbnNfaW4iOjI2NjksInRva2Vuc19vdXQiOjQ4OCwidG9vbF9jYWxscyI6W10sInZhbGlkYXRpb25fZXJyb3JzIjpbXSwidmFsaWRhdGlvbl9yZXRyaWVzIjowfSx7ImFnZW50Ijoic2VjdXJpdHkiLCJhdHRlbXB0cyI6MSwiYmFkZ2UiOiJnZW1pbmktMy41LWZsYXNoLWxpdGUiLCJjb3N0X3VzZCI6MC4wMDA0MzcsImR1cmF0aW9uX21zIjoxMjg4LCJlcnJvciI6bnVsbCwiZmxhZ3MiOltdLCJoYW5kb2ZmX2luIjoiUmVjZWl2ZWQgZnJvbSBQcm9wb3NhbCBXcml0ZXI6IGRyYWZ0IDIsIDM5IGNsYWltcy4iLCJoYW5kb2ZmX291dCI6IiIsImxhYmVsIjoiU2VjdXJpdHkgT2ZmaWNlciIsIm1vZGVsIjoiZ2VtaW5pLTMuNS1mbGFzaC1saXRlIiwicmF0ZV9saW1pdF93YWl0cyI6MCwic3RhZ2UiOjMsInN0YXJ0X21zIjoyMTMyLCJzdGF0dXMiOiJvayIsInN1bW1hcnkiOiJBbnN3ZXJlZCAzIG9mIDMgY2hlY2tsaXN0IGl0ZW1zLiBDb2RlIGRlY2lkZWQ6IFBhc3MsIHdpdGggY29uZGl0aW9ucy4iLCJ0aWVyIjoiaGFpa3UiLCJ0b2tlbnNfaW4iOjI2MTksInRva2Vuc19vdXQiOjM1MCwidG9vbF9jYWxscyI6W10sInZhbGlkYXRpb25fZXJyb3JzIjpbXSwidmFsaWRhdGlvbl9yZXRyaWVzIjowfSx7ImFnZW50IjoiYmlkX21hbmFnZXIiLCJhdHRlbXB0cyI6MiwiYmFkZ2UiOiJnZW1pbmktMy41LWZsYXNoLWxpdGUiLCJjb3N0X3VzZCI6MC4wMTcwMTQsImR1cmF0aW9uX21zIjoxNjU4LCJlcnJvciI6bnVsbCwiZmxhZ3MiOlsicmV0cmllZCJdLCJoYW5kb2ZmX2luIjoiUmVjZWl2ZWQgZnJvbSBDbGllbnQgYm9hcmQ6IHRoZSBvcGVuIG9iamVjdGlvbnMsIGVhY2ggd2l0aCBpdHMgaWQuIiwiaGFuZG9mZl9vdXQiOiJIYW5kcyB0byBDbGllbnQgYm9hcmQ6IGRyYWZ0IDMgZm9yIHRoZSBib2FyZCB0byByZS1yZWFkLiIsImxhYmVsIjoiUmV2aXNpb24gRWRpdG9yIiwibW9kZWwiOiJnZW1pbmktMy41LWZsYXNoLWxpdGUiLCJyYXRlX2xpbWl0X3dhaXRzIjowLCJzdGFnZSI6NCwic3RhcnRfbXMiOjQsInN0YXR1cyI6InJldHJpZWQiLCJzdW1tYXJ5IjoiUm91bmQgMjogYW5zd2VyZWQgTzMgd2l0aCAxIGNoYW5nZS4gQ29kZSByZWZ1c2VkIDUgY2hhbmdlczogY29tbWVyY2lhbCBmYWN0cywgZGF0ZXMgYW5kIGJyaWVmIHN0YXRlbWVudHMgY2FuIG9ubHkgY2hhbmdlIHRocm91Z2ggYW4gYXNzdW1wdGlvbiwgaXQgZG9lcyBub3QgbmFtZSB0aGUgZGVsaXZlcmFibGUgdGhlIG9iamVjdGlvbiBhc2tzIGZvciwgdGhlIHByb3Bvc2FsIGFscmVhZHkgc2F5cyB0aGUgc2FtZSwgdGhpcyBvYmplY3Rpb24gaXMgb3VycyB0byBhbnN3ZXIsIG5vdCBhIHF1ZXN0aW9uIGZvciB0aGUgY2xpZW50LiBOb3QgYW5zd2VyZWQgYnkgdGhlIFJldmlzaW9uIEVkaXRvcjogTzEsIE81LiIsInRpZXIiOiJzb25uZXQiLCJ0b2tlbnNfaW4iOjY4NjIsInRva2Vuc19vdXQiOjMyOSwidG9vbF9jYWxscyI6W10sInZhbGlkYXRpb25fZXJyb3JzIjpbXSwidmFsaWRhdGlvbl9yZXRyaWVzIjowfSx7ImFnZW50IjoiY2ZvIiwiYXR0ZW1wdHMiOjEsImJhZGdlIjoiZ2VtaW5pLTMuNS1mbGFzaC1saXRlIiwiY29zdF91c2QiOjAuMDA5MzcsImR1cmF0aW9uX21zIjo0NzY5MiwiZXJyb3IiOm51bGwsImZsYWdzIjpbXSwiaGFuZG9mZl9pbiI6IlJlY2VpdmVkIGZyb20gUHJvcG9zYWwgV3JpdGVyOiBkcmFmdCAzLCAzOSBjbGFpbXMuIiwiaGFuZG9mZl9vdXQiOiIiLCJsYWJlbCI6IkNGTyIsIm1vZGVsIjoiZ2VtaW5pLTMuNS1mbGFzaC1saXRlIiwicmF0ZV9saW1pdF93YWl0cyI6MCwic3RhZ2UiOjMsInN0YXJ0X21zIjoxNjc3LCJzdGF0dXMiOiJvayIsInN1bW1hcnkiOiJSYXRlZCAzIGNyaXRlcmlhLiBDb2RlIHNjb3JlZCAxLjcwIGFnYWluc3QgdGhlIDcuMCBuZWVkZWQ6IFJlamVjdGVkLiIsInRpZXIiOiJzb25uZXQiLCJ0b2tlbnNfaW4iOjI1MDUsInRva2Vuc19vdXQiOjQzNiwidG9vbF9jYWxscyI6W10sInZhbGlkYXRpb25fZXJyb3JzIjpbXSwidmFsaWRhdGlvbl9yZXRyaWVzIjowfSx7ImFnZW50IjoidnBfZGlyZWN0b3IiLCJhdHRlbXB0cyI6MSwiYmFkZ2UiOiJnZW1pbmktMy41LWZsYXNoLWxpdGUiLCJjb3N0X3VzZCI6MC4wMDczNjgsImR1cmF0aW9uX21zIjo0NzQyMiwiZXJyb3IiOm51bGwsImZsYWdzIjpbXSwiaGFuZG9mZl9pbiI6IlJlY2VpdmVkIGZyb20gUHJvcG9zYWwgV3JpdGVyOiBkcmFmdCAzLCAzOSBjbGFpbXMuIiwiaGFuZG9mZl9vdXQiOiIiLCJsYWJlbCI6IlZQIG9yIERpcmVjdG9yIiwibW9kZWwiOiJnZW1pbmktMy41LWZsYXNoLWxpdGUiLCJyYXRlX2xpbWl0X3dhaXRzIjowLCJzdGFnZSI6Mywic3RhcnRfbXMiOjE2NzcsInN0YXR1cyI6Im9rIiwic3VtbWFyeSI6IlJhdGVkIDMgY3JpdGVyaWEuIENvZGUgc2NvcmVkIDYuNzAgYWdhaW5zdCB0aGUgNy4wIG5lZWRlZDogUmVqZWN0ZWQuIiwidGllciI6InNvbm5ldCIsInRva2Vuc19pbiI6MjQ2NCwidG9rZW5zX291dCI6MjQ0LCJ0b29sX2NhbGxzIjpbXSwidmFsaWRhdGlvbl9lcnJvcnMiOltdLCJ2YWxpZGF0aW9uX3JldHJpZXMiOjB9LHsiYWdlbnQiOiJlbnRlcnByaXNlX2FyY2hpdGVjdCIsImF0dGVtcHRzIjoxLCJiYWRnZSI6ImdlbWluaS0zLjUtZmxhc2gtbGl0ZSIsImNvc3RfdXNkIjowLjAwODk5LCJkdXJhdGlvbl9tcyI6NDc2OTQsImVycm9yIjpudWxsLCJmbGFncyI6W10sImhhbmRvZmZfaW4iOiJSZWNlaXZlZCBmcm9tIFByb3Bvc2FsIFdyaXRlcjogZHJhZnQgMywgMzkgY2xhaW1zLiIsImhhbmRvZmZfb3V0IjoiIiwibGFiZWwiOiJFbnRlcnByaXNlIEFyY2hpdGVjdCIsIm1vZGVsIjoiZ2VtaW5pLTMuNS1mbGFzaC1saXRlIiwicmF0ZV9saW1pdF93YWl0cyI6MCwic3RhZ2UiOjMsInN0YXJ0X21zIjoxNjc3LCJzdGF0dXMiOiJvayIsInN1bW1hcnkiOiJSYXRlZCAzIGNyaXRlcmlhLiBDb2RlIHNjb3JlZCA2LjY1IGFnYWluc3QgdGhlIDguMCBuZWVkZWQ6IFJlamVjdGVkLiIsInRpZXIiOiJzb25uZXQiLCJ0b2tlbnNfaW4iOjI1NzAsInRva2Vuc19vdXQiOjM4NSwidG9vbF9jYWxscyI6W10sInZhbGlkYXRpb25fZXJyb3JzIjpbXSwidmFsaWRhdGlvbl9yZXRyaWVzIjowfSx7ImFnZW50Ijoic2VjdXJpdHkiLCJhdHRlbXB0cyI6MSwiYmFkZ2UiOiJnZW1pbmktMy41LWZsYXNoLWxpdGUiLCJjb3N0X3VzZCI6MC4wMDA0MTgsImR1cmF0aW9uX21zIjo0NzM2NCwiZXJyb3IiOm51bGwsImZsYWdzIjpbXSwiaGFuZG9mZl9pbiI6IlJlY2VpdmVkIGZyb20gUHJvcG9zYWwgV3JpdGVyOiBkcmFmdCAzLCAzOSBjbGFpbXMuIiwiaGFuZG9mZl9vdXQiOiIiLCJsYWJlbCI6IlNlY3VyaXR5IE9mZmljZXIiLCJtb2RlbCI6ImdlbWluaS0zLjUtZmxhc2gtbGl0ZSIsInJhdGVfbGltaXRfd2FpdHMiOjAsInN0YWdlIjozLCJzdGFydF9tcyI6MTY3Nywic3RhdHVzIjoib2siLCJzdW1tYXJ5IjoiQW5zd2VyZWQgMyBvZiAzIGNoZWNrbGlzdCBpdGVtcy4gQ29kZSBkZWNpZGVkOiBQYXNzLCB3aXRoIGNvbmRpdGlvbnMuIiwidGllciI6ImhhaWt1IiwidG9rZW5zX2luIjoyNDQ3LCJ0b2tlbnNfb3V0IjozNDcsInRvb2xfY2FsbHMiOltdLCJ2YWxpZGF0aW9uX2Vycm9ycyI6W10sInZhbGlkYXRpb25fcmV0cmllcyI6MH1dLCJzdG9wIjp7ImxpbmVzIjpbIlRoZSBsaW1pdCBvZiBSZXZpc2lvbiBFZGl0b3Igcm91bmRzIHdhcyByZWFjaGVkLiJdLCJyZWFzb25zIjpbIm1heF9yb3VuZHMiXSwic3RvcHBlZCI6dHJ1ZX0sInRyYWNrZXIiOlt7ImFsc29fcmFpc2VkX2J5IjpbXSwiYW5zd2VyZWRfaW4iOltdLCJjbGFpbV9pZHMiOlsiQzMxIl0sImRlY2lzaW9uIjpmYWxzZSwiZGVjaXNpb25fa2luZCI6bnVsbCwiZGVjaXNpb25fdGl0bGUiOiIiLCJoaXN0b3J5IjpbeyJyb3VuZCI6Miwic3RhdGUiOiJvcGVuIn0seyJyb3VuZCI6Mywic3RhdGUiOiJvcGVuIn1dLCJpZCI6Ik8xIiwiaXRlbV9pZCI6bnVsbCwia2luZCI6Ik8iLCJtdXN0IjpmYWxzZSwib3B0aW9ucyI6W10sInF1b3RlIjoiIiwicmFpc2VkX3JvdW5kIjoxLCJyZXNvbHZlX2hpbnQiOiJQcm92aWRlIHRoZSBkYXkgcmF0ZSBhbmQgdGVhbSBzaXplIHNvIHRoZSB0b3RhbCBjb3N0IGNhbiBiZSBjYWxjdWxhdGVkLiIsInNlYXQiOiJjZm8iLCJzZXZlcml0eSI6ImJsb2NrZXIiLCJzdGF0dXMiOiJvcGVuIiwidGV4dCI6IlRoZSBkYXkgcmF0ZSBhbmQgdGVhbSBzaXplIGFyZSBtaXNzaW5nLCBtZWFuaW5nIHRvdGFsIGNvc3QgY2Fubm90IGJlIGRldGVybWluZWQuIn0seyJhbHNvX3JhaXNlZF9ieSI6WyJ2cF9kaXJlY3RvciJdLCJhbnN3ZXJlZF9pbiI6WzFdLCJjbGFpbV9pZHMiOlsiQzMiXSwiZGVjaXNpb24iOmZhbHNlLCJkZWNpc2lvbl9raW5kIjpudWxsLCJkZWNpc2lvbl90aXRsZSI6IiIsImhpc3RvcnkiOlt7InJvdW5kIjoyLCJzdGF0ZSI6Im9wZW4ifSx7InJvdW5kIjozLCJzdGF0ZSI6Im9wZW4ifV0sImlkIjoiQzEiLCJpdGVtX2lkIjpudWxsLCJraW5kIjoiQyIsIm11c3QiOmZhbHNlLCJvcHRpb25zIjpbXSwicXVvdGUiOiIiLCJyYWlzZWRfcm91bmQiOjEsInJlc29sdmVfaGludCI6IlNlY3VyZSBpbnRlcm5hbCBib2FyZCBhcHByb3ZhbCBmb3IgdGhlIGJ1ZGdldCBvbmNlIGNsZWFyIGNvc3RzIGFyZSBwcm92aWRlZC4iLCJzZWF0IjoiY2ZvIiwic2V2ZXJpdHkiOiJibG9ja2VyIiwic3RhdHVzIjoib3BlbiIsInRleHQiOiJUaGUgYnVkZ2V0IGlzIG5vdCBhcHByb3ZlZCBhbmQgbm8gZmluYW5jaWFsIGNlaWxpbmcgb3IgcHJpY2luZyBoYXMgYmVlbiBwcm92aWRlZC4ifSx7ImFsc29fcmFpc2VkX2J5IjpbXSwiYW5zd2VyZWRfaW4iOltdLCJjbGFpbV9pZHMiOlsiQzMyIl0sImRlY2lzaW9uIjp0cnVlLCJkZWNpc2lvbl9raW5kIjoic2NoZWR1bGUiLCJkZWNpc2lvbl90aXRsZSI6IkNob29zZSBob3cgdG8gaGFuZGxlIHRoZSBkYXRlcyIsImhpc3RvcnkiOlt7InJvdW5kIjoyLCJzdGF0ZSI6Im9wZW4ifSx7InJvdW5kIjozLCJzdGF0ZSI6Im9wZW4ifV0sImlkIjoiTzIiLCJpdGVtX2lkIjpudWxsLCJraW5kIjoiTyIsIm11c3QiOmZhbHNlLCJvcHRpb25zIjpbIktlZXAgdGhlIGRhdGVzIiwiU3RhcnQgbGF0ZXIsIGFmdGVyIHRoZSBwZWFrIiwiU3RhcnQgZWFybGllciwgc28gZ28tbGl2ZSBpcyBiZWZvcmUgdGhlIHBlYWsiXSwicXVvdGUiOiIiLCJyYWlzZWRfcm91bmQiOjEsInJlc29sdmVfaGludCI6IkNvbmZpcm0gdGhlIG9mZmljaWFsIHByb2plY3Qgc3RhcnQgZGF0ZSBzbyBvcGVyYXRpb25zIGNhbiBwbGFuIGFyb3VuZCBwZWFrIGZ1bGZpbGxtZW50IHBlcmlvZHMuIiwic2VhdCI6InZwX2RpcmVjdG9yIiwic2V2ZXJpdHkiOiJibG9ja2VyIiwic3RhdHVzIjoib3BlbiIsInRleHQiOiJUaGUgc3RhcnQgZGF0ZSBpcyBub3QgY29uZmlybWVkLCBtYWtpbmcgdGhlIG9wZXJhdGlvbmFsIHNjaGVkdWxlIHNwZWN1bGF0aXZlLiJ9LHsiYWxzb19yYWlzZWRfYnkiOltdLCJhbnN3ZXJlZF9pbiI6WzEsMl0sImNsYWltX2lkcyI6WyJDMjgiXSwiZGVjaXNpb24iOmZhbHNlLCJkZWNpc2lvbl9raW5kIjpudWxsLCJkZWNpc2lvbl90aXRsZSI6IiIsImhpc3RvcnkiOlt7InJvdW5kIjoyLCJzdGF0ZSI6InBhcnRseSJ9LHsicm91bmQiOjMsInN0YXRlIjoicGFydGx5In1dLCJpZCI6Ik8zIiwiaXRlbV9pZCI6bnVsbCwia2luZCI6Ik8iLCJtdXN0IjpmYWxzZSwib3B0aW9ucyI6W10sInF1b3RlIjoiIiwicmFpc2VkX3JvdW5kIjoxLCJyZXNvbHZlX2hpbnQiOiJQcm92aWRlIGEgZGV0YWlsZWQgdGVjaG5pY2FsIHNwZWNpZmljYXRpb24gb2YgdGhlIGZhbGxiYWNrIG1lY2hhbmlzbXMgZm9yIEFJLWRlcGVuZGVudCB3b3JrZmxvd3MuIiwic2VhdCI6ImVudGVycHJpc2VfYXJjaGl0ZWN0Iiwic2V2ZXJpdHkiOiJjb25kaXRpb24iLCJzdGF0dXMiOiJvcGVuIiwidGV4dCI6IlRoZSBtaXRpZ2F0aW9uIGZvciBBSSB1bmF2YWlsYWJpbGl0eSBtZW50aW9ucyBmYWxsYmFjayBtZWNoYW5pc21zLCBidXQgbGFja3MgY29uY3JldGUgYXJjaGl0ZWN0dXJhbCBkZXRhaWxzIG9uIGhvdyBjb3JlIHdvcmtmbG93cyB3aWxsIHNlYW1sZXNzbHkgdHJhbnNpdGlvbi4ifSx7ImFsc29fcmFpc2VkX2J5IjpbXSwiYW5zd2VyZWRfaW4iOlsxXSwiY2xhaW1faWRzIjpbIkMzMCJdLCJkZWNpc2lvbiI6ZmFsc2UsImRlY2lzaW9uX2tpbmQiOm51bGwsImRlY2lzaW9uX3RpdGxlIjoiIiwiaGlzdG9yeSI6W3sicm91bmQiOjIsInN0YXRlIjoib3BlbiJ9LHsicm91bmQiOjMsInN0YXRlIjoib3BlbiJ9XSwiaWQiOiJDMiIsIml0ZW1faWQiOm51bGwsImtpbmQiOiJDIiwibXVzdCI6ZmFsc2UsIm9wdGlvbnMiOltdLCJxdW90ZSI6IiIsInJhaXNlZF9yb3VuZCI6MSwicmVzb2x2ZV9oaW50IjoiQ29uZmlybSB0aGUgYXBwbGljYWJsZSBsb2NhbCBkYXRhIHByb3RlY3Rpb24gYW5kIGNvbXBsaWFuY2UgcnVsZXMgd2l0aCB0aGUgY2xpZW50IGJvYXJkLiIsInNlYXQiOiJlbnRlcnByaXNlX2FyY2hpdGVjdCIsInNldmVyaXR5IjoiYmxvY2tlciIsInN0YXR1cyI6Im9wZW4iLCJ0ZXh0IjoiTG9jYWwgZGF0YSBwcm90ZWN0aW9uIHJ1bGVzIGZvciBzZW5zaXRpdmUgZGF0YSByZW1haW4gdW5jb25maXJtZWQsIHBvc2luZyBhIGNvbXBsaWFuY2UgcmlzayB0byBvdXIgc3lzdGVtIGFyY2hpdGVjdHVyZS4ifSx7ImFsc29fcmFpc2VkX2J5IjpbXSwiYW5zd2VyZWRfaW4iOlsxXSwiY2xhaW1faWRzIjpbXSwiZGVjaXNpb24iOmZhbHNlLCJkZWNpc2lvbl9raW5kIjpudWxsLCJkZWNpc2lvbl90aXRsZSI6IiIsImhpc3RvcnkiOlt7InJvdW5kIjoyLCJzdGF0ZSI6InJlc29sdmVkIn1dLCJpZCI6Ik80IiwiaXRlbV9pZCI6ImRhdGFfcHJvdGVjdGlvbiIsImtpbmQiOiJPIiwibXVzdCI6dHJ1ZSwib3B0aW9ucyI6W10sInF1b3RlIjoiV2UgbmVlZCBleHBsaWNpdCBkb2N1bWVudGF0aW9uIG9uIGhvdyBzZW5zaXRpdmUgY3VzdG9tZXIgYW5kIGVtcGxveWVlIGRhdGEgd2lsbCBiZSBlbmNyeXB0ZWQgYXQgcmVzdCBhbmQgaW4gdHJhbnNpdCBhY3Jvc3MgYWxsIHN5c3RlbSBjb21wb25lbnRzLiIsInJhaXNlZF9yb3VuZCI6MSwicmVzb2x2ZV9oaW50IjoiU3RhdGUgaG93IHBlcnNvbmFsIGRhdGEgaXMgcHJvdGVjdGVkLiIsInNlYXQiOiJzZWN1cml0eSIsInNldmVyaXR5IjoiY29uZGl0aW9uIiwic3RhdHVzIjoib3BlbiIsInRleHQiOiJTdGF0ZSBob3cgcGVyc29uYWwgZGF0YSBpcyBwcm90ZWN0ZWQuIn0seyJhbHNvX3JhaXNlZF9ieSI6W10sImFuc3dlcmVkX2luIjpbMV0sImNsYWltX2lkcyI6W10sImRlY2lzaW9uIjpmYWxzZSwiZGVjaXNpb25fa2luZCI6bnVsbCwiZGVjaXNpb25fdGl0bGUiOiIiLCJoaXN0b3J5IjpbeyJyb3VuZCI6Miwic3RhdGUiOiJvcGVuIn0seyJyb3VuZCI6Mywic3RhdGUiOiJwYXJ0bHkifV0sImlkIjoiQzMiLCJpdGVtX2lkIjoiZGF0YV9ydWxlc19maXQiLCJraW5kIjoiQyIsIm11c3QiOmZhbHNlLCJvcHRpb25zIjpbXSwicXVvdGUiOiJMb2NhbCBkYXRhIHByb3RlY3Rpb24gcnVsZXMgZm9yIHN0b3Jpbmcgc2Vuc2l0aXZlIGRhdGEgYXJlIGN1cnJlbnRseSBtYXJrZWQgYXMgVE8gQ09ORklSTSBhbmQgaGF2ZSBub3QgYmVlbiBmaW5hbGl6ZWQuIiwicmFpc2VkX3JvdW5kIjoxLCJyZXNvbHZlX2hpbnQiOiJDb25maXJtIHdoaWNoIGRhdGEgcnVsZXMgYXBwbHkgYW5kIGhvdyB0aGUgd29yayBtZWV0cyB0aGVtLiIsInNlYXQiOiJzZWN1cml0eSIsInNldmVyaXR5IjoiY29uZGl0aW9uIiwic3RhdHVzIjoib3BlbiIsInRleHQiOiJDb25maXJtIHdoaWNoIGRhdGEgcnVsZXMgYXBwbHkgYW5kIGhvdyB0aGUgd29yayBtZWV0cyB0aGVtLiJ9LHsiYWxzb19yYWlzZWRfYnkiOltdLCJhbnN3ZXJlZF9pbiI6W10sImNsYWltX2lkcyI6WyJDMzUiXSwiZGVjaXNpb24iOmZhbHNlLCJkZWNpc2lvbl9raW5kIjpudWxsLCJkZWNpc2lvbl90aXRsZSI6IiIsImhpc3RvcnkiOlt7InJvdW5kIjozLCJzdGF0ZSI6Im9wZW4ifV0sImlkIjoiTzUiLCJpdGVtX2lkIjpudWxsLCJraW5kIjoiTyIsIm11c3QiOmZhbHNlLCJvcHRpb25zIjpbXSwicXVvdGUiOiIiLCJyYWlzZWRfcm91bmQiOjIsInJlc29sdmVfaGludCI6IlByb3ZpZGUgdGhlIGFyY2hpdGVjdHVyYWwgc3BlY2lmaWNhdGlvbiBmb3Igd29ya2Zsb3cgdHJhbnNpdGlvbiBpbiB0aGUgY3VycmVudCBkcmFmdCByYXRoZXIgdGhhbiBkZWZlcnJpbmcgaXQuIiwic2VhdCI6ImVudGVycHJpc2VfYXJjaGl0ZWN0Iiwic2V2ZXJpdHkiOiJibG9ja2VyIiwic3RhdHVzIjoib3BlbiIsInRleHQiOiJEZWZmZXJpbmcgdGhlIGFyY2hpdGVjdHVyYWwgc3BlY2lmaWNhdGlvbiBmb3Igd29ya2Zsb3cgdHJhbnNpdGlvbiB0byBTdGFnZSAxIGxlYXZlcyB1cyB3aXRob3V0IGNyaXRpY2FsIGRlc2lnbiBkZXRhaWxzIGR1cmluZyBldmFsdWF0aW9uLiJ9XSwidmVyZGljdCI6Im5vdF9yZWFkeSJ9.TCqBYHzWO_2g5ecwxJuTKbtheqFDG1p90Czg8G7m5qA",
+ "report": {
+  "verdict_code": "not_ready",
+  "verdict": "Not ready yet",
+  "headline": "Draft 1 scored 4.5. After 2 revision rounds it scored 5.0. The open decisions are what hold it back.",
+  "summary": "1 of 4 reviewers can approve. Confirm 3 things with Meridian Distribution Group before the meeting.",
+  "numbers": [
+   {
+    "label": "Average score, scoring reviewers",
+    "value": "4.5 → 5.0",
+    "note": "CFO, VP, Operations, Enterprise Architect"
+   },
+   {
+    "label": "Objections fixed",
+    "value": "0 of 5",
+    "note": "+3 conditions to confirm"
+   },
+   {
+    "label": "Cost",
+    "value": "To confirm",
+    "note": "No day rate is stated"
+   },
+   {
+    "label": "Go-live",
+    "value": "To confirm",
+    "note": "The start date is to confirm"
+   },
+   {
+    "label": "Requirements from the brief",
+    "value": "22 of 23 extracted requirements covered",
+    "note": "The brief may contain more requirements: about 66 requirement sentences were found."
+   }
+  ],
+  "changes": [
+   {
+    "objection_id": "O3",
+    "round": 1,
+    "action": "Added",
+    "text": "Lumen Works will deliver a technical specification detailing the AI fallback mechanisms in Stage 1."
+   },
+   {
+    "objection_id": "O4",
+    "round": 1,
+    "action": "Added",
+    "text": "Personal data is encrypted in transit and at rest across all system components."
+   },
+   {
+    "objection_id": "C1",
+    "round": 1,
+    "action": "Assumption",
+    "text": "Confirm with the client: Internal board approval of the budget is required before proceeding."
+   },
+   {
+    "objection_id": "C2",
+    "round": 1,
+    "action": "Assumption",
+    "text": "Confirm with the client: The applicable local data protection and compliance rules."
+   },
+   {
+    "objection_id": "C3",
+    "round": 1,
+    "action": "Assumption",
+    "text": "Confirm with the client: Which data rules apply and how the work meets them."
+   },
+   {
+    "objection_id": "O3",
+    "round": 2,
+    "action": "Changed",
+    "text": "Lumen Works will deliver an architectural specification for workflow transition in Stage 1."
+   }
+  ],
+  "memo": [
+   {
+    "seat_id": "cfo",
+    "title": "CFO",
+    "decision": "Rejected",
+    "vote": "rejected",
+    "outcome": null,
+    "score": 1.7,
+    "needed": 7,
+    "reason": "I will only approve this proposal once the full financial figures, including day rates and total costs, are explicitly stated and aligned with our budget."
+   },
+   {
+    "seat_id": "vp_director",
+    "title": "VP, Operations",
+    "decision": "Rejected",
+    "vote": "rejected",
+    "outcome": null,
+    "score": 6.7,
+    "needed": 7,
+    "reason": "We can proceed only if the budget is approved by our board and the start date is finalized."
+   },
+   {
+    "seat_id": "enterprise_architect",
+    "title": "Enterprise Architect",
+    "decision": "Rejected",
+    "vote": "rejected",
+    "outcome": null,
+    "score": 6.65,
+    "needed": 8,
+    "reason": "The mitigation for AI unavailability mentions fallback mechanisms, but lacks concrete architectural details on how core workflows will seamlessly transition."
+   },
+   {
+    "seat_id": "security",
+    "title": "Security Officer",
+    "decision": "Pass, with conditions",
+    "vote": null,
+    "outcome": "pass_with_conditions",
+    "score": null,
+    "needed": null,
+    "reason": "Data protection: The proposal states that personal data is encrypted in transit and at rest and that error messages will be sanitized, but leaves local data protection rules and compliance requirements unconfirmed. Fit with the client's data rules: The applicable local data protection and compliance rules remain marked as TO CONFIRM items requiring client input."
+   }
+  ],
+  "confirm_with_client": [
+   "Can you confirm that Secure internal board approval for the budget once clear costs are provided?",
+   "Can you confirm the applicable local data protection and compliance rules with the client board?",
+   "Can you confirm which data rules apply and how the work meets them?"
+  ],
+  "stop": {
+   "stopped": true,
+   "reasons": [
+    "max_rounds"
+   ],
+   "lines": [
+    "The limit of Revision Editor rounds was reached."
+   ]
+  },
+  "not_answered": [
+   {
+    "objection_id": "O1",
+    "round": 2,
+    "action": "Not answered by the Revision Editor",
+    "text": "The day rate and team size are missing, meaning total cost cannot be determined."
+   },
+   {
+    "objection_id": "O5",
+    "round": 2,
+    "action": "Not answered by the Revision Editor",
+    "text": "Deffering the architectural specification for workflow transition to Stage 1 leaves us without critical design details during evaluation."
+   }
+  ],
+  "decisions": [
+   "Choose how to handle the dates"
+  ],
+  "decision_details": [
+   {
+    "id": "O2",
+    "title": "Choose how to handle the dates",
+    "text": "The start date is not confirmed, making the operational schedule speculative.",
+    "hint": "Confirm the official project start date so operations can plan around peak fulfillment periods.",
+    "options": [
+     "Keep the dates",
+     "Start later, after the peak",
+     "Start earlier, so go-live is before the peak"
+    ]
+   }
+  ],
+  "requirement_gaps": [
+   "Manage customer accounts, delivery locations, service agreements and customer specific rules."
+  ],
+  "check_before_sending": [
+   "Lumen Works will deliver an architectural specification for workflow transition in Stage 1.",
+   "Personal data is encrypted in transit and at rest across all system components.",
+   "The brief may contain more requirements: about 66 requirement sentences were found."
+  ],
+  "brief_notes": [],
+  "brief_checks": [
+   {
+    "name": "client",
+    "passed": true,
+    "text": "The draft names the client as Meridian Distribution Group."
+   },
+   {
+    "name": "foreign_client",
+    "passed": true,
+    "text": "No other client is named."
+   },
+   {
+    "name": "country",
+    "passed": true,
+    "text": "Country and data rules match Pakistan."
+   },
+   {
+    "name": "duration",
+    "passed": true,
+    "text": "There is no plan length to compare with the brief's yet."
+   },
+   {
+    "name": "commercial_basis",
+    "passed": true,
+    "text": "The commercial basis is the brief's."
+   },
+   {
+    "name": "requirements",
+    "passed": false,
+    "text": "The brief may contain more requirements: about 66 requirement sentences were found."
+   }
+  ]
+ }
+}

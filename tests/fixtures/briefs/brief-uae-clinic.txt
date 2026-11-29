@@ -1,0 +1,1 @@
+Palm Crescent Clinics is a private clinic group in the United Arab Emirates with 9 locations. Patients often miss appointments. We want a tool that reminds patients about their appointments and lets them reschedule. It must work with our existing booking system. It will handle patient data. We need it soon. This is a fictional brief.

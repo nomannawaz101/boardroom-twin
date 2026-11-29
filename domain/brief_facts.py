@@ -166,3 +166,43 @@ def holiday_library_code(country: str) -> str:
         if re.sub(r"[^a-z]", "", key) == wanted:
             return str(entry[1])
     return ""
+
+
+# --- The country the brief names, whatever the form says (code only) ---
+
+# Country names that are also everyday words or US states, never read as a country alone.
+AMBIGUOUS_COUNTRIES = {"Georgia", "Jersey", "Chad", "Jordan", "Turkey", "Guinea", "Niger", "Mali"}
+NEEDS_THE = {"United States", "United Kingdom", "United Arab Emirates", "Netherlands"}
+
+
+def other_countries(text: str) -> list[tuple[int, str]]:
+    """Countries outside the form's list that the text names (written with capitals), with
+    where they first appear, from the holidays library's country names."""
+    import holidays.registry
+
+    listed = set(config.COUNTRIES)
+    found: list[tuple[int, str]] = []
+    for key in holidays.registry.COUNTRIES:
+        name = " ".join(part.capitalize() for part in key.split("_"))
+        if name in listed or name in AMBIGUOUS_COUNTRIES or len(name) < 4:
+            continue
+        match = re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text)
+        if match:
+            found.append((match.start(), name))
+    return sorted(found)
+
+
+def detect_country(text: str) -> str:
+    """The first country the text names: a listed one (by name or alias) or any other. "" when
+    it names none."""
+    hits = [*find_listed(text), *other_countries(text)]
+    return min(hits)[1] if hits else ""
+
+
+def with_the(country: str) -> str:
+    return f"the {country}" if country in NEEDS_THE else country
+
+
+def country_conflict(chosen: str, named: str) -> str:
+    """ "You chose Pakistan. The brief names the United States." """
+    return f"You chose {chosen}. The brief names {with_the(named)}."

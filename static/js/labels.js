@@ -2,6 +2,9 @@
 // and the run JSON never change; only what is shown does. docs/wording.md lists each display
 // name and what it replaces, so a rename is one edit here plus one line there.
 
+// The fictional firm the proposal team works for, written once (and once in config.py).
+export const FIRM_NAME = "Lumen Works";
+
 export const ROLES = {
   bid_manager: "Revision Editor",
   proposal_manager: "Proposal Writer",
@@ -46,7 +49,32 @@ export const START_FORM = {
   ready: "Ready to start",
   sources: { form: "as you entered it", brief: "read from your brief", assumed: "assumed" },
   noCountry: "not named",
+  chosen: "chosen",
 };
+
+// "Read from your brief", under the brief box while the user types or uploads.
+export const READ_LINE = {
+  prefix: "Read from your brief:",
+  client: (name) => `Client ${name}`,
+  country: (name) => `Country ${name}`,
+  noClient: "Client not found in the brief",
+  noCountry: "Country not found in the brief; it will be read at the next step",
+  change: " (change it above if this is wrong)",
+  conflict: (chosen, named) => `You chose ${chosen}. The brief names ${named}.`,
+  needsThe: ["United States", "United Kingdom", "United Arab Emirates", "Netherlands"],
+};
+
+// "Requirements and where they are covered" on the internal report (screen only).
+export const REQ_TABLE = {
+  title: "Requirements and where they are covered",
+  show: "Show the table",
+  hide: "Hide the table",
+  link: "Where each is covered",
+  columns: ["Requirement", "What it asks", "Covered by"],
+  notCovered: "Not covered yet",
+  intro: "Each requirement code extracted from the brief, and the statements in the final draft that cover it.",
+};
+export const REQUIREMENTS_TILE = "Requirements from the brief";
 
 // The Brief check: fixed rules, no model, after draft 1 and each revision.
 export const BRIEF_CHECK = {
@@ -286,7 +314,7 @@ export const PAGE_TEXT = {
   // these lines and the stats box (docs/wording.md).
   "step-1": `Business Analyst, Solution Architect, Delivery Manager, ${ROLES.risk_analyst} and ${ROLES.proposal_manager} draft the proposal, with dates that skip national public holidays and the cost also in the client's currency`,
   "step-2": "A board of 3 to 5 reviewers chosen by fixed rules: executives who score it and sign-off reviewers who check it",
-  "intro": "You are the bid team at Lumen Works, a fictional services firm. Paste a client brief or try a sample.",
+  "intro": `You are the bid team at ${FIRM_NAME}, a fictional services firm. Paste a client brief or try a sample.`,
   "how-1": "Brief",
   "how-1-sub": "Paste a client brief or pick a sample. Code checks it before any AI call.",
   "how-2": "The team drafts the proposal",

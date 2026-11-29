@@ -5,7 +5,7 @@ import {
 } from "./render.js";
 import {
   bidRoundCard, changesSince, decisionMemo, finalProposal, gatesByRound, keyNumbers, loopChips,
-  briefChecks, loopStats, meetingPrep, objectionsTable, scoreMoves, whatNext, prototypeCard, scoresByRound, verdictBanner, whyStopped,
+  briefChecks, loopStats, meetingPrep, requirementsTable, setTableOpen, objectionsTable, scoreMoves, whatNext, prototypeCard, scoresByRound, verdictBanner, whyStopped,
 } from "./render-loop.js";
 import { BUSY_RETRYING, MODES, PAGE_TEXT, ROLES, UPLOAD, WORDS, reviewerCount, setClientIds, stepName, tabTitle } from "./labels.js";
 import { boardTakeaway, loopTakeaway, reportTakeaway, requirementsLine, teamTakeaway } from "./takeaways.js";
@@ -19,7 +19,8 @@ import {
 import { inFlight, setFlightButtons } from "./flight.js";
 import { buildClientProposal } from "./clientProposal.js";
 import { afterUpload, readBrief } from "./upload.js";
-import { factsLine, startState } from "./start-form.js";
+import { countryConflict, factsLine, startState } from "./start-form.js";
+import { READ_DELAY_MS, fillsFrom, readBriefFacts, readLine } from "./read-brief.js";
 import { clientDocument } from "./render-client.js";
 
 // Errors the user fixes on the brief screen (the brief or the passcode), so they show there.
@@ -63,7 +64,7 @@ const els = {
   newBrief: $("new-brief"),
   clientView: $("client-view"), clientPaper: $("client-paper"),
   briefCheck: $("brief-check"), confirmCheck: $("confirm-check"), startReady: $("start-ready"),
-  briefFacts: $("brief-facts"),
+  briefFacts: $("brief-facts"), readLine: $("read-line"),
 };
 // Each stage's takeaway line: shown when there is something to say, hidden otherwise.
 function setTakeaway(id, text) {
@@ -108,9 +109,24 @@ function syncLabels() {
   setClientIds(run.data ? run.data.tracker : []);
 }
 
+// Smooth scrolling only for people who have not asked for less motion.
+function scrollBehavior() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
+
+// After a stage change, focus goes to the new stage's heading, so keyboard and screen reader
+// users start at the top of what changed.
+function focusHeading(stage) {
+  const heading = VIEWS[stage] && VIEWS[stage].querySelector("h1");
+  if (!heading) return;
+  heading.setAttribute("tabindex", "-1");
+  heading.focus({ preventScroll: true });
+}
+
 function showView(stage) {
   closeClientView();
   syncLabels();
+  const changed = stage !== currentStage;
   currentStage = stage;
   document.title = tabTitle(stage);
   for (const [n, view] of Object.entries(VIEWS)) view.hidden = Number(n) !== stage;
@@ -126,6 +142,7 @@ function showView(stage) {
   els.clientChip.hidden = !run.data;
   renderRail();
   window.scrollTo({ top: 0 });
+  if (changed) focusHeading(stage);
 }
 
 // --- Agent activity rail ---
@@ -196,7 +213,7 @@ function storage() {
 function setActivity(on) {
   document.body.classList.toggle("rail-off", !on);
   els.toggle.textContent = `Agent activity: ${on ? "On" : "Off"}`;
-  els.toggle.setAttribute("aria-pressed", String(on));
+  els.toggle.setAttribute("aria-expanded", String(on));
 }
 
 function fitRail() {
@@ -232,6 +249,43 @@ function refreshStart() {
   els.startReady.classList.toggle("ok", state.ready);
   startReady = state.ready;
   els.start.setAttribute("aria-disabled", String(!state.ready));
+}
+
+// "Read from your brief": code reads the client and country while the user types (after a short
+// pause) or uploads, and shows them under the box. No model call.
+let readTimer = null;
+let readSeq = 0;
+let lastRead = null;
+
+function scheduleRead(now = false) {
+  clearTimeout(readTimer);
+  readTimer = setTimeout(readNow, now ? 0 : READ_DELAY_MS);
+}
+
+async function readNow() {
+  const brief = els.brief.value;
+  const seq = ++readSeq;
+  if (!brief.trim()) {
+    lastRead = null;
+    showReadLine();
+    return;
+  }
+  const found = await readBriefFacts(brief);
+  if (seq !== readSeq) return; // a newer read is on its way
+  lastRead = found;
+  const fills = fillsFrom(found,
+    { value: els.client.value, auto: Boolean(els.client.dataset.auto) },
+    { value: els.country.value, auto: Boolean(els.country.dataset.auto) });
+  if (fills.client) fillAuto(els.client, fills.client);
+  if (fills.country) fillAuto(els.country, fills.country);
+  showReadLine();
+}
+
+function showReadLine() {
+  const line = readLine(lastRead, { country: els.country.value, auto: Boolean(els.country.dataset.auto) });
+  els.readLine.textContent = line.text;
+  els.readLine.hidden = !line.text;
+  els.readLine.classList.toggle("conflict", line.conflict);
 }
 
 function updateCounter() {
@@ -295,6 +349,7 @@ async function uploadBrief() {
     // A labelled client line in the file fills an empty Client field (never the user's own).
     if (shown.client && !els.client.value) fillAuto(els.client, shown.client);
     updateCounter();
+    scheduleRead(true);
     showStartMessage(null);
   } finally {
     els.file.value = ""; // the same file can be chosen again
@@ -311,6 +366,7 @@ function removeUpload() {
   els.uploadName.textContent = "";
   showUploadMessage("", "");
   updateCounter();
+  scheduleRead(true);
 }
 
 function unpickSampleIfEdited() {
@@ -326,6 +382,7 @@ function pickSample(sample, buttonNode) {
   for (const b of els.samples.querySelectorAll(".sample")) b.setAttribute("aria-pressed", String(b === buttonNode));
   updateCounter();
   showStartMessage(null); // the fields changed: an old problem no longer applies
+  scheduleRead(true);
 }
 
 async function loadSamples() {
@@ -494,6 +551,7 @@ async function discover(body) {
   startRun(result);
   setMode(result.mode);
   showFieldMessage(els.briefFacts, factsLine(result.case_file)); // on the Brief page
+  els.briefFacts.classList.toggle("conflict", countryConflict(result.case_file));
   els.notices.replaceChildren(...result.notices.map((n) => message("m-warn", "Instructions aimed at an AI.", n)));
   els.relay.replaceChildren(analystCard(run.data));
   showView(2);
@@ -761,6 +819,7 @@ function openClientView(print) {
   els.clientView.hidden = false;
   document.title = doc.title;
   window.scrollTo({ top: 0 });
+  els.clientView.focus({ preventScroll: true });
   if (print) setTimeout(() => window.print(), 50); // after the view is drawn
 }
 
@@ -773,6 +832,17 @@ function closeClientView() {
 function backToReport() {
   closeClientView();
   showView(5);
+}
+
+// The coverage tile's link opens the requirements table and moves to it.
+function openRequirements(event) {
+  event.preventDefault();
+  const section = $("report-reqs");
+  const toggle = section.querySelector("button[aria-expanded]");
+  const table = section.querySelector("#req-table");
+  if (toggle && table) setTableOpen(toggle, table, true);
+  section.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+  if (toggle) toggle.focus({ preventScroll: true });
 }
 
 function renderReport() {
@@ -793,7 +863,10 @@ function renderReport() {
     confirmCount: clientProposal().itemsToConfirm.length,
   };
   els.verdictBanner.replaceChildren(verdictBanner(report, actions, run.data.rounds.at(-1)));
-  els.keyNumbers.replaceChildren(...keyNumbers(report.numbers));
+  els.keyNumbers.replaceChildren(...keyNumbers(report.numbers, openRequirements));
+  const reqs = requirementsTable(run.data.case_file ? run.data.case_file.requirements : [], run.data.claims);
+  $("report-reqs").replaceChildren(...reqs);
+  $("report-reqs").hidden = !reqs.length;
   const moves = scoreMoves(run.data.rounds);
   els.reportMoves.replaceChildren(...moves);
   els.reportMoves.hidden = !moves.length;
@@ -813,6 +886,7 @@ async function showReport() {
   showView(5);
   if (hasReport()) {
     renderReport();
+    focusHeading(5); // the report's heading exists once it is drawn
     return;
   }
   setBusy(true);
@@ -832,6 +906,7 @@ async function showReport() {
   setReport(result.report);
   renderReport();
   showView(5);
+  focusHeading(5); // the report's heading exists once it is drawn
 }
 
 // --- Start up ---
@@ -853,6 +928,8 @@ async function init() {
   applyPageText();
   els.brief.addEventListener("input", updateCounter);
   els.brief.addEventListener("input", unpickSampleIfEdited); // an edited brief is no longer the sample
+  els.brief.addEventListener("input", () => scheduleRead());
+  els.country.addEventListener("change", showReadLine); // a new choice may now differ from the brief
   // A value the user types or chooses is theirs: it is never cleared with a sample.
   for (const field of [els.client, els.country]) {
     field.addEventListener("input", () => delete field.dataset.auto);
@@ -875,7 +952,7 @@ async function init() {
   els.watch.addEventListener("click", watch);
   els.watch2.addEventListener("click", watch);
   $("start-with-brief").addEventListener("click", () => {
-    $("brief-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("brief-card").scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     els.brief.focus({ preventScroll: true });
   });
   els.newBrief.addEventListener("click", () => showView(1));

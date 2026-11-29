@@ -9,6 +9,17 @@ import config
 from schemas.common import capped, none_if_not_in
 
 ContractType = Literal["fixed", "tm", "other", "none"]
+# A contract type the brief really states. "none" ("no vendor contract"), unknown, n/a, null and
+# empty all mean the brief states no commercial basis, so nothing about one is written.
+STATED_CONTRACT_TYPES = ("fixed", "tm", "other")
+
+
+def stated_contract_type(value: object) -> str | None:
+    """The one place a contract type is read for the commercial basis: a stated value, or None."""
+    text = str(value or "").strip().lower()
+    return text if text in STATED_CONTRACT_TYPES else None
+
+
 Seniority = Literal["large", "small"]
 
 
@@ -79,6 +90,8 @@ class CaseFile(BaseModel):
     # brief, or neither ("assumed"). Set by code after the analyst answers.
     client_source: Literal["form", "brief", "assumed"] = "assumed"
     country_source: Literal["form", "brief", "assumed"] = "assumed"
+    # The country the brief itself names (code only), even when the user chose another one.
+    brief_country: str = ""
     # Plain lines about facts code had to decide (a leftover form value, a missing name), shown
     # on the report. Written by code only.
     fact_notes: list[str] = []

@@ -1,7 +1,9 @@
 """Smoke check of a running server, with no model call: only GET requests to pages and
 endpoints that never reach a model.
 
-Usage: python scripts/smoke.py <base-url>      e.g. python scripts/smoke.py http://127.0.0.1:8000
+Usage: python scripts/smoke.py <base-url>
+  e.g. python scripts/smoke.py http://127.0.0.1:8000             (a local server)
+       python scripts/smoke.py https://boardroom-twin.vercel.app  (the live app)
 
 Checks /api/health, /api/version, the start page title, the recorded sample replay endpoint,
 and that the run mode is reported. Exits 0 when every check passes; otherwise prints a plain

@@ -9,7 +9,7 @@ import re
 import config
 from domain.brief_check import brief_check
 from domain.claims import format_date, format_money, normalize_text, same_client_action
-from domain.duration import duration_statement, from_case_file, plan_differs, planned_working_days
+from domain.duration import comparison_text, from_case_file, plan_differs, planned_working_days
 from domain.loop import average_score, final_verdict
 from domain.requirements import coverage_line, coverage_note, distinct, requirement_gaps
 from domain.tracker import checklist_text, decision_title
@@ -118,17 +118,26 @@ def restates_brief(action: str, brief: str | None) -> bool:
     return bool(brief) and len(body.split()) >= 3 and body in normalize_text(brief or "")
 
 
-ASK_VERBS = ("confirm", "state", "set", "define", "provide", "share", "name", "tell", "give")
+# A client item that starts with one of these is an instruction: "Secure board approval" is asked
+# as "Can you secure board approval?", never "Can you confirm that Secure ...".
+ASK_VERBS = (
+    "confirm", "state", "set", "define", "provide", "share", "name", "tell", "give", "secure",
+    "obtain", "agree", "approve", "send", "add", "explain", "decide", "choose", "sign",
+    "allocate", "nominate", "appoint", "assign", "schedule", "book", "review", "check", "list",
+    "prepare", "supply", "arrange", "identify", "clarify", "specify", "describe", "document",
+)  # fmt: skip
 
 
-OUR_PART = re.compile(r",?\s+(?:and|or)\s+(?:lumen works|we|the plan|the proposal)\b.*$", re.I)
+OUR_PART = re.compile(
+    rf",?\s+(?:and|or)\s+(?:{re.escape(config.FIRM_NAME)}|we|the plan|the proposal)\b.*$", re.I
+)
 STARTERS = (*ASK_VERBS, "the", "a", "an", "which", "how", "what", "when", "who", "their", "your")
 
 
 def as_question(action: str, client: str = "") -> str:
     """A client item as a question to the client: "Confirm which data rules apply." becomes
     "Can you confirm which data rules apply?". A hint naming the client as the subject
-    ("Northwind confirms the interface, and Lumen Works restates the estimate") keeps only the
+    ("<client> confirms the interface, and <the firm> restates the estimate") keeps only the
     client's part: "Can you confirm the interface?". A question stays as it is; a name keeps
     its capital."""
     text = action.strip().rstrip(".").strip()
@@ -145,6 +154,7 @@ def as_question(action: str, client: str = "") -> str:
             rest = OUR_PART.sub("", subject.group(2)).strip().rstrip(",.")
             return f"Can you {subject.group(1).lower()} {rest}?"
     text = OUR_PART.sub("", text).strip().rstrip(",.")
+    text = re.sub(r"^please confirm\s+", "Confirm ", text, flags=re.IGNORECASE)
     first = text.split(" ", 1)[0].lower()
     shown = text[0].lower() + text[1:] if first in STARTERS else text
     if first in ASK_VERBS:
@@ -324,19 +334,19 @@ def plan_length_decision(state: RunState) -> ReportDecision | None:
     """A plan more than 25 percent off the duration the brief states is not settled: it is a
     decision for us, like the commercial ones."""
     stated = from_case_file(state.case_file)
-    planned = planned_working_days(state.schedule, state.estimate)
+    planned = planned_working_days(state.schedule, state.estimate, state.claims)
     if stated is None or not plan_differs(planned, stated):
         return None
     return ReportDecision(
         id="plan_length",
         title=PLAN_LENGTH_TITLE,
-        text=duration_statement(stated, planned),
+        text=comparison_text(stated, planned),
         options=list(PLAN_LENGTH_OPTIONS),
     )
 
 
 def decisions(tracker: list[TrackerItem]) -> list[str]:
-    """Each open decision for Lumen Works, by its code-written title (never a seat's hint)."""
+    """Each open decision for the firm, by its code-written title (never a seat's hint)."""
     return [decision_title(t) for t in open_decisions(tracker)]
 
 

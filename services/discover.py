@@ -8,7 +8,7 @@ import config
 from agents import bid_manager, business_analyst
 from config import RunMode
 from domain.board_composer import compose_board
-from domain.brief_facts import resolve_client, resolve_country
+from domain.brief_facts import detect_country, resolve_client, resolve_country
 from domain.duration import stated_duration
 from domain.errors import NotABrief, StepFailed, cause_of
 from domain.requirements import (
@@ -75,6 +75,15 @@ async def requirements_in_parts(
     )
     listed = len([r for r in found if contains_quote(r.quote, checked.brief)])
     return merged, business_analyst.describe_parts_pass(step, len(parts), listed)
+
+
+def named_country(brief: str, answered: str) -> str:
+    """The country the brief names: code's own reading first, then the analyst's answer when
+    the brief contains it. "" when the brief names none."""
+    found = detect_country(brief)
+    if found:
+        return found
+    return resolve_country("", answered, brief).value
 
 
 def duration_fields(brief: str, start: date | None) -> dict[str, object]:
@@ -166,6 +175,7 @@ async def discover(
             "country": country.value,
             "client_source": client.source,
             "country_source": country.source,
+            "brief_country": named_country(checked.brief, case_file.country),
             "flags": flags,
             "fact_notes": notes,
             "requirement_candidates": requirement_candidates(checked.brief),

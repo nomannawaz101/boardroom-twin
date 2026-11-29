@@ -41,7 +41,7 @@ def outcome_of(change: Change, open_items: dict[str, TrackerItem]) -> ChangeOutc
     if item is None:
         return "unknown_objection"
     if item.decision:
-        return "decision"  # pricing is Lumen Works' decision, never the Bid Manager's change
+        return "decision"  # pricing is the firm's decision, never the Bid Manager's change
     if item.kind == "C" and change.action != "assume":
         return "client_only"
     if item.kind == "O" and asks_the_client(change):
@@ -99,7 +99,7 @@ def apply_bid_changes(
         after = None if change.action == "remove" else changed_claim(result.claims, change, before)
         promised = after is not None and (asks_for_deliverable(item) or promises(after.text))
         if after is not None and promised and after.origin in COMMITMENT_FROM:
-            # A promise Lumen Works makes: OUR COMMITMENT, checked before sending.
+            # A promise the firm makes: OUR COMMITMENT, checked before sending.
             after = after.model_copy(update={"origin": "commitment"})
             current = [after if c.id == after.id else c for c in result.claims]
         else:
@@ -121,13 +121,13 @@ WORD_START = r"\b"
 ACRONYM_OR_NUMBER = re.compile(r"\b(?:[A-Z]{2,}[A-Z0-9]*|\d[\d,.%]*)\b")
 
 
-PROMISE = re.compile(r"^\s*(?:we|lumen works)\s+will\b", re.IGNORECASE)
+PROMISE = re.compile(rf"^\s*(?:we|{re.escape(config.FIRM_NAME)})\s+will\b", re.IGNORECASE)
 # Origins a promise is re-tagged from: never the client's words, code's figures or a question.
 COMMITMENT_FROM = ("proposal", "derived", "architect", "commitment")
 
 
 def promises(text: str) -> bool:
-    """A statement that promises something: "We will ..." or "Lumen Works will ..."."""
+    """A statement that promises something: "We will ..." or "<the firm> will ..."."""
     return PROMISE.search(text) is not None
 
 

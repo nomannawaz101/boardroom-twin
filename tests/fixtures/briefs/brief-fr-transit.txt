@@ -1,0 +1,10 @@
+Client: Valdoré Regional Transit Authority (fictional)
+Country: France
+
+We run bus and tram services for about 1.2 million residents. Passenger complaints arrive by email, a web form and the call centre, and are tracked in spreadsheets. Answers take 12 days on average and some complaints are lost.
+
+We want a passenger complaints portal: one place where complaints are registered, assigned to a team, answered, and reported on. Passengers must be able to check the status of their complaint without calling us.
+
+Constraints: the budget is a fixed 60,000 euros and cannot be exceeded. The portal must meet accessibility rules for public services (WCAG 2.1 AA). All passenger data must stay in the EU. The new timetable starts on 1 September 2027 and the portal must be live before then. We want to start in March 2027.
+
+The call centre has 14 agents and uses a ticketing tool we will keep. We do not know yet whether it has an API.

@@ -8,17 +8,23 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import config
-from domain.brief_facts import THE_CLIENT, contains_words, find_listed
+from domain.brief_facts import (
+    THE_CLIENT,
+    contains_words,
+    country_conflict,
+    detect_country,
+    find_listed,
+)
 from domain.claims import BASIS_TERMS, UNSTATED_BASIS
 from domain.duration import (
-    duration_statement,
+    comparison_text,
     from_case_file,
     plan_differs,
     planned_working_days,
 )
 from domain.requirements import coverage_note, distinct
 from domain.risks import allowed_rules
-from schemas.case_file import CaseFile
+from schemas.case_file import CaseFile, stated_contract_type
 from schemas.claims import Claim
 from schemas.cost import CostEstimate
 from schemas.revision import BriefCheck
@@ -114,25 +120,42 @@ def country_check(claims: Sequence[Claim], case_file: CaseFile) -> BriefCheck:
     return BriefCheck(name="country", passed=True, text=f"Country and data rules match {where}.")
 
 
+def country_choice_check(case_file: CaseFile, brief: str) -> BriefCheck | None:
+    """The user chose a country and the brief names another: the choice stands, and this line
+    says so (amber, also in "Check before sending"). Nothing when the form said "Detect"."""
+    if case_file.country_source != "form" or not case_file.country:
+        return None
+    named = case_file.brief_country or detect_country(brief)
+    if not named or named == case_file.country:
+        return None
+    return BriefCheck(
+        name="country_choice", passed=False, text=country_conflict(case_file.country, named)
+    )
+
+
 def duration_check(
-    case_file: CaseFile, schedule: Schedule | None, estimate: CostEstimate | None
+    case_file: CaseFile,
+    schedule: Schedule | None,
+    estimate: CostEstimate | None,
+    claims: Sequence[Claim] = (),
 ) -> BriefCheck:
     stated = from_case_file(case_file)
     if stated is None:
         return BriefCheck(name="duration", passed=True, text="The brief states no duration.")
-    planned = planned_working_days(schedule, estimate)
+    planned = planned_working_days(schedule, estimate, claims)
     if planned <= 0:
         text = "There is no plan length to compare with the brief's yet."
         return BriefCheck(name="duration", passed=True, text=text)
-    if plan_differs(planned, stated):
-        return BriefCheck(name="duration", passed=False, text=duration_statement(stated, planned))
+    # Inside the stated range, or within 25 percent of it, passes.
     return BriefCheck(
-        name="duration", passed=True, text="The plan length fits the brief's stated duration."
+        name="duration",
+        passed=not plan_differs(planned, stated),
+        text=comparison_text(stated, planned),
     )
 
 
 def basis_check(claims: Sequence[Claim], case_file: CaseFile) -> BriefCheck:
-    contract = case_file.flags.contract_type if case_file.flags else None
+    contract = stated_contract_type(case_file.flags.contract_type if case_file.flags else None)
     if contract:
         return BriefCheck(
             name="commercial_basis", passed=True, text="The commercial basis is the brief's."
@@ -180,7 +203,8 @@ def brief_check(
         client_check(fixed, case_file),
         foreign_client_check(removed),
         country_check(fixed, case_file),
-        duration_check(case_file, schedule, estimate),
+        *([choice] if (choice := country_choice_check(case_file, brief)) else []),
+        duration_check(case_file, schedule, estimate, fixed),
         basis_check(fixed, case_file),
         requirements_check(case_file),
     ]

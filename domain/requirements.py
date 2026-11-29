@@ -314,17 +314,44 @@ def requirement_candidates(brief: str) -> int:
     A rough count, only to say plainly when the extracted list may be incomplete."""
     count = 0
     under_heading = False
+    in_questions = False  # the brief's own list of open questions is not requirements
     for line in brief.splitlines():
         if not line.strip():
             continue
         if HEADING.match(line) and not LIST_ITEM.match(line):
             under_heading = True
+            in_questions = QUESTIONS_HEADING.search(line) is not None
+            continue
+        if in_questions:
             continue
         if LIST_ITEM.match(line):
-            count += 1 if (under_heading or OBLIGATION.search(line)) else 0
+            item = LIST_ITEM_MARK.sub("", line)
+            if not for_the_bidder(item):
+                count += 1 if (under_heading or OBLIGATION.search(line)) else 0
             continue
-        count += sum(1 for s in re.split(r"(?<=[.!?])\s+", line) if OBLIGATION.search(s))
+        count += sum(
+            1
+            for s in re.split(r"(?<=[.!?])\s+", line)
+            if OBLIGATION.search(s) and not for_the_bidder(s)
+        )
     return count
+
+
+# What the brief asks the bidder to write in the proposal ("Explain ...", "Estimate ...") and
+# questions are not requirements of the solution, so code does not count them.
+BIDDER_VERBS = re.compile(
+    r"^\s*(?:explain|propose|recommend|describe|provide|state|estimate|include|address|identify|"
+    r"assess|demonstrate|define|separate|record)\b",
+    re.IGNORECASE,
+)
+QUESTIONS_HEADING = re.compile(r"\bquestions?\b", re.IGNORECASE)
+LIST_ITEM_MARK = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+")
+
+
+def for_the_bidder(sentence: str) -> bool:
+    """An instruction to the bidder or a question, not something the solution must do."""
+    text = sentence.strip()
+    return bool(BIDDER_VERBS.match(text)) or text.endswith("?")
 
 
 def brief_sections(brief: str) -> list[str]:
