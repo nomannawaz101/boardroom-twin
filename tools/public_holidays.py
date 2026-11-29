@@ -70,8 +70,14 @@ async def from_api(country: str, years: list[int]) -> set[date] | None:
     if country not in config.HOLIDAY_API_COUNTRIES:
         return None
     urls = [config.HOLIDAYS_API_URL.format(year=year, country=country) for year in years]
-    async with http_client() as client:
-        answers = await asyncio.gather(*(get_json(client, url) for url in urls))
+    try:
+        async with http_client() as client:
+            answers = await asyncio.wait_for(
+                asyncio.gather(*(get_json(client, url) for url in urls)),
+                config.PUBLIC_TOOL_BUDGET_S,
+            )
+    except TimeoutError:
+        return None  # too slow: the library answers instead
     if any(not isinstance(answer, list) for answer in answers):
         return None
     return {day for answer in answers for day in map(national, answer) if day is not None}

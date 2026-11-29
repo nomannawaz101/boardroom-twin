@@ -6,6 +6,7 @@ locked "for reference" line written by code. If the currency is not covered or t
 nothing is added and the step says so. With PUBLIC_TOOLS=off it does not run.
 """
 
+import asyncio
 import time
 from dataclasses import dataclass
 from datetime import date
@@ -65,8 +66,13 @@ async def reference_rate(
         return lookup(None, "public tools are off")
     url = config.FX_API_URL.format(date=day.isoformat())
     params = {"from": source_currency, "to": target_currency}
-    async with http_client() as client:
-        answer = await get_json(client, url, params)
+    try:
+        async with http_client() as client:
+            answer = await asyncio.wait_for(
+                get_json(client, url, params), config.PUBLIC_TOOL_BUDGET_S
+            )
+    except TimeoutError:
+        answer = None  # too slow: nothing is added
     rate = answer.get("rates", {}).get(target_currency) if isinstance(answer, dict) else None
     if not isinstance(rate, int | float) or rate <= 0:
         return lookup(None, "currency not covered or no answer")

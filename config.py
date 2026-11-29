@@ -127,6 +127,9 @@ OUTSIDE_CALL_TIMEOUT_S = 5.0
 PUBLIC_TOOLS_VAR = "PUBLIC_TOOLS"
 PUBLIC_TOOL_TIMEOUT_S = 4.0
 PUBLIC_TOOL_RETRIES = 1  # one more try after a failed call, then the fallback
+# The most one public tool may take in all (its tries together); then its fallback answers. The
+# timeout above applies to each step of one try, so this caps the whole.
+PUBLIC_TOOL_BUDGET_S = 10.0
 HOLIDAYS_API_URL = "https://date.nager.at/api/v3/PublicHolidays/{year}/{country}"
 # Countries the holiday API covers (checked against its country list); the others use the
 # holidays library, which covers all of COUNTRIES.

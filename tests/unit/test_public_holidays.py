@@ -156,3 +156,18 @@ def test_the_go_live_note_says_holidays_were_skipped() -> None:
     assert go_live_number(run).note == "Weekends and national public holidays skipped"
     run = run.model_copy(update={"schedule": plan_schedule(date(2026, 12, 7), [(1, 20)])})
     assert go_live_number(run).note == "Weekends skipped; public holidays not checked yet"
+
+
+def test_a_slow_api_is_cut_off_by_the_budget_and_the_library_answers(
+    tools_on: Callable[[FakeApi], FakeApi], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import config
+
+    async def slow(request: httpx2.Request) -> httpx2.Response:
+        await asyncio.sleep(0.5)
+        return httpx2.Response(200, json=[NATIONAL_NEW_YEAR])
+
+    monkeypatch.setattr(config, "PUBLIC_TOOL_BUDGET_S", 0.05)
+    public_holidays.use_transport(httpx2.MockTransport(slow))
+    found = lookup("DE", date(2027, 1, 1), date(2027, 1, 31))
+    assert found.source == "library" and found.dates == (date(2027, 1, 1),)
