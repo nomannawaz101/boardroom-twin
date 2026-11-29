@@ -93,13 +93,15 @@ const step = (fields) => ({
 }
 
 
-// A failed stage: Retry only when retrying can help.
+// A failed stage: one button, "Try this step again" only where retrying can help.
 {
-  const busy = holderOf([render.retryCard(1, { message: "The model service was busy. Please retry.", retry: true }, () => {}, () => {})]);
-  assert.match(busy.textContent, /Retry this step/);
-  const quota = holderOf([render.retryCard(1, { message: "The model service has reached its daily limit. Please try again later.", retry: false }, () => {}, () => {})]);
-  assert.doesNotMatch(quota.textContent, /Retry this step/);
-  assert.match(quota.textContent, /daily limit\. Please try again later\./);
+  const busy = holderOf([render.retryCard(1, { error: "step_failed", cause: "service_busy", message: "The model service was busy. Please retry.", retry: true }, () => {}, () => {})]);
+  assert.match(busy.textContent, /Try this step again/);
+  assert.equal(byClass(busy, "btn").length, 1);
+  const quota = holderOf([render.retryCard(1, { error: "step_failed", cause: "quota_exhausted", message: "The model service has reached its daily limit. Please try again later.", retry: false }, () => {}, () => {})]);
+  assert.doesNotMatch(quota.textContent, /Try this step again/);
+  assert.match(quota.textContent, /Watch the recorded sample instead/);
+  assert.match(quota.textContent, /daily limit/);
 }
 
 // The OUR COMMITMENT tag and its legend.

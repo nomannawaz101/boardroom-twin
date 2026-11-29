@@ -115,9 +115,17 @@ async def vote(
         results.append(result)
         steps.append(described(state.run_id, agent, result, draft))
     if answered_count(results) < MIN_SEATS_ANSWERED:
-        raise StepFailed(TOO_FEW)
+        raise TooFewAnswered(steps)
     flagged = flag_decisions(tracker, contract_type(state), state.estimate, draft.claims)
     return build_round(round_no, results), flagged, steps
+
+
+class TooFewAnswered(StepFailed):
+    """Fewer than MIN_SEATS_ANSWERED seats answered; the seats' steps are kept for the record."""
+
+    def __init__(self, steps: list[StepRecord]) -> None:
+        super().__init__(TOO_FEW)
+        self.steps = steps
 
 
 def run_cost(steps: list[StepRecord]) -> float:

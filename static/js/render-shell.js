@@ -29,13 +29,19 @@ export function stageSeconds(steps, parallel) {
   return (end - start) / 1000;
 }
 
+// While the recorded sample replays, every duration says it was recorded.
+let recorded = false;
+export function setRecorded(on) {
+  recorded = Boolean(on);
+}
+
 function stepItem(step) {
   const tools = step.tool_calls.length;
   const model = h("span", { class: "rail-model", title: modelTitle(step) }, shortModel(step));
   const status = step.status === "not_reviewed" ? "Not reviewed" : step.status === "failed" ? "Failed" : "Done";
   return h("li", {},
     h("span", { class: "rail-name" }, codeText(step.label)),
-    h("span", { class: "rail-st" }, `${status}, ${seconds(step.duration_ms)}${tools ? `, ${calculationCount(tools)}` : ""}`),
+    h("span", { class: "rail-st" }, `${status}, ${seconds(step.duration_ms)}${recorded ? " recorded" : ""}${tools ? `, ${calculationCount(tools)}` : ""}`),
     model,
     step.error ? h("span", { class: "rail-why" }, failureReason(step.error)) : null);
 }
@@ -85,7 +91,7 @@ export function runSummary(steps) {
   const tokensOut = steps.reduce((n, s) => n + s.tokens_out, 0);
   const rows = [
     [WORDS.aiSteps, String(steps.length)],
-    ["Time", `${Math.round(stageSeconds(steps, false))} s of agent work`],
+    ["Time", `${Math.round(stageSeconds(steps, false))} s of agent work${recorded ? ", recorded" : ""}`],
     [WORDS.tokens, `${tokensIn.toLocaleString("en-US")} in · ${tokensOut.toLocaleString("en-US")} out`],
     ["Cost", `about $${cost(steps).toFixed(2)} (${WORDS.estimate})`],
   ];

@@ -12,6 +12,7 @@ from llm.client import ChatReply, ChatRequest, Runtime, run_agent
 from llm.fake import FakeChatModel, FakeClock, FakeStep, fail, reply_json, reply_text
 from llm.gateway import rate_limit_error
 from llm.pacing import Pacer, pacer_for
+from tests.conftest import jitters
 
 AGENT = "solution_architect"
 
@@ -74,7 +75,8 @@ def test_a_per_minute_limit_waits_the_services_delay_capped_and_retries_twice() 
     )
     result = ask(rt)
     assert result.answer == Answer(value=1)  # type: ignore[attr-defined]
-    assert clock.waits == [config.RATE_LIMIT_MAX_WAIT_S, 4.0]
+    first, second = jitters(2)
+    assert clock.waits == [config.RATE_LIMIT_MAX_WAIT_S + first, 4.0 + second]
     step = result.step  # type: ignore[attr-defined]
     assert (step.attempts, step.rate_limit_waits, step.validation_retries) == (3, 2, 0)
 
@@ -211,4 +213,4 @@ def test_no_request_runs_past_the_deadline() -> None:
     # 60 s, 60 s, then only the 20 s left; no call starts with less than MIN_CALL_S left.
     assert model.timeouts == [config.LLM_TIMEOUT_S, config.LLM_TIMEOUT_S, 20.0]
     assert clock.now - 900.0 == config.REQUEST_DEADLINE_S
-    assert step.status == "failed" and step.error.startswith("timeout:")
+    assert step.status == "failed" and step.error.startswith("deadline:")

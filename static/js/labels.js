@@ -18,6 +18,9 @@ const ROLE_WORDS = [
 ];
 
 export const WORDS = {
+  recordedBanner: "Recorded sample run. Not generated from your brief.",
+  livePaused: "Live runs are paused. Showing the recorded sample run.",
+  sampleMissing: "The recorded sample run is not available right now.",
   reviewer: "reviewer",
   reviewers: "reviewers",
   statement: "statement",
@@ -52,6 +55,93 @@ export const WORDS = {
   aiSteps: "AI steps",
   tokens: "Tokens (AI text units)",
 };
+
+// Busy and failure states (Phase 6). Each failure screen says what happened and what is kept,
+// and offers one button: try the step again where that can help, else the recorded sample.
+export const BUSY_RETRYING = "The service is busy. Retrying in a few seconds…";
+export const FAILURE_ACTIONS = {
+  retry: "Try this step again",
+  sample: "Watch the recorded sample instead",
+};
+const EARLIER_KEPT = "Everything from the earlier stages is kept.";
+export const FAILURES = {
+  brief_checks: {
+    title: "The brief did not pass the checks",
+    kept: "Your brief is still in the box, so you can change it and start again.",
+    action: "sample",
+  },
+  passcode: {
+    title: "The passcode was not accepted",
+    kept: "Your brief is still in the box.",
+    action: "sample",
+  },
+  busy: {
+    title: "The service stayed busy",
+    what: "The model service was still busy after several tries.",
+    kept: EARLIER_KEPT,
+    action: "retry",
+  },
+  quota: {
+    title: "The daily limit is reached",
+    what: "The model service has reached its daily limit, so live runs stop until tomorrow.",
+    kept: EARLIER_KEPT,
+    action: "sample",
+  },
+  timed_out: {
+    title: "This step ran out of time",
+    what: "The step came close to its time limit before every agent answered.",
+    kept: EARLIER_KEPT,
+    action: "retry",
+  },
+  state_refused: {
+    title: "This run cannot continue",
+    what: "Its saved data was changed or comes from another session, so the server refused it.",
+    kept: "Your brief is still on the first page, so you can start a new run.",
+    action: "sample",
+  },
+  network_lost: {
+    title: "The connection was lost",
+    what: "The page could not reach the server.",
+    kept: "Everything on screen is kept in this page.",
+    action: "retry",
+  },
+  call_cap: {
+    title: "This run reached its limit of model calls",
+    what: "No more model calls can be made for this run.",
+    kept: EARLIER_KEPT,
+    action: "sample",
+  },
+  stopped: {
+    title: "Live runs are not available",
+    kept: EARLIER_KEPT,
+    action: "sample",
+  },
+  step_failed: {
+    title: "This step did not finish",
+    kept: EARLIER_KEPT,
+    action: "retry",
+  },
+};
+
+const BRIEF_CHECKS = new Set(["input_blocked", "too_long", "not_a_brief"]);
+const STOPPED_CODES = new Set(["budget_used_up", "live_runs_paused"]);
+
+// Which failure screen a failed request gets. `what` falls back to the server's plain message.
+export function failureFor(result) {
+  const code = result.error;
+  let key = "step_failed";
+  if (BRIEF_CHECKS.has(code)) key = "brief_checks";
+  else if (code === "bad_passcode") key = "passcode";
+  else if (code === "state_refused") key = "state_refused";
+  else if (code === "network_lost") key = "network_lost";
+  else if (STOPPED_CODES.has(code)) key = "stopped";
+  else if (code === "rate_limited" || result.cause === "service_busy") key = "busy";
+  else if (result.cause === "quota_exhausted") key = "quota";
+  else if (result.cause === "timed_out") key = "timed_out";
+  else if (result.cause === "call_cap") key = "call_cap";
+  const screen = FAILURES[key];
+  return { key, ...screen, what: screen.what || result.message || "" };
+}
 
 // What each seat kind does.
 export const KINDS = { scoring: "Scores the proposal", gate: "Signs off or blocks it" };

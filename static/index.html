@@ -46,12 +46,14 @@
     </aside>
 
     <div class="views">
+  <p class="msg m-warn recorded-banner" id="recorded-banner" role="status" hidden>Recorded sample run. Not generated from your brief.</p>
+  <p class="msg m-warn busy-note" id="busy-note" role="status" hidden></p>
   <main class="main" id="view-brief">
     <section class="hero" aria-labelledby="hero-h">
       <h1 id="hero-h" data-text="hero-title">Know what the client's board will challenge, before the meeting.</h1>
       <p data-text="hero-text">A proposal team of AI agents writes the proposal. An AI copy of the client's evaluation board reviews it: executives who score it, and sign-off reviewers who can block it. A Revision Editor fixes what they object to, up to two rounds.</p>
       <div class="hero-actions">
-        <button type="button" class="btn hero-main" disabled aria-describedby="sample-note">
+        <button type="button" class="btn hero-main" id="watch-sample" disabled aria-describedby="sample-note">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
           Watch the sample run
         </button>
@@ -153,7 +155,7 @@
       <section class="card start-card" aria-labelledby="start-h">
         <h2 id="start-h">Start</h2>
         <div class="start-row">
-          <button type="button" class="btn btn-outline" disabled aria-describedby="sample-note-2">
+          <button type="button" class="btn btn-outline" id="watch-sample-2" disabled aria-describedby="sample-note-2">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
             Watch the sample run
           </button>
@@ -163,11 +165,11 @@
           <!-- Passcodes arrive in a later build: kept disabled and hidden until then. -->
           <div class="pass-field" hidden>
             <label class="label" for="passcode">Passcode for live runs</label>
-            <input class="field" id="passcode" type="password" autocomplete="off" disabled aria-describedby="passcode-note">
+            <input class="field" id="passcode" type="password" autocomplete="off" aria-describedby="passcode-note">
           </div>
           <button type="button" class="btn btn-primary" id="start-live">Start a live run with my brief</button>
         </div>
-        <span class="hint" id="passcode-note" hidden>Passcodes for live runs arrive in a later build. Live runs need none for now.</span>
+        <span class="hint" id="passcode-note" hidden>Live runs need the passcode you were given. The recorded sample run needs none.</span>
         <div id="start-message" role="alert"></div>
       </section>
     </div>

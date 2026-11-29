@@ -15,6 +15,7 @@ Policy (numbers in config.py):
 
 import asyncio
 import json
+import random
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
@@ -32,7 +33,14 @@ from schemas.step import StepFlag, StepRecord, StepStatus, ToolCallRecord
 from tools.registry import TOOLS, ToolContext, ToolOutcome, run_tool
 
 ErrorKind = Literal[
-    "rate_limit", "quota_exhausted", "server", "timeout", "budget", "auth", "bad_request"
+    "rate_limit",
+    "quota_exhausted",
+    "server",
+    "timeout",
+    "deadline",
+    "budget",
+    "auth",
+    "bad_request",
 ]
 FENCE = "```"
 JSON_REMINDER = (
@@ -96,6 +104,7 @@ class Runtime:
     lite: bool = False
     tool_context: ToolContext = field(default_factory=ToolContext)
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep
+    jitter: Callable[[], float] = lambda: random.uniform(0.0, config.RETRY_JITTER_S)
     clock: Callable[[], float] = time.monotonic
     started_at: float | None = None
     pacer: Pacer | None = None
@@ -284,7 +293,7 @@ def run_tool_calls(
 def out_of_time() -> AllCallsFailed:
     """The request has too little time left for another call: the step fails as a timeout."""
     error = AllCallsFailed()
-    error.__cause__ = ModelCallError("timeout")
+    error.__cause__ = ModelCallError("deadline")
     return error
 
 
@@ -306,6 +315,16 @@ def rate_limit_wait(error: ModelCallError, waits: int) -> float:
     """The service's own delay when it names one, else a doubling wait; never above the cap."""
     wanted = error.retry_after or config.RATE_LIMIT_BASE_WAIT_S * 2**waits
     return min(wanted, config.RATE_LIMIT_MAX_WAIT_S)
+
+
+async def wait_to_retry(runtime: Runtime, wait: float) -> None:
+    """Wait before a retry, plus 0 to RETRY_JITTER_S seconds. A wait that would leave less than
+    MIN_CALL_S is not started: the step fails as out of time, so no request outlives its
+    deadline."""
+    wait += runtime.jitter()
+    if runtime.time_left() - wait < config.MIN_CALL_S:
+        raise out_of_time()  # its cause stays the deadline, not the error that asked to wait
+    await runtime.sleep(wait)
 
 
 async def call_model(
@@ -339,12 +358,10 @@ async def call_model(
                 if state.rate_limit_waits >= config.RATE_LIMIT_RETRIES:
                     raise AllCallsFailed() from error
                 wait = rate_limit_wait(error, state.rate_limit_waits)
-                if runtime.time_left() - wait < config.MIN_CALL_S:
-                    raise out_of_time() from error
-                await runtime.sleep(wait)
+                await wait_to_retry(runtime, wait)
                 state.rate_limit_waits += 1
             elif errors < config.MODEL_ERROR_RETRIES:
-                await runtime.sleep(config.MODEL_ERROR_BASE_WAIT_S * 2**errors)
+                await wait_to_retry(runtime, config.MODEL_ERROR_BASE_WAIT_S * 2**errors)
                 errors += 1
             elif not state.on_fallback:
                 state.on_fallback = True

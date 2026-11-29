@@ -1,29 +1,25 @@
-import { callApi, getJson } from "./api.js";
+import { callApi, callStage, getJson, setPasscode, startReplay, stopReplay } from "./api.js";
 import {
-  analystCard, architectCard, boardPlan, scoreboard, ranTogether, togetherMarker, verdictSoFar, boardStats, button, deliveryCard, draftSummary, gateCard, h,
-  managerCard, message, objectionsLog, riskCard, proposal, retryCard, scoreCard, stats, workingCard,
+  analystCard, architectCard, boardPlan, scoreboard, ranTogether, togetherMarker, verdictSoFar, boardStats, deliveryCard, draftSummary, gateCard, h,
+  failurePanel, flightButton, managerCard, message, objectionsLog, riskCard, proposal, retryCard, scoreCard, setFlightCheck, stats, workingCard,
 } from "./render.js";
 import {
   bidRoundCard, changesSince, decisionMemo, finalProposal, gatesByRound, keyNumbers, loopChips,
   loopStats, meetingPrep, objectionsTable, scoreMoves, whatNext, prototypeCard, scoresByRound, verdictBanner, whyStopped,
 } from "./render-loop.js";
-import { MODES, PAGE_TEXT, ROLES, WORDS, reviewerCount, setClientIds, stepName, tabTitle } from "./labels.js";
+import { BUSY_RETRYING, MODES, PAGE_TEXT, ROLES, WORDS, reviewerCount, setClientIds, stepName, tabTitle } from "./labels.js";
 import { boardTakeaway, loopTakeaway, reportTakeaway, requirementsLine, teamTakeaway } from "./takeaways.js";
 import {
-  idleRail, railChip, readActivity, runSummary, stageRail, stageState, writeActivity,
+  idleRail, railChip, readActivity, runSummary, setRecorded, stageRail, stageState, writeActivity,
 } from "./render-shell.js";
 import {
   BRIEF_MAX_CHARS, addBoard, addDraft, addRetriedSeat, addRevision, hasBoard, hasDraft, hasReport,
-  loopStopped, run, setReport, startRun, stateForServer,
+  keepSealed, loopStopped, run, setReport, startRun, stateForServer,
 } from "./state.js";
+import { inFlight, setFlightButtons } from "./flight.js";
 
-// Errors the user fixes by changing the brief, so they are shown on the brief screen.
-const INPUT_ERRORS = new Set(["input_blocked", "too_long", "not_a_brief"]);
-const ERROR_TITLES = {
-  input_blocked: "Check the brief.",
-  too_long: "Too long.",
-  not_a_brief: "This doesn't look like a client brief.",
-};
+// Errors the user fixes on the brief screen (the brief or the passcode), so they show there.
+const INPUT_ERRORS = new Set(["input_blocked", "too_long", "not_a_brief", "bad_passcode"]);
 const MODE_LABELS = { auto: "Full", full: "Full", lite: "Lite", sample: "Sample" };
 // Filled from /api/health: the badges of the configured models, never assumed.
 const configured = { main: "", fast: "" };
@@ -40,6 +36,9 @@ const els = {
   nav: $("stage-nav"),
   client: $("client"), country: $("country"), brief: $("brief"), counter: $("brief-counter"),
   confirmed: $("confirmed"), start: $("start-live"), startMessage: $("start-message"),
+  watch: $("watch-sample"), watch2: $("watch-sample-2"), recordedBanner: $("recorded-banner"),
+  busyNote: $("busy-note"),
+  passcode: $("passcode"), passField: document.querySelector(".pass-field"),
   samples: $("sample-row"), modeChip: $("mode-chip"), clientChip: $("client-chip"),
   toggle: $("activity-toggle"), railDetails: $("rail-details"), railBody: $("rail-body"), railChip: $("rail-chip"),
   relay: $("relay"), summary: $("draft-summary"), proposal: $("proposal"), proposalDetails: $("proposal-details"),
@@ -70,7 +69,8 @@ const VIEWS = {
 // Steps made before the loop started, so the loop's own calls can be counted.
 let loopStart = 0;
 let currentStage = 1;
-let starting = false; // a run started from the brief is still working through its stages
+let starting = false;
+let sampleReady = false; // the recorded sample run can be watched (from /api/health) // a run started from the brief is still working through its stages
 // The Brief screen's "This run" facts: placeholders until /api/health answers.
 const facts = { agents: "A proposal team, a board of 3 to 5 reviewers and a Revision Editor", mode: null };
 let railParts = [];
@@ -256,31 +256,43 @@ function precheck(body) {
 
 // --- Stage 1: discover ---
 
+// In flight: Start, Watch and every request button are disabled, and their handlers do
+// nothing, so a second click never sends a second request.
+function inProgress() {
+  return run.busy || starting;
+}
+
 function setBusy(busy) {
   run.busy = busy;
-  els.start.disabled = busy || starting; // no second run while one is still running
+  els.start.disabled = inProgress(); // no second run while one is still running
+  setWatchDisabled(inProgress());
+  setFlightButtons(document, inProgress());
 }
 
 async function startLive() {
   if (run.busy || starting) return;
+  if (facts.mode === "Sample") {
+    // Live runs are paused: the recorded sample replays instead, and the brief is not used.
+    showStartMessage(message("m-info", null, WORDS.livePaused));
+    await watchSample(false);
+    return;
+  }
   starting = true;
   els.start.disabled = true;
   try {
     await startRunFromBrief();
   } finally {
     starting = false;
-    els.start.disabled = run.busy;
+    setBusy(run.busy); // buttons made while starting come back on
   }
 }
 
-async function startRunFromBrief() {
-  const body = formBody();
-  const problem = precheck(body);
-  if (problem) {
-    showStartMessage(message("m-err", null, problem));
-    return;
-  }
-  showStartMessage(null);
+function setRecordedView(on) {
+  setRecorded(on);
+  els.recordedBanner.hidden = !on;
+}
+
+function resetRun() {
   run.data = null;
   els.relay.replaceChildren();
   els.summary.hidden = true;
@@ -292,26 +304,86 @@ async function startRunFromBrief() {
   els.title.textContent = "The proposal team is writing draft 1";
   setTakeaway("team-takeaway", null);
   setTakeaway("team-requirements", null);
+}
+
+async function startRunFromBrief() {
+  const body = formBody();
+  const problem = precheck(body);
+  if (problem) {
+    showStartMessage(message("m-err", null, problem));
+    return;
+  }
+  showStartMessage(null);
+  stopReplay();
+  setRecordedView(false);
+  setPasscode(els.passcode.value);
+  resetRun();
   showView(2);
   await discover(body);
 }
 
+// The recorded sample run, stage by stage through the same screens, with a short pause per
+// stage. No model call and no cost; every screen says it is recorded.
+async function watchSample(clearMessage = true) {
+  if (run.busy || starting) return;
+  const responses = await getJson("/api/sample");
+  if (!responses || !responses.recorded) {
+    showStartMessage(message("m-err", null, WORDS.sampleMissing));
+    return;
+  }
+  if (clearMessage) showStartMessage(null);
+  starting = true;
+  setWatchDisabled(true);
+  els.start.disabled = true;
+  try {
+    startReplay(responses);
+    setRecordedView(true);
+    resetRun();
+    showView(2);
+    await discover({});
+    if (!hasDraft()) return;
+    await board();
+    if (hasBoard() && !loopStopped()) await startLoop();
+    await showReport();
+  } finally {
+    stopReplay();
+    starting = false;
+    setBusy(run.busy);
+  }
+}
+
+// While the page waits to try a busy stage again, it says so.
+function showBusy(on) {
+  els.busyNote.textContent = on ? BUSY_RETRYING : "";
+  els.busyNote.hidden = !on;
+}
+
+// The failure screens' second choice: the recorded sample, when there is one to show.
+function sampleChoice() {
+  return sampleReady ? () => watchSample() : null;
+}
+
+function setWatchDisabled(disabled) {
+  for (const button of [els.watch, els.watch2]) button.disabled = disabled || !sampleReady;
+}
+
 async function discover(body) {
+  if (run.busy) return;
   setBusy(true);
   const working = workingCard(1, "Business Analyst is reading the brief. Code checked it first.");
   els.relay.replaceChildren(working);
   renderRail("Business Analyst");
-  const result = await callApi("/api/discover", body);
+  const result = await callStage("/api/discover", body, showBusy);
   working.stop();
   setBusy(false);
   renderRail();
   if (result.error && INPUT_ERRORS.has(result.error)) {
     showView(1);
-    showStartMessage(message("m-err", ERROR_TITLES[result.error], result.message));
+    showStartMessage(failurePanel(result, () => els.brief.focus(), sampleChoice()));
     return;
   }
   if (result.error) {
-    els.relay.replaceChildren(retryCard(1, result, () => discover(body), () => showView(1)));
+    els.relay.replaceChildren(retryCard(1, result, () => discover(body), sampleChoice()));
     return;
   }
   startRun(result);
@@ -325,11 +397,12 @@ async function discover(body) {
 // --- Stage 2: draft ---
 
 async function draft() {
+  if (run.busy) return;
   setBusy(true);
   const working = workingCard(2, `Solution Architect, then Delivery Manager, then ${ROLES.proposal_manager} and ${ROLES.risk_analyst} at the same time. This takes about a minute.`);
   els.relay.append(working);
   renderRail(`Solution Architect, Delivery Manager, ${ROLES.proposal_manager}, ${ROLES.risk_analyst}`);
-  const result = await callApi("/api/draft", stateForServer());
+  const result = await callStage("/api/draft", stateForServer(), showBusy);
   working.stop();
   working.remove();
   setBusy(false);
@@ -338,7 +411,7 @@ async function draft() {
     els.relay.append(retryCard(2, result, () => {
       els.relay.lastChild.remove();
       draft();
-    }, () => showView(1)));
+    }, sampleChoice()));
     return;
   }
   addDraft(result);
@@ -410,12 +483,12 @@ async function board() {
   const working = workingCard(1, `${countWords(seats, "reviewer is", "reviewers are")} reviewing draft 1 at the same time.`);
   els.boardStatus.replaceChildren(h("ol", { class: "relay" }, working));
   renderRail(`${reviewerCount(seats)}, at the same time`);
-  const result = await callApi("/api/board", stateForServer());
+  const result = await callStage("/api/board", stateForServer(), showBusy);
   working.stop();
   setBusy(false);
   renderRail();
   if (result.error) {
-    els.boardStatus.replaceChildren(h("ol", { class: "relay" }, retryCard(1, result, board, () => showView(2))));
+    els.boardStatus.replaceChildren(h("ol", { class: "relay" }, retryCard(1, result, board, sampleChoice())));
     return;
   }
   addBoard(result);
@@ -447,7 +520,7 @@ function showBoard() {
     : { label: `Next: the ${ROLES.bid_manager} answers the objections →`, onClick: startLoop };
   els.objections.replaceChildren(...objectionsLog(run.data.tracker, round.seats, { stopped: next.stopped }));
   els.objections.hidden = false;
-  els.boardNext.replaceChildren(button(next.label, "btn btn-primary", next.onClick));
+  els.boardNext.replaceChildren(flightButton(next.label, "btn btn-primary", next.onClick));
   showView(3);
 }
 
@@ -457,7 +530,7 @@ async function retrySeat(seatId, event) {
   trigger.disabled = true;
   trigger.textContent = WORDS.retryingReviewer;
   setBusy(true);
-  const result = await callApi("/api/board/retry", { state: stateForServer(), seat_id: seatId });
+  const result = await callStage("/api/board/retry", { state: stateForServer(), seat_id: seatId }, showBusy);
   setBusy(false);
   if (result.error) {
     trigger.disabled = false;
@@ -501,7 +574,7 @@ function renderLoop(running) {
   els.scoresByRound.replaceChildren(...scoresByRound(rounds));
   els.whyStopped.replaceChildren(...whyStopped(stop), ...gatesByRound(rounds));
   els.loopObjections.replaceChildren(...objectionsTable(tracker, rounds[0].seats, revisions));
-  els.loopNext.replaceChildren(loopStopped() ? button("Next: the final report →", "btn btn-primary wide-btn", showReport) : "");
+  els.loopNext.replaceChildren(loopStopped() ? flightButton("Next: the final report →", "btn btn-primary wide-btn", showReport) : "");
 }
 
 async function startLoop() {
@@ -518,24 +591,26 @@ async function nextRound() {
     showView(4);
     return;
   }
+  if (run.busy) return;
   setBusy(true);
   const roundNo = run.data.revisions.length + 1;
   const working = workingCard(roundNo, `${ROLES.bid_manager} round ${roundNo}, then the whole board votes again.`);
   const holder = h("ol", { class: "relay" }, working);
   els.loopRounds.append(holder);
   renderRail(`${ROLES.bid_manager}, round ${roundNo}, then the board`);
-  const result = await callApi("/api/revise", { state: stateForServer(), round_no: roundNo });
+  const result = await callStage("/api/revise", { state: stateForServer(), round_no: roundNo }, showBusy);
   working.stop();
   setBusy(false);
   renderRail();
   if (result.error) {
     els.loopChips.replaceChildren(...loopChips(run.data.rounds, run.data.stop, false));
-    holder.replaceChildren(retryCard(roundNo, result, () => { holder.remove(); nextRound(); }, () => showView(3)));
+    holder.replaceChildren(retryCard(roundNo, result, () => { holder.remove(); nextRound(); }, sampleChoice()));
     return;
   }
   if (result.failed) {
     // The round did not complete: keep the run as it was, stop the loop, say why.
     run.data = { ...run.data, stop: result.stop, steps: [...run.data.steps, ...result.steps] };
+    keepSealed(result);
     holder.remove();
     renderLoop(false);
     showView(4);
@@ -599,7 +674,7 @@ async function showReport() {
   setBusy(false);
   renderRail();
   if (result.error) {
-    els.reportStatus.replaceChildren(h("ol", { class: "relay" }, retryCard(1, result, showReport, () => showView(4))));
+    els.reportStatus.replaceChildren(h("ol", { class: "relay" }, retryCard(1, result, showReport, sampleChoice())));
     return;
   }
   els.reportStatus.replaceChildren();
@@ -632,7 +707,11 @@ async function init() {
     field.addEventListener("input", () => showStartMessage(null));
     field.addEventListener("change", () => showStartMessage(null));
   }
-  els.start.addEventListener("click", startLive);
+  setFlightCheck(inProgress);
+  els.start.addEventListener("click", inFlight(inProgress, startLive));
+  const watch = inFlight(inProgress, () => watchSample());
+  els.watch.addEventListener("click", watch);
+  els.watch2.addEventListener("click", watch);
   $("start-with-brief").addEventListener("click", () => {
     $("brief-card").scrollIntoView({ behavior: "smooth", block: "start" });
     els.brief.focus({ preventScroll: true });
@@ -656,6 +735,12 @@ async function init() {
     Object.assign(configured, health.models);
     setMode(health.mode);
     facts.agents = agentsText(health);
+    sampleReady = Boolean(health.sample_available);
+    // The passcode field shows only when live runs need one.
+    els.passField.hidden = !health.passcode_required;
+    $("passcode-note").hidden = !health.passcode_required;
+    setWatchDisabled(false);
+    for (const note of [$("sample-note"), $("sample-note-2")]) note.hidden = sampleReady;
     renderRail();
   }
   await loadSamples();

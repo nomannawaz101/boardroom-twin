@@ -11,7 +11,7 @@ from schemas.case_file import BoardFlags, CaseFile, Signal
 from schemas.claims import Claim
 from schemas.cost import CostEstimate, PhaseEffort
 from schemas.revision import BidRound, Report, StopDecision
-from schemas.state import TrackerItem
+from schemas.state import RunState, TrackerItem
 from schemas.step import StepRecord
 from schemas.timeline import Schedule
 
@@ -34,6 +34,7 @@ class DiscoverResponse(BaseModel):
     board_plan: BoardPlan
     ignored_signals: list[Signal]
     steps: list[StepRecord]
+    state: RunState | None = None  # the next run state, sealed by the server
 
 
 class BoardResponse(BaseModel):
@@ -44,6 +45,7 @@ class BoardResponse(BaseModel):
     verdict: Verdict  # the verdict so far, by section 4.7; final after the last round
     stop: StopDecision  # whether code stops the loop here, and why
     steps: list[StepRecord]
+    state: RunState | None = None  # the next run state, sealed by the server
 
 
 class DraftResponse(BaseModel):
@@ -55,6 +57,7 @@ class DraftResponse(BaseModel):
     draft_no: int
     retagged: list[str]
     steps: list[StepRecord]
+    state: RunState | None = None  # the next run state, sealed by the server
 
 
 class RoundFailure(BaseModel):
@@ -79,6 +82,7 @@ class RevisionResponse(BaseModel):
     stop: StopDecision
     steps: list[StepRecord]
     failed: RoundFailure | None = None
+    state: RunState | None = None  # the next run state, sealed by the server
 
 
 class ReportResponse(BaseModel):

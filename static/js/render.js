@@ -2,9 +2,10 @@
 // no HTML string is ever parsed (guard G12).
 
 import {
-  BOARD_SUBTITLE, ROLES, raisedBy, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, NO_OPEN, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
+  BOARD_SUBTITLE, FAILURE_ACTIONS, ROLES, failureFor, raisedBy, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, NO_OPEN, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
   statementCount, statementId,
 } from "./labels.js";
+import { inFlight } from "./flight.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -319,22 +320,41 @@ export function workingCard(index, text) {
 
 // A failed stage. The server says when retrying cannot help (the daily limit, the run's call
 // cap): then there is no Retry button, only the way back.
-export function retryCard(index, result, onRetry, onBack) {
-  const canRetry = result.retry !== false;
-  const card = h(
-    "div", { class: "card agent-card", role: "alert" },
-    h("div", { class: "agent-head" }, h("strong", {}, "This step did not finish")),
-    h("p", { class: "msg m-err" }, result.message, " Earlier stages are kept; nothing else is lost."),
-    h("div", { class: "retry-row" },
-      canRetry ? button("Retry this step", "btn btn-primary small-btn", onRetry) : null,
-      button("Back to the brief", "btn btn-plain small-btn", onBack)),
+// The failure screen for a failed request: what happened, what is kept, and one button.
+// Without a recorded sample to offer, the button falls back to trying the step again.
+export function failurePanel(result, onRetry, onSample) {
+  const failure = failureFor(result);
+  const action = failure.action === "sample" && !onSample ? "retry" : failure.action;
+  const onClick = action === "sample" ? onSample : onRetry;
+  return h(
+    "div", { class: "card agent-card failure", role: "alert", "data-failure": failure.key },
+    h("div", { class: "agent-head" }, h("strong", {}, failure.title)),
+    h("p", { class: "msg m-err" }, failure.what),
+    h("p", { class: "failure-kept" }, failure.kept),
+    h("div", { class: "retry-row" }, flightButton(FAILURE_ACTIONS[action], "btn btn-primary small-btn", onClick)),
   );
-  return h("li", {}, rail(index, true, true), card);
+}
+
+export function retryCard(index, result, onRetry, onSample) {
+  return h("li", {}, rail(index, true, true), failurePanel(result, onRetry, onSample));
 }
 
 export function button(text, className, onClick, disabled = false) {
   const node = h("button", { type: "button", class: className, disabled }, text);
   if (onClick) node.addEventListener("click", onClick);
+  return node;
+}
+
+// A button that sends a request (Next, Try again, Retry this reviewer): disabled while a
+// request is in flight, and a second click before the first one finishes does nothing.
+let flightBusy = () => false;
+export function setFlightCheck(isBusy) {
+  flightBusy = isBusy;
+}
+
+export function flightButton(text, className, onClick) {
+  const node = button(text, className, onClick ? inFlight(() => flightBusy(), onClick) : null, flightBusy());
+  node.setAttribute("data-flight", "");
   return node;
 }
 
@@ -368,7 +388,7 @@ export function draftSummary(data, onNext) {
     h("dl", { class: "kv" },
       ...facts.map(([label, value, mono]) => h("div", {}, h("dt", {}, label), h("dd", { class: mono ? "num" : null }, value)))),
     h("ol", { class: "section-cols" }, ...Object.values(SECTION_TITLES).map((t) => h("li", {}, t))),
-    h("div", {}, button("Next: send it to the client board →", "btn btn-primary", onNext)),
+    h("div", {}, flightButton("Next: send it to the client board →", "btn btn-primary", onNext)),
   ];
 }
 
@@ -498,7 +518,7 @@ function notReviewedBody(result, onRetry) {
   return [
     h("p", { class: "msg m-warn" }, h("strong", {}, "Not reviewed. "), notReviewedText(result)),
     result.items && result.items.length ? checklist(result.items) : null,
-    button(WORDS.retryReviewer, "btn btn-outline small-btn retry-seat", onRetry),
+    flightButton(WORDS.retryReviewer, "btn btn-outline small-btn retry-seat", onRetry),
   ];
 }
 
@@ -603,7 +623,7 @@ export function objectionsLog(tracker, seats, next = null) {
       next && next.stopped
         ? h("span", { class: "msg m-info small" }, `Code stopped the loop here: nothing for the ${ROLES.bid_manager} to do.`)
         : h("span", { class: "muted small" }, `The ${ROLES.bid_manager} answers each objection by its ID, then the board votes again.`),
-      next && next.onClick ? button(next.label, "btn btn-primary", next.onClick) : null),
+      next && next.onClick ? flightButton(next.label, "btn btn-primary", next.onClick) : null),
   ];
 }
 

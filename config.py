@@ -109,6 +109,9 @@ REQUEST_DEADLINE_S = 240.0
 MIN_CALL_S = 5.0
 MODEL_ERROR_RETRIES = 1  # on the routed model, before one last try on the fast model
 MODEL_ERROR_BASE_WAIT_S = 1.0
+# Every retry wait gets 0 to this many seconds more, so runs that hit a limit together do not
+# all retry at the same moment. A wait that would leave too little time is not started.
+RETRY_JITTER_S = 1.0
 MAX_TOOL_ROUNDS = 5
 MAX_REPLY_PROBLEMS = 5  # shape problems named in the retry message
 
@@ -416,6 +419,24 @@ def positive_int(var: str, default: int) -> int:
 
 MODEL_CALLS_PER_MINUTE = positive_int(CALLS_PER_MINUTE_VAR, DEFAULT_CALLS_PER_MINUTE)
 MODEL_MAX_CALLS_PER_RUN = positive_int(MAX_CALLS_PER_RUN_VAR, DEFAULT_MAX_CALLS_PER_RUN)
+
+
+STATE_SECRET_VAR = "STATE_SECRET"
+PASSCODE_VAR = "PASSCODE"  # set: a live run needs it; empty (the default): no passcode
+PASSCODE_HEADER = "X-Passcode"
+
+
+def passcode() -> str:
+    return os.getenv(PASSCODE_VAR, "")
+
+
+# The recorded sample run, replayed with no model call (Phase 6).
+SAMPLE_RUN_PATH = PROJECT_ROOT / "data" / "sample-run.json"
+
+
+def state_secret() -> bytes:
+    """The key that signs the run state between stages; empty means unsigned (read each time)."""
+    return os.getenv(STATE_SECRET_VAR, "").encode()
 
 
 def public_tools_on() -> bool:

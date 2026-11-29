@@ -3,6 +3,7 @@ from agents.registry import active_agent_count, registered_count
 from domain.status import health_summary
 from llm.client import model_badge
 from schemas.health import HealthResponse
+from services.sample import sample_available
 from tools.registry import TOOLS
 
 
@@ -26,5 +27,11 @@ def health() -> HealthResponse:
     )
     public = list(config.PUBLIC_TOOL_NAMES) if config.public_tools_on() else []
     return HealthResponse.model_validate(
-        summary | {"models": configured_badges(), "public_tools": public}
+        summary
+        | {
+            "models": configured_badges(),
+            "public_tools": public,
+            "sample_available": sample_available(),
+            "passcode_required": bool(config.passcode()),
+        }
     )

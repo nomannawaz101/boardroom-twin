@@ -18,6 +18,7 @@ from llm.client import (
 )
 from llm.fake import FakeChatModel, FakeClock, FakeStep, fail, reply_json, reply_text, reply_tool
 from llm.usage import cost_usd
+from tests.conftest import jitters
 from tools.registry import ToolContext
 
 SONNET_AGENT = "solution_architect"
@@ -148,7 +149,9 @@ def test_rate_limit_waits_with_a_doubling_backoff() -> None:
     script = [fail("rate_limit"), fail("rate_limit"), reply_json({"value": 8})]
     result, _, sleeper = run(script)
     assert result.answer == Answer(value=8)
-    assert sleeper.waits == [config.RATE_LIMIT_BASE_WAIT_S, config.RATE_LIMIT_BASE_WAIT_S * 2]
+    first, second = jitters(2)
+    base = config.RATE_LIMIT_BASE_WAIT_S
+    assert sleeper.waits == [base + first, base * 2 + second]
     assert result.step.status == "retried"
     assert result.step.attempts == 3
 
@@ -158,7 +161,7 @@ def test_model_error_falls_back_to_the_fast_model_once() -> None:
     result, model, sleeper = run(script)
     assert result.answer == Answer(value=9)
     assert [r.model for r in model.requests] == ["fake-main", "fake-main", "fake-fast"]
-    assert sleeper.waits == [config.MODEL_ERROR_BASE_WAIT_S]
+    assert sleeper.waits == [config.MODEL_ERROR_BASE_WAIT_S + jitters(1)[0]]
     assert "fallback_fast" in result.step.flags
     assert (result.step.tier, result.step.model) == ("haiku", "fake-fast")
 

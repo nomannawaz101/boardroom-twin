@@ -17,3 +17,26 @@ def fresh_pacing() -> None:
     from llm.pacing import forget_all
 
     forget_all()
+
+
+JITTER_SEED = 6  # retry jitter is seeded, so every wait in a test is known in advance
+
+
+def jitters(count: int) -> list[float]:
+    """The first `count` retry jitters a test will see (the same seeded sequence)."""
+    import random
+
+    import config
+
+    seeded = random.Random(JITTER_SEED)
+    return [seeded.uniform(0.0, config.RETRY_JITTER_S) for _ in range(count)]
+
+
+@pytest.fixture(autouse=True)
+def seeded_jitter(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Retry waits keep their 0 to 1 s jitter in tests, from a fixed seed."""
+    import random
+
+    from llm import client
+
+    monkeypatch.setattr(client, "random", random.Random(JITTER_SEED))

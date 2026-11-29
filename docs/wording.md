@@ -234,3 +234,29 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | N agents and a board of 3 to 5 reviewers, with 3 code calculations and N public tools (public holidays, currency rates) | This run (Brief) |
 | For reference: $24,000 is about 21,904 EUR at the Fri Nov 27, 2026 rate of 0.9127 (European Central Bank reference rate). | Locked CALCULATED line in Team and cost, when the client's currency differs |
 | Currency rate · USD to EUR, {date} · {rate} on {date} · {source} / Not converted | Tool box on the Delivery Manager card |
+
+## Phase 6
+
+| Shown | Where |
+|---|---|
+| This run's saved data was changed or comes from another session, so it cannot continue. Please start a new run. | Any stage, when the signed run state is refused |
+| Recorded sample run. Not generated from your brief. | Banner on every screen while the recorded sample is shown |
+| … s recorded / … s of agent work, recorded | Agent rail durations while the recorded sample is shown |
+| Live runs are paused. Showing the recorded sample run. | Brief page in sample mode, and the refusal of every model stage |
+| The recorded sample run is not available right now. | Brief page, when the recording cannot be loaded |
+| Live runs need the passcode you were given. The recorded sample run needs none. | Brief page, under the passcode field (shown only when a passcode is required) |
+| That passcode is not right. The recorded sample run is free to watch. | Brief page, when a live run is refused for its passcode |
+| The service is busy. Retrying in a few seconds… | Under the banner, while the page waits to send a busy stage again |
+| Try this step again | The one button on a failure screen where retrying can help |
+| Watch the recorded sample instead | The one button on a failure screen where retrying cannot help |
+| The brief did not pass the checks / Your brief is still in the box, so you can change it and start again. | Brief page, brief checks failed (the server's reason in between) |
+| The passcode was not accepted / Your brief is still in the box. | Brief page, wrong passcode |
+| The service stayed busy / The model service was still busy after several tries. / Everything from the earlier stages is kept. | Failure screen, busy after the retries |
+| The daily limit is reached / The model service has reached its daily limit, so live runs stop until tomorrow. | Failure screen, daily quota |
+| This step ran out of time / The step came close to its time limit before every agent answered. | Failure screen, timed out near the limit |
+| This run cannot continue / Its saved data was changed or comes from another session, so the server refused it. / Your brief is still on the first page, so you can start a new run. | Failure screen, state refused |
+| The connection was lost / The page could not reach the server. / Everything on screen is kept in this page. | Failure screen, network lost |
+| This run reached its limit of model calls / No more model calls can be made for this run. | Failure screen, call cap |
+| Live runs are not available | Failure screen, live budget used up or live runs paused |
+| This step did not finish | Failure screen, any other failed step (the server's reason below) |
+| This step ran out of time before every agent answered. | Server reason for a step stopped at the time limit |

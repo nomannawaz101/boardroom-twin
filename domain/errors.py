@@ -2,11 +2,12 @@
 
 from typing import Literal
 
-FailureCause = Literal["invalid_answer", "service_busy", "quota_exhausted", "call_cap"]
+FailureCause = Literal["invalid_answer", "service_busy", "timed_out", "quota_exhausted", "call_cap"]
 # What a reader sees when a step fails: plain words, chosen by code from the step's error class.
 PLAIN_REASONS: dict[FailureCause, str] = {
     "invalid_answer": "The model returned an answer the checks could not use.",
     "service_busy": "The model service was busy.",
+    "timed_out": "This step ran out of time before every agent answered.",
     "quota_exhausted": "The model service has reached its daily limit.",
     "call_cap": "This run reached its limit of model calls.",
 }
@@ -14,14 +15,16 @@ PLAIN_REASONS: dict[FailureCause, str] = {
 NEXT_STEPS: dict[FailureCause, str] = {
     "invalid_answer": "Please retry.",
     "service_busy": "Please retry.",
+    "timed_out": "Please retry.",
     "quota_exhausted": "Please try again later.",
     "call_cap": "The run so far is kept.",
 }
-RETRYABLE: tuple[FailureCause, ...] = ("invalid_answer", "service_busy")
+RETRYABLE: tuple[FailureCause, ...] = ("invalid_answer", "service_busy", "timed_out")
 BUSY_KINDS = ("rate_limit", "timeout", "server")
 CAUSE_KINDS: dict[str, FailureCause] = {
     "quota_exhausted": "quota_exhausted",
     "call_cap": "call_cap",
+    "deadline": "timed_out",  # the request's own time ran out (not one slow call)
 }
 
 
@@ -77,6 +80,31 @@ class RateLimited(AppError):
     message = "The model service is busy. Please retry in a moment."
 
 
+class LiveRunsPaused(AppError):
+    """RUN_MODE=sample: nothing calls a model; the recorded sample run is shown instead."""
+
+    code = "live_runs_paused"
+    status = 409
+    message = "Live runs are paused. Showing the recorded sample run."
+
+
+class SampleMissing(AppError):
+    code = "sample_missing"
+    status = 404
+    message = "The recorded sample run is not available."
+
+
+class StateRefused(AppError):
+    """The run state sent back was changed, signed with another secret, or out of order."""
+
+    code = "state_refused"
+    status = 409
+    message = (
+        "This run's saved data was changed or comes from another session, so it cannot "
+        "continue. Please start a new run."
+    )
+
+
 class BudgetUsedUp(AppError):
     code = "budget_used_up"
     message = "The live budget is used up. The sample run is still available."
@@ -85,7 +113,7 @@ class BudgetUsedUp(AppError):
 class BadPasscode(AppError):
     code = "bad_passcode"
     status = 403
-    message = "That passcode is not right. The sample run is free to watch."
+    message = "That passcode is not right. The recorded sample run is free to watch."
 
 
 class NotABrief(AppError):
