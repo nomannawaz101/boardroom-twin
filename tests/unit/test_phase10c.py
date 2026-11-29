@@ -113,9 +113,7 @@ def test_northwind_unclear_seniority_defaults_to_large_and_is_recorded() -> None
 # --- 5. Code-written text uses display names, never internal ones ---
 
 
-INTERNAL = __import__("re").compile(
-    r"\b(Bid Manager|Proposal Manager|seat|seats|claim|claims|gate|gates)\b", __import__("re").I
-)
+INTERNAL = re.compile(r"\b(Bid Manager|Proposal Manager|seats?|claims?|gates?)\b", re.I)
 
 
 def test_stop_lines_labels_and_reasons_use_display_names() -> None:
