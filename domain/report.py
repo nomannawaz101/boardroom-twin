@@ -113,6 +113,22 @@ def restates_brief(action: str, brief: str | None) -> bool:
     return bool(brief) and len(body.split()) >= 3 and body in normalize_text(brief or "")
 
 
+ASK_VERBS = ("confirm", "state", "set", "define", "provide", "share", "name", "tell", "give")
+
+
+def as_question(action: str) -> str:
+    """A client item as a question to the client: "Confirm which data rules apply." becomes
+    "Can you confirm which data rules apply?". A question stays as it is."""
+    text = action.strip().rstrip(".").strip()
+    if not text or text.endswith("?"):
+        return text
+    first = text.split(" ", 1)[0].lower()
+    lowered = text[0].lower() + text[1:]
+    if first in ASK_VERBS:
+        return f"Can you {lowered}?"
+    return f"Can you confirm that {lowered}?"
+
+
 def open_conditions(tracker: list[TrackerItem], brief: str | None = None) -> list[str]:
     """Items only the client can confirm, still open: they go to the meeting, each once. A
     note that only repeats the brief is left out."""
@@ -297,7 +313,8 @@ def build_report(state: RunState) -> Report:
     rounds, tracker = state.rounds, state.tracker
     latest = rounds[-1]
     verdict = final_verdict(latest, tracker)
-    confirm = open_conditions(tracker, state.brief)
+    # The client list, written as questions to the client.
+    confirm = [as_question(a) for a in open_conditions(tracker, state.brief)]
     client = state.case_file.client if state.case_file else "the client"
     return Report(
         verdict_code=verdict.code,

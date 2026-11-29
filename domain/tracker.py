@@ -334,13 +334,31 @@ def kind_of(needs_client: bool) -> Kind:
     return "C" if needs_client else "O"
 
 
+def needs_client_fact(text: str, hint: str) -> bool:
+    words = f"{text} {hint}".lower()
+    return any(phrase in words for phrase in config.CLIENT_FACT_PHRASES)
+
+
+def scoring_kind(objection: ScoringObjection) -> Kind:
+    """A client-only objection whose hint is an instruction to us ("State ...", "Provide ...")
+    and needs no client fact is ours to fix: kind O. It stays C only when it asks the client
+    for something (a budget figure, data rules, a contact, a decision date)."""
+    if not objection.needs_client:
+        return "O"
+    first = objection.resolve_hint.strip().split(" ", 1)[0].lower().strip(",.:")
+    ours = first in config.INSTRUCTION_VERBS
+    if ours and not needs_client_fact(objection.text, objection.resolve_hint):
+        return "O"
+    return "C"
+
+
 def scoring_drafts(
     seat_id: str, objections: list[ScoringObjection], claim_ids: set[str]
 ) -> list[ItemDraft]:
     return [
         ItemDraft(
             seat=seat_id,
-            kind=kind_of(o.needs_client),
+            kind=scoring_kind(o),
             severity=o.severity,
             text=o.text.strip(),
             claim_ids=(o.claim_id,) if o.claim_id in claim_ids else (),

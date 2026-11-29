@@ -224,9 +224,9 @@ def test_the_report_after_the_loop_is_built_by_code(
         "6 of 7",
         "+1 condition to confirm",
     )
-    # The client list shows what to do (the registry's fix), not the seat's complaint.
+    # The client list shows what to do (the registry's fix), as a question to the client.
     assert final["confirm_with_client"] == [
-        "Confirm which data rules apply and how the work meets them."
+        "Can you confirm which data rules apply and how the work meets them?"
     ]
     assert final["summary"].startswith(
         "5 of 5 board seats can proceed. Confirm 1 thing with Northwind Insurance"

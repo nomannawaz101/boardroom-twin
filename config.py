@@ -247,6 +247,16 @@ OWN_TERMS_ITEMS = (
     "change_control",
     "acceptance_payment",
 )
+# A scoring seat's client-only objection whose hint starts with one of these verbs is an
+# instruction to us: kind O, unless it needs a client fact (CLIENT_FACT_PHRASES).
+INSTRUCTION_VERBS = (
+    "state", "set", "define", "provide", "offer", "commit", "explain", "show", "agree", "add",
+    "include",
+)  # fmt: skip
+CLIENT_FACT_PHRASES = (
+    "budget", "approval limit", "data rule", "decision date", "technical contact",
+    "named contact", "a contact", "contact person", "contact name",
+)  # fmt: skip
 # Near-duplicate statements: after dropping these words, two statements whose word sets overlap
 # at least this much (shared words / all words) are the same statement.
 # Revision text that states something as already done or in place: refused, then retried once.

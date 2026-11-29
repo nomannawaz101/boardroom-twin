@@ -111,6 +111,11 @@ export function reportTakeaway(report) {
   }
   // A decision stored before titles existed was always about pricing; never the hint.
   if (decision) return `${report.verdict}. First, choose the commercial model.${then}`;
-  if (confirm.length) return `${report.verdict}. First, confirm with the client: ${clause(confirm[0])}.`;
+  if (confirm.length) {
+    // Client items are written as questions to the client (Phase 10b).
+    const first = String(confirm[0]).trim();
+    if (first.endsWith("?")) return `${report.verdict}. First, ask the client: ${first}`;
+    return `${report.verdict}. First, confirm with the client: ${clause(first)}.`;
+  }
   return `${report.verdict}. Nothing is waiting for the client.`;
 }

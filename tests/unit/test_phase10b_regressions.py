@@ -75,3 +75,45 @@ def test_northwind_the_cost_tool_step_is_recorded_when_the_model_skipped_it() ->
     assert call.result["total"] == 24000 and [p["days"] for p in call.input["phases"]] == [10, 8, 2]
     assert with_cost_tool(step, efforts, 600, "USD").tool_calls == step.tool_calls  # never twice
     assert with_cost_tool(dm, efforts, None, "USD").tool_calls == []  # no rate, nothing to price
+
+
+# --- 8. A client-only objection that is an instruction to us is ours (O) ---
+
+
+def test_northwind_an_instruction_to_us_is_ours_and_a_contact_request_stays_the_clients() -> None:
+    from domain.tracker import scoring_kind
+    from schemas.answers import ScoringObjection
+
+    state = run()
+    items = {t.id: t for t in state.tracker}
+
+    def kind(item_id: str) -> str:
+        t = items[item_id]
+        objection = ScoringObjection(text=t.text, resolve_hint=t.resolve_hint, needs_client=True)
+        return scoring_kind(objection)
+
+    # The live run marked both client-only. C3 asks us to state a maximum cache age; C4 asks
+    # the client to name a technical contact.
+    assert kind("C3") == "O"
+    assert kind("C4") == "C"
+    budget = ScoringObjection(
+        text="x", resolve_hint="Provide your approved budget figure.", needs_client=True
+    )
+    assert scoring_kind(budget) == "C"
+
+
+def test_client_list_items_are_questions_to_the_client() -> None:
+    from domain.report import as_question
+
+    assert as_question("Confirm which data rules apply and how the work meets them.") == (
+        "Can you confirm which data rules apply and how the work meets them?"
+    )
+    assert as_question("Which dates does the approved budget period cover?") == (
+        "Which dates does the approved budget period cover?"
+    )
+    assert as_question("Name a Northwind technical contact.") == (
+        "Can you name a Northwind technical contact?"
+    )
+    assert as_question("The pilot group is the contact centre.") == (
+        "Can you confirm that the pilot group is the contact centre?"
+    )

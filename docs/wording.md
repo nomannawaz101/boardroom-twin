@@ -204,3 +204,5 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | Shown | Where |
 |---|---|
 | The run reached its per-run cost limit. | Why the loop stopped, when the cost limit stops it (was "The run's cost guard tripped.") |
+| Can you confirm which data rules apply and how the work meets them? | Confirm with the client list (Report), each item as a question |
+| First, ask the client: {question} | Report top sentence, when a client item leads |
