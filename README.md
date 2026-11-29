@@ -6,7 +6,7 @@ It is a simulation with made-up data, not a prediction.
 
 ## Try it in two minutes
 
-1. Open the live app (its address is in this repository's description).
+1. Open the live app: https://boardroom-twin.vercel.app
 2. Press **Watch the sample run**. It replays a recorded run stage by stage; it needs no key and costs nothing.
 3. To run it live, paste or upload your own made-up brief (PDF, Word or text, up to 3 MB), tick the box confirming the data is made up or public, and press **Start a live run with my brief**. A passcode may be needed if the site has one set.
 
@@ -111,7 +111,8 @@ Tests use a fake model and never call a real one:
 ```sh
 .venv/Scripts/python -m pytest
 .venv/Scripts/python -m ruff check . && .venv/Scripts/python -m ruff format --check .
-python scripts/smoke.py http://127.0.0.1:8000
+python scripts/smoke.py http://127.0.0.1:8000             # a local server
+python scripts/smoke.py https://boardroom-twin.vercel.app  # the live app, after a deploy
 ```
 
 The JavaScript tests run inside `pytest` when Node is installed. `scripts/a11y_check.mjs` is an optional accessibility check; see `docs/accessibility.md`.
