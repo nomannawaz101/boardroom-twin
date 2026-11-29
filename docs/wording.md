@@ -322,3 +322,41 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | STATE_SECRET is not set on the server, so live runs cannot be signed. | `scripts/smoke.py` output, when `/api/health` says `state_secret_set` is false |
 
 The refusal message for a changed or foreign run state is unchanged.
+
+## Phase 4g (facts from the brief)
+
+| Shown | Where |
+|---|---|
+| Optional. Taken from the brief if empty. | Brief page, Client name placeholder and hint |
+| Detect from the brief / Other (named in the brief) | Brief page, first and last Country options (no default country) |
+| Client brief * | Brief page, brief label |
+| I confirm this brief uses made-up or public data * | Brief page, the confirmation box (was "This is public or made-up information. It is not real client, customer or company data.") |
+| * required | Brief page, under the confirmation box |
+| The brief is too short: add at least N more characters. | Under the brief, under 40 characters |
+| The brief has N characters. The limit is 15,000. | Under the brief, over the limit |
+| Tick this box to continue | Under the confirmation box |
+| To start, add a client brief / a longer brief / a shorter brief and the made-up data confirmation. | Beside Start, what is missing |
+| Ready to start | Beside Start, when nothing is missing |
+| Client: X (read from your brief / as you entered it / assumed) · Country: Y (...) | Brief page, after the Brief stage |
+| The client name on the form (X) is not in the brief, so it was not used. | Report, Checks against your brief |
+| The country on the form (X) is not in the brief, so it was not used. | Report, Checks against your brief |
+| The brief does not name the client, so the proposal says "the client". | Report, Checks against your brief |
+| The brief does not name the client's country, so public holidays and local data rules were not checked. | Report, Checks against your brief |
+| Weekends skipped. Public holidays were not checked for <country> | Report, Go-live note |
+| The brief states "<quote>"; this plan covers N working days. | Timeline statement (FROM BRIEF) and the plan length decision |
+| The plan length differs from the brief | Report, decision title |
+| Plan to the stated duration / Deliver a smaller first release in the shorter plan / Ask the client | Report, that decision's options |
+| Confirm with the client: the commercial basis for the engagement | Assumptions, when the brief states no commercial basis |
+| N of M extracted requirements covered | Report, Requirements tile (was "N of M covered") |
+| The brief may contain more requirements: about M requirement sentences were found. | Report, Requirements tile note; Checks against your brief |
+| Extracted requirements: N of M covered | Proposal team page (was "Requirements from the brief: N of M covered") |
+| Business Analyst (requirements, brief read in parts) | Activity rail, the per-part requirements pass |
+| Brief check (fixed rules) / N passed, M to check / All N checks passed | Activity rail, after the draft and each revision |
+| Checks against your brief / Fixed rules compared the final draft with the facts in your brief. / Passed / Check | Report section |
+| The draft names X. / No statement names the client (X). | Brief check, client |
+| No other client is named. / Another client's name was in the draft; code replaced it. | Brief check, other client |
+| A statement named X, which is not in the brief; it now says Y. | Check before sending |
+| Country and data rules match X. / The draft names ..., but the client is in X. | Brief check, country |
+| The brief states no duration. / The plan length fits the brief's stated duration. / There is no plan length to compare with the brief's yet. | Brief check, duration |
+| The commercial basis is the brief's. / No commercial basis is stated; the client is asked to confirm it. / The draft names a commercial basis the brief does not state. | Brief check, commercial basis |
+| N requirements extracted from the brief. | Brief check, requirements |
