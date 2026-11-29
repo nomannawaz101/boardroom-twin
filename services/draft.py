@@ -4,11 +4,13 @@ The Risk & Compliance Analyst joins in Phase 5, running beside the Delivery Mana
 """
 
 import json
-from datetime import date
+import math
+from datetime import date, timedelta
 from typing import Any
 
 from pydantic import BaseModel
 
+import config
 from agents import bid_manager, delivery_manager, proposal_manager, solution_architect
 from domain.claims import (
     assemble_claims,
@@ -37,7 +39,8 @@ from schemas.state import RunState
 from schemas.step import StepRecord, ToolCallRecord
 from schemas.timeline import Schedule
 from services.logs import log_step
-from tools import cost_calculator
+from tools import cost_calculator, public_holidays
+from tools.public_holidays import HolidayLookup, national_holidays
 from tools.registry import ToolContext, run_tool
 
 DRAFT_NO = 1
@@ -66,12 +69,50 @@ def checked_claims(
     return numbered.claims, [c.id for c in numbered.claims if c.id in flagged]
 
 
-def schedule_for(start: date | None, efforts: list[PhaseEffort]) -> Schedule | None:
+async def holiday_lookup(
+    country: str, start: date | None, efforts: list[PhaseEffort]
+) -> HolidayLookup | None:
+    """Code asks the public holidays tool for the country's national holidays, over a window
+    long enough for the planned working days, before any date is worked out."""
+    if start is None or not efforts:
+        return None
+    working_days = sum(stage_days(efforts))
+    span = math.ceil(working_days * config.HOLIDAY_WINDOW_FACTOR) + config.HOLIDAY_WINDOW_SLACK_DAYS
+    code = config.COUNTRIES.get(country, "")
+    return await national_holidays(code, start, start + timedelta(days=span))
+
+
+def with_holiday_tool(step: StepRecord, lookup: HolidayLookup | None) -> StepRecord:
+    """The holiday lookup, shown on the Delivery Manager's step like any tool call."""
+    if lookup is None:
+        return step
+    record = ToolCallRecord(
+        tool=public_holidays.NAME,
+        input=lookup.tool_input(),
+        result=lookup.tool_result(),
+        ok=lookup.checked,
+        ms=lookup.ms,
+    )
+    return step.model_copy(update={"tool_calls": [*step.tool_calls, record]})
+
+
+def schedule_for(
+    start: date | None,
+    efforts: list[PhaseEffort],
+    lookup: HolidayLookup | None = None,
+    country: str = "",
+) -> Schedule | None:
     if start is None or not efforts:
         return None
     # The same whole days the cost uses: costed days and scheduled days never differ.
     days = stage_days(efforts)
-    return plan_schedule(start, [(e.no, d) for e, d in zip(efforts, days, strict=True)])
+    stages = [(e.no, d) for e, d in zip(efforts, days, strict=True)]
+    if lookup is None or not lookup.checked:
+        return plan_schedule(start, stages)
+    schedule = plan_schedule(start, stages, lookup.dates, checked=True)
+    return schedule.model_copy(
+        update={"holidays_country": country, "holidays_source": lookup.source}
+    )
 
 
 def is_assumption_draft(claim: DraftClaim) -> bool:
@@ -128,7 +169,9 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
     estimate = estimate_cost(efforts, rate, currency) if efforts and rate else None
     dm_step = with_cost_tool(dm.step, efforts, rate, currency)
     start = choose_start([case_file.start, sizing.start], brief_numbers, today)
-    schedule = schedule_for(start, efforts)
+    lookup = await holiday_lookup(case_file.country, start, efforts)
+    schedule = schedule_for(start, efforts, lookup, case_file.country)
+    dm_step = with_holiday_tool(dm_step, lookup)
 
     pm = await proposal_manager.run(case_file, design, estimate, schedule, efforts, runtime)
     written = require(pm, state.run_id)

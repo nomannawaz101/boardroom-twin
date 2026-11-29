@@ -134,6 +134,22 @@ def cost_texts(estimate: CostEstimate) -> list[CalculatedText]:
     return [*texts, (COST_SECTION, total)]
 
 
+HOLIDAYS_TEXT = "Dates skip weekends and national public holidays in {country}: {dates}."
+NO_HOLIDAYS_TEXT = (
+    "Dates skip weekends and national public holidays in {country}; none fall in this period."
+)
+
+
+def holidays_text(schedule: Schedule) -> str:
+    """The checked holidays, as a locked statement written by code."""
+    country = schedule.holidays_country or "the client's country"
+    if not schedule.holidays:
+        return NO_HOLIDAYS_TEXT.format(country=country)
+    dates = [format_date(d) for d in schedule.holidays]
+    listed = dates[0] if len(dates) == 1 else f"{', '.join(dates[:-1])} and {dates[-1]}"
+    return HOLIDAYS_TEXT.format(country=country, dates=listed)
+
+
 def schedule_texts(schedule: Schedule) -> list[CalculatedText]:
     texts: list[CalculatedText] = [
         (
@@ -144,6 +160,8 @@ def schedule_texts(schedule: Schedule) -> list[CalculatedText]:
         for p in schedule.phases
     ]
     working_days = sum(p.working_days for p in schedule.phases)
+    if schedule.holidays_checked:
+        texts.append((TIMELINE_SECTION, holidays_text(schedule)))
     go_live = (
         f"Go-live: {format_date(schedule.go_live)}, "
         f"{working_days} working days after the start on {format_date(schedule.start)}."

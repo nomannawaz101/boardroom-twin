@@ -210,7 +210,7 @@ def go_live_number(state: RunState) -> KeyNumber:
     if schedule is None:
         return KeyNumber(label="Go-live", value=TO_CONFIRM, note="The start date is to confirm")
     note = (
-        "After public holidays"
+        "Weekends and national public holidays skipped"
         if schedule.holidays_checked
         else "Weekends skipped; public holidays not checked yet"
     )

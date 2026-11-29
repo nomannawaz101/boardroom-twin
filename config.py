@@ -121,6 +121,21 @@ MONEY_DECIMALS = 2
 
 # --- Tools (plan section 5). ---
 OUTSIDE_CALL_TIMEOUT_S = 5.0
+
+# --- Public tools (Phase 5): free public APIs, no key. PUBLIC_TOOLS=off turns them off (tests,
+# sample mode); the run then behaves as before they existed. ---
+PUBLIC_TOOLS_VAR = "PUBLIC_TOOLS"
+PUBLIC_TOOL_TIMEOUT_S = 4.0
+PUBLIC_TOOL_RETRIES = 1  # one more try after a failed call, then the fallback
+HOLIDAYS_API_URL = "https://date.nager.at/api/v3/PublicHolidays/{year}/{country}"
+# Countries the holiday API covers (checked against its country list); the others use the
+# holidays library, which covers all of COUNTRIES.
+HOLIDAY_API_COUNTRIES = (
+    "AU", "AT", "BE", "CA", "DK", "FR", "DE", "IE", "IT", "NL", "PL", "ES", "SE", "CH", "GB", "US",
+)  # fmt: skip
+# Calendar days looked up after the start, per working day of work (weekends and holidays).
+HOLIDAY_WINDOW_FACTOR = 1.6
+HOLIDAY_WINDOW_SLACK_DAYS = 30
 WORKING_DAYS_PER_WEEK = 5
 WEEKS_DECIMALS = 1
 
@@ -375,6 +390,11 @@ def positive_int(var: str, default: int) -> int:
 
 MODEL_CALLS_PER_MINUTE = positive_int(CALLS_PER_MINUTE_VAR, DEFAULT_CALLS_PER_MINUTE)
 MODEL_MAX_CALLS_PER_RUN = positive_int(MAX_CALLS_PER_RUN_VAR, DEFAULT_MAX_CALLS_PER_RUN)
+
+
+def public_tools_on() -> bool:
+    """Network tools run unless PUBLIC_TOOLS is "off" (read at call time, so tests can switch)."""
+    return os.getenv(PUBLIC_TOOLS_VAR, "on").strip().lower() != "off"
 
 
 def run_mode() -> RunMode:

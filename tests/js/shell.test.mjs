@@ -110,4 +110,18 @@ const step = (fields) => ({
   assert.match(text, /OUR COMMITMENT: a promise Lumen Works makes; check it before sending\./);
 }
 
+// The public holidays tool on the Delivery Manager card: input, count and source, or not checked.
+{
+  const checked = { tool: "public_holidays", ok: true, ms: 120,
+    input: { country: "DE", start: "2026-12-07", end: "2027-02-12" },
+    result: { holidays: ["2026-12-25", "2027-01-01"], source: "api" } };
+  const card = holderOf([render.deliveryCard(2, step({ label: "Delivery Manager", flags: [], tool_calls: [checked] }), {}, false)]);
+  assert.match(card.textContent, /Public holidays/);
+  assert.match(card.textContent, /DE, 2026-12-07 to 2027-02-12/);
+  assert.match(card.textContent, /2 holidays · public holiday API/);
+  const none = { ...checked, ok: false, result: { holidays: [], source: "none", note: "no source answered" } };
+  const off = holderOf([render.deliveryCard(2, step({ label: "Delivery Manager", flags: [], tool_calls: [none] }), {}, false)]);
+  assert.match(off.textContent, /Not checked: weekdays only/);
+}
+
 process.stdout.write("shell: all checks passed\n");

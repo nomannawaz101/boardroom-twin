@@ -218,3 +218,13 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | Every reviewer can approve. / no more reviewers could approve | Why the loop stopped |
 | Average score, scoring reviewers | Report key number (was "scoring seats") |
 | N of M reviewers can approve. | Report summary (was "board seats can proceed") |
+
+## Phase 5
+
+| Shown | Where |
+|---|---|
+| Dates skip weekends and national public holidays in {country}: {dates}. | Locked CALCULATED line in Timeline, when holidays were checked |
+| Dates skip weekends and national public holidays in {country}; none fall in this period. | The same, when none fall in the period |
+| Weekends and national public holidays skipped | Go-live key-number note (Report), when checked |
+| Public holidays · {country}, {start} to {end} · N holidays · public holiday API / holidays library | Tool box on the Delivery Manager card |
+| Not checked: weekdays only | The same tool box, when no source answered |

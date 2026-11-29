@@ -730,3 +730,45 @@ def test_a_stated_constraint_covered_only_by_an_assumption_gets_one_retry(
     texts = [c["text"] for c in body["claims"]]
     assert "We will keep the work within budget." in texts
     assert "Confirm with the client: the budget is tight." not in texts
+
+
+# --- Public holidays in the draft (Phase 5, item 1) ---
+
+
+def test_the_draft_skips_national_holidays_and_shows_the_tool_on_the_delivery_step(
+    scripted: Scripted, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import httpx2
+
+    from tools import public_holidays
+
+    entry = {"date": "", "name": "x", "countryCode": "DE", "global": True, "types": ["Public"]}
+
+    def api(request: httpx2.Request) -> httpx2.Response:
+        year = request.url.path.split("/")[-2]
+        days = ["2026-12-25"] if year == "2026" else ["2027-01-01"]
+        return httpx2.Response(200, json=[entry | {"date": d} for d in days])
+
+    monkeypatch.setenv("PUBLIC_TOOLS", "on")
+    public_holidays.use_transport(httpx2.MockTransport(api))
+    try:
+        state = state_from(discover_northwind(scripted))
+        scripted.load(draft_script())
+        body = client.post("/api/draft", json=state).json()
+    finally:
+        public_holidays.use_transport(None)
+    schedule = body["schedule"]
+    assert schedule["holidays_checked"] is True and schedule["holidays_source"] == "api"
+    assert schedule["holidays"] == ["2026-12-25", "2027-01-01"]
+    assert schedule["go_live"] == "2027-01-06"  # 2027-01-04 before, two weekday holidays later
+    assert body["estimate"]["engineer_days"] == 40  # costed days unchanged
+    texts = [c["text"] for c in body["claims"]]
+    assert (
+        "Dates skip weekends and national public holidays in Germany: "
+        "Fri Dec 25, 2026 and Fri Jan 1, 2027." in texts
+    )
+    assert not any("public holidays are not checked yet" in t for t in texts)
+    dm = next(s for s in body["steps"] if s["agent"] == "delivery_manager")
+    holiday_call = next(c for c in dm["tool_calls"] if c["tool"] == "public_holidays")
+    assert holiday_call["ok"] and holiday_call["input"]["country"] == "DE"
+    assert holiday_call["result"]["source"] == "api"
