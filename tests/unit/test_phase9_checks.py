@@ -81,3 +81,50 @@ def test_a_single_stated_length_reads_plainly() -> None:
     assert comparison_text(stated, 120) == (
         "The plan covers 120 working days; the brief states 6 months (130 working days)."
     )
+
+
+# --- Item 2: "none" is no contract type ---
+
+
+@pytest.mark.parametrize(
+    ("value", "stated"),
+    [
+        ("fixed", "fixed"),
+        ("tm", "tm"),
+        ("other", "other"),
+        (" TM ", "tm"),
+        ("none", None),
+        ("unknown", None),
+        ("n/a", None),
+        ("null", None),
+        ("", None),
+        (None, None),
+    ],
+)
+def test_one_place_reads_the_contract_type(value: object, stated: str | None) -> None:
+    from schemas.case_file import stated_contract_type
+
+    assert stated_contract_type(value) == stated
+
+
+def test_run_2s_fixed_price_line_is_flagged_and_replaced() -> None:
+    from domain.claims import UNSTATED_BASIS, no_unstated_basis
+    from schemas.case_file import stated_contract_type
+
+    state = run_state("meridian-gemini-run-2.json")
+    assert state.case_file is not None and state.case_file.flags.contract_type == "none"
+    assert "The commercial model is fixed price." in [c.text for c in state.claims]
+    check = checks_of(state)["commercial_basis"]
+    assert not check.passed
+    assert check.text == "The draft names a commercial basis the brief does not state."
+    fixed = no_unstated_basis(state.claims, stated_contract_type("none"))
+    texts = [c.text for c in fixed]
+    assert "The commercial model is fixed price." not in texts
+    assert texts.count(f"Confirm with the client: {UNSTATED_BASIS}") == 1
+
+
+def test_the_writer_is_told_to_write_no_basis_without_a_stated_type() -> None:
+    prompt = (
+        Path(__file__).resolve().parents[2] / "agents" / "prompts" / "proposal_manager.md"
+    ).read_text(encoding="utf-8")
+    assert 'With any other value ("other", "none" or null), write no statement' in prompt

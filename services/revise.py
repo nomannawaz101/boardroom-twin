@@ -26,7 +26,7 @@ from guards.input import recheck_brief
 from guards.output import known_numbers, number_guard, quote_guard
 from llm.client import Runtime
 from schemas.board import BoardPlan
-from schemas.case_file import CaseFile
+from schemas.case_file import CaseFile, stated_contract_type
 from schemas.claims import Claim
 from schemas.responses import RevisionResponse, RoundFailure
 from schemas.revision import AppliedChange, BidRound, StopDecision
@@ -173,7 +173,7 @@ async def run_round(
         step = bid_manager.merge_steps(step, retry.step)
         made[:] = [step]
         missing = bid_manager.missing_ids(open_now, changes)
-    contract = case_file.flags.contract_type if case_file.flags else None
+    contract = stated_contract_type(case_file.flags.contract_type if case_file.flags else None)
     checked = brief_check(
         clean_statements(no_unstated_basis(guard_changed(claims, changes, brief, state), contract)),
         case_file,

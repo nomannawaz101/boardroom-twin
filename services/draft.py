@@ -46,7 +46,7 @@ from guards.output import (
 )
 from llm.client import AgentResult, Runtime
 from schemas.answers import RiskAnalystAnswer, SolutionArchitectAnswer
-from schemas.case_file import CaseFile
+from schemas.case_file import CaseFile, stated_contract_type
 from schemas.claims import ASSUMPTION_PREFIX, Claim, DraftClaim
 from schemas.cost import CostEstimate, PhaseEffort
 from schemas.responses import DraftResponse
@@ -320,7 +320,7 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
                 written = retry.answer
         pm_step = bid_manager.merge_steps(pm_step, retry.step)
     tool_results = [call.result for call in dm_step.tool_calls] + code_results(estimate, schedule)
-    contract = case_file.flags.contract_type if case_file.flags else None
+    contract = stated_contract_type(case_file.flags.contract_type if case_file.flags else None)
     # A drafted TO CONFIRM line that names something the brief and case file do not is
     # dropped, like an editor's invented assumption.
     source = f"{brief} {case_file.model_dump_json()}"

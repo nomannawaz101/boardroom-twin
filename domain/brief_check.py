@@ -18,7 +18,7 @@ from domain.duration import (
 )
 from domain.requirements import coverage_note, distinct
 from domain.risks import allowed_rules
-from schemas.case_file import CaseFile
+from schemas.case_file import CaseFile, stated_contract_type
 from schemas.claims import Claim
 from schemas.cost import CostEstimate
 from schemas.revision import BriefCheck
@@ -136,7 +136,7 @@ def duration_check(
 
 
 def basis_check(claims: Sequence[Claim], case_file: CaseFile) -> BriefCheck:
-    contract = case_file.flags.contract_type if case_file.flags else None
+    contract = stated_contract_type(case_file.flags.contract_type if case_file.flags else None)
     if contract:
         return BriefCheck(
             name="commercial_basis", passed=True, text="The commercial basis is the brief's."

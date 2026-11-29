@@ -26,7 +26,7 @@ from domain.tracker import flag_decisions, open_items
 from llm.client import AgentResult, Runtime
 from schemas.answers import GateSeatAnswer, ScoringSeatAnswer
 from schemas.board import BoardPlan, BoardRound, PlannedSeat, SeatResult
-from schemas.case_file import CaseFile
+from schemas.case_file import CaseFile, stated_contract_type
 from schemas.claims import Claim
 from schemas.responses import BoardResponse
 from schemas.revision import AppliedChange, StopDecision
@@ -145,7 +145,7 @@ def decide_stop(
 
 
 def contract_type(state: RunState) -> str | None:
-    return state.flags.contract_type if state.flags else None
+    return stated_contract_type(state.flags.contract_type if state.flags else None)
 
 
 async def review(state: RunState, runtime: Runtime) -> BoardResponse:

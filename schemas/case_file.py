@@ -9,6 +9,17 @@ import config
 from schemas.common import capped, none_if_not_in
 
 ContractType = Literal["fixed", "tm", "other", "none"]
+# A contract type the brief really states. "none" ("no vendor contract"), unknown, n/a, null and
+# empty all mean the brief states no commercial basis, so nothing about one is written.
+STATED_CONTRACT_TYPES = ("fixed", "tm", "other")
+
+
+def stated_contract_type(value: object) -> str | None:
+    """The one place a contract type is read for the commercial basis: a stated value, or None."""
+    text = str(value or "").strip().lower()
+    return text if text in STATED_CONTRACT_TYPES else None
+
+
 Seniority = Literal["large", "small"]
 
 
