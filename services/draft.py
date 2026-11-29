@@ -214,7 +214,7 @@ def with_duration_check(
     """When the plan is more than 25 percent off the duration the brief states, the timeline
     says so in the brief's own words (FROM BRIEF), and the report asks for a decision."""
     stated = from_case_file(case_file)
-    planned = planned_working_days(schedule, estimate)
+    planned = planned_working_days(schedule, estimate, claims)
     if not plan_differs(planned, stated) or stated is None:
         return claims
     statement = Claim(

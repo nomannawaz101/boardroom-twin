@@ -11,7 +11,7 @@ import config
 from domain.brief_facts import THE_CLIENT, contains_words, find_listed
 from domain.claims import BASIS_TERMS, UNSTATED_BASIS
 from domain.duration import (
-    duration_statement,
+    comparison_text,
     from_case_file,
     plan_differs,
     planned_working_days,
@@ -115,19 +115,23 @@ def country_check(claims: Sequence[Claim], case_file: CaseFile) -> BriefCheck:
 
 
 def duration_check(
-    case_file: CaseFile, schedule: Schedule | None, estimate: CostEstimate | None
+    case_file: CaseFile,
+    schedule: Schedule | None,
+    estimate: CostEstimate | None,
+    claims: Sequence[Claim] = (),
 ) -> BriefCheck:
     stated = from_case_file(case_file)
     if stated is None:
         return BriefCheck(name="duration", passed=True, text="The brief states no duration.")
-    planned = planned_working_days(schedule, estimate)
+    planned = planned_working_days(schedule, estimate, claims)
     if planned <= 0:
         text = "There is no plan length to compare with the brief's yet."
         return BriefCheck(name="duration", passed=True, text=text)
-    if plan_differs(planned, stated):
-        return BriefCheck(name="duration", passed=False, text=duration_statement(stated, planned))
+    # Inside the stated range, or within 25 percent of it, passes.
     return BriefCheck(
-        name="duration", passed=True, text="The plan length fits the brief's stated duration."
+        name="duration",
+        passed=not plan_differs(planned, stated),
+        text=comparison_text(stated, planned),
     )
 
 
@@ -180,7 +184,7 @@ def brief_check(
         client_check(fixed, case_file),
         foreign_client_check(removed),
         country_check(fixed, case_file),
-        duration_check(case_file, schedule, estimate),
+        duration_check(case_file, schedule, estimate, fixed),
         basis_check(fixed, case_file),
         requirements_check(case_file),
     ]

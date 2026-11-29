@@ -9,7 +9,7 @@ import re
 import config
 from domain.brief_check import brief_check
 from domain.claims import format_date, format_money, normalize_text, same_client_action
-from domain.duration import duration_statement, from_case_file, plan_differs, planned_working_days
+from domain.duration import comparison_text, from_case_file, plan_differs, planned_working_days
 from domain.loop import average_score, final_verdict
 from domain.requirements import coverage_line, coverage_note, distinct, requirement_gaps
 from domain.tracker import checklist_text, decision_title
@@ -324,13 +324,13 @@ def plan_length_decision(state: RunState) -> ReportDecision | None:
     """A plan more than 25 percent off the duration the brief states is not settled: it is a
     decision for us, like the commercial ones."""
     stated = from_case_file(state.case_file)
-    planned = planned_working_days(state.schedule, state.estimate)
+    planned = planned_working_days(state.schedule, state.estimate, state.claims)
     if stated is None or not plan_differs(planned, stated):
         return None
     return ReportDecision(
         id="plan_length",
         title=PLAN_LENGTH_TITLE,
-        text=duration_statement(stated, planned),
+        text=comparison_text(stated, planned),
         options=list(PLAN_LENGTH_OPTIONS),
     )
 

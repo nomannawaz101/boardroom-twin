@@ -6,6 +6,7 @@ end as the minimum and the upper end as the plan length. Pure code.
 """
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 
@@ -135,12 +136,48 @@ def duration_statement(stated: StatedDuration, planned_days: int) -> str:
     return f'The brief states "{stated.quote}"; this plan covers {planned_days} working days.'
 
 
-def planned_working_days(schedule: object, estimate: object) -> int:
-    """Working days the plan covers: the schedule's stages, else the estimate's stage days."""
+PLANNED_DAYS = re.compile(r"^Duration:.*?\((\d+) working days\)")
+
+
+def planned_working_days(schedule: object, estimate: object, claims: Sequence[object] = ()) -> int:
+    """Working days the plan covers: the schedule's stages, else the estimate's stage days, else
+    the Delivery Manager's stage days as code wrote them in the locked "Duration: ... (N working
+    days)" statement. With no day rate and no start date there is no estimate or schedule, but
+    the plan still has a length."""
     phases = getattr(schedule, "phases", None) or []
     if phases:
         return sum(int(p.working_days) for p in phases)
-    return round(sum(p.days for p in getattr(estimate, "phases", None) or []))
+    days = round(sum(p.days for p in getattr(estimate, "phases", None) or []))
+    if days:
+        return days
+    for claim in claims:
+        found = PLANNED_DAYS.search(str(getattr(claim, "text", "")))
+        if found and getattr(claim, "locked", False):
+            return int(found.group(1))
+    return 0
+
+
+def stated_phrase(stated: StatedDuration) -> str:
+    """The duration in the brief's quote, dashes as "to": "8 to 10 months"."""
+    for pattern in (RANGE, WORDED, SINGLE, DEADLINE):
+        found = pattern.search(stated.quote)
+        if found:
+            return re.sub(r"\s*[\u2013\u2014-]\s*", " to ", found.group(0)).strip()
+    return stated.quote
+
+
+def comparison_text(stated: StatedDuration, planned: int) -> str:
+    """ "The plan covers 215 working days; the brief states 8 to 10 months (174 to 217 working
+    days)." """
+    days = (
+        f"{stated.min_days} to {stated.max_days}"
+        if stated.min_days != stated.max_days
+        else f"{stated.max_days}"
+    )
+    return (
+        f"The plan covers {planned} working days; the brief states "
+        f"{stated_phrase(stated)} ({days} working days)."
+    )
 
 
 def from_case_file(case_file: object) -> StatedDuration | None:
