@@ -165,6 +165,38 @@ REGULATIONS: dict[str, tuple[str, ...]] = {
     "GB": ("UK GDPR",),
 }
 LOCAL_RULES_PHRASE = "local data protection rules"
+# The sample briefs' clients and countries: a form still holding one of these while the brief
+# does not name it is a leftover, so the brief decides (domain/brief_facts.py).
+SAMPLE_CLIENTS = ("Northwind Insurance", "Harbor Freight Logistics", "Summit Ridge Credit Union")
+SAMPLE_COUNTRIES = ("Germany", "United States")
+# Other ways a brief names a listed country. Short capital forms (US, UK, UAE) count only when
+# written in capitals.
+COUNTRY_ALIASES: dict[str, str] = {
+    "USA": "United States",
+    "US": "United States",
+    "U.S.": "United States",
+    "U.S.A.": "United States",
+    "United States of America": "United States",
+    "UK": "United Kingdom",
+    "U.K.": "United Kingdom",
+    "Great Britain": "United Kingdom",
+    "Britain": "United Kingdom",
+    "England": "United Kingdom",
+    "UAE": "United Arab Emirates",
+    "U.A.E.": "United Arab Emirates",
+    "Deutschland": "Germany",
+    "Holland": "Netherlands",
+    "Österreich": "Austria",
+    "España": "Spain",
+    "Italia": "Italy",
+    "Schweiz": "Switzerland",
+    "Suisse": "Switzerland",
+    "Sverige": "Sweden",
+    "Danmark": "Denmark",
+    "Polska": "Poland",
+    "Belgique": "Belgium",
+    "België": "Belgium",
+}
 WORKING_DAYS_PER_WEEK = 5
 WEEKS_DECIMALS = 1
 

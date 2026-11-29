@@ -218,6 +218,23 @@ let pickedSample = null; // the sample whose text is in the brief box, while it 
 function unpickSample() {
   pickedSample = null;
   for (const b of els.samples.querySelectorAll(".sample")) b.setAttribute("aria-pressed", "false");
+  clearAutoFilled(); // a sample's client and country leave with it; the user's own stay
+}
+
+// Client and Country filled by a sample or an upload carry data-auto; a value the user typed or
+// chose does not, and is never cleared for them.
+function fillAuto(field, value) {
+  field.value = value;
+  field.dataset.auto = "1";
+}
+
+function clearAutoFilled() {
+  for (const field of [els.client, els.country]) {
+    if (field.dataset.auto) {
+      field.value = "";
+      delete field.dataset.auto;
+    }
+  }
 }
 
 // --- Brief upload: the file's text goes into the box; Start then checks it like pasted text ---
@@ -247,6 +264,8 @@ async function uploadBrief() {
     els.uploadName.textContent = shown.fileName;
     els.uploadFile.hidden = false;
     unpickSample();
+    // A labelled client line in the file fills an empty Client field (never the user's own).
+    if (shown.client && !els.client.value) fillAuto(els.client, shown.client);
     updateCounter();
     showStartMessage(null);
   } finally {
@@ -268,14 +287,13 @@ function removeUpload() {
 
 function unpickSampleIfEdited() {
   if (!pickedSample || els.brief.value === pickedSample.brief) return;
-  pickedSample = null;
-  for (const b of els.samples.querySelectorAll(".sample")) b.setAttribute("aria-pressed", "false");
+  unpickSample();
 }
 
 function pickSample(sample, buttonNode) {
   pickedSample = sample;
-  els.client.value = sample.client;
-  els.country.value = sample.country;
+  fillAuto(els.client, sample.client);
+  fillAuto(els.country, sample.country);
   els.brief.value = sample.brief;
   for (const b of els.samples.querySelectorAll(".sample")) b.setAttribute("aria-pressed", String(b === buttonNode));
   updateCounter();
@@ -289,7 +307,6 @@ async function loadSamples() {
     node.addEventListener("click", () => pickSample(sample, node));
     els.samples.append(node);
   }
-  if (samples.length) pickSample(samples[0], els.samples.firstChild);
 }
 
 function showStartMessage(node) {
@@ -732,7 +749,10 @@ function renderReport() {
   const report = run.data.report;
   setTakeaway("report-takeaway", reportTakeaway(report));
   const failed = (report.stop && report.stop.reasons.includes("failed")) ? report.stop.lines : [];
-  $("report-failed").replaceChildren(...failed.map((line) => message("m-warn", null, line)));
+  $("report-failed").replaceChildren(
+    ...failed.map((line) => message("m-warn", null, line)),
+    ...(report.brief_notes || []).map((line) => message("m-info", null, line)),
+  );
   const actions = {
     onClient: () => openClientView(true),
     onPreview: () => openClientView(false),
@@ -801,6 +821,11 @@ async function init() {
   applyPageText();
   els.brief.addEventListener("input", updateCounter);
   els.brief.addEventListener("input", unpickSampleIfEdited); // an edited brief is no longer the sample
+  // A value the user types or chooses is theirs: it is never cleared with a sample.
+  for (const field of [els.client, els.country]) {
+    field.addEventListener("input", () => delete field.dataset.auto);
+    field.addEventListener("change", () => delete field.dataset.auto);
+  }
   // A problem shown under Start goes as soon as the box is ticked or any field changes.
   for (const field of [els.brief, els.client, els.country, els.confirmed]) {
     field.addEventListener("input", () => showStartMessage(null));

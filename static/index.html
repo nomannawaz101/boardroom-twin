@@ -90,18 +90,20 @@
         <div class="field-grid">
           <div>
             <label class="label" for="client">Client name</label>
-            <input class="field" id="client" maxlength="200" autocomplete="off">
+            <input class="field" id="client" maxlength="200" autocomplete="off" placeholder="Optional. Taken from the brief if empty." aria-describedby="client-hint">
+            <div class="hint" id="client-hint">Optional. Taken from the brief if empty.</div>
           </div>
           <div>
             <label class="label" for="country">Client's country</label>
             <select class="field" id="country">
+              <option value="" selected>Detect from the brief</option>
               <option>Australia</option>
               <option>Austria</option>
               <option>Belgium</option>
               <option>Canada</option>
               <option>Denmark</option>
               <option>France</option>
-              <option selected>Germany</option>
+              <option>Germany</option>
               <option>Ireland</option>
               <option>Italy</option>
               <option>Netherlands</option>
@@ -113,6 +115,7 @@
               <option>United Arab Emirates</option>
               <option>United Kingdom</option>
               <option>United States</option>
+              <option value="other">Other (named in the brief)</option>
             </select>
             <div class="hint">Used for public holidays and currency</div>
           </div>

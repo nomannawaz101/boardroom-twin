@@ -75,6 +75,13 @@ class RequirementsAnswer(BaseModel):
 class CaseFile(BaseModel):
     client: str = ""
     country: str = ""
+    # Where code took the client and the country from (domain/brief_facts.py): the form, the
+    # brief, or neither ("assumed"). Set by code after the analyst answers.
+    client_source: Literal["form", "brief", "assumed"] = "assumed"
+    country_source: Literal["form", "brief", "assumed"] = "assumed"
+    # Plain lines about facts code had to decide (a leftover form value, a missing name), shown
+    # on the report. Written by code only.
+    fact_notes: list[str] = []
     is_brief: bool
     goals: Annotated[list[str], capped(config.LIST_CAP_SHORT)] = []
     warnings: Annotated[list[Signal], capped(config.LIST_CAP_MEDIUM)] = []

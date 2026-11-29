@@ -9,3 +9,4 @@ class ExtractResponse(BaseModel):
     chars: int
     cut: bool  # longer than the brief limit: only the first part is in `text`
     notices: list[str] = []  # plain lines for the page (cut, pages not read)
+    client: str = ""  # a labelled client line found in the text ("Client: X"), else empty

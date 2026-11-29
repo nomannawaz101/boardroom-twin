@@ -12,7 +12,6 @@ from schemas.requests import DiscoverRequest
 
 CONFIRM_MESSAGE = "Please confirm the data is made up or public."
 EMPTY_BRIEF_MESSAGE = "Please paste a client brief."
-EMPTY_CLIENT_MESSAGE = "Please enter the client name."
 COUNTRY_MESSAGE = "Please choose a country from the list."
 REAL_DATA_MESSAGE = (
     "This looks like real personal data. Remove it or replace it with made-up values."
@@ -114,17 +113,19 @@ def check_brief_length(brief: str) -> None:
         )
 
 
+FORM_COUNTRY_CHOICES = ("", "other")  # "Detect from the brief" and "Other (named in the brief)"
+
+
 def check_lengths(client: str, country: str, brief: str) -> None:
-    """G2: exact limits, checked on the server. Never truncate silently."""
+    """G2: exact limits, checked on the server. Never truncate silently. The client and the
+    country are optional: when empty, they are read from the brief."""
     check_brief_length(brief)
-    if not client:
-        raise InputBlocked(EMPTY_CLIENT_MESSAGE)
     if len(client) > config.CLIENT_NAME_MAX_CHARS:
         raise TooLong(
             f"The client name has {len(client)} characters. "
             f"The limit is {config.CLIENT_NAME_MAX_CHARS}."
         )
-    if country not in config.COUNTRIES:
+    if country not in config.COUNTRIES and country not in FORM_COUNTRY_CHOICES:
         raise InputBlocked(COUNTRY_MESSAGE)
 
 
@@ -203,7 +204,7 @@ def check_discover_request(request: DiscoverRequest) -> CheckedInput:
     return CheckedInput(
         client=client,
         country=country,
-        country_code=config.COUNTRIES[country],
+        country_code=config.COUNTRIES.get(country, ""),
         brief=brief,
         wrapped_brief=wrap_brief(brief),
         notices=notices,

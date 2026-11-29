@@ -7,6 +7,7 @@ import config
 from agents import bid_manager, business_analyst
 from config import RunMode
 from domain.board_composer import compose_board
+from domain.brief_facts import resolve_client, resolve_country
 from domain.errors import NotABrief, StepFailed, cause_of
 from domain.requirements import (
     checked_peak,
@@ -99,10 +100,21 @@ async def discover(
     # Each requirement once (the main answer and the extra pass can list the same one), then
     # numbered R1, R2, ...
     requirements = numbered(with_peak(distinct(quoted)[0], peak, peak_quote))
+    # The client and the country: the form's, when given and not a sample's leftover, else the
+    # brief's; never a default (domain/brief_facts.py).
+    client = resolve_client(checked.client, case_file.client, checked.brief)
+    country = resolve_country(checked.country, case_file.country, checked.brief)
+    notes = [n for n in (client.note, country.note) if n]
+    codes = [name for name, fact in (("client", client), ("country", country)) if fact.note]
+    flags = case_file.flags.model_copy(update={"assumed": [*case_file.flags.assumed, *codes]})
     case_file = case_file.model_copy(
         update={
-            "client": checked.client,
-            "country": checked.country,
+            "client": client.value,
+            "country": country.value,
+            "client_source": client.source,
+            "country_source": country.source,
+            "flags": flags,
+            "fact_notes": notes,
             "warnings": kept,
             "requirements": requirements,
             "peak": peak,
@@ -115,7 +127,7 @@ async def discover(
         run_id=run_id,
         mode=mode,
         brief=checked.brief,
-        country_code=checked.country_code,
+        country_code=country.code,
         checks=InputChecks(injection="notice" if checked.notices else "passed", is_brief=True),
         notices=checked.notices,
         case_file=case_file,

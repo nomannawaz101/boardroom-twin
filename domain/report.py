@@ -209,11 +209,14 @@ def go_live_number(state: RunState) -> KeyNumber:
     schedule = state.schedule
     if schedule is None:
         return KeyNumber(label="Go-live", value=TO_CONFIRM, note="The start date is to confirm")
-    note = (
-        "Weekends and national public holidays skipped"
-        if schedule.holidays_checked
-        else "Weekends skipped; public holidays not checked yet"
-    )
+    country = state.case_file.country if state.case_file else ""
+    if schedule.holidays_checked:
+        note = "Weekends and national public holidays skipped"
+    elif country:
+        note = f"Weekends skipped. Public holidays were not checked for {country}"
+    else:
+        note = "Weekends skipped; public holidays not checked yet"
+
     return KeyNumber(label="Go-live", value=format_date(schedule.go_live), note=note)
 
 
@@ -357,4 +360,5 @@ def build_report(state: RunState) -> Report:
         decision_details=decision_details(tracker),
         check_before_sending=[c.text for c in state.claims if c.origin == "commitment"],
         requirement_gaps=[r.text for r in gaps_of(state)],
+        brief_notes=state.case_file.fact_notes if state.case_file else [],
     )

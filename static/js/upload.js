@@ -27,7 +27,7 @@ export async function sendFile(file) {
     const data = await readJson(response);
     if (data && typeof data.error === "string") return { ok: false, message: data.message || UPLOAD.failed };
     if (!response.ok || !data || typeof data.text !== "string") return { ok: false, message: UPLOAD.failed };
-    return { ok: true, name: data.file_name || file.name, text: data.text, notices: data.notices || [] };
+    return { ok: true, name: data.file_name || file.name, text: data.text, notices: data.notices || [], client: data.client || "" };
   } catch {
     return { ok: false, message: UPLOAD.sendFailed };
   }
@@ -42,10 +42,11 @@ export async function readBrief(file, send = sendFile) {
 
 // What the brief area shows after an upload. A failure leaves the box exactly as it was.
 export function afterUpload(brief, outcome) {
-  if (!outcome.ok) return { brief, fileName: null, message: outcome.message, kind: "m-err" };
+  if (!outcome.ok) return { brief, fileName: null, message: outcome.message, kind: "m-err", client: "" };
   return {
     brief: outcome.text,
     fileName: outcome.name,
+    client: outcome.client || "",
     message: outcome.notices.length ? outcome.notices.join(" ") : "",
     kind: outcome.notices.length ? "m-warn" : "",
   };

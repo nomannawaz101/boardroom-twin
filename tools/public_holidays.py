@@ -90,8 +90,11 @@ def from_library(country: str, years: list[int]) -> set[date] | None:
         return None
 
 
-async def national_holidays(country: str, start: date, end: date) -> HolidayLookup:
-    """The national public holidays between start and end (both included), and their source."""
+async def national_holidays(
+    country: str, start: date, end: date, library_only: bool = False
+) -> HolidayLookup:
+    """The national public holidays between start and end (both included), and their source.
+    `library_only`: a country outside the form's list asks only the pure-Python library."""
     started = time.monotonic()
 
     def lookup(days: set[date] | None, source: Source, note: str = "") -> HolidayLookup:
@@ -104,7 +107,7 @@ async def national_holidays(country: str, start: date, end: date) -> HolidayLook
     if not country:
         return lookup(None, "none", "no country")
     years = list(range(start.year, end.year + 1))
-    days = await from_api(country, years)
+    days = None if library_only else await from_api(country, years)
     if days is not None:
         return lookup(days, "api")
     days = from_library(country, years)

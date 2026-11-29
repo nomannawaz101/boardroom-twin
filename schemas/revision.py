@@ -101,3 +101,4 @@ class Report(BaseModel):
     decision_details: list[ReportDecision] = []  # the same decisions, with their options
     requirement_gaps: list[str] = []  # brief requirements no statement covers
     check_before_sending: list[str] = []  # OUR COMMITMENT statements Lumen Works must check
+    brief_notes: list[str] = []  # facts code decided from the brief (client, country), plainly

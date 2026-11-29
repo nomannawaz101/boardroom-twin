@@ -21,7 +21,7 @@ const reply = (status, body) => ({ ok: status >= 200 && status < 300, status, js
   };
   const chosen = file("Brief für Q1.pdf");
   const outcome = await up.readBrief(chosen);
-  assert.deepEqual(outcome, { ok: true, name: "Brief für Q1.pdf", text: "Northwind wants a claim status page.", notices: [] });
+  assert.deepEqual(outcome, { ok: true, name: "Brief für Q1.pdf", text: "Northwind wants a claim status page.", notices: [], client: "" });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, "/api/extract-brief");
   assert.equal(calls[0].options.method, "POST");
@@ -55,12 +55,19 @@ const reply = (status, body) => ({ ok: status >= 200 && status < 300, status, js
 {
   const before = "My pasted brief, half written.";
   const ok = up.afterUpload(before, { ok: true, name: "brief.docx", text: "Text from the file.", notices: [] });
-  assert.deepEqual(ok, { brief: "Text from the file.", fileName: "brief.docx", message: "", kind: "" });
+  assert.deepEqual(ok, { brief: "Text from the file.", fileName: "brief.docx", client: "", message: "", kind: "" });
   const cut = up.afterUpload(before, { ok: true, name: "long.txt", text: "x", notices: ["The file was longer than the brief limit; the first part was used."] });
   assert.equal(cut.message, "The file was longer than the brief limit; the first part was used.");
   assert.equal(cut.kind, "m-warn");
   const failed = up.afterUpload(before, { ok: false, message: "This file type is not supported." });
-  assert.deepEqual(failed, { brief: before, fileName: null, message: "This file type is not supported.", kind: "m-err" });
+  assert.deepEqual(failed, { brief: before, fileName: null, message: "This file type is not supported.", kind: "m-err", client: "" });
+}
+
+// A labelled client line from the file comes through, for an empty Client field.
+{
+  globalThis.fetch = async () => reply(200, { file_name: "m.txt", text: "Client: Meridian Distribution Group", chars: 35, cut: false, notices: [], client: "Meridian Distribution Group" });
+  const outcome = await up.readBrief(file("m.txt"));
+  assert.equal(up.afterUpload("", outcome).client, "Meridian Distribution Group");
 }
 
 // The wording lives in labels.js.

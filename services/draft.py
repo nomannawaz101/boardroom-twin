@@ -19,6 +19,7 @@ from agents import (
     risk_analyst,
     solution_architect,
 )
+from domain.brief_facts import holiday_library_code
 from domain.claims import (
     assemble_claims,
     clean_statements,
@@ -90,7 +91,11 @@ async def holiday_lookup(
     working_days = sum(stage_days(efforts))
     span = math.ceil(working_days * config.HOLIDAY_WINDOW_FACTOR) + config.HOLIDAY_WINDOW_SLACK_DAYS
     code = config.COUNTRIES.get(country, "")
-    return await national_holidays(code, start, start + timedelta(days=span))
+    if code:
+        return await national_holidays(code, start, start + timedelta(days=span))
+    # A country the brief names that is not on the form's list: the holidays library only.
+    other = holiday_library_code(country)
+    return await national_holidays(other, start, start + timedelta(days=span), library_only=True)
 
 
 async def rate_lookup(
