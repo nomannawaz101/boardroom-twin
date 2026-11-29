@@ -110,7 +110,7 @@ class BudgetUsedUp(AppError):
 class BadPasscode(AppError):
     code = "bad_passcode"
     status = 403
-    message = "That passcode is not right. The sample run is free to watch."
+    message = "That passcode is not right. The recorded sample run is free to watch."
 
 
 class NotABrief(AppError):

@@ -49,12 +49,19 @@ async function fromReplay(url, body) {
   return recordedAnswer(url, body) || STEP_FAILED;
 }
 
+// The passcode for live runs, when one is required: sent in a header with each stage call,
+// never kept in the run state.
+let passcode = "";
+export function setPasscode(value) {
+  passcode = String(value || "");
+}
+
 export async function callApi(url, body) {
   if (replay) return fromReplay(url, body);
   try {
     const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: passcode ? { "Content-Type": "application/json", "X-Passcode": passcode } : { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
     const data = await readJson(response);

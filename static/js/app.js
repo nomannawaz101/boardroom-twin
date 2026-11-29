@@ -1,4 +1,4 @@
-import { callApi, getJson, startReplay, stopReplay } from "./api.js";
+import { callApi, getJson, setPasscode, startReplay, stopReplay } from "./api.js";
 import {
   analystCard, architectCard, boardPlan, scoreboard, ranTogether, togetherMarker, verdictSoFar, boardStats, button, deliveryCard, draftSummary, gateCard, h,
   managerCard, message, objectionsLog, riskCard, proposal, retryCard, scoreCard, stats, workingCard,
@@ -18,8 +18,9 @@ import {
 } from "./state.js";
 
 // Errors the user fixes by changing the brief, so they are shown on the brief screen.
-const INPUT_ERRORS = new Set(["input_blocked", "too_long", "not_a_brief"]);
+const INPUT_ERRORS = new Set(["input_blocked", "too_long", "not_a_brief", "bad_passcode"]);
 const ERROR_TITLES = {
+  bad_passcode: "Passcode.",
   input_blocked: "Check the brief.",
   too_long: "Too long.",
   not_a_brief: "This doesn't look like a client brief.",
@@ -41,6 +42,7 @@ const els = {
   client: $("client"), country: $("country"), brief: $("brief"), counter: $("brief-counter"),
   confirmed: $("confirmed"), start: $("start-live"), startMessage: $("start-message"),
   watch: $("watch-sample"), watch2: $("watch-sample-2"), recordedBanner: $("recorded-banner"),
+  passcode: $("passcode"), passField: document.querySelector(".pass-field"),
   samples: $("sample-row"), modeChip: $("mode-chip"), clientChip: $("client-chip"),
   toggle: $("activity-toggle"), railDetails: $("rail-details"), railBody: $("rail-body"), railChip: $("rail-chip"),
   relay: $("relay"), summary: $("draft-summary"), proposal: $("proposal"), proposalDetails: $("proposal-details"),
@@ -310,6 +312,7 @@ async function startRunFromBrief() {
   showStartMessage(null);
   stopReplay();
   setRecordedView(false);
+  setPasscode(els.passcode.value);
   resetRun();
   showView(2);
   await discover(body);
@@ -714,6 +717,9 @@ async function init() {
     setMode(health.mode);
     facts.agents = agentsText(health);
     sampleReady = Boolean(health.sample_available);
+    // The passcode field shows only when live runs need one.
+    els.passField.hidden = !health.passcode_required;
+    $("passcode-note").hidden = !health.passcode_required;
     setWatchDisabled(false);
     for (const note of [$("sample-note"), $("sample-note-2")]) note.hidden = sampleReady;
     renderRail();

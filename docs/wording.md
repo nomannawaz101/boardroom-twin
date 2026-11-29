@@ -244,3 +244,5 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | … s recorded / … s of agent work, recorded | Agent rail durations while the recorded sample is shown |
 | Live runs are paused. Showing the recorded sample run. | Brief page in sample mode, and the refusal of every model stage |
 | The recorded sample run is not available right now. | Brief page, when the recording cannot be loaded |
+| Live runs need the passcode you were given. The recorded sample run needs none. | Brief page, under the passcode field (shown only when a passcode is required) |
+| That passcode is not right. The recorded sample run is free to watch. | Brief page, when a live run is refused for its passcode |

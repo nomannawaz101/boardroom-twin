@@ -32,5 +32,6 @@ def health() -> HealthResponse:
             "models": configured_badges(),
             "public_tools": public,
             "sample_available": sample_available(),
+            "passcode_required": bool(config.passcode()),
         }
     )
