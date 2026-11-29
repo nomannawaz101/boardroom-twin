@@ -15,7 +15,7 @@ from domain.claims import (
     grounded_assumption,
     honest_commercial_model,
 )
-from domain.cost import choose_efforts, choose_rate, estimate_cost, weeks_to_days
+from domain.cost import choose_efforts, choose_rate, estimate_cost, stage_days
 from domain.design import checked_design, without_unsupported_read_only
 from domain.errors import StepFailed, cause_of
 from domain.requirements import assumed_constraints, committed_constraints, requirement_gaps
@@ -65,7 +65,9 @@ def checked_claims(
 def schedule_for(start: date | None, efforts: list[PhaseEffort]) -> Schedule | None:
     if start is None or not efforts:
         return None
-    return plan_schedule(start, [(e.no, weeks_to_days(e.weeks)) for e in efforts])
+    # The same whole days the cost uses: costed days and scheduled days never differ.
+    days = stage_days(efforts)
+    return plan_schedule(start, [(e.no, d) for e, d in zip(efforts, days, strict=True)])
 
 
 def is_assumption_draft(claim: DraftClaim) -> bool:
