@@ -1,0 +1,7 @@
+Hearthside Home Ltd is an online homeware retailer in the United Kingdom with about 80 staff. Returns and refunds are handled by email and a shared spreadsheet, and refunds take up to 10 days.
+
+We need a returns and refunds workflow for customers and the support team: customers request a return online, support approves or rejects it, the warehouse confirms receipt, and finance releases the refund. We want a status page for customers and a weekly report for finance.
+
+Our peak season runs from the first week of November to 24 December, and the system must be stable before it. We can free up two engineers on our side for part of the project. We want to start in January 2027. We prefer to pay for the time you spend rather than a fixed price, but we have not set a budget yet.
+
+Card payments are handled by our payment provider; we do not want to store any card data. Customer names, addresses and order details are personal data. This is a made-up brief for a test.
