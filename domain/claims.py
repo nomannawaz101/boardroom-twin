@@ -10,7 +10,7 @@ from datetime import date
 from typing import Literal, get_args
 
 import config
-from domain.cost import weeks_to_days
+from domain.cost import stage_days
 from schemas.answers import Change
 from schemas.claims import ASSUMPTION_PREFIX, Claim, DraftClaim, Section
 from schemas.cost import CostEstimate, PhaseEffort
@@ -155,7 +155,7 @@ def phase_days(estimate: CostEstimate | None, efforts: list[PhaseEffort]) -> lis
     """Working days per phase: the cost calculator's locked days, else the sized weeks."""
     if estimate is not None:
         return [p.days for p in estimate.phases]
-    return [weeks_to_days(e.weeks) for e in efforts]
+    return [float(d) for d in stage_days(efforts)]
 
 
 def duration_texts(days: list[float]) -> list[CalculatedText]:
@@ -170,7 +170,8 @@ def duration_texts(days: list[float]) -> list[CalculatedText]:
 
 def effort_texts(efforts: list[PhaseEffort]) -> list[CalculatedText]:
     """Without a day rate the cost stays TO CONFIRM, but the effort is still known."""
-    engineer_days = sum(e.engineers * weeks_to_days(e.weeks) for e in efforts)
+    days = stage_days(efforts)
+    engineer_days = sum(e.engineers * d for e, d in zip(efforts, days, strict=True))
     phases = f"{len(efforts)} stage" + ("" if len(efforts) == 1 else "s")
     text = EFFORT_TEXT.format(engineer_days=format_number(engineer_days), phases=phases)
     return [(COST_SECTION, text)]

@@ -89,8 +89,9 @@ def apply_bid_changes(
                     )
             continue
         after = None if change.action == "remove" else changed_claim(result.claims, change, before)
-        if after is not None and asks_for_deliverable(item) and after.origin != "assumption":
-            # A deliverable Lumen Works promises: OUR COMMITMENT, checked before sending.
+        promised = after is not None and (asks_for_deliverable(item) or promises(after.text))
+        if after is not None and promised and after.origin in COMMITMENT_FROM:
+            # A promise Lumen Works makes: OUR COMMITMENT, checked before sending.
             after = after.model_copy(update={"origin": "commitment"})
             current = [after if c.id == after.id else c for c in result.claims]
         else:
@@ -110,6 +111,16 @@ INVENTED = re.compile(
 )
 WORD_START = r"\b"
 ACRONYM_OR_NUMBER = re.compile(r"\b(?:[A-Z]{2,}[A-Z0-9]*|\d[\d,.%]*)\b")
+
+
+PROMISE = re.compile(r"^\s*(?:we|lumen works)\s+will\b", re.IGNORECASE)
+# Origins a promise is re-tagged from: never the client's words, code's figures or a question.
+COMMITMENT_FROM = ("proposal", "derived", "architect", "commitment")
+
+
+def promises(text: str) -> bool:
+    """A statement that promises something: "We will ..." or "Lumen Works will ..."."""
+    return PROMISE.search(text) is not None
 
 
 def asks_for_deliverable(item: TrackerItem) -> bool:
@@ -148,7 +159,8 @@ def editor_refusal(
     )
     if lands_as_assumption and brief is not None and invented_terms(change.text, item, brief):
         return "invented"
-    if not asks_for_deliverable(item) or change.action == "remove":
+    # A client item's only answer is an assumption: the deliverable rule is for our items.
+    if item.kind == "C" or not asks_for_deliverable(item) or change.action == "remove":
         return None
     own = before is not None and before.answers == item.id
     if change.action == "assume" or (change.action == "replace" and not own):

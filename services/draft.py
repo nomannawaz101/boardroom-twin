@@ -3,6 +3,7 @@
 The Risk & Compliance Analyst joins in Phase 5, running beside the Delivery Manager.
 """
 
+import json
 from datetime import date
 from typing import Any
 
@@ -15,7 +16,7 @@ from domain.claims import (
     grounded_assumption,
     honest_commercial_model,
 )
-from domain.cost import choose_efforts, choose_rate, estimate_cost, weeks_to_days
+from domain.cost import choose_efforts, choose_rate, estimate_cost, stage_days
 from domain.design import checked_design, without_unsupported_read_only
 from domain.errors import StepFailed, cause_of
 from domain.requirements import assumed_constraints, committed_constraints, requirement_gaps
@@ -33,8 +34,11 @@ from schemas.claims import ASSUMPTION_PREFIX, Claim, DraftClaim
 from schemas.cost import CostEstimate, PhaseEffort
 from schemas.responses import DraftResponse
 from schemas.state import RunState
+from schemas.step import StepRecord, ToolCallRecord
 from schemas.timeline import Schedule
 from services.logs import log_step
+from tools import cost_calculator
+from tools.registry import ToolContext, run_tool
 
 DRAFT_NO = 1
 STALE_STATE = "This run is missing its case file. Please start again from the brief."
@@ -65,13 +69,41 @@ def checked_claims(
 def schedule_for(start: date | None, efforts: list[PhaseEffort]) -> Schedule | None:
     if start is None or not efforts:
         return None
-    return plan_schedule(start, [(e.no, weeks_to_days(e.weeks)) for e in efforts])
+    # The same whole days the cost uses: costed days and scheduled days never differ.
+    days = stage_days(efforts)
+    return plan_schedule(start, [(e.no, d) for e, d in zip(efforts, days, strict=True)])
 
 
 def is_assumption_draft(claim: DraftClaim) -> bool:
     """A drafted line that will show TO CONFIRM (see domain.claims.tagged)."""
     asks = claim.text.strip().lower().startswith(ASSUMPTION_PREFIX.strip().lower())
     return claim.origin == "assumption" or claim.section == "assumptions" or asks
+
+
+def with_cost_tool(
+    step: StepRecord, efforts: list[PhaseEffort], rate: float | None, currency: str
+) -> StepRecord:
+    """The cost calculator always runs for the Delivery Manager's stages. The main tier cannot
+    be made to call a tool (the gateway refuses a forced tool choice there), so when the model
+    did not call it, code runs it on the same whole stage days the estimate uses and records it
+    on the step. Code's estimate stays the final word either way."""
+    called = any(call.tool == cost_calculator.NAME for call in step.tool_calls)
+    if called or not efforts or not rate:
+        return step
+    days = stage_days(efforts)
+    arguments = {
+        "phases": [
+            {"no": e.no, "people": e.engineers, "days": d}
+            for e, d in zip(efforts, days, strict=True)
+        ],
+        "rate": rate,
+        "currency": currency,
+    }
+    outcome = run_tool(cost_calculator.NAME, json.dumps(arguments), ToolContext())
+    record = ToolCallRecord(
+        tool=outcome.name, input=outcome.input, result=outcome.result, ok=outcome.ok, ms=outcome.ms
+    )
+    return step.model_copy(update={"tool_calls": [*step.tool_calls, record]})
 
 
 def code_results(estimate: CostEstimate | None, schedule: Schedule | None) -> list[dict[str, Any]]:
@@ -94,6 +126,7 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
     efforts = choose_efforts(sizing, case_file.team)
     rate, currency = choose_rate(sizing.day_rate, case_file.rate, brief_numbers)
     estimate = estimate_cost(efforts, rate, currency) if efforts and rate else None
+    dm_step = with_cost_tool(dm.step, efforts, rate, currency)
     start = choose_start([case_file.start, sizing.start], brief_numbers, today)
     schedule = schedule_for(start, efforts)
 
@@ -122,7 +155,7 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
             if len(gaps) <= len(missing) and len(still) <= len(assumed):
                 written = retry.answer
         pm_step = bid_manager.merge_steps(pm_step, retry.step)
-    tool_results = [call.result for call in dm.step.tool_calls] + code_results(estimate, schedule)
+    tool_results = [call.result for call in dm_step.tool_calls] + code_results(estimate, schedule)
     contract = case_file.flags.contract_type if case_file.flags else None
     # A drafted TO CONFIRM line that names something the brief and case file do not is
     # dropped, like an editor's invented assumption.
@@ -152,7 +185,7 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
         retagged=retagged,
         steps=[
             solution_architect.describe(sa.step, design),
-            delivery_manager.describe(dm.step, efforts, estimate),
+            delivery_manager.describe(dm_step, efforts, estimate),
             proposal_manager.describe(pm_step, claims, len(retagged)),
         ],
     )

@@ -198,3 +198,11 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | 1 try refused / 2 tries refused | Under an objection's final result in a round (Revisions log) |
 | After 2 rounds, 1 of 4 objections is resolved. 2 decisions are yours: the commercial model and the dates. | Revisions summary, when more than one kind of item is open |
 | Draft 1 scored 6.0. After 2 revision rounds it scored 6.2. The open decisions are what hold it back. | Report banner headline, when several kinds of items are open |
+
+## Phase 10b
+
+| Shown | Where |
+|---|---|
+| The run reached its per-run cost limit. | Why the loop stopped, when the cost limit stops it (was "The run's cost guard tripped.") |
+| Can you confirm which data rules apply and how the work meets them? | Confirm with the client list (Report), each item as a question |
+| First, ask the client: {question} | Report top sentence, when a client item leads |

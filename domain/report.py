@@ -4,6 +4,8 @@ Every number here comes from code: the seats' scores, the tracker, the cost calc
 working-day schedule. The verdict follows section 4.7.
 """
 
+import re
+
 import config
 from domain.claims import format_date, format_money, normalize_text, same_client_action
 from domain.loop import average_score, final_verdict
@@ -111,6 +113,40 @@ def restates_brief(action: str, brief: str | None) -> bool:
     for lead in CONFIRM_LEADS:
         body = body.removeprefix(normalize_text(lead)).strip()
     return bool(brief) and len(body.split()) >= 3 and body in normalize_text(brief or "")
+
+
+ASK_VERBS = ("confirm", "state", "set", "define", "provide", "share", "name", "tell", "give")
+
+
+OUR_PART = re.compile(r",?\s+(?:and|or)\s+(?:lumen works|we|the plan|the proposal)\b.*$", re.I)
+STARTERS = (*ASK_VERBS, "the", "a", "an", "which", "how", "what", "when", "who", "their", "your")
+
+
+def as_question(action: str, client: str = "") -> str:
+    """A client item as a question to the client: "Confirm which data rules apply." becomes
+    "Can you confirm which data rules apply?". A hint naming the client as the subject
+    ("Northwind confirms the interface, and Lumen Works restates the estimate") keeps only the
+    client's part: "Can you confirm the interface?". A question stays as it is; a name keeps
+    its capital."""
+    text = action.strip().rstrip(".").strip()
+    if not text or text.endswith("?"):
+        return text
+    names = [n for n in {client.strip(), client.strip().split(" ")[0]} if n]
+    for name in sorted(names, key=len, reverse=True):
+        subject = re.match(
+            rf"^{re.escape(name)}(?:'s team)?\s+(?:to\s+)?({'|'.join(ASK_VERBS)})s?\b(.*)$",
+            text,
+            re.I,
+        )
+        if subject:
+            rest = OUR_PART.sub("", subject.group(2)).strip().rstrip(",.")
+            return f"Can you {subject.group(1).lower()} {rest}?"
+    text = OUR_PART.sub("", text).strip().rstrip(",.")
+    first = text.split(" ", 1)[0].lower()
+    shown = text[0].lower() + text[1:] if first in STARTERS else text
+    if first in ASK_VERBS:
+        return f"Can you {shown}?"
+    return f"Can you confirm that {shown}?"
 
 
 def open_conditions(tracker: list[TrackerItem], brief: str | None = None) -> list[str]:
@@ -297,8 +333,9 @@ def build_report(state: RunState) -> Report:
     rounds, tracker = state.rounds, state.tracker
     latest = rounds[-1]
     verdict = final_verdict(latest, tracker)
-    confirm = open_conditions(tracker, state.brief)
+    # The client list, written as questions to the client.
     client = state.case_file.client if state.case_file else "the client"
+    confirm = [as_question(a, client) for a in open_conditions(tracker, state.brief)]
     return Report(
         verdict_code=verdict.code,
         verdict=verdict.label,

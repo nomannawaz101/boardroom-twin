@@ -71,6 +71,7 @@ const take = await import(pathToFileURL(path.join(here, "..", "..", "static", "j
   assert.equal(take.reportTakeaway(decided), "Not ready yet. First, choose the commercial model. Then confirm 2 items with the client.");
   assert.equal(take.reportTakeaway({ ...decided, confirm_with_client: [] }), "Not ready yet. First, choose the commercial model.");
   assert.equal(take.reportTakeaway({ verdict: "Not ready yet", confirm_with_client: confirm }), "Not ready yet. First, confirm with the client: Confirm the IT team's availability.");
+  assert.equal(take.reportTakeaway({ verdict: "Not ready yet", confirm_with_client: ["Can you confirm which data rules apply?"] }), "Not ready yet. First, ask the client: Can you confirm which data rules apply?");
   // A code-written title leads, not the seat's hint.
   const titled = { ...decided, decision_details: [{ ...decided.decision_details[0], title: "Choose how to handle the dates" }] };
   assert.equal(take.reportTakeaway(titled), "Not ready yet. First, choose how to handle the dates. Then confirm 2 items with the client.");

@@ -109,7 +109,7 @@ class GatewayModel:
         return cls(client)
 
     async def complete(self, request: ChatRequest) -> ChatReply:
-        options: dict[str, Any] = {}
+        options: dict[str, Any] = dict(request.options)  # per-agent settings from config
         if request.tools:
             options.update(tools=request.tools, tool_choice="auto")
         if request.json_mode:
