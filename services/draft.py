@@ -25,9 +25,11 @@ from domain.claims import (
     clean_statements,
     grounded_assumption,
     honest_commercial_model,
+    next_claim_id,
 )
 from domain.cost import choose_efforts, choose_rate, estimate_cost, stage_days
 from domain.design import checked_design, without_unsupported_read_only
+from domain.duration import duration_statement, from_case_file, plan_differs, planned_working_days
 from domain.errors import StepFailed, cause_of
 from domain.requirements import assumed_constraints, committed_constraints, requirement_gaps
 from domain.risks import CheckedRisks, allowed_rules, check_answer
@@ -187,6 +189,29 @@ def with_cost_tool(
     return step.model_copy(update={"tool_calls": [*step.tool_calls, record]})
 
 
+def with_duration_check(
+    claims: list[Claim],
+    case_file: CaseFile,
+    schedule: Schedule | None,
+    estimate: CostEstimate | None,
+) -> list[Claim]:
+    """When the plan is more than 25 percent off the duration the brief states, the timeline
+    says so in the brief's own words (FROM BRIEF), and the report asks for a decision."""
+    stated = from_case_file(case_file)
+    planned = planned_working_days(schedule, estimate)
+    if not plan_differs(planned, stated) or stated is None:
+        return claims
+    statement = Claim(
+        id=next_claim_id(claims),
+        section="timeline",
+        text=duration_statement(stated, planned),
+        origin="brief",
+        quote=stated.quote,
+        locked=True,
+    )
+    return [*claims, statement]
+
+
 async def analyst_safely(
     case_file: CaseFile,
     design: SolutionArchitectAnswer,
@@ -302,6 +327,7 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
     claims = brief_facts_as_notes(claims, brief, case_file.requirements)
     claims = committed_constraints(claims, case_file.requirements)
     claims = clean_statements(claims)  # one "Confirm with the client:" prefix, no tag words
+    claims = with_duration_check(claims, case_file, schedule, estimate)
 
     return DraftResponse(
         design=design,

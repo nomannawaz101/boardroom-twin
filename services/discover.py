@@ -8,6 +8,7 @@ from agents import bid_manager, business_analyst
 from config import RunMode
 from domain.board_composer import compose_board
 from domain.brief_facts import resolve_client, resolve_country
+from domain.duration import stated_duration
 from domain.errors import NotABrief, StepFailed, cause_of
 from domain.requirements import (
     checked_peak,
@@ -39,6 +40,18 @@ def with_assumed_seniority(flags: BoardFlags) -> BoardFlags:
     return flags.model_copy(
         update={"seniority": config.DEFAULT_SENIORITY, "assumed": ["seniority"]}
     )
+
+
+def duration_fields(brief: str, start: date | None) -> dict[str, object]:
+    """The case file's stated duration, found by code; none when the brief states none."""
+    found = stated_duration(brief, start)
+    if found is None:
+        return {}
+    return {
+        "duration_quote": found.quote,
+        "duration_min_days": found.min_days,
+        "duration_max_days": found.max_days,
+    }
 
 
 async def discover(
@@ -115,6 +128,7 @@ async def discover(
             "country_source": country.source,
             "flags": flags,
             "fact_notes": notes,
+            **duration_fields(checked.brief, case_file.start or today),
             "warnings": kept,
             "requirements": requirements,
             "peak": peak,

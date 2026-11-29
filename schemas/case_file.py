@@ -90,6 +90,11 @@ class CaseFile(BaseModel):
     start: date | None = None
     peak: str | None = None
     peak_quote: str | None = None  # the exact words from the brief that state the peak
+    # The duration the brief states, found by code (domain/duration.py): its exact words and the
+    # working days they mean (a range: the lower end, then the plan length).
+    duration_quote: str | None = None
+    duration_min_days: int | None = None
+    duration_max_days: int | None = None
     flags: BoardFlags = BoardFlags()
     requirements: Annotated[list[Requirement], capped(config.MAX_REQUIREMENTS)] = []
     systems: Annotated[list[NamedSystem], capped(config.LIST_CAP_MEDIUM)] = []

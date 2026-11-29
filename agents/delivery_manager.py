@@ -25,6 +25,13 @@ async def run(
         "warnings": [w.text for w in case_file.warnings],
         "design_phases": [p.model_dump(mode="json") for p in design.phases],
     }
+    if case_file.duration_quote and case_file.duration_max_days:
+        # A fact from the brief: the length the client states, in working days.
+        payload["stated_duration"] = {
+            "quote": case_file.duration_quote,
+            "minimum_working_days": case_file.duration_min_days,
+            "working_days": case_file.duration_max_days,
+        }
     return await run_agent(
         AGENT_ID,
         system_prompt(AGENT_ID),

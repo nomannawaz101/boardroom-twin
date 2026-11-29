@@ -50,3 +50,40 @@ def test_other_country_is_read_from_the_brief(scripted: Scripted) -> None:
 def test_an_unknown_form_country_is_refused(scripted: Scripted) -> None:
     body = {"client": "", "country": "Atlantis", "brief": RUN["brief"], "confirmed_fake": True}
     assert client.post("/api/discover", json=body).json()["error"] == "input_blocked"
+
+
+# --- Stated duration (item 2) ---
+
+
+def test_a_plan_far_shorter_than_the_brief_is_flagged_not_settled(scripted: Scripted) -> None:
+    from domain.report import PLAN_LENGTH_OPTIONS, PLAN_LENGTH_TITLE, plan_length_decision
+    from schemas.state import RunState
+    from tests.integration.test_stages import draft_script
+
+    found = discover(scripted, "", "")
+    case = found["case_file"]
+    assert (case["duration_min_days"], case["duration_max_days"]) == (174, 217)
+    assert case["duration_quote"] in RUN["brief"]
+    scripted.load(draft_script())
+    drafted = client.post("/api/draft", json=found["state"]).json()
+    assert "error" not in drafted, drafted
+    # The stated duration reached the Delivery Manager as a fact.
+    sizing_request = scripted.model.requests[1].messages[-1]["content"]
+    assert '"working_days": 217' in sizing_request
+    line = [c for c in drafted["claims"] if c["text"].startswith("The brief states")]
+    assert len(line) == 1 and line[0]["origin"] == "brief" and line[0]["section"] == "timeline"
+    assert line[0]["text"].endswith("this plan covers 20 working days.")  # as in the live run
+    decision = plan_length_decision(RunState.model_validate(drafted["state"]))
+    assert decision is not None and decision.title == PLAN_LENGTH_TITLE
+    assert decision.options == PLAN_LENGTH_OPTIONS
+
+
+def test_no_stated_duration_adds_nothing(scripted: Scripted) -> None:
+    from tests.integration.test_stages import draft_script, form
+
+    scripted.load([reply_json(NORTHWIND_CASE)])
+    found = client.post("/api/discover", json=form()).json()
+    assert found["case_file"]["duration_quote"] is None
+    scripted.load(draft_script())
+    drafted = client.post("/api/draft", json=found["state"]).json()
+    assert not [c for c in drafted["claims"] if c["text"].startswith("The brief states")]
