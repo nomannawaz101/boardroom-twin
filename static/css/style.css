@@ -616,6 +616,7 @@ a:hover { color: var(--primary-ink); }
 .client-action { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 340px; }
 .client-btn { font-size: 15px; padding: 11px 18px; }
 .client-note { margin: 0; font-size: 13px; text-align: right; }
+.client-tip { margin: 0; font-size: 12.5px; text-align: right; opacity: 0.85; }
 .secondary-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
 .link-light { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
 .link-light.small { font-size: 13px; }

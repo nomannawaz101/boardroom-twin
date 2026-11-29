@@ -23,6 +23,7 @@ export const REPORT_ACTIONS = {
   clientPreview: "Preview it first",
   printInternal: "Print internal report",
   runData: "Run data (JSON)",
+  printTip: "In the print dialog, turn off Headers and footers.",
 };
 export function notClearedNote(count) {
   return `${count} ${count === 1 ? "item" : "items"} to confirm. The client board did not clear this draft.`;

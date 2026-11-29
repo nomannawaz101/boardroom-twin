@@ -325,6 +325,7 @@ function reportActions(report, actions) {
   return h("div", { class: "verdict-actions no-print" },
     h("div", { class: "client-action" },
       button(REPORT_ACTIONS.clientPdf, "btn btn-light client-btn", actions.onClient),
+      h("p", { class: "client-tip" }, REPORT_ACTIONS.printTip),
       note),
     h("div", { class: "secondary-actions" },
       button(REPORT_ACTIONS.printInternal, "btn btn-ghost small-btn", actions.onPrint),

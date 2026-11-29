@@ -129,6 +129,7 @@ const step = { agent: "bid_manager", tier: "sonnet", model: "test-sonnet-model",
   for (const b of buttons) b.listeners.click();
   assert.deepEqual(clicked, ["client", "print", "preview", "download"]);
   assert.match(banner.textContent, /3 items to confirm\. The client board did not clear this draft\./);
+  assert.match(banner.textContent, /In the print dialog, turn off Headers and footers\./);
   assert.equal(byClass(banner, "no-print").length, 1);
   assert.match(holderOf(loop.keyNumbers(report.numbers)).textContent, /Objections resolved1 of 31 item for the client to confirm/);
   const memo = holderOf(loop.decisionMemo(report.memo)).textContent;
