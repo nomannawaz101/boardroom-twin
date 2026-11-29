@@ -3,6 +3,7 @@
 import uuid
 from datetime import date
 
+import config
 from agents import bid_manager, business_analyst
 from config import RunMode
 from domain.board_composer import compose_board
@@ -27,6 +28,16 @@ from services.logs import log_step
 
 def quoted_requirements(case_file: CaseFile, brief: str) -> list[Requirement]:
     return [r for r in case_file.requirements if contains_quote(r.quote, brief)]
+
+
+def with_assumed_seniority(flags: BoardFlags) -> BoardFlags:
+    """An unclear deal size becomes config.DEFAULT_SENIORITY, recorded as assumed by code. Only
+    code writes `assumed`: whatever the answer put there is replaced."""
+    if flags.seniority is not None:
+        return flags.model_copy(update={"assumed": []})
+    return flags.model_copy(
+        update={"seniority": config.DEFAULT_SENIORITY, "assumed": ["seniority"]}
+    )
 
 
 async def discover(
@@ -70,6 +81,7 @@ async def discover(
                 len([s for s in found.systems if contains_quote(s.quote, checked.brief)]),
             )
         )
+    case_file = case_file.model_copy(update={"flags": with_assumed_seniority(case_file.flags)})
     if case_file.flags.contract_type is None:  # the brief's billing phrase, when it has one
         flags = case_file.flags.model_copy(
             update={"contract_type": contract_type_from_brief(checked.brief)}

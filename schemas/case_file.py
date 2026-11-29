@@ -20,6 +20,12 @@ class BoardFlags(BaseModel):
     contract_type: Annotated[ContractType | None, none_if_not_in(get_args(ContractType))] = None
     function: str | None = None
     seniority: Annotated[Seniority | None, none_if_not_in(get_args(Seniority))] = None
+    # Flags code set because the answer left them unclear; written by code, never the model.
+    assumed: list[str] = []
+
+
+# The flags the Business Analyst sets (`assumed` is code's own record, not a flag).
+FLAG_NAMES = ("personal_data", "existing_systems", "contract_type", "function", "seniority")
 
 
 class Signal(BaseModel):

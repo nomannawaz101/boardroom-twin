@@ -213,7 +213,7 @@ function keyFacts(flags) {
     ["Existing systems", yesNo(flags.existing_systems)],
     ["Contract", CONTRACT[flags.contract_type] || "unclear"],
     ["Function", flags.function || "unclear"],
-    ["Deal level", LEVEL[flags.seniority] || "unclear"],
+    ["Deal level", (LEVEL[flags.seniority] || "unclear") + ((flags.assumed || []).includes("seniority") ? " (assumed by code)" : "")],
   ];
   return [
     h("h3", { class: "block-h" }, WORDS.keyFacts),

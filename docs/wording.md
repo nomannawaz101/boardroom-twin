@@ -212,3 +212,5 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | Shown | Where |
 |---|---|
 | Not applied: this objection is ours to answer, not a question for the client | A "Confirm with the client" answer to one of our own objections |
+| The deal size was unclear, so code assumed a large deal. | Business Analyst summary, when seniority was unclear |
+| VP (large deal) (assumed by code) | Key facts, Deal level |

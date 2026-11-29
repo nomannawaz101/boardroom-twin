@@ -260,6 +260,8 @@ CLIENT_FACT_PHRASES = (
     "budget", "approval limit", "data rule", "decision date", "technical contact",
     "named contact", "a contact", "contact person", "contact name",
 )  # fmt: skip
+# When the Business Analyst leaves the deal size unclear, code assumes this and says so.
+DEFAULT_SENIORITY = "large"
 # Near-duplicate statements: after dropping these words, two statements whose word sets overlap
 # at least this much (shared words / all words) are the same statement.
 # Revision text that states something as already done or in place: refused, then retried once.

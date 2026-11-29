@@ -83,3 +83,27 @@ def test_northwind_a_client_line_on_our_own_item_is_refused() -> None:
     as_assume = Change(objection_id="O5", action="assume", text=recorded.new_text or "")
     _, applied, _ = apply_bid_changes(run.claims, tracker, [as_text, as_assume], 1, run.brief)
     assert [c.outcome for c in applied] == ["ours_to_answer", "ours_to_answer"]
+
+
+# --- 4. An unclear deal size defaults to large, recorded as assumed by code ---
+
+
+def test_northwind_unclear_seniority_defaults_to_large_and_is_recorded() -> None:
+    from agents.business_analyst import describe
+    from services.discover import with_assumed_seniority
+
+    run = state("northwind-claude-run-2.json")
+    flags = run.case_file.flags  # type: ignore[union-attr]
+    # The gateway runs left the deal size unclear.
+    assert flags.seniority is None
+    assumed = with_assumed_seniority(flags)
+    assert (assumed.seniority, assumed.assumed) == ("large", ["seniority"])
+    stated = with_assumed_seniority(
+        flags.model_copy(update={"seniority": "small", "assumed": ["x"]})
+    )
+    assert (stated.seniority, stated.assumed) == ("small", [])  # only code writes `assumed`
+    case_file = run.case_file.model_copy(update={"flags": assumed})  # type: ignore[union-attr]
+    step = next(s for s in run.steps if s.agent == "business_analyst")
+    summary = describe(step, case_file, 0, 100).summary
+    assert summary.endswith("The deal size was unclear, so code assumed a large deal.")
+    assert "set 5 context flags" in summary
