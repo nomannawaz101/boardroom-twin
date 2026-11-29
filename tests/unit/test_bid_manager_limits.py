@@ -156,7 +156,7 @@ def test_the_retry_is_one_card_with_both_calls_counted() -> None:
     assert merged.cost_usd == pytest.approx(0.03)
     assert merged.status == "retried" and "retried" in merged.flags
     summary = describe(merged, [], 1, ["O4", "O5"]).summary
-    assert summary.endswith("Not answered by the Bid Manager: O4, O5.")
+    assert summary.endswith("Not answered by the Revision Editor: O4, O5.")
 
 
 def test_the_report_lists_what_was_never_answered_and_is_still_open() -> None:
@@ -172,7 +172,7 @@ def test_the_report_lists_what_was_never_answered_and_is_still_open() -> None:
     )
     rows = not_answered(state)
     assert [(r.objection_id, r.round, r.text) for r in rows] == [("O2", 1, "O2 text")]
-    assert rows[0].action == "Not answered by the Bid Manager"
+    assert rows[0].action == "Not answered by the Revision Editor"
 
 
 # --- Fix 3: a gate item reads as the seat's own reason ---
@@ -486,7 +486,7 @@ def test_terms_changes_are_decisions_for_lumen_works(
         ("C1", "add", False),
         ("O2", "add", True),
         ("O2", "replace", True),
-        ("O2", "assume", True),
+        ("O2", "assume", False),  # Phase 10c: only a client item can be an assumption
         ("O2", "remove", False),
     ],
 )
@@ -525,7 +525,7 @@ def test_client_items_sit_in_their_own_block_with_their_allowed_action() -> None
     assert [o["id"] for o in payload["open_objections"]] == ["O1"]
     assert [c["id"] for c in payload["client_items"]] == ["C1"]
     assert payload["client_items"][0]["allowed_actions"] == ["assume"]
-    assert payload["open_objections"][0]["allowed_actions"] == ["add", "replace", "assume"]
+    assert payload["open_objections"][0]["allowed_actions"] == ["add", "replace"]
 
 
 # --- One client action, said two ways (Phase 4c follow-up, D) ---

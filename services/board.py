@@ -36,8 +36,8 @@ from services.logs import log_step
 
 FIRST_ROUND = 1
 NO_DRAFT = "There is no draft to review yet. Please run the proposal team first."
-TOO_FEW = "Fewer than 2 board seats answered, so the board could not review the draft."
-NOT_RETRYABLE = "That seat is not waiting for a retry."
+TOO_FEW = "Fewer than 2 reviewers answered, so the board could not review the draft."
+NOT_RETRYABLE = "That reviewer is not waiting for a retry."
 
 SeatAgent = AgentResult[ScoringSeatAnswer] | AgentResult[GateSeatAnswer]
 

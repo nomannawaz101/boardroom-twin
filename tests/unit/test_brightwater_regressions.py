@@ -279,15 +279,22 @@ SECTION_CASES = [
 def test_answers_to_checklist_lines_go_to_their_section_as_our_commitment(
     line: str, action: str, chosen: str, expected: str
 ) -> None:
+    import config
+
     run = state("brightwater-run.json")
+    # Phase 10c: only a client item can be an assumption; our own terms are always ours.
+    kind = "C" if action == "assume" and line not in config.OWN_TERMS_ITEMS else "O"
     tracker = [
-        TrackerItem(id="O9", seat="security", kind="O", text="x", item_id=line, raised_round=1)
+        TrackerItem(id="O9", seat="security", kind=kind, text="x", item_id=line, raised_round=1)
     ]
     text = "We will document every scope change in a written change request."
     if action == "assume":
         text = "Confirm with the client: the acceptance milestones the finance team will sign."
     change = Change(objection_id="O9", action=action, text=text, section=chosen)
     claims, applied, _ = apply_bid_changes(run.claims, tracker, [change], 1)
+    if kind == "O" and action == "assume":
+        assert applied[0].outcome == "ours_to_answer"
+        return
     assert applied[0].outcome == "applied"
     added = claims[-1]
     # Phase 4d: our own term is OUR COMMITMENT; an "assume" for the client stays TO CONFIRM.
@@ -358,7 +365,7 @@ def test_the_second_answer_replaces_the_first_text_under_the_same_id() -> None:
         )
     ]
     first = Change(
-        objection_id="O6", action="assume", text="Confirm with the client: which data rules apply."
+        objection_id="O6", action="add", text="We will check which data rules apply at kickoff."
     )
     claims, _, _ = apply_bid_changes(claims, tracker, [first], 1)
     second = Change(

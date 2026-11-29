@@ -20,12 +20,13 @@ from schemas.step import StepRecord
 
 AGENT_ID = "bid_manager"
 REFUSALS = {
-    "locked": "a calculated claim is locked",
-    "unknown_claim": "no such claim",
+    "locked": "a calculated statement is locked",
+    "unknown_claim": "no such statement",
     "unknown_objection": "no open objection with that id",
     "empty": "no text",
     "client_only": "a client item can only be an assumption",
-    "protected": "commercial facts, dates and brief claims can only change through an assumption",
+    "protected": "commercial facts, dates and brief statements can only change through an "
+    "assumption",
     "duplicate": "the proposal already says the same",
     "decision": "this is Lumen Works' decision",
     "status": "it states something as already done or in place",
@@ -33,6 +34,7 @@ REFUSALS = {
     "no_change": "the new text is the same as the old",
     "no_deliverable": "it does not name the deliverable the objection asks for",
     "invented": "it names a rule, standard or figure the objection and brief do not",
+    "ours_to_answer": "this objection is ours to answer, not a question for the client",
 }
 
 
@@ -59,6 +61,8 @@ FIXES = {
     'Works will deliver a data-flow diagram in Stage 1." Do not restate the scope.',
     "invented": "Use only terms from the objection, the brief or the case file; name no rule, "
     "standard or figure they do not.",
+    "ours_to_answer": 'Answer it with "add" or "replace" in our voice ("We will ..."); '
+    '"Confirm with the client" lines are only for client items.',
 }
 
 
@@ -135,6 +139,7 @@ async def run(
     runtime: Runtime,
     missing: list[str] | None = None,
     refused: list[dict[str, object]] | None = None,
+    max_replies: int | None = None,
 ) -> AgentResult[BidManagerAnswer]:
     """`missing` names the objections a first answer left unanswered, `refused` the changes
     code refused for them, with why and how to fix: the retry answers those."""
@@ -159,7 +164,12 @@ async def run(
         payload["refused_changes"] = refused
     system = system_prompt(AGENT_ID, max_words=CLAIM_MAX_WORDS)
     return await run_agent(
-        AGENT_ID, system, inputs_block(payload), BidManagerAnswer, runtime=runtime
+        AGENT_ID,
+        system,
+        inputs_block(payload),
+        BidManagerAnswer,
+        runtime=runtime,
+        max_replies=max_replies,
     )
 
 
@@ -180,7 +190,7 @@ def describe(
         reasons = ", ".join(sorted({REFUSALS[c.outcome] for c in refused}))
         summary += f" Code refused {plural(len(refused), 'change')}: {reasons}."
     if not_answered:
-        summary += f" Not answered by the Bid Manager: {', '.join(not_answered)}."
+        summary += f" Not answered by the Revision Editor: {', '.join(not_answered)}."
     return step.model_copy(
         update={
             "summary": summary,

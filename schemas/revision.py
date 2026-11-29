@@ -21,6 +21,7 @@ ChangeOutcome = Literal[
     "no_change",
     "no_deliverable",
     "invented",
+    "ours_to_answer",
 ]
 
 

@@ -91,7 +91,7 @@ def test_the_word_limit_is_checked_on_model_replies_without_the_prefix() -> None
 
     ok = ASSUMPTION_PREFIX + " ".join(["word"] * 20)
     Change.model_validate(
-        {"objection_id": "O1", "action": "assume", "text": ok}, context={FROM_MODEL: True}
+        {"objection_id": "C1", "action": "assume", "text": ok}, context={FROM_MODEL: True}
     )
     too_long = {"objection_id": "O1", "action": "add", "text": " ".join(["word"] * 21)}
     try:

@@ -58,12 +58,12 @@ async def run(
 def describe(step: StepRecord, claims: list[Claim], retagged: int) -> StepRecord:
     sections = len({c.section for c in claims})
     summary = (
-        f"Wrote draft 1 as {plural(len(claims), 'short claim')} in "
+        f"Wrote draft 1 as {plural(len(claims), 'short statement')} in "
         f"{plural(sections, 'section')}. Facts carry a tag, recommendations do not, and "
-        "calculated claims are locked."
+        "calculated statements are locked."
     )
     if retagged:
-        summary += f" Code re-tagged {plural(retagged, 'claim')} TO CONFIRM."
+        summary += f" Code re-tagged {plural(retagged, 'statement')} TO CONFIRM."
     return with_text(
         step,
         summary,

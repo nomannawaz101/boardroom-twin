@@ -77,7 +77,7 @@ def test_the_cost_guard_stops() -> None:
 def test_every_reason_that_holds_is_named_in_words() -> None:
     decision = stop_decision([board(1, [5.0], 1), board(2, [8.0], 3)], 2, 2, 0.0)
     assert decision.stopped and decision.reasons == ["all_proceed", "max_rounds"]
-    assert decision.lines[0] == "Every seat on the board can proceed."
+    assert decision.lines[0] == "Every reviewer can approve."
 
 
 def blocker(answered: list[int], **fields: object) -> TrackerItem:

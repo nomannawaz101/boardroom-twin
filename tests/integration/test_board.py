@@ -185,7 +185,7 @@ def test_seat_steps_show_tier_badge_and_code_written_summary(scripted: Scripted)
     assert steps["procurement"]["summary"] == (
         "Answered 3 of 3 checklist items. Code decided: Pass, with conditions."
     )
-    assert steps["cfo"]["handoff_in"] == "Received from Proposal Manager: draft 1, 4 claims."
+    assert steps["cfo"]["handoff_in"] == "Received from Proposal Writer: draft 1, 4 claims."
 
 
 def test_seats_get_the_proposal_and_their_terms_as_data_not_the_brief(scripted: Scripted) -> None:

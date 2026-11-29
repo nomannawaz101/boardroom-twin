@@ -6,11 +6,11 @@ from agents.common import inputs_block, plural, system_prompt, with_text
 from agents.registry import passed_line, received_line
 from guards.input import CheckedInput
 from llm.client import AgentResult, Runtime, run_agent
-from schemas.case_file import BoardFlags, CaseFile, RequirementsAnswer
+from schemas.case_file import FLAG_NAMES, CaseFile, RequirementsAnswer
 from schemas.step import StepRecord
 
 AGENT_ID = "business_analyst"
-FLAG_COUNT = len(BoardFlags.model_fields)
+FLAG_COUNT = len(FLAG_NAMES)
 
 
 async def run(
@@ -72,6 +72,8 @@ def describe(step: StepRecord, case_file: CaseFile, dropped: int, brief_chars: i
     )
     if dropped:
         summary += f" Code dropped {plural(dropped, 'signal')} whose quote is not in the brief."
+    if "seniority" in case_file.flags.assumed:
+        summary += " The deal size was unclear, so code assumed a large deal."
     return with_text(
         step,
         summary,

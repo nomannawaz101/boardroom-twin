@@ -27,8 +27,8 @@ TO_CONFIRM = "To confirm"
 ACTION_WORDS = {"replace": "Changed", "remove": "Removed", "add": "Added", "assume": "Assumption"}
 NO_STOP = StopDecision(stopped=False, reasons=[], lines=[])
 
-NOT_ANSWERED = "Not answered by the Bid Manager"
-AVERAGE_LABEL = "Average score, scoring seats"
+NOT_ANSWERED = "Not answered by the Revision Editor"
+AVERAGE_LABEL = "Average score, scoring reviewers"
 REQUIREMENTS_LABEL = "Requirements from the brief"
 NO_COMMON_REVIEWER = "No reviewer answered in both rounds"
 
@@ -164,7 +164,7 @@ def open_conditions(tracker: list[TrackerItem], brief: str | None = None) -> lis
 
 
 def summary(latest: BoardRound, client: str, confirm: list[str]) -> str:
-    seats = f"{latest.progress.able} of {latest.progress.total} board seats can proceed."
+    seats = f"{latest.progress.able} of {latest.progress.total} reviewers can approve."
     if not confirm:
         return seats
     return f"{seats} Confirm {plural(len(confirm), 'thing')} with {client} before the meeting."
@@ -238,7 +238,7 @@ def report_changes(state: RunState) -> list[ReportChange]:
 def seat_reason(seat: SeatResult, tracker: list[TrackerItem]) -> str:
     """One line per seat for the memo, picked by code from the seat's own words."""
     if seat.status == "not_reviewed":
-        return "Did not answer, so this seat is not reviewed. Retry the seat."
+        return "Did not answer, so this reviewer is not reviewed. Retry the reviewer."
     open_texts = [t.text for t in tracker if t.seat == seat.seat_id and t.status == "open"]
     if seat.kind == "gate":
         gaps = [checklist_text(i) for i in seat.items if i.status not in ("met", "missing")]

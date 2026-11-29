@@ -13,7 +13,7 @@ from schemas.answers import ChecklistAnswer
 from schemas.board import ChecklistResult, GateOutcome
 from schemas.common import match_key as criterion_key
 
-MISSING_REASON = "Not answered by the seat."
+MISSING_REASON = "Not answered by the reviewer."
 
 
 def match_items(spec: SeatSpec, answers: list[ChecklistAnswer]) -> list[ChecklistResult]:

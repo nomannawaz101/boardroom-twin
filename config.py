@@ -184,6 +184,9 @@ SEAT_MAX_OBJECTIONS = 4  # Appendix A: a scoring seat raises 0 to 4 objections
 MIN_SEATS_ANSWERED = 2  # fewer seats answering stops the run with a Retry card (rule 4.4.6)
 
 # --- Revision loop (plan section 4.6). ---
+# The Revision Editor answers at most this many times per round (its first answer and one
+# retry, whatever the retry is for). It was the most expensive agent of a run.
+EDITOR_MAX_CALLS_PER_ROUND = 2
 MAX_BID_ROUNDS = 2  # so at most 3 board votes
 LITE_MAX_BID_ROUNDS = 1
 # Pricing-model phrases: an objection that uses one is a Lumen Works decision, and no statement
@@ -257,6 +260,8 @@ CLIENT_FACT_PHRASES = (
     "budget", "approval limit", "data rule", "decision date", "technical contact",
     "named contact", "a contact", "contact person", "contact name",
 )  # fmt: skip
+# When the Business Analyst leaves the deal size unclear, code assumes this and says so.
+DEFAULT_SENIORITY = "large"
 # Near-duplicate statements: after dropping these words, two statements whose word sets overlap
 # at least this much (shared words / all words) are the same statement.
 # Revision text that states something as already done or in place: refused, then retried once.
@@ -342,7 +347,8 @@ REQUIREMENT_CUES = (
 )  # the Business Analyst lists at most this many brief requirements
 # What the Revision Editor may do for each objection kind (the id's first letter): a client
 # item can only become an assumption the client confirms.
-ALLOWED_ACTIONS: dict[str, tuple[str, ...]] = {"O": ("add", "replace", "assume"), "C": ("assume",)}
+# Only a client item can become an assumption: our own items are answered in our voice.
+ALLOWED_ACTIONS: dict[str, tuple[str, ...]] = {"O": ("add", "replace"), "C": ("assume",)}
 # One seat's objection on the same claims, raised again in other words: the same objection when
 # its words (text and hint, without these function words) share at least this share of the
 # smaller word set (a token-set match).
@@ -352,6 +358,9 @@ OBJECTION_STOPWORDS = (
     "into", "when", "during", "no", "not", "any",
 )  # fmt: skip
 SAME_TARGET_SIMILARITY = 0.4
+# Client-only items from different reviewers are one item when they share a claim or their
+# words (text and hint) share at least this much of the smaller word set.
+CLIENT_ITEM_OVERLAP = 0.4
 MIN_SHARED_WORDS = 2  # two objections must share at least this many content words to merge
 CONTENT_WORD_MIN = 4  # shorter words do not count when comparing objection texts
 MIN_GAIN = 0.2  # a round that raises the average scoring-seat score less, and no seat, stops

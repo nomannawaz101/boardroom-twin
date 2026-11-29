@@ -284,9 +284,9 @@ def test_draft_runs_three_agents_and_code_checks_every_claim(scripted: Scripted)
     assert architect["handoff_out"] == "Hands to Delivery Manager: the 3-part design."
     assert delivery["tool_calls"][0]["tool"] == "cost_calculator"
     assert delivery["tool_calls"][0]["result"]["total"] == 12000
-    assert delivery["handoff_out"] == "Hands to Proposal Manager: the locked cost, $24,000."
+    assert delivery["handoff_out"] == "Hands to Proposal Writer: the locked cost, $24,000."
     assert proposal["handoff_in"].startswith("Received from Delivery Manager:")
-    assert "Code re-tagged 2 claims TO CONFIRM." in proposal["summary"]
+    assert "Code re-tagged 2 statements TO CONFIRM." in proposal["summary"]
     assert len(model.requests) == 4
 
 

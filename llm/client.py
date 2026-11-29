@@ -128,6 +128,7 @@ class AgentResult[T: BaseModel]:
     # The last reply that had the right shape but failed a rule check, kept so code can still
     # use what it knows for sure (a gate's known Not met). Never used as if it had passed.
     unchecked: T | None = None
+    replies: int = 0  # answers the model gave for this agent (billed calls)
 
 
 @dataclass
@@ -146,6 +147,11 @@ class CallState:
     rate_limit_waits: int = 0
     validation_retries: int = 0
     validation_errors: list[str] = field(default_factory=list)
+    replies: int = 0  # answers the model gave (billed calls); refused calls are not counted
+    max_replies: int | None = None  # no further answer is asked for once this many came back
+
+    def out_of_replies(self) -> bool:
+        return self.max_replies is not None and self.replies >= self.max_replies
 
     def failed_check(self, problems: list[str]) -> None:
         """Why an answer failed its check: field paths and rule messages only, never the
@@ -165,6 +171,7 @@ class CallState:
 
     def add_reply(self, reply: ChatReply, requested: str) -> None:
         """Usage at the price of the tier that answered, and which model it was."""
+        self.replies += 1
         self.tokens_in += reply.tokens_in
         self.tokens_out += reply.tokens_out
         self.cost += cost_usd(self.tier, reply.tokens_in, reply.tokens_out)
@@ -374,7 +381,7 @@ async def answer_loop[T: BaseModel](
             messages = [*messages, reply.assistant_message, *tool_messages]
             continue
         if reply.finish_reason == "length":
-            if truncated:
+            if truncated or state.out_of_replies():
                 state.error = "truncated: the answer was cut off twice"
                 return None, "skipped", unchecked
             truncated = True
@@ -388,7 +395,7 @@ async def answer_loop[T: BaseModel](
         unchecked = parsed.unchecked or unchecked
         state.failed_check(parsed.problems)
         json_failures += 1
-        if json_failures > config.JSON_RETRIES:
+        if json_failures > config.JSON_RETRIES or state.out_of_replies():
             state.error = "invalid_answer: no answer matched the required shape after the retries"
             return None, "skipped", unchecked
         messages = with_reminder(messages, parsed.problems)
@@ -406,6 +413,7 @@ async def run_agent[T: BaseModel](
     runtime: Runtime,
     default: T | None = None,
     check: dict[str, object] | None = None,
+    max_replies: int | None = None,
 ) -> AgentResult[T]:
     """Run one agent and return its checked answer plus the step record for the screens.
 
@@ -417,6 +425,7 @@ async def run_agent[T: BaseModel](
         tier=config.FAST_TIER if runtime.lite else spec.tier,
         cap=config.max_out(agent_id),
         options=config.call_options(agent_id),
+        max_replies=max_replies,
     )
     start_ms = runtime.elapsed_ms()
     messages: list[dict[str, Any]] = [
@@ -458,4 +467,4 @@ async def run_agent[T: BaseModel](
         validation_errors=state.validation_errors,
         error=state.error,
     )
-    return AgentResult(answer=answer, step=step, unchecked=unchecked)
+    return AgentResult(answer=answer, step=step, unchecked=unchecked, replies=state.replies)

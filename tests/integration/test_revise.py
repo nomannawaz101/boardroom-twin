@@ -219,7 +219,7 @@ def test_the_report_after_the_loop_is_built_by_code(
         "The open decisions are what hold it back."
     )
     numbers = {n["label"]: n for n in final["numbers"]}
-    assert numbers["Average score, scoring seats"]["value"] == "6.2 → 8.3"
+    assert numbers["Average score, scoring reviewers"]["value"] == "6.2 → 8.3"
     assert (numbers["Objections fixed"]["value"], numbers["Objections fixed"]["note"]) == (
         "6 of 7",
         "+1 condition to confirm",
@@ -229,7 +229,7 @@ def test_the_report_after_the_loop_is_built_by_code(
         "Can you confirm which data rules apply and how the work meets them?"
     ]
     assert final["summary"].startswith(
-        "5 of 5 board seats can proceed. Confirm 1 thing with Northwind Insurance"
+        "5 of 5 reviewers can approve. Confirm 1 thing with Northwind Insurance"
     )
     assert [(c["objection_id"], c["action"]) for c in final["changes"]] == [
         ("O1", "Changed"),
@@ -554,7 +554,7 @@ def test_a_skipped_objection_gets_one_retry_then_shows_as_not_answered(
     assert not any("fixed price" in c["text"] for c in body["claims"])
     manager = body["steps"][0]
     assert manager["status"] == "retried" and manager["attempts"] == 2
-    assert f"Not answered by the Bid Manager: {', '.join(still_missing)}." in manager["summary"]
+    assert f"Not answered by the Revision Editor: {', '.join(still_missing)}." in manager["summary"]
     assert "this is Lumen Works' decision" in manager["summary"]
 
 
@@ -718,3 +718,23 @@ def test_a_client_item_with_its_assumption_is_not_sent_again_or_not_answered(
     assert [c["id"] for c in payload["client_items"]] == []
     assert "C1" not in second["bid_round"]["not_answered"]
     assert all(c["objection_id"] != "C1" for c in second["bid_round"]["changes"])
+
+
+# --- The Revision Editor answers at most twice a round (Phase 10c, item 1) ---
+
+
+def test_the_revision_editor_answers_at_most_twice_a_round(
+    scripted: Scripted, round_one: dict[str, Any]
+) -> None:
+    import config
+
+    # An unusable first answer uses the one retry; what is still open is not answered.
+    script = [reply_text("not json"), reply_json(PARTIAL_BID)] + [reply_json(a) for a in REVOTE_ONE]
+    body = revise(scripted, round_one, 1, script)
+    editor = body["steps"][0]
+    assert editor["attempts"] == config.EDITOR_MAX_CALLS_PER_ROUND == 2
+    editor_requests = [
+        r for r in scripted.model.requests if "open_objections" in r.messages[1]["content"]
+    ]
+    assert len(editor_requests) == 2
+    assert body["bid_round"]["not_answered"]  # left open, shown as not answered

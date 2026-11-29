@@ -12,7 +12,7 @@ from typing import Protocol
 
 import config
 from domain.claims import normalize_text, statement_text, stems
-from schemas.case_file import BoardFlags, CaseFile, Requirement
+from schemas.case_file import FLAG_NAMES, BoardFlags, CaseFile, Requirement
 from schemas.claims import Claim
 
 REQUIREMENT_PREFIX = "R"
@@ -82,7 +82,7 @@ def thin_problems(requirements: list[Requirement], flags: BoardFlags, brief: str
             f"Only {len(requirements)} requirements had an exact quote from the brief; list "
             f"every requirement the brief states (at least {config.MIN_REQUIREMENTS})."
         )
-    if all(value is None for value in flags.model_dump().values()):
+    if all(getattr(flags, name) is None for name in FLAG_NAMES):
         problems.append("Every flag is unclear; set each flag the brief states facts for.")
     problems += [
         f"The brief mentions {cue}; list it as a requirement with its exact quote"
@@ -110,7 +110,7 @@ def merged_case_file(first: CaseFile, second: CaseFile) -> CaseFile:
         name: getattr(first.flags, name)
         if getattr(first.flags, name) is not None
         else getattr(second.flags, name)
-        for name in BoardFlags.model_fields
+        for name in FLAG_NAMES
     }
     return first.model_copy(
         update={

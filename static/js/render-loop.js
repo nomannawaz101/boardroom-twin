@@ -29,6 +29,7 @@ const REFUSAL_WORDS = {
   no_change: "the new text is the same as the old",
   no_deliverable: "it does not name the deliverable the objection asks for",
   invented: "it names a rule, standard or figure the objection and brief do not",
+  ours_to_answer: "this objection is ours to answer, not a question for the client",
 };
 
 function notAnsweredRow(id) {
@@ -289,9 +290,10 @@ export function loopStats(steps) {
 
 // The ring shows the final average of the scoring seats, read from the report's own key number
 // ("6.2 → 7.2"), never computed here. Without that number there is no ring.
-const AVERAGE_LABEL = "Average score, scoring seats";
+// The label changed in Phase 10c; runs saved before it keep the old one.
+const AVERAGE_LABELS = ["Average score, scoring reviewers", "Average score, scoring seats"];
 export function finalAverage(numbers) {
-  const average = (numbers || []).find((n) => n.label === AVERAGE_LABEL);
+  const average = (numbers || []).find((n) => AVERAGE_LABELS.includes(n.label));
   if (!average) return null;
   const last = average.value.split("→").pop().trim();
   return /^\d+(\.\d+)?$/.test(last) ? last : null;
