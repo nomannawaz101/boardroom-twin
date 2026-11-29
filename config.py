@@ -445,9 +445,46 @@ def passcode() -> str:
 SAMPLE_RUN_PATH = PROJECT_ROOT / "data" / "sample-run.json"
 
 
+STATE_SECRET_MIN_CHARS = 16
+VERCEL_VAR = "VERCEL"  # Vercel sets it on every deployment
+# Outside Vercel only: "off" leaves run states unsigned (the test suite's default).
+STATE_SIGNING_VAR = "STATE_SIGNING"
+# Outside Vercel only, when STATE_SECRET is not set: a fixed key, so local runs are signed and
+# checked the same way as deployed ones. Never used on Vercel.
+DEV_STATE_SECRET = b"local-development-key-not-for-deployment"
+
+
+def on_vercel() -> bool:
+    return bool(os.getenv(VERCEL_VAR, "").strip())
+
+
+def configured_state_secret() -> str:
+    """STATE_SECRET as set, without surrounding whitespace or quotes (read each time)."""
+    value = os.getenv(STATE_SECRET_VAR, "").strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        value = value[1:-1].strip()
+    return value
+
+
+def state_secret_ok() -> bool:
+    """A real secret is set and long enough. Only this counts as set for the health check."""
+    return len(configured_state_secret()) >= STATE_SECRET_MIN_CHARS
+
+
+def state_signing_off() -> bool:
+    return not on_vercel() and os.getenv(STATE_SIGNING_VAR, "").strip().lower() == "off"
+
+
 def state_secret() -> bytes:
-    """The key that signs the run state between stages; empty means unsigned (read each time)."""
-    return os.getenv(STATE_SECRET_VAR, "").encode()
+    """The key that signs the run state. It never falls back to anything generated: on Vercel
+    a missing or short secret gives no key (the stages answer 503 before this is used);
+    outside Vercel an unset secret uses DEV_STATE_SECRET, and STATE_SIGNING=off signs nothing."""
+    if state_signing_off():
+        return b""
+    value = configured_state_secret()
+    if on_vercel():
+        return value.encode() if len(value) >= STATE_SECRET_MIN_CHARS else b""
+    return value.encode() if value else DEV_STATE_SECRET
 
 
 def public_tools_on() -> bool:

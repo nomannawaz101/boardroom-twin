@@ -1,17 +1,17 @@
 """Signed stages: each stage checks the run state it receives and returns the next state, sealed.
 
-The browser keeps the returned state and sends exactly that back with the next request, so the
-server decides what the state holds after every stage; the merges below are the ones the
-browser used to make. Without STATE_SECRET nothing is sealed or checked, and a plain warning is
-logged once.
+The browser keeps the returned token (the state's `seal`) and sends exactly that back with the
+next request; the server reads the state from the token, so the server decides what the state
+holds after every stage. The merges below are the ones the browser used to make. A refusal is
+logged as one line with a reason code and the token's size, never the state or the secret.
 """
 
 import logging
 from datetime import date
 
 import config
-from domain.errors import StateRefused
-from domain.sealing import may_follow, seal_holds, sealed
+from domain.errors import StateRefused, StateSecretMissing
+from domain.sealing import may_follow, open_token, sealed
 from llm.client import Runtime
 from schemas.requests import DiscoverRequest
 from schemas.responses import (
@@ -29,29 +29,73 @@ from services.report import report
 from services.revise import revise
 
 log = logging.getLogger("boardroom")
-_warned = False
+# Fields a page may also send beside the token: when they disagree with it, the token belongs
+# to another run. Other fields are ignored (the token is what counts).
+RUN_FIELDS = ("run_id", "brief")
+
+
+def signing_warning() -> str:
+    """The one line logged at startup about the signing key, or "" when all is in order."""
+    if config.on_vercel():
+        return "" if config.state_secret_ok() else "STATE_SECRET is not set: live runs answer 503."
+    if config.state_signing_off():
+        return "STATE_SIGNING is off: run states are not signed (local only)."
+    if not config.configured_state_secret():
+        return "STATE_SECRET is not set: a fixed development key signs run states (local only)."
+    if not config.state_secret_ok():
+        return f"STATE_SECRET is shorter than {config.STATE_SECRET_MIN_CHARS} characters."
+    return ""
+
+
+def log_signing_status() -> None:
+    line = signing_warning()
+    if line:
+        log.warning(line)
+
+
+def require_signing() -> None:
+    """Runs before every stage that seals or checks a state, before any model call: on Vercel
+    without a usable STATE_SECRET nothing can be signed, so the stage answers 503."""
+    if config.on_vercel() and not config.state_secret_ok():
+        log.warning("refused a stage: reason=secret_not_set")
+        raise StateSecretMissing()
 
 
 def secret() -> bytes:
-    """The signing key. Empty means unsigned states, with one plain warning in the log."""
-    global _warned
-    value = config.state_secret()
-    if not value and not _warned:
-        log.warning("STATE_SECRET is not set: run states are not signed.")
-        _warned = True
-    return value
+    return config.state_secret()
 
 
-def checked(state: RunState, request: str) -> None:
-    """Refuse a state that was changed, signed with another secret, or that this stage cannot
-    follow. Only the reason's kind is logged, never the state."""
+def refuse(reason: str, state: RunState, parts: tuple[int, ...] = ()) -> StateRefused:
+    """One log line: the reason code and sizes only. For a bad signature, where the cause is
+    not known, the names and lengths of the seal's inputs too (never their values)."""
+    line = f"refused a run state: reason={reason} size={len(state.seal.encode())} bytes"
+    if reason == "bad_signature" and len(parts) == 3:
+        line += (
+            f" inputs: version={parts[0]} chars, payload={parts[1]} chars, mac={parts[2]} chars,"
+            f" secret={len(secret())} bytes"
+        )
+    log.warning(line)
+    return StateRefused(reason)
+
+
+def checked(state: RunState, request: str) -> RunState:
+    """The state this request may use: read from its token and checked, or refused when the
+    token was changed, signed with another key, belongs to another run, or this stage cannot
+    follow it. Without a key (STATE_SIGNING=off, local only) the state is taken as sent."""
     key = secret()
-    if key and not seal_holds(state, key):
-        log.warning("refused a run state: seal does not hold")
-        raise StateRefused()
+    if key:
+        opened = open_token(state.seal, key)
+        if opened.state is None:
+            raise refuse(opened.reason or "malformed", state, opened.parts)
+        sent = state
+        state = opened.state
+        for field in RUN_FIELDS:
+            given = getattr(sent, field)
+            if field in sent.model_fields_set and given and given != getattr(state, field):
+                raise refuse("state_mismatch", sent)
     if (key or state.stage is not None) and not may_follow(request, state.stage):
-        log.warning("refused a run state: stage order")
-        raise StateRefused()
+        raise refuse("stage_order", state)
+    return state
 
 
 def stage_state(state: RunState, stage: str) -> RunState:
@@ -75,7 +119,7 @@ async def sealed_discover(
 
 
 async def sealed_draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse:
-    checked(state, "draft")
+    state = checked(state, "draft")
     drafted = await draft(state, runtime, today)
     after = state.model_copy(
         update={
@@ -96,7 +140,7 @@ async def sealed_draft(state: RunState, runtime: Runtime, today: date) -> DraftR
 
 
 async def sealed_board(state: RunState, runtime: Runtime) -> BoardResponse:
-    checked(state, "board")
+    state = checked(state, "board")
     board = await review(state, runtime)
     after = state.model_copy(
         update={
@@ -112,7 +156,7 @@ async def sealed_board(state: RunState, runtime: Runtime) -> BoardResponse:
 
 
 async def sealed_retry_seat(state: RunState, seat_id: str, runtime: Runtime) -> BoardResponse:
-    checked(state, "retry_seat")
+    state = checked(state, "retry_seat")
     board = await retry_seat(state, seat_id, runtime)
     retried = board.steps[0]
     after = state.model_copy(
@@ -128,7 +172,7 @@ async def sealed_retry_seat(state: RunState, seat_id: str, runtime: Runtime) -> 
 
 
 async def sealed_revise(state: RunState, round_no: int, runtime: Runtime) -> RevisionResponse:
-    checked(state, "revise")
+    state = checked(state, "revise")
     body = await revise(state, round_no, runtime)
     if body.failed is not None or body.round is None or body.bid_round is None:
         # The round did not complete: the run keeps what it had, its stop line and the steps.
@@ -150,5 +194,5 @@ async def sealed_revise(state: RunState, round_no: int, runtime: Runtime) -> Rev
 
 
 def sealed_report(state: RunState) -> ReportResponse:
-    checked(state, "report")
+    state = checked(state, "report")
     return report(state)

@@ -14,7 +14,7 @@ import {
 } from "./render-shell.js";
 import {
   BRIEF_MAX_CHARS, addBoard, addDraft, addRetriedSeat, addRevision, hasBoard, hasDraft, hasReport,
-  keepSealed, loopStopped, run, setReport, startRun, stateForServer,
+  keepSealed, loopStopped, run, runRecord, setReport, startRun, stateForServer,
 } from "./state.js";
 import { inFlight, setFlightButtons } from "./flight.js";
 import { buildClientProposal } from "./clientProposal.js";
@@ -683,7 +683,7 @@ async function nextRound() {
 // --- Stage 5: the final report ---
 
 function downloadRun() {
-  const payload = { ...stateForServer(), report: run.data.report };
+  const payload = { ...runRecord(), report: run.data.report };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = h("a", { href: url, download: `boardroom-twin-run-${run.data.run_id}.json` });

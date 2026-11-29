@@ -6,6 +6,11 @@ os.environ["BOARDROOM_SKIP_ENV_FILE"] = "1"
 os.environ["LITELLM_MODEL"] = "fake-main"
 os.environ["LITELLM_MODEL_FAST"] = "fake-fast"
 os.environ["PUBLIC_TOOLS"] = "off"  # no network in tests; tool tests switch it on
+# Unsigned states by default, so stage tests can post a state they built; the signing tests
+# switch it on. Never honoured on Vercel.
+os.environ["STATE_SIGNING"] = "off"
+os.environ.pop("VERCEL", None)
+os.environ.pop("STATE_SECRET", None)
 
 
 import pytest  # noqa: E402 - after the settings above, before any app import

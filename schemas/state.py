@@ -49,9 +49,11 @@ class TrackerItem(BaseModel):
 
 
 class RunState(BaseModel):
-    run_id: str
-    mode: RunMode
-    brief: str
+    # With signing on, the page sends only `seal` (the token) and the server reads every other
+    # field from it, so these three may be left out of a request.
+    run_id: str = ""
+    mode: RunMode = "auto"
+    brief: str = ""
     case_file: CaseFile | None = None
     flags: BoardFlags | None = None
     board_plan: BoardPlan | None = None
@@ -68,7 +70,7 @@ class RunState(BaseModel):
     verdict: str | None = None
     steps: list[StepRecord] = []
     # Signing (plan G16): the stage this state was sealed after, the format version and the
-    # HMAC seal. Written by the server only; the browser sends them back unchanged.
+    # token (domain/sealing.py). Written by the server only; the browser sends the token back.
     stage: Literal["discover", "draft", "board", "revise"] | None = None
-    state_version: int = 1
+    state_version: int = 2
     seal: str = ""
