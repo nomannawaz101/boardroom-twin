@@ -105,6 +105,22 @@ def about_schedule(text: str, hint: str) -> bool:
     return dated and not about_budget_period(text, hint)
 
 
+def same_client_item(item: TrackerItem, draft: ItemDraft) -> bool:
+    """Two client-only items, from any reviewers, that ask for the same thing: they point at a
+    shared claim, or their words overlap by config.CLIENT_ITEM_OVERLAP of the smaller set.
+    Checklist lines keep their own rule (a different line is never the same item)."""
+    if draft.kind != "C" or item.kind != "C" or draft.item_id or item.item_id:
+        return False
+    if set(draft.claim_ids) & set(item.claim_ids):
+        return True
+    filler = set(config.CLIENT_ACTION_STOPWORDS)  # "confirm", "client": every ask has them
+    one = objection_words(item.text, item.resolve_hint) - filler
+    two = objection_words(draft.text, draft.resolve_hint) - filler
+    if not one or not two:
+        return False
+    return len(one & two) / min(len(one), len(two)) >= config.CLIENT_ITEM_OVERLAP
+
+
 def draft_is_pricing(draft: ItemDraft) -> bool:
     return mentions_pricing(draft.text) or mentions_pricing(draft.resolve_hint)
 
@@ -143,6 +159,8 @@ def repeated_item(tracker: list[TrackerItem], draft: ItemDraft) -> TrackerItem |
             and same_client_action(item.resolve_hint or item.text, draft.resolve_hint or draft.text)
         ):
             return item  # the same thing to confirm, in other words
+        if same_client_item(item, draft):
+            return item  # the same client question from another reviewer
     return None
 
 

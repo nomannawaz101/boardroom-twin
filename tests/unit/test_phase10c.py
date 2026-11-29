@@ -1,0 +1,65 @@
+"""Phase 10c regressions from the gateway Northwind runs (tests/fixtures/northwind-claude-run*.json,
+model fields tier names only). No live model calls."""
+
+import json
+from pathlib import Path
+
+from domain.tracker import ItemDraft, add_items
+from schemas.state import RunState
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
+
+
+def state(name: str) -> RunState:
+    data = json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+    return RunState.model_validate({k: v for k, v in data.items() if k != "report"})
+
+
+def replayed_tracker(name: str) -> list:
+    """The run's objections as the board raised them, round by round, through today's code."""
+    rounds: dict[int, list[ItemDraft]] = {}
+    for t in state(name).tracker:
+        rounds.setdefault(t.raised_round, []).append(
+            ItemDraft(
+                seat=t.seat,
+                kind=t.kind,
+                severity=t.severity,
+                text=t.text,
+                item_id=t.item_id,
+                claim_ids=tuple(t.claim_ids),
+                resolve_hint=t.resolve_hint,
+            )
+        )
+    tracker: list = []
+    for round_no, drafts in sorted(rounds.items()):
+        tracker = add_items(tracker, drafts, round_no)
+    return tracker
+
+
+# --- 2. Client items from different reviewers about the same thing are one item ---
+
+
+def test_northwind_the_interface_client_items_merge_across_reviewers() -> None:
+    run = state("northwind-claude-run-2.json")
+    on_interface = [t for t in run.tracker if t.kind == "C" and t.claim_ids == ["C15"]]
+    # The live run kept the CFO's and the Enterprise Architect's interface questions apart.
+    assert [t.seat for t in on_interface] == ["cfo", "enterprise_architect"]
+    tracker = replayed_tracker("northwind-claude-run-2.json")
+    merged = [t for t in tracker if t.kind == "C" and t.claim_ids == ["C15"]]
+    assert [(t.seat, t.also_raised_by) for t in merged] == [("cfo", ["enterprise_architect"])]
+    assert (
+        len([t for t in tracker if t.kind == "C"])
+        == len([t for t in run.tracker if t.kind == "C"]) - 1
+    )
+
+
+def test_client_items_with_no_shared_claim_or_words_stay_apart() -> None:
+    first = ItemDraft(
+        seat="cfo", kind="C", severity="condition", text="Budget figure unknown.",
+        resolve_hint="Confirm the approved budget figure.", claim_ids=("C3",),
+    )  # fmt: skip
+    other = ItemDraft(
+        seat="vp_director", kind="C", severity="condition", text="Pilot staff unknown.",
+        resolve_hint="Confirm who joins the pilot.", claim_ids=("C9",),
+    )  # fmt: skip
+    assert len(add_items([], [first, other], 1)) == 2

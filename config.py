@@ -355,6 +355,9 @@ OBJECTION_STOPWORDS = (
     "into", "when", "during", "no", "not", "any",
 )  # fmt: skip
 SAME_TARGET_SIMILARITY = 0.4
+# Client-only items from different reviewers are one item when they share a claim or their
+# words (text and hint) share at least this much of the smaller word set.
+CLIENT_ITEM_OVERLAP = 0.4
 MIN_SHARED_WORDS = 2  # two objections must share at least this many content words to merge
 CONTENT_WORD_MIN = 4  # shorter words do not count when comparing objection texts
 MIN_GAIN = 0.2  # a round that raises the average scoring-seat score less, and no seat, stops
