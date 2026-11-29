@@ -67,7 +67,7 @@ for (const [name, run] of runs) {
   assert.equal(doc.firm, "Lumen Works");
   assert.equal(doc.status, "Draft for discussion");
   assert.equal(doc.title, `Proposal for ${run.case_file.client}`);
-  assert.equal(doc.date, "November 29, 2026");
+  assert.equal(doc.date, "Sun 29 Nov 2026");
   assert.deepEqual(doc.sections.map((s) => s.heading), HEADINGS);
   for (const s of doc.sections) assert.ok(s.bullets.length || s.table || s.notes.length || (s.items || []).length || s.noItems, `${name}: ${s.id} is empty`);
 
@@ -148,11 +148,11 @@ for (const [name, run] of runs) {
     text: "For reference: $24,000 is about 22,100 EUR at the 2026-11-27 rate of 0.92 (European Central Bank)." };
   const claims = base.claims.filter((c) => !/weekdays only/.test(c.text));
   const doc = cp.buildClientProposal({ ...base, claims: [...claims, holiday, reference] }, new Date(Date.UTC(2027, 0, 5)));
-  assert.deepEqual(doc.sections.find((s) => s.id === "timeline").notes, [holiday.text]);
+  assert.deepEqual(doc.sections.find((s) => s.id === "timeline").notes, ["Dates skip weekends and national public holidays in Germany: Fri 25 Dec 2026."]);
   assert.deepEqual(doc.sections.find((s) => s.id === "team_cost").notes, [reference.text]);
-  assert.equal(doc.date, "January 5, 2027");
+  assert.equal(doc.date, "Tue 5 Jan 2027");
   const rendered = holderOf([clientDocument(doc)]).textContent;
-  assert.ok(rendered.includes(holiday.text) && rendered.includes(reference.text));
+  assert.ok(rendered.includes("Germany: Fri 25 Dec 2026.") && rendered.includes(reference.text));
 }
 
 // Items to confirm, rule by rule, on small made-up runs.
@@ -318,6 +318,22 @@ const made = (claims, questions = [], brief = "Acme Ltd wants a new portal.") =>
   assert.equal(cp.unwrapAsk("Can you confirm that State the cache age?"), "State the cache age."); // ours: dropped by rule a
 }
 
+// Client view polish (Phase 9, item 10): numbered stages capitalised, one date style, the
+// holiday note when holidays were not checked.
+{
+  assert.equal(cp.clientText("We will hand over notes in stage 3 and phase 2."), "We will hand over notes in Stage 3 and Stage 2.");
+  assert.equal(cp.clientText("Stages 1 to 3 run in order.", true), "Stages 1 to 3 run in order."); // brief text as written
+  assert.equal(cp.shortDate("2026-12-07"), "Mon 7 Dec 2026");
+  assert.equal(cp.shortDate("2027-09-06"), "Mon 6 Sep 2027");
+  assert.equal(cp.sameDateStyle("Go-live: Mon Jan 4, 2027 or January 11, 2027."), "Go-live: Mon 4 Jan 2027 or Mon 11 Jan 2027.");
+  const [, nw] = runs.find(([n]) => n === "northwind-run.json");
+  const doc = cp.buildClientProposal(nw, "2026-11-29");
+  assert.deepEqual(doc.sections.find((s) => s.id === "timeline").notes, ["Dates count weekdays only; public holidays are not included."]);
+  assert.match(doc.timelineTable.rows[0][1], /^[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2} \d{4} to [A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2} \d{4}$/);
+  assert.doesNotMatch(cp.documentText(doc), /\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d/);
+  assert.doesNotMatch(cp.documentText(doc), /\bstage \d/);
+}
+
 // The text rules on their own.
 {
   assert.equal(cp.clientText("Confirm with the client: TO CONFIRM extra support in Phase 2."), "extra support in Stage 2.");
@@ -325,9 +341,9 @@ const made = (claims, questions = [], brief = "Acme Ltd wants a new portal.") =>
   assert.equal(cp.clientText("A decision on a second phase will be taken in March.", true), "A decision on a second phase will be taken in March.");
   assert.equal(cp.clientText("Covers the claims page (R1, R2)."), "Covers the claims page.");
   assert.equal(cp.clientText("We decide on a second phase in March.", false, "A second phase follows."), "We decide on a second phase in March.");
-  assert.equal(cp.clientText("Notes are handed over in phase 3.", false, "A second phase follows."), "Notes are handed over in stage 3.");
+  assert.equal(cp.clientText("Notes are handed over in phase 3.", false, "A second phase follows."), "Notes are handed over in Stage 3.");
   assert.equal(cp.clientText("Phase 1 covers setup.", false, "Phase 1 covers setup."), "Stage 1 covers setup."); // our own numbered stage
-  assert.equal(cp.clientText("Handover in phase 3.", false, "Handover in phase 3."), "Handover in stage 3.");
+  assert.equal(cp.clientText("Handover in phase 3.", false, "Handover in phase 3."), "Handover in Stage 3.");
   assert.ok(cp.nearSame("Please confirm: which data rules apply and how the work meets them.", "Confirm which data rules apply and how the work meets them."));
   assert.ok(!cp.nearSame("Please confirm: the approved budget amount.", "Please confirm: which data rules apply to the cache."));
   assert.deepEqual(cp.dedupe(["Confirm the budget cap.", "Please confirm: the budget cap.", "Name a technical contact."]), ["Confirm the budget cap.", "Name a technical contact."]);

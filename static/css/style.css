@@ -666,6 +666,8 @@ body.client-open .shell, body.client-open .site-footer { display: none; }
   .cd-sec h2 { font-size: 12.5pt; }
   .cd-sec h2, .cd-sec h3, .cd-head { break-after: avoid; page-break-after: avoid; }
   .cd-table, .cd-list li, .cd-note { break-inside: avoid; page-break-inside: avoid; }
+  /* The timeline and the cost sections stay whole: a table never parts from its heading. */
+  .cd-sec[data-section="timeline"], .cd-sec[data-section="team_cost"] { break-inside: avoid; page-break-inside: avoid; }
   .cd-list li, .cd-note { orphans: 3; widows: 3; }
 }
 

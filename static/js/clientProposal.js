@@ -30,7 +30,7 @@ const OUR_BOARD = /\s+(?:with|for|to|by|from) the client board\b/gi;
 // "Model" means a pricing basis in these statements; the client reads "basis".
 const MODEL_WORDS = /\b(commercial|pricing|billing|engagement|delivery|time and materials|fixed-price) model\b/gi;
 const HOLIDAYS_NOT_CHECKED = /^the dates count weekdays only; public holidays are not checked yet\.?$/i;
-const HOLIDAYS_NOTE = "Dates count weekdays only; public holidays are not checked yet.";
+const HOLIDAYS_NOTE = "Dates count weekdays only; public holidays are not included.";
 const HOLIDAY_LINE = /^Dates skip weekends\b/;
 const REFERENCE_LINE = /^For reference:/;
 const OVERLAP = 0.6;
@@ -53,8 +53,23 @@ export function clientText(text, fromBrief = false, brief = "") {
       if (before && said.includes(whole.toLowerCase())) return whole;
       return `${before ? `${before} ` : ""}${p === "P" ? "Stage" : "stage"}${s}`;
     });
+    // A numbered stage is a name: "stage 3" is always "Stage 3", "stages 1 to 3" "Stages 1 to 3".
+    out = out.replace(/\bstage(s?)(\s+\d)/g, "Stage$1$2");
   }
-  return out.replace(/\s{2,}/g, " ").trim();
+  return sameDateStyle(out.replace(/\s{2,}/g, " ").trim());
+}
+
+// One date style in the client view: "Mon 7 Dec 2026". Dates written "Mon Dec 7, 2026" or
+// "December 7, 2026" in a statement take that style too.
+const MONTH_NAMES = "Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?";
+const US_DATE = new RegExp(`\\b(?:(Mon|Tue|Wed|Thu|Fri|Sat|Sun),?\\s+)?(${MONTH_NAMES})\\s+(\\d{1,2}),?\\s+(\\d{4})\\b`, "g");
+
+export function sameDateStyle(text) {
+  return text.replace(US_DATE, (whole, day, month, date, year) => {
+    const parsed = new Date(`${month} ${date}, ${year} UTC`);
+    if (Number.isNaN(parsed.getTime())) return whole;
+    return shortDate(parsed);
+  });
 }
 
 const fromBrief = (claim) => claim.origin === "brief" || Boolean(claim.quote);
@@ -282,13 +297,18 @@ function asDate(value) {
   return new Date(Date.UTC(y, (m || 1) - 1, d || 1));
 }
 
+// Every date in the client view: "Mon 7 Dec 2026" (the document's own date included).
 export function longDate(value) {
-  return new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(asDate(value));
+  return shortDate(value);
 }
 
-function shortDate(value) {
-  return new Intl.DateTimeFormat("en-US", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
-    .format(asDate(value)).replace(",", "");
+export function shortDate(value) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
+      .formatToParts(asDate(value))
+      .map((p) => [p.type, p.value]),
+  );
+  return `${parts.weekday.slice(0, 3)} ${parts.day} ${parts.month.slice(0, 3)} ${parts.year}`;
 }
 
 const number = (n) => (Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2))));
