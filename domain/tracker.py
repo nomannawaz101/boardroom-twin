@@ -442,8 +442,8 @@ def checklist_hint(item: ChecklistResult) -> str:
     reason = item.reason.strip().rstrip(".")
     label = item.label[0].lower() + item.label[1:]
     if reason:
-        return f"Add {label} as the seat described: {reason}."
-    return f"Add {label} to the proposal so the seat can mark it met."
+        return f"Add {label} as the reviewer described: {reason}."
+    return f"Add {label} to the proposal so the reviewer can mark it met."
 
 
 def open_items(tracker: list[TrackerItem], seat_id: str) -> list[TrackerItem]:

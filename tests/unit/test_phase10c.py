@@ -2,6 +2,7 @@
 model fields tier names only). No live model calls."""
 
 import json
+import re
 from pathlib import Path
 
 from domain.tracker import ItemDraft, add_items
@@ -107,3 +108,33 @@ def test_northwind_unclear_seniority_defaults_to_large_and_is_recorded() -> None
     summary = describe(step, case_file, 0, 100).summary
     assert summary.endswith("The deal size was unclear, so code assumed a large deal.")
     assert "set 5 context flags" in summary
+
+
+# --- 5. Code-written text uses display names, never internal ones ---
+
+
+INTERNAL = __import__("re").compile(
+    r"\b(Bid Manager|Proposal Manager|seat|seats|claim|claims|gate|gates)\b", __import__("re").I
+)
+
+
+def test_stop_lines_labels_and_reasons_use_display_names() -> None:
+    from agents.bid_manager import REFUSALS
+    from agents.registry import get_agent
+    from domain.errors import GateNotReviewed
+    from domain.loop import STOP_LINES
+    from domain.report import NOT_ANSWERED
+
+    assert STOP_LINES["max_rounds"] == "The limit of Revision Editor rounds was reached."
+    texts = [*STOP_LINES.values(), *REFUSALS.values(), NOT_ANSWERED, GateNotReviewed.message]
+    texts += [get_agent("bid_manager").label, get_agent("proposal_manager").label]
+    assert [t for t in texts if INTERNAL.search(t)] == []
+
+
+def test_the_report_numbers_and_summary_use_display_names() -> None:
+    from domain.report import build_report
+
+    report = build_report(state("northwind-claude-run-2.json"))
+    words = [report.summary, report.headline, *(n.label for n in report.numbers)]
+    words += [n.note for n in report.numbers]
+    assert [w for w in words if INTERNAL.search(w)] == []

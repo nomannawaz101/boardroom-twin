@@ -2,7 +2,7 @@
 // no HTML string is ever parsed (guard G12).
 
 import {
-  BOARD_SUBTITLE, raisedBy, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, NO_OPEN, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
+  BOARD_SUBTITLE, ROLES, raisedBy, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, NO_OPEN, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
   statementCount, statementId,
 } from "./labels.js";
 
@@ -579,8 +579,8 @@ export function objectionsLog(tracker, seats, next = null) {
     table,
     h("div", { class: "log-foot next-row" },
       next && next.stopped
-        ? h("span", { class: "msg m-info small" }, codeText("Code stopped the loop here: nothing for the Bid Manager to do."))
-        : h("span", { class: "muted small" }, codeText("The Bid Manager answers each objection by its ID, then the board votes again.")),
+        ? h("span", { class: "msg m-info small" }, `Code stopped the loop here: nothing for the ${ROLES.bid_manager} to do.`)
+        : h("span", { class: "muted small" }, `The ${ROLES.bid_manager} answers each objection by its ID, then the board votes again.`),
       next && next.onClick ? button(next.label, "btn btn-primary", next.onClick) : null),
   ];
 }

@@ -136,13 +136,13 @@ def summary(result: SeatResult, attempts: int) -> str:
     if result.status == "not_reviewed" and result.partial:
         return (
             f"Answered only {answered_items(result)} of {len(result.items)} checklist items, "
-            f"even after {tries}, so this seat is Not reviewed (partial answer). "
-            "The other seats still count."
+            f"even after {tries}, so this reviewer is Not reviewed (partial answer). "
+            "The other reviewers still count."
         )
     if result.status == "not_reviewed":
         return (
-            f"Did not answer after {tries}, so this seat is Not reviewed. "
-            "The other seats still count."
+            f"Did not answer after {tries}, so this reviewer is Not reviewed. "
+            "The other reviewers still count."
         )
     if result.kind == "scoring":
         partial = " A criterion was not rated, so code counted it as 0."

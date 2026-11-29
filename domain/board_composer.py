@@ -36,7 +36,7 @@ PERSONAL_DATA_WHY = {
     None: "Unclear whether personal data is involved.",
 }
 NO_PERSONAL_DATA = "No personal data is involved."
-FILLER_WHY = "Added so the board has at least 3 seats."
+FILLER_WHY = "Added so the board has at least 3 reviewers."
 
 
 def vp_title(flags: BoardFlags) -> str:

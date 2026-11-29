@@ -43,10 +43,10 @@ def final_verdict(board_round: BoardRound, tracker: list[TrackerItem]) -> Verdic
 
 
 STOP_LINES: dict[StopReason, str] = {
-    "all_proceed": "Every seat on the board can proceed.",
-    "no_gain": "The last round improved nothing: the average scoring-seat score rose by less "
-    f"than {config.MIN_GAIN} and no more seats could proceed.",
-    "max_rounds": "The limit of Bid Manager rounds was reached.",
+    "all_proceed": "Every reviewer can approve.",
+    "no_gain": "The last round improved nothing: the scoring reviewers' average score rose by less "
+    f"than {config.MIN_GAIN} and no more reviewers could approve.",
+    "max_rounds": "The limit of Revision Editor rounds was reached.",
     "guard": "The run reached its per-run cost limit.",
 }
 

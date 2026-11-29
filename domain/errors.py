@@ -110,4 +110,4 @@ class UploadRefused(AppError):
 
 class GateNotReviewed(AppError):
     code = "gate_not_reviewed"
-    message = "A board seat could not review the proposal. Retry that seat."
+    message = "A reviewer could not review the proposal. Retry that reviewer."

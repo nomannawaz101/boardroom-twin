@@ -20,12 +20,13 @@ from schemas.step import StepRecord
 
 AGENT_ID = "bid_manager"
 REFUSALS = {
-    "locked": "a calculated claim is locked",
-    "unknown_claim": "no such claim",
+    "locked": "a calculated statement is locked",
+    "unknown_claim": "no such statement",
     "unknown_objection": "no open objection with that id",
     "empty": "no text",
     "client_only": "a client item can only be an assumption",
-    "protected": "commercial facts, dates and brief claims can only change through an assumption",
+    "protected": "commercial facts, dates and brief statements can only change through an "
+    "assumption",
     "duplicate": "the proposal already says the same",
     "decision": "this is Lumen Works' decision",
     "status": "it states something as already done or in place",
@@ -189,7 +190,7 @@ def describe(
         reasons = ", ".join(sorted({REFUSALS[c.outcome] for c in refused}))
         summary += f" Code refused {plural(len(refused), 'change')}: {reasons}."
     if not_answered:
-        summary += f" Not answered by the Bid Manager: {', '.join(not_answered)}."
+        summary += f" Not answered by the Revision Editor: {', '.join(not_answered)}."
     return step.model_copy(
         update={
             "summary": summary,

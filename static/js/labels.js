@@ -107,7 +107,8 @@ export function weightText(weight) {
 
 // Key-number labels as the server writes them, and what the user sees.
 export const KEY_LABELS = {
-  "Average score, scoring seats": "Average score of the scoring reviewers (out of 10)",
+  "Average score, scoring reviewers": "Average score of the scoring reviewers (out of 10)",
+  "Average score, scoring seats": "Average score of the scoring reviewers (out of 10)", // runs saved before Phase 10c
   "Objections fixed": "Objections resolved",
 };
 
@@ -254,8 +255,8 @@ let clientIds = new Set();
 // Server sentences about a seat that did not answer, shown in one plain line. There is no
 // retry button where these appear, so the text never asks the reader to retry.
 const NOT_ANSWERED_SENTENCES = [
-  /^Did not answer, so this seat is not reviewed\. Retry the seat\.$/,
-  /^Did not answer after .+, so this seat is Not reviewed\..*$/,
+  /^Did not answer, so this (?:seat|reviewer) is not reviewed\. Retry the (?:seat|reviewer)\.$/,
+  /^Did not answer after .+, so this (?:seat|reviewer) is Not reviewed\..*$/,
 ];
 
 export function notAnsweredText(text) {

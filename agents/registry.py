@@ -69,12 +69,12 @@ PROPOSAL_AGENTS: tuple[AgentSpec, ...] = (
     ),
     AgentSpec(
         "proposal_manager",
-        "Proposal Manager",
+        "Proposal Writer",
         2,
         ("delivery_manager", "risk_analyst"),
         (CLIENT_BOARD,),
     ),
-    AgentSpec("bid_manager", "Bid Manager", 4, (CLIENT_BOARD,), ("qa_reviewer", CLIENT_BOARD)),
+    AgentSpec("bid_manager", "Revision Editor", 4, (CLIENT_BOARD,), ("qa_reviewer", CLIENT_BOARD)),
     AgentSpec(
         "qa_reviewer", "QA Reviewer", 4, ("bid_manager",), (CLIENT_BOARD,), feature="qa_reviewer"
     ),

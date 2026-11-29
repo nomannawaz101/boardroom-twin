@@ -219,7 +219,7 @@ def test_the_report_after_the_loop_is_built_by_code(
         "The open decisions are what hold it back."
     )
     numbers = {n["label"]: n for n in final["numbers"]}
-    assert numbers["Average score, scoring seats"]["value"] == "6.2 → 8.3"
+    assert numbers["Average score, scoring reviewers"]["value"] == "6.2 → 8.3"
     assert (numbers["Objections fixed"]["value"], numbers["Objections fixed"]["note"]) == (
         "6 of 7",
         "+1 condition to confirm",
@@ -229,7 +229,7 @@ def test_the_report_after_the_loop_is_built_by_code(
         "Can you confirm which data rules apply and how the work meets them?"
     ]
     assert final["summary"].startswith(
-        "5 of 5 board seats can proceed. Confirm 1 thing with Northwind Insurance"
+        "5 of 5 reviewers can approve. Confirm 1 thing with Northwind Insurance"
     )
     assert [(c["objection_id"], c["action"]) for c in final["changes"]] == [
         ("O1", "Changed"),
@@ -554,7 +554,7 @@ def test_a_skipped_objection_gets_one_retry_then_shows_as_not_answered(
     assert not any("fixed price" in c["text"] for c in body["claims"])
     manager = body["steps"][0]
     assert manager["status"] == "retried" and manager["attempts"] == 2
-    assert f"Not answered by the Bid Manager: {', '.join(still_missing)}." in manager["summary"]
+    assert f"Not answered by the Revision Editor: {', '.join(still_missing)}." in manager["summary"]
     assert "this is Lumen Works' decision" in manager["summary"]
 
 
