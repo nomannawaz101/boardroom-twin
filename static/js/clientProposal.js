@@ -62,10 +62,16 @@ function words(text) {
   return new Set((text.toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => !STOP_WORDS.has(w)));
 }
 
+// Content words compared on their first 5 letters, so "cache" and "cached" are one word.
+const PREFIX = 5;
+export function wordKeys(text) {
+  return new Set([...words(text)].map((w) => w.slice(0, PREFIX)));
+}
+
 // Near-identical items: 0.6 or more of the smaller item's words are in the other one.
 export function nearSame(a, b) {
-  const x = words(a);
-  const y = words(b);
+  const x = wordKeys(a);
+  const y = wordKeys(b);
   const smaller = Math.min(x.size, y.size);
   if (!smaller) return a.trim().toLowerCase() === b.trim().toLowerCase();
   let shared = 0;
@@ -191,20 +197,42 @@ function asItem(text) {
   return sentence(t);
 }
 
+// f2. An item whose content words are 80 percent or more in the other kept items together
+// adds nothing: it is dropped. In order; the first item is never dropped, nor every item.
+export const COVERED = 0.8;
+export function dropCovered(items) {
+  const kept = [...items];
+  for (let i = 1; i < kept.length && kept.length > 1; ) {
+    const own = wordKeys(kept[i]);
+    const others = new Set(kept.filter((_, j) => j !== i).flatMap((k) => [...wordKeys(k)]));
+    let covered = 0;
+    for (const w of own) if (others.has(w)) covered += 1;
+    if (own.size && covered / own.size >= COVERED) kept.splice(i, 1);
+    else i += 1;
+  }
+  return kept;
+}
+
+// Internal wording: how the app set a field or a flag is never a statement for the client.
+const INTERNAL = /\bflags?\b|\b(?:field|value|setting)s? (?:is|are|was|were) set\b|\bset to (?:true|false|yes|no|null)\b/i;
+export function internalWording(text) {
+  return INTERNAL.test(text);
+}
+
 // The list, with which TO CONFIRM statements it took (the others stay in their sections).
 function confirmList(run) {
   const candidates = [];
   for (const c of run.claims || []) {
     if (!isToConfirm(c) || isHolidaysNotChecked(c)) continue;
     const text = clientText(c.text, fromBrief(c), run.brief);
-    if (!text) continue;
+    if (!text || internalWording(text)) continue;
     // b, d and e decide whether this statement is the client's to answer.
     if (weAct(text) || restatesBrief(text, run) || !clientOwned(text)) continue;
     candidates.push({ text: `Please confirm: ${sentence(text)}`, claim: c });
   }
   for (const line of (run.report && run.report.confirm_with_client) || []) {
     const raw = unwrapAsk(clientText(line));
-    if (!raw || !isClientQuestion(raw)) continue; // a
+    if (!raw || internalWording(raw) || !isClientQuestion(raw)) continue; // a
     const text = asItem(tidyAsk(raw)); // c (before b, so only our part of the line goes)
     // b, d, and our own practices (rule e's list): never the client's to answer.
     if (weAct(text) || restatesBrief(text, run) || OUR_PRACTICES.test(text)) continue;
@@ -212,7 +240,7 @@ function confirmList(run) {
   }
   const kept = [];
   for (const cand of candidates) if (!kept.some((k) => nearSame(k.text, cand.text))) kept.push(cand); // f
-  const items = capItems(kept.map((k) => k.text)); // g
+  const items = capItems(dropCovered(kept.map((k) => k.text))); // f2, then g
   return { items, taken: new Set(candidates.filter((c) => c.claim).map((c) => c.claim)) };
 }
 
@@ -294,7 +322,8 @@ export function buildClientProposal(run, today) {
     const bullets = [];
     for (const c of claims.filter((x) => x.section === id && shown(x))) {
       const text = bulletText(c, run);
-      if (text && !(isToConfirm(c) && bullets.some((b) => nearSame(b, text)))) bullets.push(text);
+      if (!text || internalWording(text)) continue; // internal wording is never shown
+      if (!(isToConfirm(c) && bullets.some((b) => nearSame(b, text)))) bullets.push(text);
     }
     const section = { id, heading, bullets, table: tables[id] || null, notes: notes[id] ? dedupe(notes[id]) : [] };
     if (id === "assumptions") {

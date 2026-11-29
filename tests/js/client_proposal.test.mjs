@@ -261,6 +261,51 @@ const made = (claims, questions = [], brief = "Acme Ltd wants a new portal.") =>
   assert.match(holderOf([clientDocument(none)]).textContent, /Items to confirmNo open items at this time\./);
 }
 
+// f2. An item the other kept items already cover is dropped; words compare on 5 letters.
+{
+  assert.ok(cp.wordKeys("cached").has("cache") && cp.wordKeys("cache").has("cache"));
+  assert.ok(cp.nearSame("Please confirm the cached status age.", "Please confirm the cache status age."), "f uses 5 letters too");
+  const items = [
+    "Please confirm: which data rules apply to customer data.",
+    "Please confirm: the maximum age of cached status.",
+    "Please confirm the maximum cache age and the data rules.",
+    "Please confirm: the named technical contact.",
+  ];
+  assert.deepEqual(cp.dropCovered(items), [items[0], items[1], items[3]]);
+  // Never the first item, even when the others cover it.
+  const first = ["Please confirm the cache age and data rules.", "Please confirm: the cache age.", "Please confirm: the data rules."];
+  assert.equal(cp.dropCovered(first)[0], first[0]);
+  // Never every item: two items that cover each other keep the first.
+  assert.deepEqual(cp.dropCovered(["Please confirm the budget period.", "Please confirm the budget period."]), ["Please confirm the budget period."]);
+  assert.deepEqual(cp.dropCovered(["Please confirm the budget."]), ["Please confirm the budget."]);
+  assert.deepEqual(cp.dropCovered([]), []);
+}
+
+// Internal wording (a flag, or how the app set a field) never reaches the client document.
+{
+  assert.ok(cp.internalWording("The personal data flag applies."));
+  assert.ok(cp.internalWording("The peak field is set from the brief."));
+  assert.ok(cp.internalWording("Existing systems is set to yes."));
+  assert.ok(!cp.internalWording("We list the exact fields held in the cache."));
+  const run = made(["Confirm with the client: the personal data flag applies.", "Confirm with the client: which data rules apply to the cache."]);
+  run.claims.push({ id: "C9", section: "risks", origin: "proposal", locked: false, quote: null, text: "The personal data flag is set." });
+  const doc = cp.buildClientProposal(run, "2026-11-29");
+  assert.doesNotMatch(cp.documentText(doc), /\bflag/i);
+  assert.deepEqual(doc.itemsToConfirm, ["Please confirm: which data rules apply to the cache."]);
+}
+
+// The two runs this follow-up was about.
+{
+  const [, claude2] = runs.find(([n]) => n === "northwind-claude-run-2.json");
+  const items = cp.itemsToConfirm(claude2);
+  assert.equal(items.length, 3);
+  assert.ok(!items.includes("Please confirm the maximum cache age and the data rules."));
+  const [, northwind] = runs.find(([n]) => n === "northwind-run.json");
+  const doc = cp.buildClientProposal(northwind, "2026-11-29");
+  assert.doesNotMatch(cp.documentText(doc), /\bflags?\b/i);
+  assert.doesNotMatch(holderOf([clientDocument(doc)]).textContent, /\bflags?\b/i);
+}
+
 // The text rules on their own.
 {
   assert.equal(cp.clientText("Confirm with the client: TO CONFIRM extra support in Phase 2."), "extra support in Stage 2.");
