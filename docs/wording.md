@@ -218,3 +218,19 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | Every reviewer can approve. / no more reviewers could approve | Why the loop stopped |
 | Average score, scoring reviewers | Report key number (was "scoring seats") |
 | N of M reviewers can approve. | Report summary (was "board seats can proceed") |
+
+## Phase 5
+
+| Shown | Where |
+|---|---|
+| Dates skip weekends and national public holidays in {country}: {dates}. | Locked CALCULATED line in Timeline, when holidays were checked |
+| Dates skip weekends and national public holidays in {country}; none fall in this period. | The same, when none fall in the period |
+| Weekends and national public holidays skipped | Go-live key-number note (Report), when checked |
+| Public holidays · {country}, {start} to {end} · N holidays · public holiday API / holidays library | Tool box on the Delivery Manager card |
+| Not checked: weekdays only | The same tool box, when no source answered |
+| Risk & Compliance Analyst | Fifth agent card on the Proposal team page; Brief page step 2 |
+| Named N risks and M compliance notes that code kept: the risks go to Risks and mitigations, the notes to Assumptions as TO CONFIRM. | Analyst card summary |
+| Did not finish: {reason} The proposal goes ahead without its risks. | Analyst card summary when its call failed |
+| N agents and a board of 3 to 5 reviewers, with 3 code calculations and N public tools (public holidays, currency rates) | This run (Brief) |
+| For reference: $24,000 is about 21,904 EUR at the Fri Nov 27, 2026 rate of 0.9127 (European Central Bank reference rate). | Locked CALCULATED line in Team and cost, when the client's currency differs |
+| Currency rate · USD to EUR, {date} · {rate} on {date} · {source} / Not converted | Tool box on the Delivery Manager card |

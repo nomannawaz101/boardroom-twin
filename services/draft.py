@@ -3,13 +3,22 @@
 The Risk & Compliance Analyst joins in Phase 5, running beside the Delivery Manager.
 """
 
+import asyncio
 import json
-from datetime import date
+import math
+from datetime import date, timedelta
 from typing import Any
 
 from pydantic import BaseModel
 
-from agents import bid_manager, delivery_manager, proposal_manager, solution_architect
+import config
+from agents import (
+    bid_manager,
+    delivery_manager,
+    proposal_manager,
+    risk_analyst,
+    solution_architect,
+)
 from domain.claims import (
     assemble_claims,
     clean_statements,
@@ -20,6 +29,7 @@ from domain.cost import choose_efforts, choose_rate, estimate_cost, stage_days
 from domain.design import checked_design, without_unsupported_read_only
 from domain.errors import StepFailed, cause_of
 from domain.requirements import assumed_constraints, committed_constraints, requirement_gaps
+from domain.risks import CheckedRisks, allowed_rules, check_answer
 from domain.timeline import choose_start, plan_schedule
 from guards.input import recheck_brief
 from guards.output import (
@@ -30,6 +40,8 @@ from guards.output import (
     quote_guard,
 )
 from llm.client import AgentResult, Runtime
+from schemas.answers import RiskAnalystAnswer, SolutionArchitectAnswer
+from schemas.case_file import CaseFile
 from schemas.claims import ASSUMPTION_PREFIX, Claim, DraftClaim
 from schemas.cost import CostEstimate, PhaseEffort
 from schemas.responses import DraftResponse
@@ -37,7 +49,9 @@ from schemas.state import RunState
 from schemas.step import StepRecord, ToolCallRecord
 from schemas.timeline import Schedule
 from services.logs import log_step
-from tools import cost_calculator
+from tools import cost_calculator, currency_rate, public_holidays
+from tools.currency_rate import RateLookup, reference_rate
+from tools.public_holidays import HolidayLookup, national_holidays
 from tools.registry import ToolContext, run_tool
 
 DRAFT_NO = 1
@@ -66,12 +80,74 @@ def checked_claims(
     return numbered.claims, [c.id for c in numbered.claims if c.id in flagged]
 
 
-def schedule_for(start: date | None, efforts: list[PhaseEffort]) -> Schedule | None:
+async def holiday_lookup(
+    country: str, start: date | None, efforts: list[PhaseEffort]
+) -> HolidayLookup | None:
+    """Code asks the public holidays tool for the country's national holidays, over a window
+    long enough for the planned working days, before any date is worked out."""
+    if start is None or not efforts:
+        return None
+    working_days = sum(stage_days(efforts))
+    span = math.ceil(working_days * config.HOLIDAY_WINDOW_FACTOR) + config.HOLIDAY_WINDOW_SLACK_DAYS
+    code = config.COUNTRIES.get(country, "")
+    return await national_holidays(code, start, start + timedelta(days=span))
+
+
+async def rate_lookup(
+    country: str, estimate: CostEstimate | None, today: date
+) -> RateLookup | None:
+    """A reference rate only when the client's country uses another currency than the cost."""
+    local = config.COUNTRY_CURRENCIES.get(config.COUNTRIES.get(country, ""), "")
+    if estimate is None or not local or local == estimate.currency:
+        return None
+    return await reference_rate(estimate.total, estimate.currency, local, today)
+
+
+def with_rate_tool(step: StepRecord, lookup: RateLookup | None) -> StepRecord:
+    """The rate lookup on the Delivery Manager's step; a miss is recorded as well."""
+    if lookup is None or (lookup.reference is None and not config.public_tools_on()):
+        return step
+    record = ToolCallRecord(
+        tool=currency_rate.NAME,
+        input=lookup.tool_input(),
+        result=lookup.tool_result(),
+        ok=lookup.reference is not None,
+        ms=lookup.ms,
+    )
+    return step.model_copy(update={"tool_calls": [*step.tool_calls, record]})
+
+
+def with_holiday_tool(step: StepRecord, lookup: HolidayLookup | None) -> StepRecord:
+    """The holiday lookup, shown on the Delivery Manager's step like any tool call."""
+    if lookup is None:
+        return step
+    record = ToolCallRecord(
+        tool=public_holidays.NAME,
+        input=lookup.tool_input(),
+        result=lookup.tool_result(),
+        ok=lookup.checked,
+        ms=lookup.ms,
+    )
+    return step.model_copy(update={"tool_calls": [*step.tool_calls, record]})
+
+
+def schedule_for(
+    start: date | None,
+    efforts: list[PhaseEffort],
+    lookup: HolidayLookup | None = None,
+    country: str = "",
+) -> Schedule | None:
     if start is None or not efforts:
         return None
     # The same whole days the cost uses: costed days and scheduled days never differ.
     days = stage_days(efforts)
-    return plan_schedule(start, [(e.no, d) for e, d in zip(efforts, days, strict=True)])
+    stages = [(e.no, d) for e, d in zip(efforts, days, strict=True)]
+    if lookup is None or not lookup.checked:
+        return plan_schedule(start, stages)
+    schedule = plan_schedule(start, stages, lookup.dates, checked=True)
+    return schedule.model_copy(
+        update={"holidays_country": country, "holidays_source": lookup.source}
+    )
 
 
 def is_assumption_draft(claim: DraftClaim) -> bool:
@@ -106,6 +182,33 @@ def with_cost_tool(
     return step.model_copy(update={"tool_calls": [*step.tool_calls, record]})
 
 
+async def analyst_safely(
+    case_file: CaseFile,
+    design: SolutionArchitectAnswer,
+    schedule: Schedule | None,
+    country_code: str,
+    runtime: Runtime,
+) -> AgentResult[RiskAnalystAnswer]:
+    """The Risk & Compliance Analyst never stops the draft: if its call cannot answer, the run
+    goes on without its statements and its step says why."""
+    started = runtime.elapsed_ms()
+    try:
+        return await risk_analyst.run(
+            case_file, design, schedule, allowed_rules(country_code), runtime
+        )
+    except StepFailed as error:
+        step = risk_analyst.failed_step(runtime, started, f"{error.cause or 'server'}: stopped")
+        return AgentResult(answer=None, step=step)
+
+
+def drafted_claims(drafts: list[DraftClaim]) -> list[Claim]:
+    """The Proposal Writer's statements as claims, to check the analyst's against."""
+    return [
+        Claim(id=f"D{n}", section=d.section, text=d.text, origin=d.origin)
+        for n, d in enumerate(drafts, start=1)
+    ]
+
+
 def code_results(estimate: CostEstimate | None, schedule: Schedule | None) -> list[dict[str, Any]]:
     return [m.model_dump(mode="json") for m in (estimate, schedule) if m is not None]
 
@@ -128,9 +231,22 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
     estimate = estimate_cost(efforts, rate, currency) if efforts and rate else None
     dm_step = with_cost_tool(dm.step, efforts, rate, currency)
     start = choose_start([case_file.start, sizing.start], brief_numbers, today)
-    schedule = schedule_for(start, efforts)
+    # The two public tools run at the same time: holidays for the dates, a reference rate
+    # for the cost.
+    lookup, rate = await asyncio.gather(
+        holiday_lookup(case_file.country, start, efforts),
+        rate_lookup(case_file.country, estimate, today),
+    )
+    if rate is not None and rate.reference is not None and estimate is not None:
+        estimate = estimate.model_copy(update={"reference": rate.reference})
+    schedule = schedule_for(start, efforts, lookup, case_file.country)
+    dm_step = with_rate_tool(with_holiday_tool(dm_step, lookup), rate)
 
-    pm = await proposal_manager.run(case_file, design, estimate, schedule, efforts, runtime)
+    country_code = config.COUNTRIES.get(case_file.country, "")
+    pm, analyst = await asyncio.gather(
+        proposal_manager.run(case_file, design, estimate, schedule, efforts, runtime),
+        analyst_safely(case_file, design, schedule, country_code, runtime),
+    )
     written = require(pm, state.run_id)
     pm_step = pm.step
     missing = requirement_gaps(case_file.requirements, written.claims)
@@ -165,6 +281,13 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
         for c in written.claims
         if not (is_assumption_draft(c) and not grounded_assumption(c.text, source))
     ]
+    # The analyst's statements, checked by code against the drafted proposal.
+    checked_risks = (
+        check_answer(analyst.answer, case_file, brief, country_code, drafted_claims(drafted))
+        if analyst.answer is not None
+        else CheckedRisks()
+    )
+    drafted = [*drafted, *checked_risks.risks, *checked_risks.notes]
     assembled = assemble_claims(drafted, estimate, schedule, efforts)
     honest = without_unsupported_read_only(
         honest_commercial_model(assembled, contract, brief), brief
@@ -187,5 +310,12 @@ async def draft(state: RunState, runtime: Runtime, today: date) -> DraftResponse
             solution_architect.describe(sa.step, design),
             delivery_manager.describe(dm_step, efforts, estimate),
             proposal_manager.describe(pm_step, claims, len(retagged)),
+            risk_analyst.describe(
+                analyst.step,
+                len(checked_risks.risks),
+                len(checked_risks.notes),
+                checked_risks.refused,
+                analyst.answer is not None,
+            ),
         ],
     )

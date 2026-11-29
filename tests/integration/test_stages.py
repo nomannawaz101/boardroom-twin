@@ -155,6 +155,18 @@ def state_from(discovered: dict[str, Any]) -> dict[str, Any]:
     return {key: discovered[key] for key in keys}
 
 
+# The Risk & Compliance Analyst's answer in the draft scripts: one risk on the peak, one note.
+ANALYST = {
+    "risks": [
+        {
+            "text": "Go-live sits near the calls peak, so we will freeze changes in that window.",
+            "covers": [],
+        }
+    ],
+    "compliance": [{"text": "Which local data protection rules apply to claim status data."}],
+}
+
+
 def draft_script(sizing: dict[str, Any] = SIZING) -> list[FakeStep]:
     tool_args = {"phases": [{"no": 1, "people": 2, "days": 10}], "rate": 600}
     return [
@@ -162,6 +174,9 @@ def draft_script(sizing: dict[str, Any] = SIZING) -> list[FakeStep]:
         reply_tool("cost_calculator", tool_args),
         reply_json(sizing),
         reply_json(CLAIMS),
+        # The Risk & Compliance Analyst runs beside the Proposal Writer (Phase 5); the fake model
+        # answers the writer first.
+        reply_json(ANALYST),
     ]
 
 
@@ -279,15 +294,21 @@ def test_draft_runs_three_agents_and_code_checks_every_claim(scripted: Scripted)
     assert all(c["locked"] for c in body["claims"] if c["origin"] == "calculated")
 
     agents = [s["agent"] for s in body["steps"]]
-    assert agents == ["solution_architect", "delivery_manager", "proposal_manager"]
-    architect, delivery, proposal = body["steps"]
+    assert agents == ["solution_architect", "delivery_manager", "proposal_manager", "risk_analyst"]
+    architect, delivery, proposal, analyst = body["steps"]
     assert architect["handoff_out"] == "Hands to Delivery Manager: the 3-part design."
     assert delivery["tool_calls"][0]["tool"] == "cost_calculator"
     assert delivery["tool_calls"][0]["result"]["total"] == 12000
-    assert delivery["handoff_out"] == "Hands to Proposal Writer: the locked cost, $24,000."
+    assert delivery["handoff_out"] == (
+        "Hands to Proposal Writer and Risk & Compliance Analyst: the locked cost, $24,000."
+    )
     assert proposal["handoff_in"].startswith("Received from Delivery Manager:")
     assert "Code re-tagged 2 statements TO CONFIRM." in proposal["summary"]
-    assert len(model.requests) == 4
+    assert analyst["handoff_in"] == (
+        "Received from Delivery Manager: the case file, the design and the schedule."
+    )
+    assert analyst["summary"].startswith("Named 1 risk and 1 compliance note that code kept")
+    assert len(model.requests) == 5
 
 
 def test_draft_inputs_never_include_the_full_brief(scripted: Scripted) -> None:
@@ -394,6 +415,7 @@ def test_a_one_part_design_is_retried_then_defaulted_and_flagged(scripted: Scrip
     tool_args = {"phases": [{"no": 1, "people": 2, "days": 10}], "rate": 600}
     script: list[FakeStep] = [reply_json(one_part)] * 4
     script += [reply_tool("cost_calculator", tool_args), reply_json(SIZING), reply_json(CLAIMS)]
+    script += [reply_json(ANALYST)]
     model = scripted.load(script)
     body = client.post("/api/draft", json=state).json()
     architect = body["steps"][0]
@@ -469,8 +491,9 @@ def test_no_section_is_empty_even_when_the_proposal_manager_is_skipped(
     state = state_from(discover_northwind(scripted))
     tool_args = {"phases": [{"no": 1, "people": 2, "days": 10}], "rate": 600}
     script: list[FakeStep] = [reply_json(DESIGN), reply_tool("cost_calculator", tool_args)]
-    # Skipped twice: the first answer, then the one retry for uncovered requirements.
-    script += [reply_json(SIZING)] + [reply_text("not json")] * 8
+    # Skipped twice: the first answer, then the one retry for uncovered requirements. The
+    # analyst, between them, is skipped too (four more unusable answers).
+    script += [reply_json(SIZING)] + [reply_text("not json")] * 12
     scripted.load(script)
     body = client.post("/api/draft", json=state).json()
     assert body["steps"][2]["status"] == "skipped"
@@ -516,7 +539,7 @@ def covered(claims: dict[str, Any], ids: list[str]) -> dict[str, Any]:
 def test_an_uncovered_requirement_gets_one_retry_naming_it(scripted: Scripted) -> None:
     state = with_requirements(scripted)
     script = draft_script()
-    script[-1] = reply_json(covered(CLAIMS, ["R1"]))  # first draft leaves R2 uncovered
+    script[3] = reply_json(covered(CLAIMS, ["R1"]))  # first draft leaves R2 uncovered
     model = scripted.load([*script, reply_json(covered(CLAIMS, ["R1", "R2"]))])
     body = client.post("/api/draft", json=state).json()
     retry_user = model.requests[-1].messages[1]["content"]
@@ -529,7 +552,7 @@ def test_an_uncovered_requirement_gets_one_retry_naming_it(scripted: Scripted) -
 def test_a_requirement_still_uncovered_after_the_retry_stays_a_gap(scripted: Scripted) -> None:
     state = with_requirements(scripted)
     script = draft_script()
-    script[-1] = reply_json(covered(CLAIMS, ["R1"]))
+    script[3] = reply_json(covered(CLAIMS, ["R1"]))
     scripted.load([*script, reply_json(covered(CLAIMS, ["R1"]))])
     body = client.post("/api/draft", json=state).json()
     covers = {rid for c in body["claims"] for rid in c.get("covers", [])}
@@ -719,7 +742,7 @@ def test_a_stated_constraint_covered_only_by_an_assumption_gets_one_retry(
     }
     first = covered(CLAIMS, ["R1", "R3"])
     script = draft_script()
-    script[-1] = reply_json({"claims": [*first["claims"], assumed]})
+    script[3] = reply_json({"claims": [*first["claims"], assumed]})
     committed = {**assumed, "section": "scope", "text": "We will keep the work within budget."}
     committed["origin"] = "proposal"
     model = scripted.load([*script, reply_json({"claims": [*first["claims"], committed]})])
@@ -730,3 +753,117 @@ def test_a_stated_constraint_covered_only_by_an_assumption_gets_one_retry(
     texts = [c["text"] for c in body["claims"]]
     assert "We will keep the work within budget." in texts
     assert "Confirm with the client: the budget is tight." not in texts
+
+
+# --- Public holidays in the draft (Phase 5, item 1) ---
+
+
+def test_the_draft_skips_national_holidays_and_shows_the_tool_on_the_delivery_step(
+    scripted: Scripted, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import httpx2
+
+    from tools import public_holidays
+
+    entry = {"date": "", "name": "x", "countryCode": "DE", "global": True, "types": ["Public"]}
+
+    def api(request: httpx2.Request) -> httpx2.Response:
+        year = request.url.path.split("/")[-2]
+        days = ["2026-12-25"] if year == "2026" else ["2027-01-01"]
+        return httpx2.Response(200, json=[entry | {"date": d} for d in days])
+
+    monkeypatch.setenv("PUBLIC_TOOLS", "on")
+    public_holidays.use_transport(httpx2.MockTransport(api))
+    try:
+        state = state_from(discover_northwind(scripted))
+        scripted.load(draft_script())
+        body = client.post("/api/draft", json=state).json()
+    finally:
+        public_holidays.use_transport(None)
+    schedule = body["schedule"]
+    assert schedule["holidays_checked"] is True and schedule["holidays_source"] == "api"
+    assert schedule["holidays"] == ["2026-12-25", "2027-01-01"]
+    assert schedule["go_live"] == "2027-01-06"  # 2027-01-04 before, two weekday holidays later
+    assert body["estimate"]["engineer_days"] == 40  # costed days unchanged
+    texts = [c["text"] for c in body["claims"]]
+    assert (
+        "Dates skip weekends and national public holidays in Germany: "
+        "Fri Dec 25, 2026 and Fri Jan 1, 2027." in texts
+    )
+    assert not any("public holidays are not checked yet" in t for t in texts)
+    dm = next(s for s in body["steps"] if s["agent"] == "delivery_manager")
+    holiday_call = next(c for c in dm["tool_calls"] if c["tool"] == "public_holidays")
+    assert holiday_call["ok"] and holiday_call["input"]["country"] == "DE"
+    assert holiday_call["result"]["source"] == "api"
+
+
+# --- The Risk & Compliance Analyst never stops the draft (Phase 5, item 2) ---
+
+
+@pytest.mark.parametrize(
+    ("failures", "reason"),
+    [
+        ([fail("server")] * 3, "The model service was busy. Please retry."),
+        ([fail("quota_exhausted")], "The model service has reached its daily limit."),
+    ],
+)
+def test_a_failed_analyst_leaves_the_draft_complete_with_a_plain_reason(
+    scripted: Scripted, failures: list[FakeStep], reason: str
+) -> None:
+    state = state_from(discover_northwind(scripted))
+    script = draft_script()[:-1] + failures  # the analyst's answer is replaced by failures
+    scripted.load(script)
+    body = client.post("/api/draft", json=state).json()
+    assert "error" not in body and body["claims"]
+    analyst = next(s for s in body["steps"] if s["agent"] == "risk_analyst")
+    assert analyst["status"] == "failed"
+    assert analyst["summary"].startswith(f"Did not finish: {reason}")
+    assert analyst["summary"].endswith("The proposal goes ahead without its risks.")
+    assert not any(c["origin"] == "analyst" for c in body["claims"])
+
+
+def test_the_analysts_checked_statements_join_the_draft(scripted: Scripted) -> None:
+    state = state_from(discover_northwind(scripted))
+    scripted.load(draft_script())
+    body = client.post("/api/draft", json=state).json()
+    risks = [c for c in body["claims"] if c["origin"] == "analyst"]
+    assert [(c["section"], c["text"]) for c in risks] == [
+        ("risks", "Go-live sits near the calls peak, so we will freeze changes in that window.")
+    ]
+    notes = [c for c in body["claims"] if "local data protection rules" in c["text"]]
+    assert [(c["section"], c["origin"]) for c in notes] == [("assumptions", "assumption")]
+    assert notes[0]["text"].startswith("Confirm with the client: ")
+
+
+def test_the_draft_adds_the_reference_line_and_shows_the_rate_on_the_delivery_step(
+    scripted: Scripted, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import httpx2
+
+    from tools import public_http
+
+    rate = {"amount": 1.0, "base": "USD", "date": "2026-11-27", "rates": {"EUR": 0.91266}}
+
+    def api(request: httpx2.Request) -> httpx2.Response:
+        if "frankfurter" in request.url.host:
+            return httpx2.Response(200, json=rate)
+        return httpx2.Response(200, json=[])  # no holidays
+
+    monkeypatch.setenv("PUBLIC_TOOLS", "on")
+    public_http.use_transport(httpx2.MockTransport(api))
+    try:
+        state = state_from(discover_northwind(scripted))
+        scripted.load(draft_script())
+        body = client.post("/api/draft", json=state).json()
+    finally:
+        public_http.use_transport(None)
+    assert body["estimate"]["reference"]["currency"] == "EUR"
+    line = next(c for c in body["claims"] if c["text"].startswith("For reference:"))
+    assert (line["section"], line["origin"], line["locked"]) == ("team_cost", "calculated", True)
+    assert line["text"] == (
+        "For reference: $24,000 is about 21,904 EUR at the Fri Nov 27, 2026 rate of 0.9127 "
+        "(European Central Bank reference rate)."
+    )
+    dm = next(s for s in body["steps"] if s["agent"] == "delivery_manager")
+    tools = [c["tool"] for c in dm["tool_calls"]]
+    assert tools == ["cost_calculator", "public_holidays", "currency_rate"]

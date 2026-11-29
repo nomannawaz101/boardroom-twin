@@ -16,6 +16,7 @@ from schemas.common import (
     capped,
     from_model,
     match_key,
+    max_words,
     none_if_not_in,
 )
 
@@ -63,19 +64,20 @@ class DeliveryManagerAnswer(BaseModel):
     notes: str = ""
 
 
-class Evidence(BaseModel):
-    tool: str | None = None
-    quote: str | None = None
-
-
 class Risk(BaseModel):
-    kind: Literal["timing", "data", "delivery"]
-    text: str
-    evidence: Evidence = Evidence()
+    """One delivery risk and what Lumen Works does about it, with the requirement ids behind it."""
+
+    text: Annotated[str, max_words(config.CLAIM_MAX_WORDS)]
+    covers: list[str] = []
+
+
+class ComplianceNote(BaseModel):
+    text: Annotated[str, max_words(config.CLAIM_MAX_WORDS)]
 
 
 class RiskAnalystAnswer(BaseModel):
-    risks: Annotated[list[Risk], Medium] = []
+    risks: Annotated[list[Risk], capped(config.RISK_MAX)] = []
+    compliance: Annotated[list[ComplianceNote], capped(config.COMPLIANCE_MAX)] = []
 
 
 class ProposalManagerAnswer(BaseModel):

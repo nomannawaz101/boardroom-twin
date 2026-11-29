@@ -65,9 +65,9 @@ def test_the_full_draft_panel_is_closed_on_load_and_on_each_new_run() -> None:
 
 
 # Agents and features not built yet: their names stay in code and docs, never on the page.
+# The Risk & Compliance Analyst runs since Phase 5, so the page may name it.
 NOT_BUILT = re.compile(
-    r"Risk (?:&|&amp;) Compliance|Fact Checker|QA Reviewer|Presales Lead|UX Designer|prototype"
-    r"|meeting prep",
+    r"Fact Checker|QA Reviewer|Presales Lead|UX Designer|prototype|meeting prep",
     re.IGNORECASE,
 )
 
@@ -77,6 +77,7 @@ def test_the_page_names_only_agents_and_features_that_run_today() -> None:
     no_comments = re.sub(r"<!--.*?-->", "", html, flags=re.DOTALL)
     visible = re.sub(r"<[^>]+>", " ", no_comments)  # text only, not ids or class names
     assert not NOT_BUILT.findall(visible)
+    assert re.search(r"Risk (?:&|&amp;) Compliance Analyst", visible)
     labels = (STATIC / "js" / "labels.js").read_text(encoding="utf-8")
     page_text = labels.split("export const PAGE_TEXT = {", 1)[1].split("};", 1)[0]
     assert not NOT_BUILT.findall(page_text)

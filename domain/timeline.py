@@ -48,7 +48,10 @@ def choose_start(
 
 
 def plan_schedule(
-    start: date, phase_days: list[tuple[int, float]], holidays: Collection[date] = ()
+    start: date,
+    phase_days: list[tuple[int, float]],
+    holidays: Collection[date] = (),
+    checked: bool | None = None,
 ) -> Schedule:
     """Phases run one after another; a part day counts as a whole working day.
 
@@ -62,4 +65,9 @@ def plan_schedule(
         phases.append(PhaseDates(no=no, start=cursor, end=end, working_days=length))
         cursor = add_working_days(end, 1, holidays)
     first = phases[0].start if phases else cursor
-    return Schedule(start=first, go_live=cursor, phases=phases, holidays_checked=bool(holidays))
+    # Checked means a holiday source answered, even when no holiday falls in the period.
+    was_checked = bool(holidays) if checked is None else checked
+    skipped = sorted(d for d in holidays if first <= d < cursor)
+    return Schedule(
+        start=first, go_live=cursor, phases=phases, holidays_checked=was_checked, holidays=skipped
+    )

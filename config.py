@@ -25,7 +25,7 @@ DEFAULT_RUN_MODE: RunMode = "auto"
 # `risk_analyst` is core, not an extra: it stays off only until Phase 5 builds it, so handoff
 # lines never name an agent that did not run.
 FEATURES: dict[str, bool] = {
-    "risk_analyst": False,
+    "risk_analyst": True,
     "qa_reviewer": False,
     "run_details": False,
     "upload": False,
@@ -59,7 +59,7 @@ MODEL_ROUTING: dict[str, Tier] = {
     "business_analyst": "haiku",
     "solution_architect": "sonnet",
     "delivery_manager": "sonnet",
-    "risk_analyst": "sonnet",
+    "risk_analyst": "haiku",
     "proposal_manager": "sonnet",
     "bid_manager": "sonnet",
     "qa_reviewer": "haiku",
@@ -121,6 +121,47 @@ MONEY_DECIMALS = 2
 
 # --- Tools (plan section 5). ---
 OUTSIDE_CALL_TIMEOUT_S = 5.0
+
+# --- Public tools (Phase 5): free public APIs, no key. PUBLIC_TOOLS=off turns them off (tests,
+# sample mode); the run then behaves as before they existed. ---
+PUBLIC_TOOLS_VAR = "PUBLIC_TOOLS"
+PUBLIC_TOOL_TIMEOUT_S = 4.0
+PUBLIC_TOOL_RETRIES = 1  # one more try after a failed call, then the fallback
+# The most one public tool may take in all (its tries together); then its fallback answers. The
+# timeout above applies to each step of one try, so this caps the whole.
+PUBLIC_TOOL_BUDGET_S = 10.0
+HOLIDAYS_API_URL = "https://date.nager.at/api/v3/PublicHolidays/{year}/{country}"
+# Countries the holiday API covers (checked against its country list); the others use the
+# holidays library, which covers all of COUNTRIES.
+HOLIDAY_API_COUNTRIES = (
+    "AU", "AT", "BE", "CA", "DK", "FR", "DE", "IE", "IT", "NL", "PL", "ES", "SE", "CH", "GB", "US",
+)  # fmt: skip
+# Calendar days looked up after the start, per working day of work (weekends and holidays).
+HOLIDAY_WINDOW_FACTOR = 1.6
+HOLIDAY_WINDOW_SLACK_DAYS = 30
+# The public tools a run uses when PUBLIC_TOOLS is on.
+PUBLIC_TOOL_NAMES = ("public_holidays", "currency_rate")
+FX_API_URL = "https://api.frankfurter.dev/v1/{date}"  # the old .app address now redirects here
+FX_SOURCE = "European Central Bank reference rate"
+FX_RATE_DECIMALS = 4
+# The local currency of each form country (ISO country code to ISO currency code).
+COUNTRY_CURRENCIES: dict[str, str] = {
+    "AU": "AUD", "AT": "EUR", "BE": "EUR", "CA": "CAD", "DK": "DKK", "FR": "EUR", "DE": "EUR",
+    "IE": "EUR", "IT": "EUR", "NL": "EUR", "PK": "PKR", "PL": "PLN", "ES": "EUR", "SE": "SEK",
+    "CH": "CHF", "AE": "AED", "GB": "GBP", "US": "USD",
+}  # fmt: skip
+
+# --- Risk & Compliance Analyst (Phase 5). Code owns the facts it may use. ---
+RISK_MAX = 4  # risks kept per run, each one statement
+COMPLIANCE_MAX = 2  # compliance notes kept per run, each a TO CONFIRM assumption
+# The only regulation names the analyst may use, by country (ISO code). A country not listed
+# gets no name: the analyst says "local data protection rules".
+EU_COUNTRIES = ("AT", "BE", "DK", "FR", "DE", "IE", "IT", "NL", "PL", "ES", "SE")
+REGULATIONS: dict[str, tuple[str, ...]] = {
+    **{code: ("GDPR",) for code in EU_COUNTRIES},
+    "GB": ("UK GDPR",),
+}
+LOCAL_RULES_PHRASE = "local data protection rules"
 WORKING_DAYS_PER_WEEK = 5
 WEEKS_DECIMALS = 1
 
@@ -375,6 +416,11 @@ def positive_int(var: str, default: int) -> int:
 
 MODEL_CALLS_PER_MINUTE = positive_int(CALLS_PER_MINUTE_VAR, DEFAULT_CALLS_PER_MINUTE)
 MODEL_MAX_CALLS_PER_RUN = positive_int(MAX_CALLS_PER_RUN_VAR, DEFAULT_MAX_CALLS_PER_RUN)
+
+
+def public_tools_on() -> bool:
+    """Network tools run unless PUBLIC_TOOLS is "off" (read at call time, so tests can switch)."""
+    return os.getenv(PUBLIC_TOOLS_VAR, "on").strip().lower() != "off"
 
 
 def run_mode() -> RunMode:

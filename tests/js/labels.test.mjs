@@ -62,4 +62,11 @@ assert.equal(labels.statementCount(17), "17 statements");
   assert.equal(labels.stepName({ agent: "business_analyst", label: "Business Analyst" }, plan), "Business Analyst");
 }
 
+// Phase 5: the Brief page names what runs, the Risk & Compliance Analyst included.
+{
+  assert.equal(labels.ROLES.risk_analyst, "Risk & Compliance Analyst");
+  assert.match(labels.PAGE_TEXT["step-1"], /Delivery Manager, Risk & Compliance Analyst and Proposal Writer draft the proposal/);
+  assert.match(labels.PAGE_TEXT["step-1"], /national public holidays/);
+}
+
 process.stdout.write("labels: all checks passed\n");

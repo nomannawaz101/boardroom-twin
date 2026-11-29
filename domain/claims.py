@@ -131,7 +131,45 @@ def cost_texts(estimate: CostEstimate) -> list[CalculatedText]:
         f"Total: {format_number(estimate.engineer_days)} engineer-days, "
         f"{format_money(estimate.total, money)}."
     )
-    return [*texts, (COST_SECTION, total)]
+    texts.append((COST_SECTION, total))
+    if estimate.reference is not None:
+        texts.append((COST_SECTION, reference_text(estimate)))
+    return texts
+
+
+REFERENCE_TEXT = (
+    "For reference: {total} is about {amount} {currency} at the {date} rate of {rate} ({source})."
+)
+
+
+def reference_text(estimate: CostEstimate) -> str:
+    """The total in the client's currency, as a locked statement written by code."""
+    ref = estimate.reference
+    assert ref is not None
+    return REFERENCE_TEXT.format(
+        total=format_money(estimate.total, estimate.currency),
+        amount=f"{ref.amount:,.0f}",
+        currency=ref.currency,
+        date=format_date(date.fromisoformat(ref.date)),
+        rate=f"{ref.rate:.{config.FX_RATE_DECIMALS}f}",
+        source=ref.source,
+    )
+
+
+HOLIDAYS_TEXT = "Dates skip weekends and national public holidays in {country}: {dates}."
+NO_HOLIDAYS_TEXT = (
+    "Dates skip weekends and national public holidays in {country}; none fall in this period."
+)
+
+
+def holidays_text(schedule: Schedule) -> str:
+    """The checked holidays, as a locked statement written by code."""
+    country = schedule.holidays_country or "the client's country"
+    if not schedule.holidays:
+        return NO_HOLIDAYS_TEXT.format(country=country)
+    dates = [format_date(d) for d in schedule.holidays]
+    listed = dates[0] if len(dates) == 1 else f"{', '.join(dates[:-1])} and {dates[-1]}"
+    return HOLIDAYS_TEXT.format(country=country, dates=listed)
 
 
 def schedule_texts(schedule: Schedule) -> list[CalculatedText]:
@@ -144,6 +182,8 @@ def schedule_texts(schedule: Schedule) -> list[CalculatedText]:
         for p in schedule.phases
     ]
     working_days = sum(p.working_days for p in schedule.phases)
+    if schedule.holidays_checked:
+        texts.append((TIMELINE_SECTION, holidays_text(schedule)))
     go_live = (
         f"Go-live: {format_date(schedule.go_live)}, "
         f"{working_days} working days after the start on {format_date(schedule.start)}."

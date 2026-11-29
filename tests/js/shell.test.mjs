@@ -110,4 +110,44 @@ const step = (fields) => ({
   assert.match(text, /OUR COMMITMENT: a promise Lumen Works makes; check it before sending\./);
 }
 
+// The public holidays tool on the Delivery Manager card: input, count and source, or not checked.
+{
+  const checked = { tool: "public_holidays", ok: true, ms: 120,
+    input: { country: "DE", start: "2026-12-07", end: "2027-02-12" },
+    result: { holidays: ["2026-12-25", "2027-01-01"], source: "api" } };
+  const card = holderOf([render.deliveryCard(2, step({ label: "Delivery Manager", flags: [], tool_calls: [checked] }), {}, false)]);
+  assert.match(card.textContent, /Public holidays/);
+  assert.match(card.textContent, /DE, 2026-12-07 to 2027-02-12/);
+  assert.match(card.textContent, /2 holidays · public holiday API/);
+  const none = { ...checked, ok: false, result: { holidays: [], source: "none", note: "no source answered" } };
+  const off = holderOf([render.deliveryCard(2, step({ label: "Delivery Manager", flags: [], tool_calls: [none] }), {}, false)]);
+  assert.match(off.textContent, /Not checked: weekdays only/);
+}
+
+// The Risk & Compliance Analyst's card: label, one-line summary and handoff.
+{
+  const analyst = step({
+    agent: "risk_analyst", label: "Risk & Compliance Analyst", flags: [],
+    summary: "Named 2 risks and 1 compliance note that code kept.",
+    handoff_out: "Hands to Client board: the checked risks and compliance notes, in the proposal.",
+  });
+  const card = holderOf([render.riskCard(5, analyst)]);
+  assert.match(card.textContent, /Risk & Compliance Analyst/);
+  assert.match(card.textContent, /Named 2 risks and 1 compliance note that code kept\./);
+  assert.match(card.textContent, /the checked risks and compliance notes, in the proposal\./);
+}
+
+// The currency rate tool on the Delivery Manager card, and a miss shown plainly.
+{
+  const rate = { tool: "currency_rate", ok: true, ms: 90, input: { from: "USD", to: "EUR", date: "2026-11-29" },
+    result: { rate: 0.9127, date: "2026-11-27", source: "European Central Bank reference rate" } };
+  const card = holderOf([render.deliveryCard(2, step({ label: "Delivery Manager", flags: [], tool_calls: [rate] }), {}, false)]);
+  assert.match(card.textContent, /Currency rate/);
+  assert.match(card.textContent, /USD to EUR, 2026-11-29/);
+  assert.match(card.textContent, /0\.9127 on 2026-11-27 · European Central Bank reference rate/);
+  const miss = { ...rate, ok: false, result: { note: "currency not covered or no answer" } };
+  const missed = holderOf([render.deliveryCard(2, step({ label: "Delivery Manager", flags: [], tool_calls: [miss] }), {}, false)]);
+  assert.match(missed.textContent, /Not converted/);
+}
+
 process.stdout.write("shell: all checks passed\n");
