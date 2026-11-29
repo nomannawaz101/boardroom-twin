@@ -90,6 +90,8 @@ class CaseFile(BaseModel):
     # brief, or neither ("assumed"). Set by code after the analyst answers.
     client_source: Literal["form", "brief", "assumed"] = "assumed"
     country_source: Literal["form", "brief", "assumed"] = "assumed"
+    # The country the brief itself names (code only), even when the user chose another one.
+    brief_country: str = ""
     # Plain lines about facts code had to decide (a leftover form value, a missing name), shown
     # on the report. Written by code only.
     fact_notes: list[str] = []

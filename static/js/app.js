@@ -19,7 +19,7 @@ import {
 import { inFlight, setFlightButtons } from "./flight.js";
 import { buildClientProposal } from "./clientProposal.js";
 import { afterUpload, readBrief } from "./upload.js";
-import { factsLine, startState } from "./start-form.js";
+import { countryConflict, factsLine, startState } from "./start-form.js";
 import { clientDocument } from "./render-client.js";
 
 // Errors the user fixes on the brief screen (the brief or the passcode), so they show there.
@@ -494,6 +494,7 @@ async function discover(body) {
   startRun(result);
   setMode(result.mode);
   showFieldMessage(els.briefFacts, factsLine(result.case_file)); // on the Brief page
+  els.briefFacts.classList.toggle("conflict", countryConflict(result.case_file));
   els.notices.replaceChildren(...result.notices.map((n) => message("m-warn", "Instructions aimed at an AI.", n)));
   els.relay.replaceChildren(analystCard(run.data));
   showView(2);

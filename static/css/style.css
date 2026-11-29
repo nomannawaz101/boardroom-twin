@@ -686,3 +686,6 @@ body.client-open .shell, body.client-open .site-footer { display: none; }
 .start-ready.ok { color: var(--ok); font-weight: 600; }
 #start-live[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 .brief-facts { margin: 10px 0 0; font-size: 14px; }
+
+/* A country the user chose that differs from the brief's: amber, like a check to make. */
+.brief-facts.conflict, .read-line.conflict { color: var(--warn-ink); background: var(--warn-bg); padding: 6px 10px; border-radius: 8px; }

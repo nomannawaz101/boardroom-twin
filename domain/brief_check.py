@@ -8,7 +8,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import config
-from domain.brief_facts import THE_CLIENT, contains_words, find_listed
+from domain.brief_facts import (
+    THE_CLIENT,
+    contains_words,
+    country_conflict,
+    detect_country,
+    find_listed,
+)
 from domain.claims import BASIS_TERMS, UNSTATED_BASIS
 from domain.duration import (
     comparison_text,
@@ -114,6 +120,19 @@ def country_check(claims: Sequence[Claim], case_file: CaseFile) -> BriefCheck:
     return BriefCheck(name="country", passed=True, text=f"Country and data rules match {where}.")
 
 
+def country_choice_check(case_file: CaseFile, brief: str) -> BriefCheck | None:
+    """The user chose a country and the brief names another: the choice stands, and this line
+    says so (amber, also in "Check before sending"). Nothing when the form said "Detect"."""
+    if case_file.country_source != "form" or not case_file.country:
+        return None
+    named = case_file.brief_country or detect_country(brief)
+    if not named or named == case_file.country:
+        return None
+    return BriefCheck(
+        name="country_choice", passed=False, text=country_conflict(case_file.country, named)
+    )
+
+
 def duration_check(
     case_file: CaseFile,
     schedule: Schedule | None,
@@ -184,6 +203,7 @@ def brief_check(
         client_check(fixed, case_file),
         foreign_client_check(removed),
         country_check(fixed, case_file),
+        *([choice] if (choice := country_choice_check(case_file, brief)) else []),
         duration_check(case_file, schedule, estimate, fixed),
         basis_check(fixed, case_file),
         requirements_check(case_file),

@@ -128,3 +128,35 @@ def test_the_writer_is_told_to_write_no_basis_without_a_stated_type() -> None:
         Path(__file__).resolve().parents[2] / "agents" / "prompts" / "proposal_manager.md"
     ).read_text(encoding="utf-8")
     assert 'With any other value ("other", "none" or null), write no statement' in prompt
+
+
+# --- Item 3: a chosen country the brief contradicts ---
+
+
+def test_run_2_keeps_pakistan_and_says_the_brief_names_the_united_states() -> None:
+    from domain.report import build_report
+
+    state = run_state("meridian-gemini-run-2.json")
+    assert state.case_file is not None
+    assert (state.case_file.country, state.case_file.country_source) == ("Pakistan", "form")
+    line = "You chose Pakistan. The brief names the United States."
+    check = checks_of(state)["country_choice"]
+    assert (check.passed, check.text) == (False, line)
+    assert line in build_report(state).check_before_sending
+
+
+def test_detect_from_the_brief_adds_no_line() -> None:
+    state = run_state("meridian-gemini-run-2.json")
+    assert state.case_file is not None
+    detected = state.case_file.model_copy(
+        update={"country": "United States", "country_source": "brief"}
+    )
+    assert "country_choice" not in checks_of(state.model_copy(update={"case_file": detected}))
+
+
+def test_a_chosen_country_outside_the_list_also_conflicts() -> None:
+    from domain.brief_facts import country_conflict, detect_country
+
+    brief = "A grocery chain with 40 stores in Brazil wants online ordering."
+    assert detect_country(brief) == "Brazil"
+    assert country_conflict("France", "Brazil") == "You chose France. The brief names Brazil."

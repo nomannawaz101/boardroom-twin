@@ -90,7 +90,13 @@ class BriefCheck(BaseModel):
     """One Brief check result (fixed rules, no model): a code name and a plain line."""
 
     name: Literal[
-        "client", "foreign_client", "country", "duration", "commercial_basis", "requirements"
+        "client",
+        "foreign_client",
+        "country",
+        "country_choice",
+        "duration",
+        "commercial_basis",
+        "requirements",
     ]
     passed: bool
     text: str

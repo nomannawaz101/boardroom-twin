@@ -46,6 +46,7 @@ export const START_FORM = {
   ready: "Ready to start",
   sources: { form: "as you entered it", brief: "read from your brief", assumed: "assumed" },
   noCountry: "not named",
+  chosen: "chosen",
 };
 
 // The Brief check: fixed rules, no model, after draft 1 and each revision.

@@ -88,3 +88,12 @@ def test_no_stated_duration_adds_nothing(scripted: Scripted) -> None:
     scripted.load(draft_script())
     drafted = client.post("/api/draft", json=found["state"]).json()
     assert not [c for c in drafted["claims"] if c["text"].startswith("The brief states")]
+
+
+def test_a_chosen_country_stays_and_the_briefs_is_kept_beside_it(scripted: Scripted) -> None:
+    case = discover(scripted, "", "Pakistan")["case_file"]
+    assert (case["country"], case["country_source"], case["brief_country"]) == (
+        "Pakistan",
+        "form",
+        "United States",
+    )
