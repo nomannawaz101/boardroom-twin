@@ -149,3 +149,33 @@ def test_the_fixtures_client_items_with_assumptions_are_waiting_for_the_client()
         run = state(name)
         assert waiting_for_client(run.tracker, run.claims) == {item_id}
         assert item_id in run.revisions[1].not_answered
+
+
+# --- 10. The Report banner names the open decisions when several kinds of items are open ---
+
+
+def test_the_banner_says_the_open_decisions_hold_it_back_even_after_a_rise() -> None:
+    from domain.report import build_report
+
+    for name, start in (
+        ("brightwater-run-5.json", "Draft 1 scored 6.0. After 2 revision rounds it scored 6.2."),
+        ("northwind-run-3.json", "Draft 1 scored 5.1. After 2 revision rounds it scored 5.8."),
+    ):
+        run = state(name)
+        tracker = list(flagged(name).values())
+        report = build_report(run.model_copy(update={"tracker": tracker}))
+        # Both preview runs rose, so the old rule (no rise only) never showed the sentence.
+        assert report.headline == f"{start} The open decisions are what hold it back."
+
+
+def test_only_pricing_open_after_no_rise_still_blames_pricing() -> None:
+    from domain.report import headline
+
+    run = state("brightwater-run-5.json")
+    pricing = [
+        t for t in flagged("brightwater-run-5.json").values() if t.decision_kind == "pricing"
+    ]
+    flat = [run.rounds[0], run.rounds[0]]
+    assert headline(flat, 1, pricing).endswith(
+        "The score did not improve; the open pricing decision is what holds it back."
+    )

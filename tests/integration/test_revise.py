@@ -213,7 +213,11 @@ def test_the_report_after_the_loop_is_built_by_code(
         "approved_with_conditions",
     )
     # Round 1 average: (5.3 + 7.1 + 6.2) / 3 = 6.2; round 2: (8.0 + 8.4 + 8.4) / 3 = 8.27
-    assert final["headline"] == "Draft 1 scored 6.2. After 1 revision round it scored 8.3."
+    # Phase 4f: a decision and other items are open, so the headline says so even after a rise.
+    assert final["headline"] == (
+        "Draft 1 scored 6.2. After 1 revision round it scored 8.3. "
+        "The open decisions are what hold it back."
+    )
     numbers = {n["label"]: n for n in final["numbers"]}
     assert numbers["Average score, scoring seats"]["value"] == "6.2 → 8.3"
     assert (numbers["Objections fixed"]["value"], numbers["Objections fixed"]["note"]) == (

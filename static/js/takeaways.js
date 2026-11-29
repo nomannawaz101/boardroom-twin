@@ -61,6 +61,17 @@ const DECISION_TITLES = {
   locked: "Decide about the plan",
 };
 
+// What a decision is about, for a list: "the commercial model", "the dates", "the total cost".
+const DECISION_SUBJECTS = { pricing: "the commercial model", schedule: "the dates" };
+function decisionSubject(item) {
+  if (DECISION_SUBJECTS[item.decision_kind || "pricing"]) return DECISION_SUBJECTS[item.decision_kind || "pricing"];
+  return (item.decision_title || "Decide about the plan").replace(/^Decide about /, "");
+}
+
+function listText(items) {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+}
+
 export function loopTakeaway(revisions, tracker, seats) {
   const objections = tracker.filter((t) => t.kind === "O");
   const resolved = objections.filter((t) => t.status === "fixed").length;
@@ -68,11 +79,19 @@ export function loopTakeaway(revisions, tracker, seats) {
   const lead = rounds
     ? `After ${plural(rounds, "round", "rounds")}, ${resolved} of ${plural(objections.length, "objection", "objections")} ${resolved === 1 ? "is" : "are"} resolved.`
     : `No revision round ran: ${resolved} of ${plural(objections.length, "objection", "objections")} resolved.`;
-  const decision = tracker.find((t) => t.status === "open" && t.decision);
+  const open = tracker.filter((t) => t.status === "open");
+  const decisions = open.filter((t) => t.decision);
+  const decision = decisions[0];
   if (!decision) return lead;
+  // Several kinds of items open: count the decisions that are yours and name them all, rather
+  // than one reviewer's point.
+  if (decisions.length > 1 || open.length > decisions.length) {
+    const subjects = [...new Set(decisions.map(decisionSubject))];
+    const yours = decisions.length === 1 ? "1 decision is yours" : `${decisions.length} decisions are yours`;
+    return `${lead} ${yours}: ${listText(subjects)}.`;
+  }
   const seat = seats.find((s) => s.seat_id === decision.seat);
   const who = seat ? `The ${seat.title}` : "A reviewer";
-  // The action (resolve hint), never the raw objection text.
   // The code-written title of the decision, never the reviewer's hint.
   return `${lead} ${who} still raises a point that is ${STATUS.decision.replace(/^Needs /, "").toLowerCase()}: ${decision.decision_title || DECISION_TITLES[decision.decision_kind || "pricing"]}.`;
 }

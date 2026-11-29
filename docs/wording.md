@@ -196,3 +196,5 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | Waiting for the client | Status of a client item that already has its assumption (Revisions tracker) |
 | Decide about the total cost / Decide about the timeline / Decide about the plan | Title of a decision about a locked fact (replaces "Make this decision") |
 | 1 try refused / 2 tries refused | Under an objection's final result in a round (Revisions log) |
+| After 2 rounds, 1 of 4 objections is resolved. 2 decisions are yours: the commercial model and the dates. | Revisions summary, when more than one kind of item is open |
+| Draft 1 scored 6.0. After 2 revision rounds it scored 6.2. The open decisions are what hold it back. | Report banner headline, when several kinds of items are open |
