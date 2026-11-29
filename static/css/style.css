@@ -610,3 +610,61 @@ a:hover { color: var(--primary-ink); }
 /* Busy and failure states. */
 .busy-note { margin: 0 0 12px; }
 .failure .failure-kept { margin: 0; color: var(--muted); }
+
+/* Report actions: the client proposal first, then the internal record. */
+.verdict-actions { flex-direction: column; align-items: flex-end; }
+.client-action { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 340px; }
+.client-btn { font-size: 15px; padding: 11px 18px; }
+.client-note { margin: 0; font-size: 13px; text-align: right; }
+.client-tip { margin: 0; font-size: 12.5px; text-align: right; opacity: 0.85; }
+.secondary-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+.link-light { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+.link-light.small { font-size: 13px; }
+
+/* The client proposal: a plain document, black on white, shown in place of the app. */
+body.client-open .shell, body.client-open .site-footer { display: none; }
+.client-view { max-width: 880px; margin: 20px auto 40px; padding: 0 16px; }
+.client-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+.client-bar .muted { flex: 1 1 240px; }
+.client-paper { background: #fff; color: #000; border: 1px solid var(--border-strong); padding: 44px 52px; }
+.client-doc { color: #000; font-size: 14.5px; line-height: 1.5; }
+.cd-head { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1.5px solid #000; padding-bottom: 8px; font-size: 13px; }
+.cd-firm { font-size: 15px; letter-spacing: 0.02em; }
+.cd-status { font-style: italic; }
+.cd-title { font-size: 26px; margin: 22px 0 2px; color: #000; }
+.cd-date { margin: 0 0 18px; font-size: 13px; }
+.cd-sec { margin-top: 16px; }
+.cd-sec h2 { font-size: 16.5px; margin: 0 0 6px; color: #000; border-bottom: 1px solid #000; padding-bottom: 3px; }
+.cd-sec h3 { font-size: 14.5px; margin: 10px 0 4px; color: #000; }
+.cd-list { margin: 0; padding-left: 20px; }
+.cd-list li { margin: 2px 0; }
+.cd-note { margin: 6px 0 0; font-size: 13px; }
+.cd-table { border-collapse: collapse; margin: 8px 0 2px; font-size: 13.5px; min-width: 60%; }
+.cd-table th, .cd-table td { border-bottom: 1px solid #000; padding: 4px 14px 4px 0; text-align: left; }
+.cd-table th { font-weight: 700; }
+.cd-table td, .cd-table th { font-family: inherit; }
+.cd-table .cd-num { text-align: right; font-variant-numeric: tabular-nums; }
+.cd-table tfoot td { font-weight: 700; border-bottom: 0; border-top: 1.5px solid #000; }
+@media (max-width: 640px) { .client-paper { padding: 24px 18px; } }
+
+/* Printing the client proposal: A4, the document only, page numbers where the browser
+   supports them. The internal report print is unchanged. */
+@page client {
+  size: A4;
+  margin: 18mm 17mm 18mm;
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 9pt; color: #000; }
+}
+@media print {
+  .client-view { display: none !important; }
+  body.client-open .site-header, body.client-open .shell, body.client-open .site-footer, body.client-open .client-bar { display: none !important; }
+  body.client-open .client-view { display: block !important; page: client; max-width: none; margin: 0; padding: 0; }
+  body.client-open .client-paper { border: 0; padding: 0; }
+  body.client-open { background: #fff; }
+  .client-doc { font-size: 10.5pt; line-height: 1.42; }
+  .cd-title { font-size: 19pt; margin-top: 14px; }
+  .cd-sec { margin-top: 12px; }
+  .cd-sec h2 { font-size: 12.5pt; }
+  .cd-sec h2, .cd-sec h3, .cd-head { break-after: avoid; page-break-after: avoid; }
+  .cd-table, .cd-list li, .cd-note { break-inside: avoid; page-break-inside: avoid; }
+  .cd-list li, .cd-note { orphans: 3; widows: 3; }
+}

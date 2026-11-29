@@ -17,6 +17,8 @@ import {
   keepSealed, loopStopped, run, setReport, startRun, stateForServer,
 } from "./state.js";
 import { inFlight, setFlightButtons } from "./flight.js";
+import { buildClientProposal } from "./clientProposal.js";
+import { clientDocument } from "./render-client.js";
 
 // Errors the user fixes on the brief screen (the brief or the passcode), so they show there.
 const INPUT_ERRORS = new Set(["input_blocked", "too_long", "not_a_brief", "bad_passcode"]);
@@ -55,6 +57,7 @@ const els = {
   keyNumbers: $("key-numbers"), reportChanges: $("report-changes"), reportProposal: $("report-proposal"),
   reportMemo: $("report-memo"), reportPrep: $("report-prep"), reportNext: $("report-next"), reportMoves: $("report-moves"), reportPrototype: $("report-prototype"),
   newBrief: $("new-brief"),
+  clientView: $("client-view"), clientPaper: $("client-paper"),
 };
 // Each stage's takeaway line: shown when there is something to say, hidden otherwise.
 function setTakeaway(id, text) {
@@ -100,6 +103,7 @@ function syncLabels() {
 }
 
 function showView(stage) {
+  closeClientView();
   syncLabels();
   currentStage = stage;
   document.title = tabTitle(stage);
@@ -635,13 +639,54 @@ function downloadRun() {
   URL.revokeObjectURL(url);
 }
 
+// --- The proposal for the client: a clean document from the run object, printed to PDF by
+// the browser. It reads only the run, so a recorded replay and a live run work the same. ---
+
+function localToday() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+function clientProposal() {
+  return buildClientProposal(run.data, localToday());
+}
+
+function openClientView(print) {
+  const doc = clientProposal();
+  els.clientPaper.replaceChildren(clientDocument(doc));
+  document.body.classList.add("client-open");
+  els.clientView.hidden = false;
+  document.title = doc.title;
+  window.scrollTo({ top: 0 });
+  if (print) setTimeout(() => window.print(), 50); // after the view is drawn
+}
+
+function closeClientView() {
+  if (!document.body.classList.contains("client-open")) return;
+  document.body.classList.remove("client-open");
+  els.clientView.hidden = true;
+}
+
+function backToReport() {
+  closeClientView();
+  showView(5);
+}
+
 function renderReport() {
   syncLabels();
   const report = run.data.report;
   setTakeaway("report-takeaway", reportTakeaway(report));
   const failed = (report.stop && report.stop.reasons.includes("failed")) ? report.stop.lines : [];
   $("report-failed").replaceChildren(...failed.map((line) => message("m-warn", null, line)));
-  els.verdictBanner.replaceChildren(verdictBanner(report, () => window.print(), downloadRun, run.data.rounds.at(-1)));
+  const actions = {
+    onClient: () => openClientView(true),
+    onPreview: () => openClientView(false),
+    onPrint: () => window.print(),
+    onDownload: downloadRun,
+    confirmCount: clientProposal().itemsToConfirm.length,
+  };
+  els.verdictBanner.replaceChildren(verdictBanner(report, actions, run.data.rounds.at(-1)));
   els.keyNumbers.replaceChildren(...keyNumbers(report.numbers));
   const moves = scoreMoves(run.data.rounds);
   els.reportMoves.replaceChildren(...moves);
@@ -717,6 +762,8 @@ async function init() {
     els.brief.focus({ preventScroll: true });
   });
   els.newBrief.addEventListener("click", () => showView(1));
+  $("client-back").addEventListener("click", backToReport);
+  $("client-print").addEventListener("click", () => window.print());
   for (const step of els.nav.querySelectorAll(".step")) {
     step.addEventListener("click", () => openStage(Number(step.dataset.stage)));
   }

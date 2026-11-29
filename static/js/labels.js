@@ -17,6 +17,18 @@ const ROLE_WORDS = [
   ["QA Reviewer", ROLES.qa_reviewer],
 ];
 
+// The Report page's actions: the client proposal first, then the internal record.
+export const REPORT_ACTIONS = {
+  clientPdf: "Proposal for the client (PDF)",
+  clientPreview: "Preview it first",
+  printInternal: "Print internal report",
+  runData: "Run data (JSON)",
+  printTip: "In the print dialog, turn off Headers and footers.",
+};
+export function notClearedNote(count) {
+  return `${count} ${count === 1 ? "item" : "items"} to confirm. The client board did not clear this draft.`;
+}
+
 export const WORDS = {
   recordedBanner: "Recorded sample run. Not generated from your brief.",
   livePaused: "Live runs are paused. Showing the recorded sample run.",
