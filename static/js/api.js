@@ -5,6 +5,21 @@ const STEP_FAILED = Object.freeze({
   error: "step_failed",
   message: "This step could not finish. Your earlier work is kept.",
 });
+// The page could not reach the server at all.
+const NETWORK_LOST = Object.freeze({
+  error: "network_lost",
+  message: "The page could not reach the server.",
+  retry: true,
+});
+// A host's own busy or timeout page (no typed body) gets the same screens as the server's.
+const BUSY = Object.freeze({ error: "step_failed", cause: "service_busy", retry: true, message: "The model service was busy." });
+const TIMED_OUT = Object.freeze({ error: "step_failed", cause: "timed_out", retry: true, message: "This step ran out of time." });
+
+function untyped(status) {
+  if (status === 429 || status === 503) return BUSY;
+  if (status === 504) return TIMED_OUT;
+  return STEP_FAILED;
+}
 
 async function readJson(response) {
   try {
@@ -66,11 +81,37 @@ export async function callApi(url, body) {
     });
     const data = await readJson(response);
     if (isTypedError(data)) return data;
-    if (!response.ok || data === null) return STEP_FAILED;
+    if (!response.ok || data === null) return untyped(response.status);
     return data;
   } catch {
-    return STEP_FAILED;
+    return NETWORK_LOST;
   }
+}
+
+// Busy: the server already retried its model calls. The page waits a few seconds (with
+// jitter, so busy runs do not all come back at once) and tries the stage again, at most
+// BUSY_RETRIES times, saying so on screen; then the failure screen says it stayed busy.
+export const BUSY_RETRIES = 2;
+const BUSY_WAIT_MS = 3000;
+const BUSY_JITTER_MS = 2000;
+let busyPause = () => BUSY_WAIT_MS + Math.random() * BUSY_JITTER_MS;
+export function setBusyPause(pause) {
+  busyPause = pause;
+}
+
+export function isBusy(result) {
+  return Boolean(result) && (result.error === "rate_limited" || (Boolean(result.error) && result.cause === "service_busy"));
+}
+
+export async function callStage(url, body, onBusy = () => {}) {
+  let result = await callApi(url, body);
+  for (let tries = 0; tries < BUSY_RETRIES && isBusy(result) && !replay; tries += 1) {
+    onBusy(true);
+    await new Promise((resolve) => setTimeout(resolve, busyPause()));
+    result = await callApi(url, body);
+  }
+  onBusy(false);
+  return result;
 }
 
 export async function getJson(url) {

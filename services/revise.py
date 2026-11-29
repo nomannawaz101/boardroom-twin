@@ -31,7 +31,7 @@ from schemas.responses import RevisionResponse, RoundFailure
 from schemas.revision import AppliedChange, BidRound, StopDecision
 from schemas.state import RunState, TrackerItem
 from schemas.step import StepRecord
-from services.board import Draft, decide_stop, require_draft, vote
+from services.board import Draft, TooFewAnswered, decide_stop, require_draft, vote
 from services.logs import log_step
 
 NO_BOARD = "The board has not reviewed the draft yet. Please run the board first."
@@ -100,12 +100,14 @@ async def revise(state: RunState, round_no: int, runtime: Runtime) -> RevisionRe
     check_round(state, round_no)
     brief = recheck_brief(state.brief)
     runtime.join_run(state.run_id, state.steps)
+    made: list[StepRecord] = []  # the round's steps so far, kept if it cannot complete
     try:
-        return await run_round(state, round_no, runtime, case_file, plan, brief)
+        return await run_round(state, round_no, runtime, case_file, plan, brief, made)
     except RoundFailed as failure:
         return failed_round(state, round_no, failure)
     except (QuotaExhausted, CallCapReached) as stop:  # the run so far is kept; no retry
-        return failed_round(state, round_no, RoundFailed(stop.cause or "service_busy", []))
+        failure = RoundFailed(stop.cause or "service_busy", list(made))
+        return failed_round(state, round_no, failure)
 
 
 def waiting_for_client(tracker: list[TrackerItem], claims: list[Claim]) -> set[str]:
@@ -121,6 +123,7 @@ async def run_round(
     case_file: CaseFile,
     plan: BoardPlan,
     brief: str,
+    made: list[StepRecord],
 ) -> RevisionResponse:
     # A client item that already has its assumption waits for the client: the editor is not
     # asked about it again, and it never shows as not answered.
@@ -134,6 +137,7 @@ async def run_round(
         open_now, state.claims, case_file, plan, runtime, max_replies=budget
     )
     log_step(state.run_id, manager.step)
+    made.append(manager.step)
     # An answer whose only fault is a rule check (such as an action its objection kind does not
     # allow) is still read: code refuses those changes one by one.
     answer = manager.answer or manager.unchecked
@@ -166,14 +170,16 @@ async def run_round(
         )
         changes = [*changes, *more]
         step = bid_manager.merge_steps(step, retry.step)
+        made[:] = [step]
         missing = bid_manager.missing_ids(open_now, changes)
     claims = clean_statements(guard_changed(claims, changes, brief, state))
     draft = Draft(claims=claims, draft_no=state.draft_no + 1, changes=changes)
     try:
         board_round, tracker, seat_steps = await vote(state, draft, tracker, round_no + 1, runtime)
-    except StepFailed as error:  # too few seats answered: the round did not complete
-        # The plain reason, not the stage message: the reader sees why, in the same words.
-        raise RoundFailed(error.cause or "service_busy", [step]) from error
+    except TooFewAnswered as error:  # too few seats answered: the round did not complete
+        # The plain reason, not the stage message: the reader sees why, in the same words. The
+        # seats' steps stay in the run record with the editor's.
+        raise RoundFailed(error.cause or "service_busy", [step, *error.steps]) from error
     steps = [bid_manager.describe(step, changes, round_no, missing), *seat_steps]
     return RevisionResponse(
         bid_round=BidRound(

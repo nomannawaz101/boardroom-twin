@@ -109,6 +109,9 @@ REQUEST_DEADLINE_S = 240.0
 MIN_CALL_S = 5.0
 MODEL_ERROR_RETRIES = 1  # on the routed model, before one last try on the fast model
 MODEL_ERROR_BASE_WAIT_S = 1.0
+# Every retry wait gets 0 to this many seconds more, so runs that hit a limit together do not
+# all retry at the same moment. A wait that would leave too little time is not started.
+RETRY_JITTER_S = 1.0
 MAX_TOOL_ROUNDS = 5
 MAX_REPLY_PROBLEMS = 5  # shape problems named in the retry message
 

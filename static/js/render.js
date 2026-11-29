@@ -2,7 +2,7 @@
 // no HTML string is ever parsed (guard G12).
 
 import {
-  BOARD_SUBTITLE, ROLES, raisedBy, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, NO_OPEN, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
+  BOARD_SUBTITLE, FAILURE_ACTIONS, ROLES, failureFor, raisedBy, calculationCount, notAnsweredText, voteCounts, needsText, outOf10, weightText, ITEM_WORDS, KIND_SHORT, NO_OPEN, OUTCOMES, STATUS, WORDS, codeText, objectionId, plural, reviewerCount,
   statementCount, statementId,
 } from "./labels.js";
 
@@ -319,17 +319,23 @@ export function workingCard(index, text) {
 
 // A failed stage. The server says when retrying cannot help (the daily limit, the run's call
 // cap): then there is no Retry button, only the way back.
-export function retryCard(index, result, onRetry, onBack) {
-  const canRetry = result.retry !== false;
-  const card = h(
-    "div", { class: "card agent-card", role: "alert" },
-    h("div", { class: "agent-head" }, h("strong", {}, "This step did not finish")),
-    h("p", { class: "msg m-err" }, result.message, " Earlier stages are kept; nothing else is lost."),
-    h("div", { class: "retry-row" },
-      canRetry ? button("Retry this step", "btn btn-primary small-btn", onRetry) : null,
-      button("Back to the brief", "btn btn-plain small-btn", onBack)),
+// The failure screen for a failed request: what happened, what is kept, and one button.
+// Without a recorded sample to offer, the button falls back to trying the step again.
+export function failurePanel(result, onRetry, onSample) {
+  const failure = failureFor(result);
+  const action = failure.action === "sample" && !onSample ? "retry" : failure.action;
+  const onClick = action === "sample" ? onSample : onRetry;
+  return h(
+    "div", { class: "card agent-card failure", role: "alert", "data-failure": failure.key },
+    h("div", { class: "agent-head" }, h("strong", {}, failure.title)),
+    h("p", { class: "msg m-err" }, failure.what),
+    h("p", { class: "failure-kept" }, failure.kept),
+    h("div", { class: "retry-row" }, button(FAILURE_ACTIONS[action], "btn btn-primary small-btn", onClick)),
   );
-  return h("li", {}, rail(index, true, true), card);
+}
+
+export function retryCard(index, result, onRetry, onSample) {
+  return h("li", {}, rail(index, true, true), failurePanel(result, onRetry, onSample));
 }
 
 export function button(text, className, onClick, disabled = false) {

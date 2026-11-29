@@ -606,3 +606,7 @@ a:hover { color: var(--primary-ink); }
 
 /* The recorded sample run is always labelled while it is on screen. */
 .recorded-banner { margin: 0 0 12px; font-weight: 600; }
+
+/* Busy and failure states. */
+.busy-note { margin: 0 0 12px; }
+.failure .failure-kept { margin: 0; color: var(--muted); }

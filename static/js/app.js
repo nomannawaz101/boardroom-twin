@@ -1,13 +1,13 @@
-import { callApi, getJson, setPasscode, startReplay, stopReplay } from "./api.js";
+import { callApi, callStage, getJson, setPasscode, startReplay, stopReplay } from "./api.js";
 import {
   analystCard, architectCard, boardPlan, scoreboard, ranTogether, togetherMarker, verdictSoFar, boardStats, button, deliveryCard, draftSummary, gateCard, h,
-  managerCard, message, objectionsLog, riskCard, proposal, retryCard, scoreCard, stats, workingCard,
+  failurePanel, managerCard, message, objectionsLog, riskCard, proposal, retryCard, scoreCard, stats, workingCard,
 } from "./render.js";
 import {
   bidRoundCard, changesSince, decisionMemo, finalProposal, gatesByRound, keyNumbers, loopChips,
   loopStats, meetingPrep, objectionsTable, scoreMoves, whatNext, prototypeCard, scoresByRound, verdictBanner, whyStopped,
 } from "./render-loop.js";
-import { MODES, PAGE_TEXT, ROLES, WORDS, reviewerCount, setClientIds, stepName, tabTitle } from "./labels.js";
+import { BUSY_RETRYING, MODES, PAGE_TEXT, ROLES, WORDS, reviewerCount, setClientIds, stepName, tabTitle } from "./labels.js";
 import { boardTakeaway, loopTakeaway, reportTakeaway, requirementsLine, teamTakeaway } from "./takeaways.js";
 import {
   idleRail, railChip, readActivity, runSummary, setRecorded, stageRail, stageState, writeActivity,
@@ -17,14 +17,8 @@ import {
   keepSealed, loopStopped, run, setReport, startRun, stateForServer,
 } from "./state.js";
 
-// Errors the user fixes by changing the brief, so they are shown on the brief screen.
+// Errors the user fixes on the brief screen (the brief or the passcode), so they show there.
 const INPUT_ERRORS = new Set(["input_blocked", "too_long", "not_a_brief", "bad_passcode"]);
-const ERROR_TITLES = {
-  bad_passcode: "Passcode.",
-  input_blocked: "Check the brief.",
-  too_long: "Too long.",
-  not_a_brief: "This doesn't look like a client brief.",
-};
 const MODE_LABELS = { auto: "Full", full: "Full", lite: "Lite", sample: "Sample" };
 // Filled from /api/health: the badges of the configured models, never assumed.
 const configured = { main: "", fast: "" };
@@ -42,6 +36,7 @@ const els = {
   client: $("client"), country: $("country"), brief: $("brief"), counter: $("brief-counter"),
   confirmed: $("confirmed"), start: $("start-live"), startMessage: $("start-message"),
   watch: $("watch-sample"), watch2: $("watch-sample-2"), recordedBanner: $("recorded-banner"),
+  busyNote: $("busy-note"),
   passcode: $("passcode"), passField: document.querySelector(".pass-field"),
   samples: $("sample-row"), modeChip: $("mode-chip"), clientChip: $("client-chip"),
   toggle: $("activity-toggle"), railDetails: $("rail-details"), railBody: $("rail-body"), railChip: $("rail-chip"),
@@ -349,6 +344,17 @@ async function watchSample(clearMessage = true) {
   }
 }
 
+// While the page waits to try a busy stage again, it says so.
+function showBusy(on) {
+  els.busyNote.textContent = on ? BUSY_RETRYING : "";
+  els.busyNote.hidden = !on;
+}
+
+// The failure screens' second choice: the recorded sample, when there is one to show.
+function sampleChoice() {
+  return sampleReady ? () => watchSample() : null;
+}
+
 function setWatchDisabled(disabled) {
   for (const button of [els.watch, els.watch2]) button.disabled = disabled || !sampleReady;
 }
@@ -358,17 +364,17 @@ async function discover(body) {
   const working = workingCard(1, "Business Analyst is reading the brief. Code checked it first.");
   els.relay.replaceChildren(working);
   renderRail("Business Analyst");
-  const result = await callApi("/api/discover", body);
+  const result = await callStage("/api/discover", body, showBusy);
   working.stop();
   setBusy(false);
   renderRail();
   if (result.error && INPUT_ERRORS.has(result.error)) {
     showView(1);
-    showStartMessage(message("m-err", ERROR_TITLES[result.error], result.message));
+    showStartMessage(failurePanel(result, () => els.brief.focus(), sampleChoice()));
     return;
   }
   if (result.error) {
-    els.relay.replaceChildren(retryCard(1, result, () => discover(body), () => showView(1)));
+    els.relay.replaceChildren(retryCard(1, result, () => discover(body), sampleChoice()));
     return;
   }
   startRun(result);
@@ -386,7 +392,7 @@ async function draft() {
   const working = workingCard(2, `Solution Architect, then Delivery Manager, then ${ROLES.proposal_manager} and ${ROLES.risk_analyst} at the same time. This takes about a minute.`);
   els.relay.append(working);
   renderRail(`Solution Architect, Delivery Manager, ${ROLES.proposal_manager}, ${ROLES.risk_analyst}`);
-  const result = await callApi("/api/draft", stateForServer());
+  const result = await callStage("/api/draft", stateForServer(), showBusy);
   working.stop();
   working.remove();
   setBusy(false);
@@ -395,7 +401,7 @@ async function draft() {
     els.relay.append(retryCard(2, result, () => {
       els.relay.lastChild.remove();
       draft();
-    }, () => showView(1)));
+    }, sampleChoice()));
     return;
   }
   addDraft(result);
@@ -467,12 +473,12 @@ async function board() {
   const working = workingCard(1, `${countWords(seats, "reviewer is", "reviewers are")} reviewing draft 1 at the same time.`);
   els.boardStatus.replaceChildren(h("ol", { class: "relay" }, working));
   renderRail(`${reviewerCount(seats)}, at the same time`);
-  const result = await callApi("/api/board", stateForServer());
+  const result = await callStage("/api/board", stateForServer(), showBusy);
   working.stop();
   setBusy(false);
   renderRail();
   if (result.error) {
-    els.boardStatus.replaceChildren(h("ol", { class: "relay" }, retryCard(1, result, board, () => showView(2))));
+    els.boardStatus.replaceChildren(h("ol", { class: "relay" }, retryCard(1, result, board, sampleChoice())));
     return;
   }
   addBoard(result);
@@ -514,7 +520,7 @@ async function retrySeat(seatId, event) {
   trigger.disabled = true;
   trigger.textContent = WORDS.retryingReviewer;
   setBusy(true);
-  const result = await callApi("/api/board/retry", { state: stateForServer(), seat_id: seatId });
+  const result = await callStage("/api/board/retry", { state: stateForServer(), seat_id: seatId }, showBusy);
   setBusy(false);
   if (result.error) {
     trigger.disabled = false;
@@ -581,13 +587,13 @@ async function nextRound() {
   const holder = h("ol", { class: "relay" }, working);
   els.loopRounds.append(holder);
   renderRail(`${ROLES.bid_manager}, round ${roundNo}, then the board`);
-  const result = await callApi("/api/revise", { state: stateForServer(), round_no: roundNo });
+  const result = await callStage("/api/revise", { state: stateForServer(), round_no: roundNo }, showBusy);
   working.stop();
   setBusy(false);
   renderRail();
   if (result.error) {
     els.loopChips.replaceChildren(...loopChips(run.data.rounds, run.data.stop, false));
-    holder.replaceChildren(retryCard(roundNo, result, () => { holder.remove(); nextRound(); }, () => showView(3)));
+    holder.replaceChildren(retryCard(roundNo, result, () => { holder.remove(); nextRound(); }, sampleChoice()));
     return;
   }
   if (result.failed) {
@@ -657,7 +663,7 @@ async function showReport() {
   setBusy(false);
   renderRail();
   if (result.error) {
-    els.reportStatus.replaceChildren(h("ol", { class: "relay" }, retryCard(1, result, showReport, () => showView(4))));
+    els.reportStatus.replaceChildren(h("ol", { class: "relay" }, retryCard(1, result, showReport, sampleChoice())));
     return;
   }
   els.reportStatus.replaceChildren();
