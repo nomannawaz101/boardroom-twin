@@ -1,7 +1,7 @@
 import { callApi, callStage, getJson, setPasscode, startReplay, stopReplay } from "./api.js";
 import {
-  analystCard, architectCard, boardPlan, scoreboard, ranTogether, togetherMarker, verdictSoFar, boardStats, button, deliveryCard, draftSummary, gateCard, h,
-  failurePanel, managerCard, message, objectionsLog, riskCard, proposal, retryCard, scoreCard, stats, workingCard,
+  analystCard, architectCard, boardPlan, scoreboard, ranTogether, togetherMarker, verdictSoFar, boardStats, deliveryCard, draftSummary, gateCard, h,
+  failurePanel, flightButton, managerCard, message, objectionsLog, riskCard, proposal, retryCard, scoreCard, setFlightCheck, stats, workingCard,
 } from "./render.js";
 import {
   bidRoundCard, changesSince, decisionMemo, finalProposal, gatesByRound, keyNumbers, loopChips,
@@ -16,6 +16,7 @@ import {
   BRIEF_MAX_CHARS, addBoard, addDraft, addRetriedSeat, addRevision, hasBoard, hasDraft, hasReport,
   keepSealed, loopStopped, run, setReport, startRun, stateForServer,
 } from "./state.js";
+import { inFlight, setFlightButtons } from "./flight.js";
 
 // Errors the user fixes on the brief screen (the brief or the passcode), so they show there.
 const INPUT_ERRORS = new Set(["input_blocked", "too_long", "not_a_brief", "bad_passcode"]);
@@ -255,9 +256,17 @@ function precheck(body) {
 
 // --- Stage 1: discover ---
 
+// In flight: Start, Watch and every request button are disabled, and their handlers do
+// nothing, so a second click never sends a second request.
+function inProgress() {
+  return run.busy || starting;
+}
+
 function setBusy(busy) {
   run.busy = busy;
-  els.start.disabled = busy || starting; // no second run while one is still running
+  els.start.disabled = inProgress(); // no second run while one is still running
+  setWatchDisabled(inProgress());
+  setFlightButtons(document, inProgress());
 }
 
 async function startLive() {
@@ -274,7 +283,7 @@ async function startLive() {
     await startRunFromBrief();
   } finally {
     starting = false;
-    els.start.disabled = run.busy;
+    setBusy(run.busy); // buttons made while starting come back on
   }
 }
 
@@ -339,8 +348,7 @@ async function watchSample(clearMessage = true) {
   } finally {
     stopReplay();
     starting = false;
-    setWatchDisabled(false);
-    els.start.disabled = run.busy;
+    setBusy(run.busy);
   }
 }
 
@@ -360,6 +368,7 @@ function setWatchDisabled(disabled) {
 }
 
 async function discover(body) {
+  if (run.busy) return;
   setBusy(true);
   const working = workingCard(1, "Business Analyst is reading the brief. Code checked it first.");
   els.relay.replaceChildren(working);
@@ -388,6 +397,7 @@ async function discover(body) {
 // --- Stage 2: draft ---
 
 async function draft() {
+  if (run.busy) return;
   setBusy(true);
   const working = workingCard(2, `Solution Architect, then Delivery Manager, then ${ROLES.proposal_manager} and ${ROLES.risk_analyst} at the same time. This takes about a minute.`);
   els.relay.append(working);
@@ -510,7 +520,7 @@ function showBoard() {
     : { label: `Next: the ${ROLES.bid_manager} answers the objections →`, onClick: startLoop };
   els.objections.replaceChildren(...objectionsLog(run.data.tracker, round.seats, { stopped: next.stopped }));
   els.objections.hidden = false;
-  els.boardNext.replaceChildren(button(next.label, "btn btn-primary", next.onClick));
+  els.boardNext.replaceChildren(flightButton(next.label, "btn btn-primary", next.onClick));
   showView(3);
 }
 
@@ -564,7 +574,7 @@ function renderLoop(running) {
   els.scoresByRound.replaceChildren(...scoresByRound(rounds));
   els.whyStopped.replaceChildren(...whyStopped(stop), ...gatesByRound(rounds));
   els.loopObjections.replaceChildren(...objectionsTable(tracker, rounds[0].seats, revisions));
-  els.loopNext.replaceChildren(loopStopped() ? button("Next: the final report →", "btn btn-primary wide-btn", showReport) : "");
+  els.loopNext.replaceChildren(loopStopped() ? flightButton("Next: the final report →", "btn btn-primary wide-btn", showReport) : "");
 }
 
 async function startLoop() {
@@ -581,6 +591,7 @@ async function nextRound() {
     showView(4);
     return;
   }
+  if (run.busy) return;
   setBusy(true);
   const roundNo = run.data.revisions.length + 1;
   const working = workingCard(roundNo, `${ROLES.bid_manager} round ${roundNo}, then the whole board votes again.`);
@@ -696,9 +707,11 @@ async function init() {
     field.addEventListener("input", () => showStartMessage(null));
     field.addEventListener("change", () => showStartMessage(null));
   }
-  els.start.addEventListener("click", startLive);
-  els.watch.addEventListener("click", () => watchSample());
-  els.watch2.addEventListener("click", () => watchSample());
+  setFlightCheck(inProgress);
+  els.start.addEventListener("click", inFlight(inProgress, startLive));
+  const watch = inFlight(inProgress, () => watchSample());
+  els.watch.addEventListener("click", watch);
+  els.watch2.addEventListener("click", watch);
   $("start-with-brief").addEventListener("click", () => {
     $("brief-card").scrollIntoView({ behavior: "smooth", block: "start" });
     els.brief.focus({ preventScroll: true });
