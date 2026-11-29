@@ -260,3 +260,26 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | Live runs are not available | Failure screen, live budget used up or live runs paused |
 | This step did not finish | Failure screen, any other failed step (the server's reason below) |
 | This step ran out of time before every agent answered. | Server reason for a step stopped at the time limit |
+
+## Phase 4c (proposal for the client)
+
+| Shown | Where |
+|---|---|
+| Proposal for the client (PDF) | Report page, main action |
+| Print internal report | Report page, secondary action (was "Print or save as PDF") |
+| Preview it first | Report page, opens the client view without printing |
+| Run data (JSON) | Report page, small link (was "Download this run") |
+| N items to confirm. The client board did not clear this draft. | Report page, beside the main action when the verdict is Not ready yet |
+| Back to the report / Print or save as PDF | Client view toolbar (not printed) |
+| Preview of the document for the client. Nothing internal is in it. | Client view toolbar (not printed) |
+| The firm name / Draft for discussion | Client document header |
+| Proposal for {client} | Client document title |
+| Executive summary; Our understanding of your situation; Proposed solution; Scope: in and out; Timeline and milestones; Team and cost; Risks and how we handle them; Assumptions and items to confirm; Next steps | Client document section headings (the internal report says Client situation, Risks and mitigations, Assumptions) |
+| Items to confirm | Client document, the list under Assumptions and items to confirm |
+| Please confirm: ... | Client document, each TO CONFIRM statement (replaces "Confirm with the client:") |
+| Stage / Dates / Working days / Go-live | Client document, timeline table |
+| Stage / Engineers / Days / Cost / Total / ... engineer-days | Client document, cost table |
+| Dates count weekdays only; public holidays are not checked yet. | Client document, note under the timeline table when holidays were not checked |
+| We will agree this with you. | Client document, a section with nothing else to show |
+| Stage (for Phase) / basis (for model, as in "commercial model") | Client document text, except phrases taken from the brief |
+| Page N of M | Client document print, bottom margin |
