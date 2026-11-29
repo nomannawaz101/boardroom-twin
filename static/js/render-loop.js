@@ -73,6 +73,27 @@ function changeRow(change) {
       old, next));
 }
 
+// One row per objection per round: its final result. Refused tries before it fold into one
+// short note, and the objection is not repeated.
+export function roundRows(changes) {
+  const groups = new Map();
+  for (const change of changes) {
+    if (!groups.has(change.objection_id)) groups.set(change.objection_id, []);
+    groups.get(change.objection_id).push(change);
+  }
+  return [...groups.values()].map((group) => {
+    const applied = group.filter((c) => c.outcome === "applied");
+    const refused = group.filter((c) => c.outcome !== "applied");
+    const final = applied.length ? applied[applied.length - 1] : refused[refused.length - 1];
+    const folded = applied.length ? refused.length : refused.length - 1;
+    const row = changeRow(final);
+    if (folded > 0) {
+      row.append(h("span", { class: "muted small tries" }, `${folded} ${folded === 1 ? "try" : "tries"} refused`));
+    }
+    return row;
+  });
+}
+
 function seatNote(seat, tracker) {
   if (seat.status === "not_reviewed") return WORDS.didNotAnswer;
   const open = tracker.filter((t) => t.seat === seat.seat_id && t.status === "open").map((t) => objectionId(t.id));
@@ -133,7 +154,7 @@ export function bidRoundCard(bidRound, step, before, after, tracker, stopped, ex
         h("strong", {}, `${ROLES.bid_manager} · round ${bidRound.no}`),
         step ? modelChip(step) : null,
         h("span", { class: "num agent-time" }, `${step ? seconds(step.duration_ms) : ""} · ${answered}`)),
-      h("div", { class: "change-list" }, ...bidRound.changes.map(changeRow),
+      h("div", { class: "change-list" }, ...roundRows(bidRound.changes),
         ...(bidRound.not_answered || []).map(notAnsweredRow))),
     h("article", { class: "card round-card" },
       h("div", { class: "agent-head" },
