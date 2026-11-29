@@ -650,6 +650,7 @@ body.client-open .shell, body.client-open .site-footer { display: none; }
 .cd-table th { font-weight: 700; }
 .cd-table td, .cd-table th { font-family: inherit; }
 .cd-table .cd-num { text-align: right; font-variant-numeric: tabular-nums; }
+.cd-table td:first-child, .cd-table th:first-child { white-space: nowrap; } /* "Stage 1", "Go-live" */
 .cd-table tfoot td { font-weight: 700; border-bottom: 0; border-top: 1.5px solid #000; }
 @media (max-width: 640px) { .client-paper { padding: 24px 18px; } }
 

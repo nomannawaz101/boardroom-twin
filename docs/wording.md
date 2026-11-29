@@ -360,3 +360,25 @@ The refusal message for a changed or foreign run state is unchanged.
 | The brief states no duration. / The plan length fits the brief's stated duration. / There is no plan length to compare with the brief's yet. | Brief check, duration |
 | The commercial basis is the brief's. / No commercial basis is stated; the client is asked to confirm it. / The draft names a commercial basis the brief does not state. | Brief check, commercial basis |
 | N requirements extracted from the brief. | Brief check, requirements |
+
+## Phase 9 (polish)
+
+| Shown | Where |
+|---|---|
+| The plan covers N working days; the brief states X (A to B working days). | Brief check, duration (passed or to check); the plan length decision |
+| You chose X. The brief names Y. | Brief check (amber), Check before sending, and under the brief box before Start |
+| Country: X (chosen), the brief names Y | Brief page, after the Brief stage, when the chosen country differs |
+| Read from your brief: Client X · Country Y (change it above if this is wrong) | Under the brief box, while typing or after an upload |
+| Client not found in the brief | Same line, no labelled client line |
+| Country not found in the brief; it will be read at the next step | Same line, no country named |
+| Can you secure ...? / Can you obtain ...? (the instruction's own verb) | Report, Confirm with the client; client view, items to confirm |
+| Please confirm which dates are busiest for you. | A dates objection with no dated peak (the report asks "Can you confirm which dates are busiest for you?") |
+| Requirements and where they are covered / Show the table / Hide the table | Internal report, screen only |
+| Requirement / What it asks / Covered by | Requirements table columns |
+| Not covered yet | Requirements table, amber |
+| Where each is covered | Link on the Requirements tile |
+| Each requirement code extracted from the brief, and the statements in the final draft that cover it. | Requirements table intro |
+| Mon 7 Dec 2026 | Every date in the client view (was "November 29, 2026" and "Mon Dec 7 2026") |
+| Stage N | Client view, a numbered stage in our own statements (was "stage N" or "phase N") |
+| Dates count weekdays only; public holidays are not included. | Client view, under the timeline, when holidays were not checked (was "... are not checked yet.") |
+| Objections log table / Board scoreboard table / Board decision memo table / Objections and what changed table | Names of the tables that scroll sideways (read by screen readers) |
