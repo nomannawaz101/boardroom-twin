@@ -1,0 +1,357 @@
+Enterprise Logistics Platform Modernization Client Brief
+
+Client Meridian Distribution Group Fictional
+Industry Logistics and Supply Chain
+Engagement Enterprise Platform Modernization
+Target Duration 8 to 10 months
+Classification Fictional test data only
+
+1. Background
+
+Meridian operates 12 distribution centers across the United States and serves 2400 business customers. It coordinates 850 vehicles, 300 contracted carriers, 1100 warehouse and operations employees, and approximately 18000 shipments every month.
+
+Following several acquisitions, order intake, warehouse execution, carrier allocation, shipment tracking, proof of delivery and billing are spread across legacy applications, spreadsheets and email.
+
+Meridian wants a unified logistics operations platform connecting the complete lifecycle from order intake and inventory availability to fulfillment, carrier allocation, shipment visibility, delivery confirmation and customer billing.
+
+The organization needs a realistic first release and an architecture that can grow without unnecessary complexity.
+
+2. Business Problems and Objectives
+
+Current problems include inconsistent order channels, unreliable inventory visibility, manual carrier allocation, delayed shipment updates, fragmented proof of delivery records, manual freight invoice checks and inconsistent reporting.
+
+The platform should achieve the following objectives.
+
+1. Centralize orders and shipment visibility.
+2. Improve inventory and fulfillment coordination.
+3. Reduce manual carrier allocation.
+4. Improve on time delivery.
+5. Detect shipment delays and missing events.
+6. Securely manage proof of delivery records.
+7. Reconcile freight invoices against shipment and contract data.
+8. Provide operational and executive dashboards.
+9. Support new facilities, customers and carriers.
+
+Success must be measured against agreed baseline data.
+
+3. Functional Scope
+
+Customer and Order Management
+
+Manage customer accounts, delivery locations, service agreements and customer specific rules.
+
+Orders may arrive through APIs, customer portals, electronic files or internal users.
+
+Capture order lines, quantities, requested dates, destination, handling instructions and service level.
+
+Support received, validated, on hold, accepted, allocated, dispatched, completed and cancelled states.
+
+Validate required fields, customer eligibility and duplicate references. Changes after fulfillment begins must be controlled and auditable.
+
+Inventory and Warehouse Fulfillment
+
+Show available, reserved, damaged and in transit inventory by facility and product. Distinguish physical stock from stock available for new orders.
+
+Support reservation, release, adjustment and transfer workflows.
+
+Inventory updates may arrive from existing warehouse systems. The solution must address delayed, conflicting and duplicate events.
+
+Allocate order lines to suitable facilities based on stock, location, capacity, customer rules and delivery commitments.
+
+Track picking, packing, staging and dispatch, including short picks, damaged goods and substitutions.
+
+Do not assume that all warehouse management capabilities must be replaced. Explain what should remain in existing specialist systems.
+
+Carrier Management and Allocation
+
+Maintain carrier profiles, service regions, vehicle types, capacity, contracts, rate cards, insurance records and contacts.
+
+Support carrier onboarding, approval, suspension and performance reporting.
+
+Carrier users must only access shipments assigned to their organization.
+
+Recommend or assign carriers based on destination, vehicle requirements, capacity, price, promised delivery time, service history and contractual rules.
+
+Authorized dispatchers may override a recommendation but must provide a reason.
+
+AI or optimization may assist allocation, but contractual constraints and final authorization must remain enforceable through deterministic application logic.
+
+Explain how failed allocation, unavailable capacity and disruption driven replanning will work.
+
+Shipment Tracking and Exceptions
+
+Maintain a shipment timeline from dispatch to delivery.
+
+Receive updates from carrier APIs, telematics, mobile applications or manual operations.
+
+Track pickup, transit, delay, arrival, out for delivery, attempted delivery and completion.
+
+Detect missing or late updates and raise alerts.
+
+Duplicate or out of order events must not corrupt shipment state.
+
+Customer service needs a reliable view of current status, history and exceptions.
+
+Proof of Delivery
+
+Capture delivery time, recipient confirmation, signature or image where appropriate, and supporting documents.
+
+Store documents securely with access controls, retention rules and audit history.
+
+Address failed uploads and duplicate submissions.
+
+Freight Billing and Reconciliation
+
+Reconcile carrier invoices against shipment records, rate cards, approved surcharges and delivery evidence.
+
+Detect duplicate charges, incorrect rates, missing shipment references and unexpected fees.
+
+Explain discrepancies and allow finance users to approve, reject or request corrections.
+
+Preserve original invoices and decision history.
+
+Financial calculations must be reproducible and auditable.
+
+Reporting
+
+Provide role specific dashboards for executives, dispatchers, warehouse managers, customer service and finance.
+
+Measures may include order volume, fulfillment time, on time delivery, exceptions, carrier utilization, cost per shipment and invoice discrepancy rate.
+
+Enforce organizational access and display data freshness.
+
+4. Architecture and Technology
+
+Meridian prefers AWS and Microsoft technologies but expects justified technical decisions.
+
+Backend
+
+Use .NET and C sharp with versioned REST APIs.
+
+Frontend
+
+Use Angular or an equivalent enterprise framework.
+
+Data
+
+PostgreSQL or Aurora PostgreSQL may be considered.
+
+Cloud
+
+AWS ECS Fargate, S3, SQS, SNS, Lambda and CloudWatch may be considered.
+
+Integration
+
+Support REST APIs, webhooks, scheduled files and asynchronous messaging.
+
+Observability
+
+Provide structured logs, metrics and distributed tracing. Consider OpenTelemetry.
+
+Propose service boundaries based on business ownership and scaling needs.
+
+A modular application may be appropriate. Microservices must be justified by independent ownership, deployment or scaling requirements.
+
+Define data ownership, transaction boundaries, consistency, API versioning, idempotency, retries and reconciliation.
+
+Avoid direct database dependencies between independently owned services.
+
+Integrations may include ERP, warehouse systems, customer platforms, carrier systems, identity provider and finance applications.
+
+Their exact capabilities are not yet known. Identify discovery dependencies.
+
+5. Non Functional Requirements
+
+These are initial targets subject to validation.
+
+Performance
+
+1. Support 400 concurrent internal users at launch.
+2. Support growth to 1500 concurrent users.
+3. Standard API response time should target a 95th percentile below 500 milliseconds under agreed load.
+4. Common dashboards should load within three seconds under agreed conditions.
+
+Availability
+
+1. Target 99.9 percent monthly availability for critical capabilities.
+2. Support safe retry and recovery for critical workflows.
+3. Prevent silent loss or duplication of business transactions during peak periods.
+4. Test backup and restoration procedures.
+
+Security
+
+Implement strong authentication, server side authorization, least privilege, encryption, secrets management, audit logging, secure document access, API rate limiting and vulnerability scanning.
+
+Sensitive customer, employee and commercial data must not appear in logs, error messages or unauthorized reports.
+
+Observability
+
+Monitor API latency, errors, database performance, queue depth, background processing, integration failures and business workflow health.
+
+6. AI and Optimization
+
+Potential use cases include late delivery prediction, carrier recommendations, unusual freight charge detection, facility workload forecasting and shipment exception summaries.
+
+Distinguish predictions from authoritative decisions.
+
+AI must not bypass contractual constraints, authorization or financial controls.
+
+Explain required data, evaluation methods, human oversight, explainability, privacy, usage costs and provider dependency.
+
+Core workflows must continue if AI is unavailable.
+
+7. Migration and Delivery
+
+Data from acquired businesses may contain inconsistent customer, product, carrier and shipment identifiers.
+
+Propose source discovery, data profiling, mapping, cleansing, duplicate resolution, migration validation, reconciliation, rollback and cutover.
+
+Expected delivery duration is 8 to 10 months.
+
+Month 1
+
+Discovery, process mapping, integration assessment and architecture.
+
+Months 2 and 3
+
+Cloud foundation, identity, APIs, data model and observability.
+
+Months 3 to 5
+
+Customer, order, inventory visibility and carrier management.
+
+Months 5 to 7
+
+Allocation, tracking, exceptions and proof of delivery.
+
+Months 7 and 8
+
+Billing, reporting and priority integrations.
+
+Months 9 and 10
+
+Migration, testing, pilot and rollout.
+
+Recommend a realistic sequence and explain dependencies.
+
+Demonstrate working software throughout delivery.
+
+Propose a team covering delivery management, architecture, business analysis, backend and frontend engineering, QA, DevOps, security and migration.
+
+State team size and responsibilities.
+
+8. Testing and Acceptance
+
+Include unit, integration, API, contract, end to end, performance, security, migration and user acceptance testing.
+
+Critical scenarios include:
+
+1. Receive an API order and prevent duplicate processing.
+2. Reserve inventory despite delayed updates.
+3. Allocate a carrier while enforcing capacity and contract rules.
+4. Record a justified manual allocation override.
+5. Process duplicate or out of order tracking events safely.
+6. Detect missing shipment updates.
+7. Securely upload and retrieve proof of delivery.
+8. Detect incorrect or duplicate freight charges.
+9. Deny one carrier access to another carrier shipments.
+10. Recover from an external warehouse or carrier API outage.
+
+9. Risks, Commercials and Success Measures
+
+Assess inconsistent legacy data, undocumented integrations, carrier API reliability, peak season continuity, facility specific workflows, security, microservice complexity, cloud costs, AI accuracy and user adoption.
+
+For each major risk, state likelihood, impact, mitigation and owner.
+
+The budget is not approved.
+
+Estimate discovery, implementation, cloud infrastructure, licensing, integrations, migration, testing, training and support.
+
+Separate one time and recurring costs.
+
+State assumptions, exclusions and dependencies.
+
+Initial success targets subject to validation are:
+
+1. Reduce order to dispatch time by 20 percent.
+2. Improve on time delivery by 12 percentage points.
+3. Reduce manual carrier allocation effort by 35 percent.
+4. Reduce invoice discrepancy processing time by 30 percent.
+5. Achieve 99.9 percent availability for critical capabilities.
+6. Provide status visibility for 95 percent of active shipments.
+7. Prevent duplicate order processing through idempotent controls.
+
+Explain measurement methods and baseline requirements.
+
+10. Open Questions
+
+Discovery must confirm the following:
+
+1. Which warehouse systems will remain?
+2. Which ERP and finance platforms are involved?
+3. Are carrier APIs available and contractually accessible?
+4. What are actual peak order and shipment volumes?
+5. Which facilities will participate in the pilot?
+6. How are inventory reservations managed?
+7. Which delivery events are mandatory?
+8. What proof of delivery retention rules apply?
+9. How are fuel and waiting time surcharges calculated?
+10. What recovery time and recovery point objectives are required?
+11. Which historical data must be migrated?
+12. What customer data may be shared with external AI providers?
+
+Do not invent answers. Record assumptions, dependencies and questions requiring client confirmation.
+
+11. Requested Proposal
+
+The proposal must address the following areas.
+
+A. Executive Summary
+
+Explain business value, the proposed solution and partner suitability.
+
+B. Target Architecture
+
+Describe components, service boundaries, data architecture, integrations, security and observability.
+
+C. Functional Strategy
+
+Explain module sequencing, dependencies and incremental delivery.
+
+D. AI Strategy
+
+Describe use cases, benefits, risks and governance.
+
+E. Migration and Integration
+
+Explain discovery, mapping, validation and recovery.
+
+F. Security and Operations
+
+Describe security controls, monitoring and production support.
+
+G. Delivery Team
+
+Explain roles, responsibilities and team structure.
+
+H. Timeline
+
+Provide milestones and acceptance criteria.
+
+I. Risks and Assumptions
+
+Identify mitigation strategies and unresolved decisions.
+
+J. Commercial Proposal
+
+Provide cost estimates, recurring expenses and exclusions.
+
+Final Client Position
+
+NorthStar seeks a partner that balances enterprise ambition with practical delivery.
+
+The partner must demonstrate sound engineering decisions and propose a credible path to a reliable first release.
+
+The solution should provide a maintainable enterprise platform that can evolve as the organization grows.
+
+End of Client Brief

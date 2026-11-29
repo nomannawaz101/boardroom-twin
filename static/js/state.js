@@ -37,7 +37,16 @@ export function addDraft(drafted) {
   keepSealed(drafted);
 }
 
+// What goes back to the server: only the token when the state is signed. The token is an
+// opaque string, so the browser's JSON cannot change what was signed (it turns 12000.0 into
+// 12000, which broke a seal made over the state's JSON).
 export function stateForServer() {
+  if (run.data && run.data.sealed && run.data.sealed.seal) return { seal: run.data.sealed.seal };
+  return runRecord();
+}
+
+// The whole state, for the run data download.
+export function runRecord() {
   if (run.data && run.data.sealed) return run.data.sealed;
   const state = {};
   for (const key of SERVER_KEYS) {

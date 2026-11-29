@@ -1,0 +1,207 @@
+Client: Meridian Distribution Group
+Industry: Logistics and supply chain
+Engagement: Enterprise platform modernization
+Target duration: 8–10 months
+Classification: Fictional test data only
+
+## 1. Background
+
+Meridian operates 12 distribution centers across the United States, serving 2,400 business customers. It coordinates 850 vehicles, 300 contracted carriers, 1,100 warehouse and operations employees, and about 18,000 shipments monthly.
+
+Following several acquisitions, order intake, warehouse execution, carrier allocation, shipment tracking, proof of delivery and billing are spread across legacy applications, spreadsheets and email.
+
+Meridian wants a unified logistics operations platform connecting the full lifecycle: order intake, inventory availability, fulfillment, carrier allocation, shipment visibility, delivery confirmation and customer billing. It needs a realistic first release and an architecture that can grow without unnecessary complexity.
+
+## 2. Business Problems and Objectives
+
+Current problems include inconsistent order channels, unreliable inventory visibility, manual carrier allocation, delayed shipment updates, fragmented proof-of-delivery records, manual freight invoice checks and inconsistent reporting.
+
+The platform should:
+- Centralize orders and shipment visibility.
+- Improve inventory and fulfillment coordination.
+- Reduce manual carrier allocation.
+- Improve on-time delivery.
+- Detect shipment delays and missing events.
+- Securely manage proof-of-delivery records.
+- Reconcile freight invoices against shipment and contract data.
+- Provide role-specific operational and executive dashboards.
+- Support new facilities, customers and carriers.
+
+Success must be measured against agreed baseline data.
+
+## 3. Functional Scope
+
+### Customer and Order Management
+
+Manage customer accounts, delivery locations, service agreements and customer-specific rules. Orders may arrive through APIs, portals, electronic files or internal users.
+
+Capture order lines, quantities, requested dates, destination, handling instructions and service level. Support received, validated, on-hold, accepted, allocated, dispatched, completed and cancelled states.
+
+Validate required fields, customer eligibility and duplicate references. Changes after fulfillment begins must be controlled and auditable.
+
+### Inventory and Warehouse Fulfillment
+
+Show available, reserved, damaged and in-transit inventory by facility and product. Distinguish physical stock from stock available for new orders.
+
+Support reservation, release, adjustment and transfer workflows. Inventory updates may arrive from existing warehouse systems, so the solution must address delayed, conflicting and duplicate events.
+
+Allocate order lines to suitable facilities based on stock, location, capacity, customer rules and delivery commitments. Track picking, packing, staging and dispatch, including short picks, damaged goods and substitutions.
+
+Do not assume that all warehouse management capabilities must be replaced. Explain what should remain in existing specialist systems.
+
+### Carrier Management and Allocation
+
+Maintain carrier profiles, service regions, vehicle types, capacity, contracts, rate cards, insurance records and contacts. Support onboarding, approval, suspension and performance reporting.
+
+Carrier users must only access shipments assigned to their organization.
+
+Recommend or assign carriers based on destination, vehicle requirements, capacity, price, promised delivery time, service history and contractual rules. Authorized dispatchers may override a recommendation but must provide a reason.
+
+AI or optimization may assist allocation, but contractual constraints and final authorization must remain enforceable by deterministic application logic. Explain how failed allocation, unavailable capacity and disruption-driven replanning will work.
+
+### Shipment Tracking and Exceptions
+
+Maintain a shipment timeline from dispatch to delivery. Receive updates from carrier APIs, telematics, mobile applications or manual operations.
+
+Track pickup, transit, delay, arrival, out-for-delivery, attempted delivery and completion. Detect missing or late updates and raise alerts. Duplicate or out-of-order events must not corrupt shipment state.
+
+Customer service needs a reliable view of current status, history and exceptions.
+
+### Proof of Delivery
+
+Capture delivery time, recipient confirmation, signature or image where appropriate, and supporting documents. Store documents securely with access controls, retention rules and audit history. Address failed uploads and duplicate submissions.
+
+### Freight Billing and Reconciliation
+
+Reconcile carrier invoices against shipment records, rate cards, approved surcharges and delivery evidence.
+
+Detect duplicate charges, incorrect rates, missing shipment references and unexpected fees. Explain discrepancies and allow finance users to approve, reject or request corrections. Preserve original invoices and decision history. Financial calculations must be reproducible and auditable.
+
+### Reporting
+
+Provide role-specific dashboards for executives, dispatchers, warehouse managers, customer service and finance. Measures may include order volume, fulfillment time, on-time delivery, exceptions, carrier utilization, cost per shipment and invoice discrepancy rate.
+
+Enforce organizational access and display data freshness.
+
+## 4. Architecture and Technology
+
+Meridian prefers AWS and Microsoft technologies but expects justified decisions.
+
+- Backend: .NET and C#, versioned REST APIs.
+- Frontend: Angular or equivalent enterprise framework.
+- Data: PostgreSQL or Aurora PostgreSQL.
+- Cloud: AWS ECS Fargate, S3, SQS, SNS, Lambda and CloudWatch may be considered.
+- Integration: REST APIs, webhooks, scheduled files and asynchronous messaging.
+- Observability: structured logs, metrics and distributed tracing; consider OpenTelemetry.
+
+Propose service boundaries based on business ownership and scaling needs. A modular application may be appropriate; microservices must be justified by independent ownership, deployment or scaling requirements.
+
+Define data ownership, transaction boundaries, consistency, API versioning, idempotency, retries and reconciliation. Avoid direct database dependencies between independently owned services.
+
+Integrations may include ERP, warehouse systems, customer platforms, carrier systems, identity provider and finance application. Their exact capabilities are not yet known; identify discovery dependencies.
+
+## 5. Non-Functional Requirements
+
+Initial targets, subject to validation:
+- 400 concurrent internal users at launch, growing to 1,500.
+- 99.9% monthly availability for critical capabilities.
+- Standard API p95 latency below 500 ms under agreed load.
+- Common dashboards under three seconds under agreed conditions.
+- Safe retry and recovery for critical workflows.
+- Tested backup and restoration.
+- No lost or duplicated business transactions during peak periods.
+
+Security must include strong authentication, server-side authorization, least privilege, encryption, secrets management, audit logging, secure document access, API rate limiting and vulnerability scanning.
+
+Sensitive customer, employee and commercial data must not appear in logs, error messages or unauthorized reports.
+
+Observability must cover API latency, errors, database performance, queue depth, background processing, integration failures and business workflow health.
+
+## 6. AI and Optimization
+
+Potential use cases include late-delivery prediction, carrier recommendations, unusual freight charge detection, facility workload forecasting and shipment-exception summaries.
+
+Distinguish predictions from authoritative decisions. AI must not bypass contractual constraints, authorization or financial controls. Explain data needs, evaluation, human oversight, explainability, privacy, cost and provider dependency. Core workflows must continue if AI is unavailable.
+
+## 7. Migration and Delivery
+
+Data from acquired businesses may contain inconsistent customer, product, carrier and shipment identifiers. Propose source discovery, profiling, mapping, cleansing, duplicate resolution, migration validation, reconciliation, rollback and cutover.
+
+Expected duration is 8–10 months:
+- Month 1: Discovery, process mapping, integration assessment and architecture.
+- Months 2–3: Cloud foundation, identity, APIs, data model and observability.
+- Months 3–5: Customer, order, inventory visibility and carrier management.
+- Months 5–7: Allocation, tracking, exceptions and proof of delivery.
+- Months 7–8: Billing, reporting and priority integrations.
+- Months 9–10: Migration, testing, pilot and rollout.
+
+Recommend a realistic sequence and explain dependencies. Demonstrate working software throughout delivery.
+
+Propose a team covering delivery management, architecture, business analysis, backend and frontend engineering, QA, DevOps, security and migration. State team size and responsibilities.
+
+## 8. Testing and Acceptance
+
+Include unit, integration, API, contract, end-to-end, performance, security, migration and user acceptance testing.
+
+Critical scenarios:
+1. Receive an API order and prevent duplicate processing.
+2. Reserve inventory despite delayed updates.
+3. Allocate a carrier while enforcing capacity and contract rules.
+4. Record a justified manual allocation override.
+5. Process duplicate or out-of-order tracking events safely.
+6. Detect missing shipment updates.
+7. Securely upload and retrieve proof of delivery.
+8. Detect incorrect or duplicate freight charges.
+9. Deny one carrier access to another carrier's shipments.
+10. Recover from an external warehouse or carrier API outage.
+
+## 9. Risks, Commercials and Success Measures
+
+Assess inconsistent legacy data, undocumented integrations, carrier API reliability, peak-season continuity, facility-specific workflows, security, microservice complexity, cloud costs, AI accuracy and user adoption. For each major risk, state likelihood, impact, mitigation and owner.
+
+Budget is not approved. Estimate discovery, implementation, cloud, licensing, integrations, migration, testing, training and support. Separate one-time and recurring costs and state assumptions, exclusions and dependencies.
+
+Initial success targets, to be validated:
+- Reduce order-to-dispatch time by 20%.
+- Improve on-time delivery by 12 percentage points.
+- Reduce manual carrier allocation effort by 35%.
+- Reduce invoice discrepancy processing time by 30%.
+- Achieve 99.9% availability for critical capabilities.
+- Provide status visibility for 95% of active shipments.
+- Prevent duplicate order processing through idempotent controls.
+
+Explain measurement and baseline requirements.
+
+## 10. Open Questions
+
+Discovery must confirm:
+1. Which warehouse systems will remain?
+2. Which ERP and finance platforms are involved?
+3. Are carrier APIs available and contractually accessible?
+4. What are actual peak order and shipment volumes?
+5. Which facilities will pilot first?
+6. How are inventory reservations managed?
+7. Which delivery events are mandatory?
+8. What proof-of-delivery retention rules apply?
+9. How are fuel and waiting-time surcharges calculated?
+10. What recovery time and recovery point objectives are required?
+11. Which historical data must be migrated?
+12. What customer data may be shared with external AI providers?
+
+Do not invent answers. Record assumptions, dependencies and questions requiring client confirmation.
+
+## 11. Requested Proposal
+
+Address:
+A. Executive summary and business value.
+B. Target architecture and rationale.
+C. Functional scope and phased delivery.
+D. Integration and migration strategy.
+E. Security, reliability and observability.
+F. AI opportunities and governance.
+G. Team and delivery responsibilities.
+H. Timeline, milestones and acceptance criteria.
+I. Risks, assumptions and dependencies.
+J. One-time and recurring commercial estimates.
+
+NorthStar seeks a partner that balances enterprise ambition with practical delivery, demonstrates sound engineering decisions and proposes a credible path to a reliable first release.

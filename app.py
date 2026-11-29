@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 import config
 from domain.errors import RETRYABLE, AppError, InputBlocked, StepFailed
 from routers import board, discover, draft, health, report, revise, sample, upload, version
+from services.sealed import log_signing_status
 
 STATIC_DIR = config.PROJECT_ROOT / "static"
 BAD_SHAPE = "The request was not in the expected shape. Please start again from the brief."
@@ -21,11 +22,15 @@ app = FastAPI(title=config.APP_NAME, version=config.APP_VERSION)
 for module in (health, version, discover, draft, board, revise, report, sample, upload):
     app.include_router(module.router)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+log_signing_status()  # one line at startup when the signing key is not in order
 
 
 def error_response(error: AppError) -> JSONResponse:
     """The only error shape a user ever sees: a fixed code and a friendly line (guard G11)."""
     body = {"error": error.code, "message": error.message}
+    reason = getattr(error, "reason", "")
+    if reason:
+        body["reason"] = reason  # for the network tab; the page shows only the message
     cause = getattr(error, "cause", None)
     if cause:
         body["cause"] = cause  # the plain cause of a failed step, never its details

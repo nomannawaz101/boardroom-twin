@@ -59,6 +59,8 @@ def check(get: Getter) -> list[str]:
     mode = health.get("mode")
     if health and mode not in RUN_MODES:
         failures.append("/api/health does not report the run mode (RUN_MODE).")
+    if health and health.get("state_secret_set") is not True:
+        failures.append("STATE_SECRET is not set on the server, so live runs cannot be signed.")
 
     status, text = get("/api/version")
     version = as_json(text) if status == 200 else None

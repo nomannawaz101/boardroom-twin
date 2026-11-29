@@ -31,6 +31,7 @@ def test_health_reports_mode_features_and_version(monkeypatch: pytest.MonkeyPatc
         "public_tools": [],  # PUBLIC_TOOLS is off in tests
         "sample_available": True,  # data/sample-run.json is in the repo
         "passcode_required": False,  # PASSCODE is empty by default
+        "state_secret_set": False,  # no STATE_SECRET in tests (never its value)
         "models": {"main": "fake-main", "fast": "fake-fast"},
     }
 

@@ -104,6 +104,21 @@ class StateRefused(AppError):
         "continue. Please start a new run."
     )
 
+    def __init__(self, reason: str = "") -> None:
+        super().__init__()
+        # A short code for the network tab and the log (bad_signature, wrong_version,
+        # malformed, state_mismatch, stage_order); the page shows only the message.
+        self.reason = reason
+
+
+class StateSecretMissing(AppError):
+    """On Vercel without a usable STATE_SECRET: nothing can be signed, so no stage starts."""
+
+    code = "state_secret_missing"
+    status = 503
+    message = "Live runs are not available right now. Please try again later."
+    reason = "secret_not_set"
+
 
 class BudgetUsedUp(AppError):
     code = "budget_used_up"

@@ -33,5 +33,6 @@ def health() -> HealthResponse:
             "public_tools": public,
             "sample_available": sample_available(),
             "passcode_required": bool(config.passcode()),
+            "state_secret_set": config.state_secret_ok(),
         }
     )

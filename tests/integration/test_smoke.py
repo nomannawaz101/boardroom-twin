@@ -25,8 +25,25 @@ def no_model(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(GatewayModel, "from_env", staticmethod(refuse))
 
 
+@pytest.fixture(autouse=True)
+def signing_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A deployed server has its signing key; one test below takes it away."""
+    monkeypatch.setenv("STATE_SECRET", "fixture-signing-key")
+
+
 def test_every_check_passes_on_the_app(no_model: None) -> None:
     assert smoke.check(app_getter) == []
+
+
+def test_a_server_without_its_signing_key_fails_the_smoke_check(
+    no_model: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("STATE_SECRET")
+    assert smoke.check(app_getter) == [
+        "STATE_SECRET is not set on the server, so live runs cannot be signed."
+    ]
+    monkeypatch.setenv("VERCEL", "1")
+    assert client.get("/api/health").json()["state_secret_set"] is False
 
 
 @pytest.mark.parametrize("mode", ["sample", "lite"])

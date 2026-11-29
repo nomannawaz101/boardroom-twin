@@ -313,3 +313,12 @@ Takeaway lines under each stage title and the Brief intro line and five steps ar
 | This file could not be read. It may be damaged. Please paste the brief instead. | Upload box, a damaged PDF or Word file |
 | The file could not be sent. Please try again or paste the brief instead. | Upload box, the connection failed |
 | This file could not be read. Please paste the brief instead. | Upload box, an unexpected reply |
+
+## Phase 6b (run state signing fix)
+
+| Shown | Where |
+|---|---|
+| Live runs are not available right now. Please try again later. | Any stage, on the deployed site when STATE_SECRET is missing or too short (503) |
+| STATE_SECRET is not set on the server, so live runs cannot be signed. | `scripts/smoke.py` output, when `/api/health` says `state_secret_set` is false |
+
+The refusal message for a changed or foreign run state is unchanged.
