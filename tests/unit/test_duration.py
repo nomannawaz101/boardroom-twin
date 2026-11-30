@@ -35,7 +35,11 @@ START = date(2027, 1, 11)
         ("Go-live must happen within 45 working days.", 45, 45),
         ("The rollout must finish in 3-4 weeks.", 15, 20),
         ("Delivery by 1 March 2027 is required.", 36, 36),  # both ends counted
-        ("We need it live by March 1, 2027.", 36, 36),
+        ("We want delivery within 6 months.", 130, 130),
+        ("The project will take about 12 weeks.", 60, 60),
+        ("We expect about 12 weeks.", 60, 60),
+        ("The work is expected to take 4 months.", 87, 87),
+        ("We plan to build it over 6 months.", 130, 130),
     ],
 )
 def test_stated_durations(text: str, low: int, high: int) -> None:
@@ -56,6 +60,51 @@ def test_stated_durations(text: str, low: int, high: int) -> None:
 )
 def test_no_stated_duration(text: str) -> None:
     assert stated_duration(text, None) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # Service levels and response targets.
+        "The regional council has asked us to reach a first answer within 3 working days.",
+        "The average first answer takes 12 days.",
+        "A target of 99.5 percent monthly availability is acceptable.",
+        "Tickets must be resolved within 5 days.",
+        "We reply to each complaint within 2 weeks.",
+        # Policies and periods that are not the project.
+        "The final payment is released after acceptance and a 30-day warranty period.",
+        "Cases are kept for 24 months and then deleted.",
+        "The return is accepted (within 30 days, item eligible, value under a limit).",
+        "Refunds take up to 10 days.",
+        "Invoices are due within 30 days.",
+        "Either side may end the contract with 3 months notice.",
+        # Days with "within" or "in" alone, and a span with no project word.
+        "We need it within 10 days.",
+        "It must be ready in 20 days.",
+        "Volumes double in the first two weeks of September.",
+        # A milestone is not the total duration.
+        "We want a first release for the support team after about four months.",
+        "We want a first release of the project after 4 months.",
+        "A pilot runs for 6 weeks before the project rollout.",
+        # A go-live date with no project word: a deadline, not the engagement's length.
+        "We need it live by March 1, 2027.",
+        "The platform must be live and stable before 1 October 2027.",
+    ],
+)
+def test_service_levels_policies_and_milestones_are_not_the_duration(text: str) -> None:
+    assert stated_duration(text, START) is None
+
+
+LONG_BRIEFS = ("long-brief-fr-transit.txt", "long-brief-uk-retail.txt")
+
+
+@pytest.mark.parametrize("name", LONG_BRIEFS)
+def test_the_long_briefs_state_no_duration(name: str) -> None:
+    """Each states a service target, a policy period or a go-live date, and a first release,
+    but never how long the project takes."""
+    brief = (FIXTURES / "briefs" / name).read_text(encoding="utf-8")
+    for start in (None, START, date(2027, 3, 15)):
+        assert stated_duration(brief, start) is None
 
 
 def test_the_sample_briefs_state_no_duration() -> None:
