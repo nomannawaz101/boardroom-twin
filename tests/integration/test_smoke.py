@@ -61,6 +61,7 @@ def test_a_down_server_gives_a_plain_list() -> None:
         "/api/version did not answer with a commit (HTTP no answer).",
         "The start page did not load (HTTP no answer).",
         "The recorded sample replay did not load (HTTP no answer).",
+        "The list of recorded samples did not load (HTTP no answer).",
     ]
 
 
@@ -86,6 +87,36 @@ def test_each_broken_part_is_named(no_model: None) -> None:
         "The start page title is not Boardroom Twin.",
         "The sample replay is not marked as recorded.",
         "The sample replay is missing: report.",
+        "The list of recorded samples did not load (HTTP 500).",
+    ]
+
+
+def test_every_listed_sample_is_checked(no_model: None) -> None:
+    import config
+
+    ids = [s["id"] for s in json.loads(config.SAMPLES_INDEX.read_text(encoding="utf-8"))["samples"]]
+    asked: list[str] = []
+
+    def broken(path: str) -> tuple[int, str]:
+        asked.append(path)
+        status, text = app_getter(path)
+        if path == "/api/health":
+            return status, json.dumps({**json.loads(text), "samples": 9})
+        if path == f"/api/sample?id={ids[-1]}":
+            return 404, ""
+        if path == "/api/samples":
+            body = json.loads(text)
+            body["samples"][0]["story"] = ""
+            return status, json.dumps(body)
+        return status, text
+
+    assert smoke.check(broken) == [
+        f"/api/health counts 9 samples; the list has {len(ids)}.",
+        f"The sample {ids[0]} card is missing: story.",
+        f"The sample {ids[-1]} did not load (HTTP 404).",
+    ]
+    assert [p for p in asked if p.startswith("/api/sample?")] == [
+        f"/api/sample?id={i}" for i in ids
     ]
 
 

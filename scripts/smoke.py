@@ -6,14 +6,17 @@ Usage: python scripts/smoke.py <base-url>
        python scripts/smoke.py https://boardroom-twin.vercel.app  (the live app)
 
 Checks /api/health, /api/version, the start page title, the recorded sample replay endpoint,
-and that the run mode is reported. Exits 0 when every check passes; otherwise prints a plain
-list of what failed and exits 1. It prints no response bodies, keys or addresses.
+every sample in the list at /api/samples (each one's card and its replay by id, and that the
+health count matches), and that the run mode is reported. Exits 0 when every check passes;
+otherwise prints a plain list of what failed and exits 1. It prints no response bodies, keys or
+addresses.
 """
 
 import json
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from typing import Any
@@ -22,6 +25,7 @@ TIMEOUT_S = 15.0
 RUN_MODES = ("auto", "full", "lite", "sample")
 TITLE = re.compile(r"<title>\s*Boardroom Twin\b[^<]*</title>", re.I)
 SAMPLE_STAGES = ("discover", "draft", "board", "revise", "report")
+CARD_FIELDS = ("id", "title", "story", "client", "verdict")
 
 Getter = Callable[[str], tuple[int, str]]
 
@@ -78,18 +82,50 @@ def check(get: Getter) -> list[str]:
         failures.append("The start page title is not Boardroom Twin.")
 
     status, text = get("/api/sample")
+    failures += replay_failures("The recorded sample replay", "The sample replay", status, text)
+    if status == 200 and health and health.get("sample_available") is not True:
+        failures.append("/api/health does not say the sample can be watched.")
+
+    failures += samples_failures(get, health)
+    return failures
+
+
+def replay_failures(loading: str, name: str, status: int, text: str) -> list[str]:
     sample = as_json(text) if status == 200 else None
     if not isinstance(sample, dict):
-        failures.append(f"The recorded sample replay did not load (HTTP {status or 'no answer'}).")
-    else:
-        if sample.get("recorded") is not True:
-            failures.append("The sample replay is not marked as recorded.")
-        missing = [stage for stage in SAMPLE_STAGES if not sample.get(stage)]
-        if missing:
-            failures.append(f"The sample replay is missing: {', '.join(missing)}.")
-        if health and health.get("sample_available") is not True:
-            failures.append("/api/health does not say the sample can be watched.")
+        return [f"{loading} did not load (HTTP {status or 'no answer'})."]
+    failures = []
+    if sample.get("recorded") is not True:
+        failures.append(f"{name} is not marked as recorded.")
+    missing = [stage for stage in SAMPLE_STAGES if not sample.get(stage)]
+    if missing:
+        failures.append(f"{name} is missing: {', '.join(missing)}.")
+    return failures
 
+
+def samples_failures(get: Getter, health: dict[str, Any]) -> list[str]:
+    """Every sample the start page lists: its card, and its replay by id."""
+    status, text = get("/api/samples")
+    listing = as_json(text) if status == 200 else None
+    cards = listing.get("samples") if isinstance(listing, dict) else None
+    if not isinstance(cards, list):
+        return [f"The list of recorded samples did not load (HTTP {status or 'no answer'})."]
+    failures = []
+    if health and cards and health.get("samples") != len(cards):
+        failures.append(
+            f"/api/health counts {health.get('samples')} samples; the list has {len(cards)}."
+        )
+    for card in cards:
+        sample_id = card.get("id") if isinstance(card, dict) else None
+        if not isinstance(sample_id, str) or not sample_id:
+            failures.append("A sample in the list has no id.")
+            continue
+        missing = [field for field in CARD_FIELDS if not card.get(field)]
+        if missing:
+            failures.append(f"The sample {sample_id} card is missing: {', '.join(missing)}.")
+        name = f"The sample {sample_id}"
+        status, text = get("/api/sample?" + urllib.parse.urlencode({"id": sample_id}))
+        failures += replay_failures(name, name, status, text)
     return failures
 
 
