@@ -1,0 +1,64 @@
+Client: Valdoré Regional Transit Authority (fictional)
+Country: France
+Industry: Public transport (bus and tram)
+Engagement: Passenger complaints and feedback portal
+Classification: Fictional test data only
+
+1. Background
+
+Valdoré Regional Transit Authority runs 38 bus lines and 2 tram lines for about 1.2 million residents. Passengers send complaints and compliments by email, through a web form and through the call centre. The call centre has 14 agents and uses a ticketing tool that we will keep. Complaints are copied by hand into spreadsheets. The average first answer takes 12 days and a few complaints are lost every month. The regional council has asked us to reach a first answer within 3 working days.
+
+2. Goal
+
+We want one portal where complaints are registered, assigned to the right team, answered and reported on. Passengers must be able to follow the status of their complaint without calling us. Managers must see volumes, response times and repeat causes.
+
+3. What the portal must do
+
+- Accept complaints from a web form, from email forwarding and from call centre agents.
+- Create a case with a reference number and send the passenger a confirmation.
+- Assign each case to a team by line, type of complaint and urgency. Safety complaints go to the duty manager at once.
+- Track the case through received, assigned, in progress, waiting for the passenger, answered and closed.
+- Send status updates and the final answer by email. Texting is out of scope for the first release.
+- Let passengers look up a case with the reference number and the email address they used.
+- Provide a dashboard for managers with volumes, average response time, cases over the 3-day target and the top causes by line.
+- Keep an audit history of who changed what and when.
+
+4. Existing systems
+
+The call centre ticketing tool has a documented REST API, but we have not confirmed which operations are available. The portal must read and create cases there and must not replace it. Staff sign in with our identity provider (single sign-on). The bus scheduling system is out of scope.
+
+5. Data and security
+
+Complaints contain names, email addresses and sometimes health information. All passenger data must stay in the European Union. Cases are kept for 24 months and then deleted. Our data protection officer must approve the data processing description before go-live. Access is role based. Staff must use multi-factor authentication. The portal must log access to cases. We expect a penetration test before go-live.
+
+6. Accessibility and language
+
+The public pages must meet WCAG 2.1 level AA and the French public service accessibility framework. The interface is in French first, with English as a second language.
+
+7. Volumes and peaks
+
+We receive about 900 complaints a month. Volumes double in the first two weeks of September when the school year and the new timetable start, and during winter strikes. The portal must stay available and fast during those periods. A target of 99.5 percent monthly availability is acceptable.
+
+8. Timeline
+
+We want to start on 15 March 2027. The new timetable starts on 1 September 2027 and the portal must be live before 16 August 2027, so that staff can be trained and the first complaints can be handled before the busy weeks. We expect a working first release to be used by a pilot team about halfway through the project.
+
+9. Budget and contract
+
+The approved budget is a fixed 150,000 euros excluding VAT. It cannot be exceeded. We want a fixed-price contract with payments tied to accepted milestones. Our procurement rules require a written change request for any change in scope, price or dates. The final payment is released after acceptance and a 30-day warranty period.
+
+10. Our team
+
+A product owner from the customer service department is available two days a week. One of our IT staff can support the integration with the ticketing tool and single sign-on. We do not have developers to spare.
+
+11. Acceptance
+
+The portal is accepted when: a passenger can register a complaint and follow its status; a case created in the portal appears in the ticketing tool within 5 minutes; the manager dashboard shows the agreed measures; the accessibility audit has no blocking issue; the penetration test has no high-risk finding left open; and the pilot team has handled at least 200 real cases.
+
+12. What we ask from you
+
+Please propose the solution, the delivery plan, the team and the cost. Explain what you need from us and what you assume. Tell us about the risks you see, especially the integration with the ticketing tool, the accessibility audit and the September peak. Do not invent answers to the points we have not decided yet; list them as questions.
+
+13. Open questions
+
+Which ticketing tool operations are available through the API? Can we send emails from our own domain? Is a pilot team of 8 agents realistic? Who writes the French and English texts?

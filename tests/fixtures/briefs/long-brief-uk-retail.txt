@@ -1,0 +1,59 @@
+Client: Hearthside Home Ltd (fictional)
+Country: United Kingdom
+Industry: Online homeware retail
+Engagement: Returns and refunds platform
+Classification: Fictional test data only
+
+1. Background
+
+Hearthside Home Ltd is an online homeware retailer with about 80 staff and 250,000 orders a year. Returns are handled by email and a shared spreadsheet. Support staff copy details between the order system, the warehouse sheet and the finance system. Refunds take up to 10 days, some returns are refunded twice and some are never refunded. Customers write to ask where their refund is, which is now our largest source of support contacts.
+
+2. Goal
+
+We want a returns and refunds platform that takes a customer from return request to refund without manual copying. The customer should see the status at every step. Support should only handle exceptions. Finance should have a weekly report that matches refunds to returned goods.
+
+3. Process to support
+
+1. The customer requests a return from their order page, chooses the items and a reason and may add photos.
+2. The rules decide automatically whether the return is accepted (within 30 days, item eligible, value under a limit) or goes to support for review.
+3. The customer receives a returns label by email.
+4. The warehouse scans the parcel on arrival and records the condition of each item: as new, opened, damaged.
+5. The platform proposes the refund amount from the order, the condition and the return policy. Finance approves refunds over 250 pounds.
+6. The refund is requested from our payment provider and the customer is told.
+7. Exceptions such as missing items, wrong items and refund failures are queued for support with a clear reason.
+
+4. Systems
+
+Our e-commerce platform exposes orders through an API and sends webhooks for new orders. The warehouse uses a spreadsheet and a handheld scanner app that can export files. Our payment provider handles all card payments and exposes a refunds API. Our finance system takes a daily file. We want to keep all of these. We do not want to store any card data.
+
+5. Data and security
+
+The platform handles customer names, addresses, order details and photos, which are personal data. Data should be stored in the United Kingdom or the European Union. Staff access must be role based with multi-factor authentication. We need an audit history of every approval and refund. A security review of the finished platform is expected before go-live.
+
+6. Customer experience
+
+The returns pages must work well on phones and meet WCAG 2.1 level AA. Customers must be able to see the status without logging in again, using their order number and email address. Emails must be sent from our own domain.
+
+7. Reports
+
+Weekly finance report: refunds paid, refunds pending, refunds over the approval limit, refunds without a matching returned item. Support dashboard: open exceptions by reason and age. Operations: return rate by product and by reason.
+
+8. Peaks and dates
+
+Our peak season runs from 1 November to 24 December, when returns triple. The platform must be live and stable before 1 October 2027, so that it has a month of normal traffic before the peak. We want to start on 11 January 2027. We want a first release for the support team after about four months so that we can learn from real use.
+
+9. Budget and contract
+
+We have not approved a budget. A rough internal view is between 90,000 and 120,000 pounds in total, excluding VAT, but this is not a limit. We prefer to pay for the time you spend (time and materials) with a monthly report, and we want a clear estimate and the main assumptions. We can free two of our own engineers for about half of their time to work with you on the integrations.
+
+10. Success measures
+
+Refund time down from up to 10 days to 3 days. Refund-related support contacts down by 50 percent. No double refunds. At least 90 percent of returns decided automatically within one minute.
+
+11. What we ask from you
+
+Please propose the solution, the plan, the team, the cost and the assumptions. Describe how you will deliver before the peak and what you will do if the dates slip. Explain the risks, especially the warehouse scanner files, the refunds API and the peak season. Do not invent answers to the points we have not decided yet; list them as questions.
+
+12. Open questions
+
+Does the payment provider support partial refunds through the API? Can the scanner app export files every few minutes? Who owns the returns policy rules? Do we need to keep photos, and for how long?

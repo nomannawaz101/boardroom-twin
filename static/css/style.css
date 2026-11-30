@@ -114,6 +114,22 @@ a:hover { color: var(--primary-ink); }
 .hero-main { background: #fff; color: #2e2a7a; border: 0; }
 .hero-second { background: transparent; color: #fff; border: 1px solid #8e94d6; }
 .hero-note { font-size: 12.5px; color: #c7cbef; }
+/* Recorded sample runs (Phase 8b): one card per entry in data/samples/index.json. */
+.sample-runs { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.sample-runs-h { margin: 0; font-size: 16px; color: #fff; }
+.hero .sample-runs-intro { font-size: 13.5px; color: #d5d9f5; }
+.sample-runs-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.sample-runs-list li { display: flex; min-width: 0; }
+.run-card { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 44px; padding: 12px 14px; border-radius: 10px; background: #fff; border: 2px solid transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.run-card:hover { border-color: #8e94d6; }
+.run-card:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-color: var(--primary); }
+.run-card:disabled { cursor: not-allowed; opacity: 0.65; }
+.run-card-title { font-size: 15px; font-weight: 700; color: #2e2a7a; }
+.run-card-story { font-size: 13.5px; line-height: 1.45; color: var(--text-2); }
+.run-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; color: var(--text-2); }
+.run-card-where { font-weight: 600; overflow-wrap: anywhere; }
+.run-card .run-card-verdict { white-space: normal; }
+.run-card-note { font-size: 12.5px; color: var(--muted); }
 .intro-line { margin: 0; font-size: 14px; color: var(--text-2); }
 .how { display: flex; flex-direction: column; gap: 8px; }
 .how-h { margin: 0; font-size: 15px; }

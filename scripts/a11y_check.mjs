@@ -2,8 +2,11 @@
 //
 // Replays a recorded run through the real page in headless Edge or Chrome (the /api/sample answer
 // is swapped for the given replay and every stage request is refused, so no model is called),
-// then on the start page, each stage page, the report and the client view, at 390, 768 and
-// 1280 px wide: runs axe-core, checks for horizontal scroll and clipped text, and counts h1.
+// then on the start page (first as it loads, with the sample chooser, then after the run), each
+// stage page, the report and the client view, at 390, 768 and 1280 px wide: runs axe-core,
+// checks for horizontal scroll and clipped text, and counts h1. The list of samples
+// (/api/samples) comes from the app itself; the run is started from the first sample card, or
+// from the single "Watch the sample run" button when the app lists none.
 //
 // axe-core is not a dependency of the app. Get it once, outside the repo:
 //   npm install --no-save --prefix <some folder> axe-core@4
@@ -61,7 +64,12 @@ const until = async (expr, ms = 60000) => { for (let t = 0; t < ms; t += 250) { 
 
 await send("Runtime.enable");
 await send("Page.enable");
-await send("Fetch.enable", { patterns: ["sample", "discover", "draft", "board", "revise", "report"].map((p) => ({ urlPattern: `*/api/${p}*` })) });
+// "*/api/sample" and "*/api/sample?*", not "*/api/sample*": the list at /api/samples is the
+// app's own.
+const SWAPPED = ["sample", "sample?*", "discover*", "draft*", "board*", "revise*", "report*"];
+await send("Fetch.enable", { patterns: SWAPPED.map((p) => ({ urlPattern: `*/api/${p}` })) });
+// The control that starts the replay: the first sample card, or the single button.
+const WATCH = "(document.querySelector('#sample-runs-list .run-card') || document.getElementById('watch-sample'))";
 
 // What each view is, and how to get to it once the replay has reached the report.
 const VIEWS = [
@@ -84,12 +92,22 @@ const LAYOUT = `(() => {
 
 const findings = [];
 let failed = false;
+async function check(width, name) {
+  const layout = await evaluate(LAYOUT);
+  const axe = await evaluate(`axe.run(document, { resultTypes: ['violations'] }).then((r) => r.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help, targets: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) })))`);
+  const serious = axe.filter((v) => v.impact === "serious" || v.impact === "critical");
+  if (serious.length || layout.wide || layout.cut.length) failed = true;
+  findings.push({ width, view: name, layout, axe });
+  process.stdout.write(`${width}px ${name}: h1 ${layout.h1}, sideways scroll ${layout.wide ? `yes (${layout.scrollWidth}px)` : "no"}, cut text ${layout.cut.length ? JSON.stringify(layout.cut) : "none"}, axe ${axe.length ? axe.map((v) => `${v.id} (${v.impact}, ${v.nodes})`).join("; ") : "clean"}\n`);
+}
 for (const width of WIDTHS) {
   await send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
   await send("Page.navigate", { url: appUrl });
   await sleep(1500);
-  await until("!document.getElementById('watch-sample').disabled", 10000);
-  await evaluate("document.getElementById('watch-sample').click(), true");
+  await until(`!${WATCH}.disabled`, 10000);
+  await evaluate(axeSource + "; true");
+  await check(width, "start, before a run");
+  await evaluate(`${WATCH}.click(), true`);
   if (!(await until("!document.getElementById('report-body').hidden && !!document.querySelector('.client-btn')"))) {
     process.stdout.write(`${width}px: the replay did not reach the report\n`);
     failed = true;
@@ -100,12 +118,7 @@ for (const width of WIDTHS) {
     if (name === "client view") await evaluate("document.querySelector('.step[data-stage=\"5\"]').click(), true");
     await evaluate(`(${go}), true`);
     await sleep(500);
-    const layout = await evaluate(LAYOUT);
-    const axe = await evaluate(`axe.run(document, { resultTypes: ['violations'] }).then((r) => r.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help, targets: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) })))`);
-    const serious = axe.filter((v) => v.impact === "serious" || v.impact === "critical");
-    if (serious.length || layout.wide || layout.cut.length) failed = true;
-    findings.push({ width, view: name, layout, axe });
-    process.stdout.write(`${width}px ${name}: h1 ${layout.h1}, sideways scroll ${layout.wide ? `yes (${layout.scrollWidth}px)` : "no"}, cut text ${layout.cut.length ? JSON.stringify(layout.cut) : "none"}, axe ${axe.length ? axe.map((v) => `${v.id} (${v.impact}, ${v.nodes})`).join("; ") : "clean"}\n`);
+    await check(width, name);
   }
 }
 // Keyboard: from the start page to the report and the client PDF button with Tab, Enter and
@@ -136,8 +149,8 @@ const keyboard = { unseenFocus: new Set() };
 await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
 await send("Page.navigate", { url: appUrl });
 await sleep(1500);
-await until("!document.getElementById('watch-sample').disabled", 10000);
-const toWatch = await tabTo("document.activeElement.id === 'watch-sample' || document.activeElement.id === 'watch-sample-2'");
+await until(`!${WATCH}.disabled`, 10000);
+const toWatch = await tabTo("document.activeElement.classList.contains('run-card') || document.activeElement.id === 'watch-sample' || document.activeElement.id === 'watch-sample-2'");
 await key("Enter", "Enter", 13);
 const reachedReport = await until("!document.getElementById('report-body').hidden && !!document.querySelector('.client-btn')");
 const reportFocus = await evaluate("document.activeElement.tagName === 'H1' && !!document.activeElement.closest('#view-report')");

@@ -94,6 +94,14 @@ class SampleMissing(AppError):
     message = "The recorded sample run is not available."
 
 
+class SampleUnknown(AppError):
+    """A sample id that is not in the index."""
+
+    code = "sample_unknown"
+    status = 404
+    message = "There is no recorded sample run with that name. Please choose one from the list."
+
+
 class StateRefused(AppError):
     """The run state sent back was changed, signed with another secret, or out of order."""
 

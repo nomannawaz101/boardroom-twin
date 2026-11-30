@@ -4,7 +4,7 @@ What was checked, what was fixed, and what remains. Checked with recorded replay
 
 ## How it is checked
 
-`scripts/a11y_check.mjs` is a development-only check and is not part of the deployed app. It replays a recorded run through the real page in headless Edge or Chrome. The `/api/sample` answer is swapped for the given replay and every stage request is refused. It then visits the start page, the proposal team, the client board, the revisions, the report and the client view, each at 390, 768 and 1280 px wide. On every view it:
+`scripts/a11y_check.mjs` is a development-only check and is not part of the deployed app. It replays a recorded run through the real page in headless Edge or Chrome. The `/api/sample` answer is swapped for the given replay and every stage request is refused; the list of samples (`/api/samples`) is the app's own. It first checks the start page as it loads, with the sample chooser, then starts the replay from the first sample card (or from "Watch the sample run" when no samples are listed). It then visits the start page again, the proposal team, the client board, the revisions, the report and the client view, each at 390, 768 and 1280 px wide. On every view it:
 
 - runs [axe-core](https://github.com/dequelabs/axe-core) with its default rules;
 - checks that nothing scrolls sideways;
@@ -13,7 +13,7 @@ What was checked, what was fixed, and what remains. Checked with recorded replay
 
 It then walks the whole flow with the keyboard at 1280 px:
 
-1. Tab to "Watch the sample run" and start it with Enter.
+1. Tab to the first sample card (or "Watch the sample run") and start it with Enter.
 2. Check that focus is on the report's heading when the report appears.
 3. Tab to "Proposal for the client (PDF)" and open it with Space.
 4. Check that focus moves into the client view.
