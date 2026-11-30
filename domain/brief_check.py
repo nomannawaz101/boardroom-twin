@@ -4,6 +4,7 @@ brief. Pure code.
 """
 
 import re
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -75,9 +76,23 @@ def statements_text(claims: Sequence[Claim]) -> str:
     return "\n".join(c.text for c in claims)
 
 
+def plain(text: str) -> str:
+    """Lower case, accents removed, punctuation as spaces: "Valdoré, S.A." reads
+    "valdore s a"."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    letters = "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
+    return " ".join(re.sub(r"[^\w]+|_", " ", letters).split())
+
+
+def names_client(text: str, client: str) -> bool:
+    """The client's name in the text as whole words, ignoring accents, case and punctuation."""
+    name = plain(client)
+    return bool(name) and f" {name} " in f" {plain(text)} "
+
+
 def client_check(claims: Sequence[Claim], case_file: CaseFile) -> BriefCheck:
     client = case_file.client or THE_CLIENT
-    named = contains_words(statements_text(claims), client)
+    named = names_client(statements_text(claims), client)
     if named:
         return BriefCheck(
             name="client", passed=True, text=f"The draft names the client as {client}."
