@@ -102,6 +102,15 @@ export function notClearedNote(count) {
   return `${count} ${count === 1 ? "item" : "items"} to confirm. The client board did not clear this draft.`;
 }
 
+// The recorded sample runs on the start page (static/js/sample-runs.js).
+export const SAMPLE_RUNS = {
+  heading: "Watch a recorded run",
+  intro: "Choose one to watch the whole run, stage by stage. No AI call, no cost.",
+  note: "Recorded sample run. Not generated from your brief.",
+  where: (client, country) => `${client} · ${country}`,
+  verdict: (label) => `Verdict: ${label}`,
+};
+
 export const WORDS = {
   recordedBanner: "Recorded sample run. Not generated from your brief.",
   livePaused: "Live runs are paused. Showing the recorded sample run.",

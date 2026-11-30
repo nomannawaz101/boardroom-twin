@@ -7,7 +7,7 @@ import {
   bidRoundCard, changesSince, decisionMemo, finalProposal, gatesByRound, keyNumbers, loopChips,
   briefChecks, loopStats, meetingPrep, requirementsTable, setTableOpen, objectionsTable, scoreMoves, whatNext, prototypeCard, scoresByRound, verdictBanner, whyStopped,
 } from "./render-loop.js";
-import { BUSY_RETRYING, MODES, PAGE_TEXT, ROLES, UPLOAD, WORDS, reviewerCount, setClientIds, stepName, tabTitle } from "./labels.js";
+import { BUSY_RETRYING, MODES, PAGE_TEXT, ROLES, SAMPLE_RUNS, UPLOAD, WORDS, reviewerCount, setClientIds, stepName, tabTitle } from "./labels.js";
 import { boardTakeaway, loopTakeaway, reportTakeaway, requirementsLine, teamTakeaway } from "./takeaways.js";
 import {
   idleRail, railChip, readActivity, runSummary, setRecorded, stageRail, stageState, writeActivity,
@@ -22,6 +22,7 @@ import { afterUpload, readBrief } from "./upload.js";
 import { countryConflict, factsLine, startState } from "./start-form.js";
 import { READ_DELAY_MS, fillsFrom, readBriefFacts, readLine } from "./read-brief.js";
 import { clientDocument } from "./render-client.js";
+import { sampleRunCards, sampleUrl, usableSamples } from "./sample-runs.js";
 
 // Errors the user fixes on the brief screen (the brief or the passcode), so they show there.
 const INPUT_ERRORS = new Set(["input_blocked", "too_long", "not_a_brief", "bad_passcode"]);
@@ -42,7 +43,7 @@ const els = {
   client: $("client"), country: $("country"), brief: $("brief"), counter: $("brief-counter"),
   confirmed: $("confirmed"), start: $("start-live"), startMessage: $("start-message"),
   watch: $("watch-sample"), watch2: $("watch-sample-2"), recordedBanner: $("recorded-banner"),
-  busyNote: $("busy-note"),
+  busyNote: $("busy-note"), sampleRuns: $("sample-runs"), sampleRunsList: $("sample-runs-list"),
   file: $("file"), uploadBox: $("upload-box"), uploadFile: $("upload-file"), uploadName: $("upload-name"),
   uploadRemove: $("upload-remove"), uploadMessage: $("upload-message"),
   passcode: $("passcode"), passField: document.querySelector(".pass-field"),
@@ -484,11 +485,12 @@ async function startRunFromBrief() {
   await discover(body);
 }
 
-// The recorded sample run, stage by stage through the same screens, with a short pause per
-// stage. No model call and no cost; every screen says it is recorded.
-async function watchSample(clearMessage = true) {
+// A recorded sample run, stage by stage through the same screens, with a short pause per
+// stage. No model call and no cost; every screen says it is recorded. With no id, the first
+// sample. The brief, Client and Country fields are left exactly as they are.
+async function watchSample(clearMessage = true, id = null) {
   if (run.busy || starting) return;
-  const responses = await getJson("/api/sample");
+  const responses = await getJson(sampleUrl(id));
   if (!responses || !responses.recorded) {
     showStartMessage(message("m-err", null, WORDS.sampleMissing));
     return;
@@ -526,7 +528,18 @@ function sampleChoice() {
 }
 
 function setWatchDisabled(disabled) {
-  for (const button of [els.watch, els.watch2]) button.disabled = disabled || !sampleReady;
+  const cards = els.sampleRunsList.querySelectorAll("button");
+  for (const button of [els.watch, els.watch2, ...cards]) button.disabled = disabled || !sampleReady;
+}
+
+// The chooser: one card per recorded run in the index. With none listed, the single
+// "Watch the sample run" button stays, as before.
+async function loadSampleRuns(choose) {
+  const samples = usableSamples(await getJson("/api/samples"));
+  els.sampleRunsList.replaceChildren(...sampleRunCards(samples, choose));
+  els.sampleRuns.hidden = samples.length === 0;
+  els.watch.hidden = samples.length > 0;
+  setWatchDisabled(inProgress());
 }
 
 async function discover(body) {
@@ -951,6 +964,9 @@ async function init() {
   els.uploadRemove.textContent = UPLOAD.remove;
   els.watch.addEventListener("click", watch);
   els.watch2.addEventListener("click", watch);
+  $("sample-runs-h").textContent = SAMPLE_RUNS.heading;
+  $("sample-runs-intro").textContent = SAMPLE_RUNS.intro;
+  const watchOne = inFlight(inProgress, (id) => watchSample(true, id));
   $("start-with-brief").addEventListener("click", () => {
     $("brief-card").scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     els.brief.focus({ preventScroll: true });
@@ -985,6 +1001,7 @@ async function init() {
     for (const note of [$("sample-note"), $("sample-note-2")]) note.hidden = sampleReady;
     renderRail();
   }
+  await loadSampleRuns(watchOne);
   await loadSamples();
 }
 
