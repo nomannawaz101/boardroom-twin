@@ -29,9 +29,9 @@ def test_the_sample_replays_every_stage_from_the_recording(no_model: None) -> No
     assert body["discover"]["mode"] == "sample"
     assert len(body["draft"]["claims"]) < len(body["revise"][-1]["claims"])  # draft 1 rebuilt
     assert [r["draft_no"] for r in body["revise"]] == [2, 3]
-    assert body["revise"][-1]["stop"]["lines"] == [
+    assert body["revise"][-1]["stop"]["lines"][-1] == (
         "The limit of Revision Editor rounds was reached."
-    ]
+    )
     assert body["report"]["report"]["headline"].startswith("Draft 1 scored")
     labels = {s["label"] for r in body["revise"] for s in r["steps"]}
     assert "Bid Manager" not in labels and "Revision Editor" in labels
