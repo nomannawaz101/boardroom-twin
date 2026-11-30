@@ -1,0 +1,2954 @@
+{
+ "run_id": "f0acc37cc49b4e8a80f5a11ebddea15f",
+ "mode": "full",
+ "brief": "Client: Hearthside Home Ltd (fictional)\nCountry: United Kingdom\nIndustry: Online homeware retail\nEngagement: Returns and refunds platform\nClassification: Fictional test data only\n\n1. Background\n\nHearthside Home Ltd is an online homeware retailer with about 80 staff and 250,000 orders a year. Returns are handled by email and a shared spreadsheet. Support staff copy details between the order system, the warehouse sheet and the finance system. Refunds take up to 10 days, some returns are refunded twice and some are never refunded. Customers write to ask where their refund is, which is now our largest source of support contacts.\n\n2. Goal\n\nWe want a returns and refunds platform that takes a customer from return request to refund without manual copying. The customer should see the status at every step. Support should only handle exceptions. Finance should have a weekly report that matches refunds to returned goods.\n\n3. Process to support\n\n1. The customer requests a return from their order page, chooses the items and a reason and may add photos.\n2. The rules decide automatically whether the return is accepted (within 30 days, item eligible, value under a limit) or goes to support for review.\n3. The customer receives a returns label by email.\n4. The warehouse scans the parcel on arrival and records the condition of each item: as new, opened, damaged.\n5. The platform proposes the refund amount from the order, the condition and the return policy. Finance approves refunds over 250 pounds.\n6. The refund is requested from our payment provider and the customer is told.\n7. Exceptions such as missing items, wrong items and refund failures are queued for support with a clear reason.\n\n4. Systems\n\nOur e-commerce platform exposes orders through an API and sends webhooks for new orders. The warehouse uses a spreadsheet and a handheld scanner app that can export files. Our payment provider handles all card payments and exposes a refunds API. Our finance system takes a daily file. We want to keep all of these. We do not want to store any card data.\n\n5. Data and security\n\nThe platform handles customer names, addresses, order details and photos, which are personal data. Data should be stored in the United Kingdom or the European Union. Staff access must be role based with multi-factor authentication. We need an audit history of every approval and refund. A security review of the finished platform is expected before go-live.\n\n6. Customer experience\n\nThe returns pages must work well on phones and meet WCAG 2.1 level AA. Customers must be able to see the status without logging in again, using their order number and email address. Emails must be sent from our own domain.\n\n7. Reports\n\nWeekly finance report: refunds paid, refunds pending, refunds over the approval limit, refunds without a matching returned item. Support dashboard: open exceptions by reason and age. Operations: return rate by product and by reason.\n\n8. Peaks and dates\n\nOur peak season runs from 1 November to 24 December, when returns triple. The platform must be live and stable before 1 October 2027, so that it has a month of normal traffic before the peak. We want to start on 11 January 2027. We want a first release for the support team after about four months so that we can learn from real use.\n\n9. Budget and contract\n\nWe have not approved a budget. A rough internal view is between 90,000 and 120,000 pounds in total, excluding VAT, but this is not a limit. We prefer to pay for the time you spend (time and materials) with a monthly report, and we want a clear estimate and the main assumptions. We can free two of our own engineers for about half of their time to work with you on the integrations.\n\n10. Success measures\n\nRefund time down from up to 10 days to 3 days. Refund-related support contacts down by 50 percent. No double refunds. At least 90 percent of returns decided automatically within one minute.\n\n11. What we ask from you\n\nPlease propose the solution, the plan, the team, the cost and the assumptions. Describe how you will deliver before the peak and what you will do if the dates slip. Explain the risks, especially the warehouse scanner files, the refunds API and the peak season. Do not invent answers to the points we have not decided yet; list them as questions.\n\n12. Open questions\n\nDoes the payment provider support partial refunds through the API? Can the scanner app export files every few minutes? Who owns the returns policy rules? Do we need to keep photos, and for how long?",
+ "case_file": {
+  "client": "Hearthside Home Ltd",
+  "country": "United Kingdom",
+  "client_source": "brief",
+  "country_source": "brief",
+  "brief_country": "United Kingdom",
+  "fact_notes": [],
+  "requirement_candidates": 18,
+  "is_brief": true,
+  "goals": [
+   "Returns to refunds without manual copying",
+   "Customer status visible at every step",
+   "Support handles only exceptions",
+   "Finance report matching refunds to goods"
+  ],
+  "warnings": [
+   {
+    "text": "Budget not approved; rough view is 90,000 to 120,000 pounds, not a limit",
+    "quote": "We have not approved a budget."
+   },
+   {
+    "text": "Peak season from 1 November to 24 December, when returns triple",
+    "quote": "Our peak season runs from 1 November to 24 December, when returns triple."
+   },
+   {
+    "text": "Platform must be live and stable before 1 October 2027",
+    "quote": "The platform must be live and stable before 1 October 2027"
+   },
+   {
+    "text": "Security review of the finished platform required before go-live",
+    "quote": "A security review of the finished platform is expected before go-live."
+   }
+  ],
+  "rate": null,
+  "team": null,
+  "start": "2027-01-11",
+  "peak": "Peak season, 1 November to 24 December, when returns triple",
+  "peak_quote": "Our peak season runs from 1 November to 24 December, when returns triple.",
+  "duration_quote": null,
+  "duration_min_days": null,
+  "duration_max_days": null,
+  "flags": {
+   "personal_data": true,
+   "existing_systems": true,
+   "contract_type": "tm",
+   "function": "Customer Support",
+   "seniority": "large",
+   "assumed": [
+    "seniority"
+   ]
+  },
+  "requirements": [
+   {
+    "id": "R1",
+    "text": "Staff access role based with multi-factor authentication",
+    "kind": "constraint",
+    "quote": "Staff access must be role based with multi-factor authentication."
+   },
+   {
+    "id": "R2",
+    "text": "Returns pages must work on phones and meet WCAG 2.1 AA",
+    "kind": "constraint",
+    "quote": "The returns pages must work well on phones and meet WCAG 2.1 level AA."
+   },
+   {
+    "id": "R3",
+    "text": "Platform live and stable before 1 October 2027",
+    "kind": "deadline",
+    "quote": "The platform must be live and stable before 1 October 2027"
+   },
+   {
+    "id": "R4",
+    "text": "Store data in the United Kingdom or the European Union",
+    "kind": "constraint",
+    "quote": "Data should be stored in the United Kingdom or the European Union."
+   },
+   {
+    "id": "R5",
+    "text": "Keep an audit history of every approval and refund",
+    "kind": "constraint",
+    "quote": "We need an audit history of every approval and refund."
+   },
+   {
+    "id": "R6",
+    "text": "Do not store any card data",
+    "kind": "constraint",
+    "quote": "We do not want to store any card data."
+   },
+   {
+    "id": "R7",
+    "text": "Finance approves refunds over 250 pounds",
+    "kind": "constraint",
+    "quote": "Finance approves refunds over 250 pounds."
+   },
+   {
+    "id": "R8",
+    "text": "Peak season when returns triple, so load rises sharply",
+    "kind": "risk",
+    "quote": "when returns triple"
+   },
+   {
+    "id": "R9",
+    "text": "Security review of the finished platform before go-live",
+    "kind": "risk",
+    "quote": "A security review of the finished platform is expected before go-live."
+   },
+   {
+    "id": "R10",
+    "text": "Ownership of returns policy rules is still to be decided",
+    "kind": "later_phase",
+    "quote": "Who owns the returns policy rules?"
+   }
+  ],
+  "systems": [
+   {
+    "name": "e-commerce platform",
+    "quote": "Our e-commerce platform exposes orders through an API"
+   },
+   {
+    "name": "warehouse spreadsheet",
+    "quote": "The warehouse uses a spreadsheet"
+   },
+   {
+    "name": "handheld scanner app",
+    "quote": "a handheld scanner app that can export files"
+   },
+   {
+    "name": "payment provider",
+    "quote": "Our payment provider handles all card payments and exposes a refunds API."
+   },
+   {
+    "name": "finance system",
+    "quote": "Our finance system takes a daily file."
+   }
+  ]
+ },
+ "flags": {
+  "personal_data": true,
+  "existing_systems": true,
+  "contract_type": "tm",
+  "function": "Customer Support",
+  "seniority": "large",
+  "assumed": [
+   "seniority"
+  ]
+ },
+ "board_plan": {
+  "seats": [
+   {
+    "id": "cfo",
+    "kind": "scoring",
+    "title": "CFO",
+    "why": "Always on the board: owns the budget."
+   },
+   {
+    "id": "vp_director",
+    "kind": "scoring",
+    "title": "VP, Customer Support",
+    "why": "Always on the board: owns the business outcome."
+   },
+   {
+    "id": "enterprise_architect",
+    "kind": "scoring",
+    "title": "Enterprise Architect",
+    "why": "Existing systems are touched."
+   },
+   {
+    "id": "procurement",
+    "kind": "gate",
+    "title": "Procurement & Contracts",
+    "why": "Time-and-materials contract."
+   },
+   {
+    "id": "security",
+    "kind": "gate",
+    "title": "Security Officer",
+    "why": "Personal data is involved."
+   }
+  ],
+  "skipped": []
+ },
+ "design": {
+  "parts": [
+   {
+    "name": "Returns Portal",
+    "purpose": "Mobile, accessible pages where customers request and track returns"
+   },
+   {
+    "name": "Returns Workflow Engine",
+    "purpose": "Applies rules, routes approvals, and keeps exceptions for support"
+   },
+   {
+    "name": "Refund Orchestration Service",
+    "purpose": "Issues refunds through the provider without storing card data"
+   },
+   {
+    "name": "Staff Console and Audit",
+    "purpose": "Role-based, MFA-protected staff access with full audit history"
+   },
+   {
+    "name": "Finance Reconciliation Report",
+    "purpose": "Matches refunds to goods received for finance"
+   }
+  ],
+  "integrations": [
+   {
+    "system": "e-commerce platform",
+    "how": "Read orders through its API to validate return requests and show status.",
+    "read_only": null
+   },
+   {
+    "system": "warehouse spreadsheet",
+    "how": "Import goods-received data from the spreadsheet to confirm returned items. Exact file format TO CONFIRM.",
+    "read_only": null
+   },
+   {
+    "system": "handheld scanner app",
+    "how": "Ingest the files the scanner app exports to record items received.",
+    "read_only": null
+   },
+   {
+    "system": "payment provider",
+    "how": "Trigger refunds through its refunds API; card data stays with the provider.",
+    "read_only": null
+   },
+   {
+    "system": "finance system",
+    "how": "Send the daily file of refunds and matched goods. File layout TO CONFIRM.",
+    "read_only": null
+   }
+  ],
+  "phases": [
+   {
+    "no": 1,
+    "name": "Automated returns to refunds",
+    "scope": [
+     "Customer returns portal with status tracking",
+     "Order lookup from e-commerce platform",
+     "Refund issue via payment provider API",
+     "Finance approval for refunds over 250 pounds"
+    ]
+   },
+   {
+    "no": 2,
+    "name": "Warehouse and exceptions",
+    "scope": [
+     "Scanner and spreadsheet goods-received import",
+     "Exception queue for support staff",
+     "Audit history of approvals and refunds",
+     "Role-based access with multi-factor authentication"
+    ]
+   },
+   {
+    "no": 3,
+    "name": "Finance and hardening",
+    "scope": [
+     "Refund-to-goods matching report",
+     "Daily file to finance system",
+     "Peak season load readiness checks",
+     "Fixes from pre-go-live security review"
+    ]
+   }
+  ],
+  "out_of_scope": [
+   "Storing or processing any card data",
+   "Defining or owning the returns policy rules",
+   "Replacing the e-commerce platform or finance system",
+   "Replacing the warehouse spreadsheet or scanner app"
+  ]
+ },
+ "estimate": null,
+ "schedule": {
+  "start": "2027-01-11",
+  "go_live": "2027-04-27",
+  "phases": [
+   {
+    "no": 1,
+    "start": "2027-01-11",
+    "end": "2027-02-19",
+    "working_days": 30
+   },
+   {
+    "no": 2,
+    "start": "2027-02-22",
+    "end": "2027-03-29",
+    "working_days": 25
+   },
+   {
+    "no": 3,
+    "start": "2027-03-30",
+    "end": "2027-04-26",
+    "working_days": 20
+   }
+  ],
+  "holidays_checked": true,
+  "holidays": [
+   "2027-03-26"
+  ],
+  "holidays_country": "United Kingdom",
+  "holidays_source": "api"
+ },
+ "risks": null,
+ "claims": [
+  {
+   "id": "C1",
+   "section": "executive_summary",
+   "text": "Hearthside Home Ltd needs returns to flow into refunds without manual copying.",
+   "origin": "proposal",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C2",
+   "section": "executive_summary",
+   "text": "We will automate returns to refunds, show customers their status, and leave support handling only exceptions.",
+   "origin": "proposal",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C3",
+   "section": "client_situation",
+   "text": "The platform must be live and stable before 1 October 2027.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "The platform must be live and stable before 1 October 2027",
+   "covers": [
+    "R3"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C4",
+   "section": "client_situation",
+   "text": "Returns touch an e-commerce platform, warehouse spreadsheet, scanner app, payment provider and finance system.",
+   "origin": "derived",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C5",
+   "section": "proposed_solution",
+   "text": "A Returns Portal gives customers mobile, accessible pages to request and track returns.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R2"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C6",
+   "section": "proposed_solution",
+   "text": "A Returns Workflow Engine applies rules, routes approvals, and keeps exceptions for support.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R7"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C7",
+   "section": "proposed_solution",
+   "text": "A Refund Orchestration Service issues refunds through the payment provider without storing card data.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R6"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C8",
+   "section": "proposed_solution",
+   "text": "A Staff Console gives role-based, MFA-protected access with full audit history.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R1",
+    "R5"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C9",
+   "section": "proposed_solution",
+   "text": "A Finance Reconciliation Report matches refunds to goods received for finance.",
+   "origin": "architect",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C10",
+   "section": "scope",
+   "text": "We will keep all customer data in the United Kingdom or the European Union.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R4"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C11",
+   "section": "scope",
+   "text": "We will give staff role-based access with multi-factor authentication and keep an audit history of every approval and refund.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R1",
+    "R5"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C12",
+   "section": "scope",
+   "text": "We will build returns pages that work well on phones and meet WCAG 2.1 level AA.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R2"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C13",
+   "section": "scope",
+   "text": "We will store no card data and route refunds over 250 pounds to finance for approval.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R6",
+    "R7"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C14",
+   "section": "scope",
+   "text": "Defining returns policy rules and replacing existing systems are out of scope.",
+   "origin": "architect",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R10"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C15",
+   "section": "team_cost",
+   "text": "The commercial model is time and materials.",
+   "origin": "derived",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C16",
+   "section": "risks",
+   "text": "Peak season runs from 1 November to 24 December, when returns triple.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Our peak season runs from 1 November to 24 December, when returns triple.",
+   "covers": [
+    "R8"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C17",
+   "section": "risks",
+   "text": "We will include peak season load readiness checks in the final phase.",
+   "origin": "architect",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R8"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C18",
+   "section": "risks",
+   "text": "A security review of the finished platform is expected before go-live, and fixes may be needed.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "A security review of the finished platform is expected before go-live.",
+   "covers": [
+    "R9"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C19",
+   "section": "assumptions",
+   "text": "Confirm with the client: the warehouse spreadsheet format and the finance daily file layout.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C20",
+   "section": "client_situation",
+   "text": "Who owns the returns policy rules.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "who owns the returns policy rules",
+   "covers": [
+    "R10"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C21",
+   "section": "next_steps",
+   "text": "We will agree the warehouse and finance file layouts with the client's teams.",
+   "origin": "proposal",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C22",
+   "section": "next_steps",
+   "text": "We will plan the security review with the client ahead of go-live.",
+   "origin": "proposal",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R9"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C23",
+   "section": "risks",
+   "text": "Peak season returns triple, so load may rise sharply, so we will run load readiness checks before go-live.",
+   "origin": "analyst",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R8"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C24",
+   "section": "risks",
+   "text": "We will fix security review findings within the reserved stage 3 time; extra effort needs a written change request first.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R9",
+    "R3"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C25",
+   "section": "risks",
+   "text": "Warehouse spreadsheet file format is unconfirmed, so we will agree the import format with the client before build.",
+   "origin": "analyst",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R3"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C26",
+   "section": "risks",
+   "text": "Returns policy rule ownership is undecided, so we will ask the client to name a rules owner before phase one.",
+   "origin": "analyst",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R10"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C27",
+   "section": "assumptions",
+   "text": "Confirm with the client: Personal data must be handled under UK GDPR; please confirm storage in the UK or EU.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C28",
+   "section": "assumptions",
+   "text": "Confirm with the client: Please confirm that no card data is stored, as card data stays with the payment provider.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C29",
+   "section": "assumptions",
+   "text": "Confirm with the client: the day rate and team size, so the cost can be calculated.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C30",
+   "section": "team_cost",
+   "text": "Effort: 205 engineer-days over 3 stages. Cost to confirm: no day rate.",
+   "origin": "calculated",
+   "locked": true,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C31",
+   "section": "timeline",
+   "text": "Stage 1: Mon Jan 11, 2027 to Fri Feb 19, 2027 (30 working days).",
+   "origin": "calculated",
+   "locked": true,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C32",
+   "section": "timeline",
+   "text": "Stage 2: Mon Feb 22, 2027 to Mon Mar 29, 2027 (25 working days).",
+   "origin": "calculated",
+   "locked": true,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C33",
+   "section": "timeline",
+   "text": "Stage 3: Tue Mar 30, 2027 to Mon Apr 26, 2027 (20 working days).",
+   "origin": "calculated",
+   "locked": true,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C34",
+   "section": "timeline",
+   "text": "Dates skip weekends and national public holidays in United Kingdom: Fri Mar 26, 2027.",
+   "origin": "calculated",
+   "locked": true,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C35",
+   "section": "timeline",
+   "text": "Go-live: Tue Apr 27, 2027, 75 working days after the start on Mon Jan 11, 2027.",
+   "origin": "calculated",
+   "locked": true,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C36",
+   "section": "team_cost",
+   "text": "We will handle scope changes by written change request stating effect on engineer-days and cost, agreed before work starts.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O6"
+  },
+  {
+   "id": "C37",
+   "section": "proposed_solution",
+   "text": "Lumen Works will deliver an integration architecture covering interfaces, data flows, error handling and ownership in stage 1.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O5"
+  },
+  {
+   "id": "C38",
+   "section": "team_cost",
+   "text": "We will invoice each stage only after the client accepts it against the agreed written acceptance criteria.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O7"
+  },
+  {
+   "id": "C39",
+   "section": "risks",
+   "text": "We will encrypt personal data in transit and at rest and handle it under UK GDPR.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O8"
+  },
+  {
+   "id": "C40",
+   "section": "assumptions",
+   "text": "Confirm with the client: We will record in stage 1 how each applicable data rule is met by access control, encryption and audit history.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O9"
+  },
+  {
+   "id": "C41",
+   "section": "assumptions",
+   "text": "Confirm with the client: their budget limit and approval route, so the cost can be set against it.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "C1"
+  },
+  {
+   "id": "C42",
+   "section": "assumptions",
+   "text": "Confirm with the client: who owns the returns policy rules, and that the rules will be delivered before phase one starts.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "C3"
+  },
+  {
+   "id": "C43",
+   "section": "assumptions",
+   "text": "Confirm with the client: sample warehouse spreadsheet and finance files and their layouts will be supplied before build starts.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "C4"
+  },
+  {
+   "id": "C44",
+   "section": "assumptions",
+   "text": "Confirm with the client: finance agrees the 250 pound approval threshold and the expected share of returns needing approval.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "C2"
+  }
+ ],
+ "draft_no": 3,
+ "rounds": [
+  {
+   "no": 1,
+   "seats": [
+    {
+     "seat_id": "cfo",
+     "kind": "scoring",
+     "title": "CFO",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "cost_clarity",
+       "label": "Cost clarity",
+       "weight": 0.4,
+       "rating": 2.0,
+       "reason": "The proposal gives 205 engineer-days but no day rate, team size or total price (C29, C30), and time and materials (C15) offers no cost ceiling."
+      },
+      {
+       "id": "value",
+       "label": "Value",
+       "weight": 0.35,
+       "rating": 5.0,
+       "reason": "The scope covers the stated goals, including portal, workflow, refunds and reconciliation, but without a price I cannot judge the return on spend."
+      },
+      {
+       "id": "budget_fit",
+       "label": "Budget fit",
+       "weight": 0.25,
+       "rating": 3.0,
+       "reason": "The budget is unapproved at a rough 90,000 to 120,000 pounds, and with no cost figure I cannot tell whether 205 days fits within it."
+      }
+     ],
+     "score": 3.3,
+     "needed": 7.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "I would accept only with a full price, ideally capped or fixed per stage, that fits the budget and states what is included for security fixes.",
+     "quote": "I can't approve a number I haven't seen: 205 days with no rate and an open-ended time-and-materials model isn't a budget, it's a blank cheque."
+    },
+    {
+     "seat_id": "vp_director",
+     "kind": "scoring",
+     "title": "VP, Customer Support",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "customer_benefit",
+       "label": "Customer benefit",
+       "weight": 0.4,
+       "rating": 7.0,
+       "reason": "The portal with mobile, accessible tracking pages (C5, C12) and the workflow that leaves only exceptions for support (C6) match our goals, but refunds over 250 pounds going to finance for approval (C13) could slow some customers."
+      },
+      {
+       "id": "timing",
+       "label": "Timing",
+       "weight": 0.35,
+       "rating": 8.0,
+       "reason": "Go-live on 27 April 2027 (C35) is well ahead of the 1 October 2027 deadline and of peak season, with time reserved for security fixes (C24) and load checks (C23), although open file-layout questions (C19) could push the dates."
+      },
+      {
+       "id": "disruption",
+       "label": "Disruption",
+       "weight": 0.25,
+       "rating": 6.0,
+       "reason": "The plan does not say how my support team will be trained or cut over, and stage 1 depends on the warehouse and finance file formats that are still unconfirmed (C19, C25)."
+      }
+     ],
+     "score": 7.1,
+     "needed": 7.0,
+     "vote": "yes_with_condition",
+     "items": [],
+     "outcome": null,
+     "decision": "Yes, with a condition",
+     "condition": "A named returns policy rules owner, and a support training and cutover plan with hypercare after go-live.",
+     "quote": "The customer-facing parts look right, but I need to know who owns the rules and how my team is brought across before I back this."
+    },
+    {
+     "seat_id": "enterprise_architect",
+     "kind": "scoring",
+     "title": "Enterprise Architect",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "system_fit",
+       "label": "Fit with our systems",
+       "weight": 0.4,
+       "rating": 4.0,
+       "reason": "The proposal lists five systems the work touches (C4), but the warehouse spreadsheet format and finance file layout are unconfirmed (C19), and there are no integration details for the e-commerce platform, scanner app or finance system."
+      },
+      {
+       "id": "risk_recovery",
+       "label": "Risk and recovery plan",
+       "weight": 0.35,
+       "rating": 4.0,
+       "reason": "Peak load checks and security-fix time are covered (C23, C24), but there is no rollback, failover or recovery plan, and the load checks sit in the final phase, which is too late to find design problems."
+      },
+      {
+       "id": "maintainability",
+       "label": "Maintainability",
+       "weight": 0.25,
+       "rating": 3.0,
+       "reason": "The audit history and the separate components (C5-C8) help, but the proposal says nothing about documentation, handover, runbooks, monitoring or who supports the platform after go-live, and the rules ownership is undecided (C26)."
+      }
+     ],
+     "score": 3.75,
+     "needed": 8.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "I would accept only with confirmed file layouts, an early load test, a written recovery plan, and a documented handover and support model.",
+     "quote": "Until I see the file layouts, how each system connects and what happens when a refund fails on a peak day, I can't say this fits what we run."
+    },
+    {
+     "seat_id": "procurement",
+     "kind": "gate",
+     "title": "Procurement & Contracts",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "pricing_model",
+       "label": "Pricing model stated",
+       "must": true,
+       "status": "met",
+       "reason": "C15 states the commercial model is time and materials, though no day rate or cost figure is given yet (C29, C30)."
+      },
+      {
+       "id": "change_control",
+       "label": "Change control",
+       "must": true,
+       "status": "not_met",
+       "reason": "The proposal contains no change request process, approval route, or cost impact method for scope changes."
+      },
+      {
+       "id": "acceptance_payment",
+       "label": "Acceptance and payment terms",
+       "must": false,
+       "status": "not_met",
+       "reason": "The proposal sets out no acceptance criteria, acceptance sign-off process, or payment schedule."
+      }
+     ],
+     "outcome": "blocked",
+     "decision": "Blocked",
+     "condition": null,
+     "quote": "Before we can approve this, the proposal needs a written change control process and clear acceptance and payment terms, and the day rate still has to be confirmed."
+    },
+    {
+     "seat_id": "security",
+     "kind": "gate",
+     "title": "Security Officer",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "data_protection",
+       "label": "Data protection",
+       "must": true,
+       "status": "partly",
+       "reason": "Customer data is committed to stay in the UK or EU (C10) and no card data is to be stored (C7), but UK GDPR handling is only a TO CONFIRM item (C27), so the proposal does not yet state how personal data is protected."
+      },
+      {
+       "id": "access_control",
+       "label": "Access control",
+       "must": true,
+       "status": "met",
+       "reason": "The proposal commits to role-based staff access with MFA and a full audit history of every approval and refund (C8, C11)."
+      },
+      {
+       "id": "data_rules_fit",
+       "label": "Fit with the client's data rules",
+       "must": false,
+       "status": "partly",
+       "reason": "The proposal does not yet commit to the client's data rules: UK GDPR is a TO CONFIRM item (C27) and the owner of the returns policy rules is undecided (C26)."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "Customer data staying in the UK or EU, no card data stored and MFA-protected staff access are good, but I need UK GDPR handling written in as a commitment before I can sign off on data protection."
+    }
+   ],
+   "progress": {
+    "able": 2,
+    "total": 5
+   }
+  },
+  {
+   "no": 2,
+   "seats": [
+    {
+     "seat_id": "cfo",
+     "kind": "scoring",
+     "title": "CFO",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "cost_clarity",
+       "label": "Cost clarity",
+       "weight": 0.4,
+       "rating": 2.0,
+       "reason": "Effort is 205 engineer-days, but there is still no day rate, team size or total price, so nothing can be compared with the 90,000 to 120,000 pound view."
+      },
+      {
+       "id": "value",
+       "label": "Value",
+       "weight": 0.35,
+       "rating": 5.0,
+       "reason": "The scope covers the goals (refunds, status tracking, exceptions, finance report) and the acceptance criteria and payment milestones are promised, but without a price I cannot judge value for money."
+      },
+      {
+       "id": "budget_fit",
+       "label": "Budget fit",
+       "weight": 0.25,
+       "rating": 3.0,
+       "reason": "The budget is unapproved and the proposal gives no cost, so fit cannot be tested; time and materials with the change-request route gives only partial control."
+      }
+     ],
+     "score": 3.3,
+     "needed": 7.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "I would only proceed if Lumen Works gives a total price or a capped estimate, with the security-fix days confirmed as included.",
+     "quote": "I can't take a number of days to the board; show me a day rate, a total and a cap, and then we can talk about value."
+    },
+    {
+     "seat_id": "vp_director",
+     "kind": "scoring",
+     "title": "VP, Customer Support",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "customer_benefit",
+       "label": "Customer benefit",
+       "weight": 0.4,
+       "rating": 6.0,
+       "reason": "The portal, status tracking and exception-only support match my goals, but the 250 pound approval threshold may still slow refunds for customers and no volume share is known."
+      },
+      {
+       "id": "timing",
+       "label": "Timing",
+       "weight": 0.35,
+       "rating": 8.0,
+       "reason": "Go-live on 27 April 2027 is well before the 1 October 2027 deadline and ahead of peak season, with load checks planned, though the 'final phase' checks fall inside stage 3 alongside security fixes."
+      },
+      {
+       "id": "disruption",
+       "label": "Disruption",
+       "weight": 0.25,
+       "rating": 6.0,
+       "reason": "Staff keep working through existing systems, but file layouts, rules ownership and the threshold are still unconfirmed, and approvals could add manual work for finance and support."
+      }
+     ],
+     "score": 6.7,
+     "needed": 7.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "Rules owner named, approval threshold confirmed by finance, and a cost stated before I support go-ahead.",
+     "quote": "The plan lands well before peak and the customer view is what we need, but I can't back it until someone owns the rules, finance settles the 250 pound threshold, and I see a price."
+    },
+    {
+     "seat_id": "enterprise_architect",
+     "kind": "scoring",
+     "title": "Enterprise Architect",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "system_fit",
+       "label": "Fit with our systems",
+       "weight": 0.4,
+       "rating": 6.0,
+       "reason": "C37 now commits to an integration architecture in stage 1, but the warehouse and finance file layouts are still unconfirmed (C19, C43) and the new services' links to the five existing systems are not yet described."
+      },
+      {
+       "id": "risk_recovery",
+       "label": "Risk and recovery plan",
+       "weight": 0.35,
+       "rating": 5.0,
+       "reason": "Security fixes are reserved in stage 3 (C24) and load checks are planned (C17, C23), but there is no rollback or recovery plan, and load checks come after build in the final phase with go-live on 27 April 2027."
+      },
+      {
+       "id": "maintainability",
+       "label": "Maintainability",
+       "weight": 0.25,
+       "rating": 4.0,
+       "reason": "The proposal names no handover, documentation, runbooks or support model, and C37 only says ownership will be covered in the architecture, so I can't tell what my team will maintain."
+      }
+     ],
+     "score": 5.15,
+     "needed": 8.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "Accept only if the file layouts are supplied before build, the integration architecture names owners for every interface, and a rollback and recovery plan is added.",
+     "quote": "The integration architecture is a good step, but I still need to see how it connects to our five systems, who maintains it, and how we roll back if go-live goes wrong."
+    },
+    {
+     "seat_id": "procurement",
+     "kind": "gate",
+     "title": "Procurement & Contracts",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "pricing_model",
+       "label": "Pricing model stated",
+       "must": true,
+       "status": "partly",
+       "reason": "C15 states the commercial model as time and materials, but C30 says no day rate is set, so the total cost cannot be assessed."
+      },
+      {
+       "id": "change_control",
+       "label": "Change control",
+       "must": true,
+       "status": "met",
+       "reason": "C36 commits Lumen Works to handle every scope change by written change request stating its effect on engineer-days and cost, agreed before work starts."
+      },
+      {
+       "id": "acceptance_payment",
+       "label": "Acceptance and payment terms",
+       "must": false,
+       "status": "partly",
+       "reason": "C38 commits to delivering written acceptance criteria and payment milestones in stage 1, but neither is stated in this draft."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "Time and materials with no day rate means we cannot see what this costs, so the rate must be written into the proposal before we sign."
+    },
+    {
+     "seat_id": "security",
+     "kind": "gate",
+     "title": "Security Officer",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "data_protection",
+       "label": "Data protection",
+       "must": true,
+       "status": "met",
+       "reason": "Clause C39 states that Lumen Works will encrypt personal data in transit and at rest and handle it under UK GDPR, and C10 commits to keeping customer data in the UK or EU."
+      },
+      {
+       "id": "access_control",
+       "label": "Access control",
+       "must": true,
+       "status": "met",
+       "reason": "Clause C8 and C11 state role-based staff access with multi-factor authentication and an audit history of every approval and refund."
+      },
+      {
+       "id": "data_rules_fit",
+       "label": "Fit with the client's data rules",
+       "must": false,
+       "status": "partly",
+       "reason": "UK GDPR is named in C39, but the data protection summary mapping each applicable data rule to Lumen Works' controls is only a TO CONFIRM item (C40), and the owner of the returns policy rules is still undecided (C26, C42)."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "Personal data is protected in transit and at rest, stays in the UK or EU, and staff access is role-based with MFA and a full audit trail, but I still need the data rules mapped to controls before I can accept fit."
+    }
+   ],
+   "progress": {
+    "able": 2,
+    "total": 5
+   }
+  },
+  {
+   "no": 3,
+   "seats": [
+    {
+     "seat_id": "cfo",
+     "kind": "scoring",
+     "title": "CFO",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "cost_clarity",
+       "label": "Cost clarity",
+       "weight": 0.4,
+       "rating": 2.0,
+       "reason": "There is still no price: 205 engineer-days with no day rate leaves no total, and time and materials has no stated cap."
+      },
+      {
+       "id": "value",
+       "label": "Value",
+       "weight": 0.35,
+       "rating": 5.0,
+       "reason": "The scope matches the goals and invoicing only after acceptance (C38) protects value, but I cannot weigh value against an unknown cost."
+      },
+      {
+       "id": "budget_fit",
+       "label": "Budget fit",
+       "weight": 0.25,
+       "rating": 2.0,
+       "reason": "Without a total I cannot compare against the rough 90,000 to 120,000 pound view, and the budget limit and approval route are still unconfirmed."
+      }
+     ],
+     "score": 3.05,
+     "needed": 7.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "I would accept only with a stated day rate, a total price and a cap on the commercial model, including the cost of security fixes.",
+     "quote": "I still cannot take a number to the board: give me a day rate, a total and a cap, and then we can talk about value."
+    },
+    {
+     "seat_id": "vp_director",
+     "kind": "scoring",
+     "title": "VP, Customer Support",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "customer_benefit",
+       "label": "Customer benefit",
+       "weight": 0.4,
+       "rating": 6.0,
+       "reason": "The portal, status tracking and exception-only support match my goals, but the 250 pound approval threshold and undecided rules ownership could still leave support and finance doing manual work."
+      },
+      {
+       "id": "timing",
+       "label": "Timing",
+       "weight": 0.35,
+       "rating": 7.0,
+       "reason": "Go-live on 27 April 2027 is well before 1 October 2027 and peak season, with load checks planned, though the file layouts and rules owner are still unconfirmed and could delay stage 1."
+      },
+      {
+       "id": "disruption",
+       "label": "Disruption",
+       "weight": 0.25,
+       "rating": 6.0,
+       "reason": "Replacing no existing systems and invoicing on acceptance limits disruption, but finance approvals, the security review and unconfirmed file formats could still hit daily work."
+      }
+     ],
+     "score": 6.35,
+     "needed": 7.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "Accept only if a rules owner is named, finance confirms the 250 pound threshold and its impact, and a cost is stated.",
+     "quote": "The timeline looks safe for peak season, but I can't back it until we know who owns the rules, how many refunds will queue for finance, and what it costs."
+    },
+    {
+     "seat_id": "enterprise_architect",
+     "kind": "scoring",
+     "title": "Enterprise Architect",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "system_fit",
+       "label": "Fit with our systems",
+       "weight": 0.4,
+       "rating": 5.0,
+       "reason": "C37 commits to an integration architecture in stage 1, but the warehouse spreadsheet and finance file layouts are still unconfirmed (C19, C43), so fit with the running systems is unproven."
+      },
+      {
+       "id": "risk_recovery",
+       "label": "Risk and recovery plan",
+       "weight": 0.35,
+       "rating": 3.0,
+       "reason": "There is still no rollback or recovery plan for go-live, and the load checks (C17, C23) have no target volume or pass criteria; C24 only covers security fixes."
+      },
+      {
+       "id": "maintainability",
+       "label": "Maintainability",
+       "weight": 0.25,
+       "rating": 4.0,
+       "reason": "Audit history and role-based access help, but nothing covers handover, documentation, monitoring or training, and the rules owner is undecided (C26, C42)."
+      }
+     ],
+     "score": 4.05,
+     "needed": 8.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "Accept only if a go-live rollback and recovery plan with a measurable load target and pass criteria is committed, and the file layouts are supplied before build.",
+     "quote": "I can't sign off a go-live with no rollback plan and a load test with no target, especially when returns triple in peak season."
+    },
+    {
+     "seat_id": "procurement",
+     "kind": "gate",
+     "title": "Procurement & Contracts",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "pricing_model",
+       "label": "Pricing model stated",
+       "must": true,
+       "status": "met",
+       "reason": "C15 states the commercial model is time and materials, although no day rate is given yet (C29, C30)."
+      },
+      {
+       "id": "change_control",
+       "label": "Change control",
+       "must": true,
+       "status": "met",
+       "reason": "C36 commits Lumen Works to scope changes by written change request that states the effect on engineer-days and cost, agreed before work starts."
+      },
+      {
+       "id": "acceptance_payment",
+       "label": "Acceptance and payment terms",
+       "must": false,
+       "status": "partly",
+       "reason": "C38 ties each invoice to client acceptance against written criteria, but the criteria and the per-stage payment milestones are not stated anywhere in the proposal."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "Our contract position is that the commercial model is stated and change control is in place, but I cannot sign off payment until the acceptance criteria and stage payments are written down."
+    },
+    {
+     "seat_id": "security",
+     "kind": "gate",
+     "title": "Security Officer",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "data_protection",
+       "label": "Data protection",
+       "must": true,
+       "status": "met",
+       "reason": "The proposal states that personal data will be encrypted in transit and at rest, handled under UK GDPR, kept in the UK or EU, and that no card data will be stored (C10, C7, C13, C39)."
+      },
+      {
+       "id": "access_control",
+       "label": "Access control",
+       "must": true,
+       "status": "met",
+       "reason": "The proposal states role-based staff access with multi-factor authentication and a full audit history of every approval and refund (C8, C11)."
+      },
+      {
+       "id": "data_rules_fit",
+       "label": "Fit with the client's data rules",
+       "must": false,
+       "status": "partly",
+       "reason": "Only UK GDPR is named, and the commitment to record how each applicable data rule is met is tagged TO CONFIRM rather than stated, so the fit is not yet established."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "Before I can sign off on data rules, I need the client to confirm which rules apply and Lumen Works to state firmly how each one is met."
+    }
+   ],
+   "progress": {
+    "able": 2,
+    "total": 5
+   }
+  }
+ ],
+ "revisions": [
+  {
+   "no": 1,
+   "draft_no": 2,
+   "changes": [
+    {
+     "objection_id": "O6",
+     "action": "add",
+     "claim_id": "C36",
+     "old_text": null,
+     "new_text": "We will handle scope changes by written change request stating effect on engineer-days and cost, agreed before work starts.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O3",
+     "action": "replace",
+     "claim_id": "C24",
+     "old_text": "Pre-go-live security review may surface late fixes, so we will reserve phase three time for them.",
+     "new_text": "We will fix security review findings within the reserved stage 3 time; extra effort needs a written change request first.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O5",
+     "action": "add",
+     "claim_id": "C37",
+     "old_text": null,
+     "new_text": "Lumen Works will deliver an integration architecture covering interfaces, data flows, error handling and ownership in stage 1.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O7",
+     "action": "add",
+     "claim_id": "C38",
+     "old_text": null,
+     "new_text": "Lumen Works will deliver written acceptance criteria and payment milestones for each stage in stage 1.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O8",
+     "action": "add",
+     "claim_id": "C39",
+     "old_text": null,
+     "new_text": "We will encrypt personal data in transit and at rest and handle it under UK GDPR.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O9",
+     "action": "add",
+     "claim_id": "C40",
+     "old_text": null,
+     "new_text": "Lumen Works will deliver a data protection summary mapping each applicable data rule to our controls in stage 1.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "C1",
+     "action": "assume",
+     "claim_id": "C41",
+     "old_text": null,
+     "new_text": "Confirm with the client: their budget limit and approval route, so the cost can be set against it.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "C3",
+     "action": "assume",
+     "claim_id": "C42",
+     "old_text": null,
+     "new_text": "Confirm with the client: who owns the returns policy rules, and that the rules will be delivered before phase one starts.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "C4",
+     "action": "assume",
+     "claim_id": "C43",
+     "old_text": null,
+     "new_text": "Confirm with the client: sample warehouse spreadsheet and finance files and their layouts will be supplied before build starts.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "C2",
+     "action": "assume",
+     "claim_id": "C44",
+     "old_text": null,
+     "new_text": "Confirm with the client: finance agrees the 250 pound approval threshold and the expected share of returns needing approval.",
+     "proposed_text": null,
+     "outcome": "applied"
+    }
+   ],
+   "answered": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "O3",
+    "O5",
+    "O6",
+    "O7",
+    "O8",
+    "O9"
+   ],
+   "not_answered": []
+  },
+  {
+   "no": 2,
+   "draft_no": 3,
+   "changes": [
+    {
+     "objection_id": "O3",
+     "action": "add",
+     "claim_id": null,
+     "old_text": null,
+     "new_text": null,
+     "proposed_text": "We will carry the reserved stage 3 security fix time within the 205 engineer-days, and any extra effort needs a prior change request.",
+     "outcome": "protected"
+    },
+    {
+     "objection_id": "O7",
+     "action": "replace",
+     "claim_id": "C38",
+     "old_text": "Lumen Works will deliver written acceptance criteria and payment milestones for each stage in stage 1.",
+     "new_text": "We will invoice each stage only after the client accepts it against the agreed written acceptance criteria.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O9",
+     "action": "replace",
+     "claim_id": "C40",
+     "old_text": "Confirm with the client: Lumen Works will deliver a data protection summary mapping each applicable data rule to our controls in stage 1.",
+     "new_text": "We will record in stage 1 how each applicable data rule is met by access control, encryption and audit history.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O10",
+     "action": "add",
+     "claim_id": null,
+     "old_text": null,
+     "new_text": null,
+     "proposed_text": "We will present the total cost against the client's budget once the day rate and team size are confirmed.",
+     "outcome": "protected"
+    }
+   ],
+   "answered": [
+    "O7",
+    "O9"
+   ],
+   "not_answered": [
+    "O3",
+    "O10"
+   ]
+  }
+ ],
+ "stop": {
+  "stopped": true,
+  "reasons": [
+   "no_gain",
+   "max_rounds"
+  ],
+  "lines": [
+   "The last round improved nothing: the scoring reviewers' average score rose by less than 0.2 and no more reviewers could approve.",
+   "The limit of Revision Editor rounds was reached."
+  ]
+ },
+ "tracker": [
+  {
+   "id": "O1",
+   "seat": "cfo",
+   "kind": "O",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C30"
+   ],
+   "text": "No day rate or total is given, so I cannot see the cost or test it against the rough budget view.",
+   "resolve_hint": "State a day rate, team size and total price for 205 engineer-days, with the amount per stage.",
+   "must": false,
+   "decision": true,
+   "decision_kind": "locked",
+   "decision_title": "Decide about the total cost",
+   "also_raised_by": [
+    "vp_director"
+   ],
+   "options": [
+    "Keep as planned",
+    "Change the plan (Lumen Works decides)"
+   ],
+   "quote": "",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "open"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "O2",
+   "seat": "cfo",
+   "kind": "O",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C15"
+   ],
+   "text": "Time and materials leaves the total open-ended, and no cap or ceiling is stated.",
+   "resolve_hint": "Offer a not-to-exceed cap per stage, or a fixed price, with overruns only through a written change request.",
+   "must": false,
+   "decision": true,
+   "decision_kind": "pricing",
+   "decision_title": "Choose the commercial model",
+   "also_raised_by": [
+    "vp_director",
+    "enterprise_architect"
+   ],
+   "options": [
+    "Keep time and materials",
+    "Time and materials with a not-to-exceed cap (amount to agree)",
+    "Fixed price for the same scope"
+   ],
+   "quote": "",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "open"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "O3",
+   "seat": "cfo",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C24"
+   ],
+   "text": "It is unclear whether the reserved stage 3 time for security fixes is inside the 205 days, and I cannot size the exposure if findings exceed it.",
+   "resolve_hint": "Say whether the reserved time is within the 205 days, how many days it is, and give a ceiling for extra fix effort.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "C1",
+   "seat": "cfo",
+   "kind": "C",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C29"
+   ],
+   "text": "The budget limit and approval route are unconfirmed, so cost cannot be set against them.",
+   "resolve_hint": "The client confirms the budget limit and approval route, and Lumen Works shows the price against them.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "open"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "seat": "vp_director",
+   "kind": "C",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C13"
+   ],
+   "text": "The 250 pound approval threshold could send many refunds to finance, which would slow refunds and add manual work. The share of returns affected is still unknown.",
+   "resolve_hint": "Finance should confirm the threshold and the expected share of returns needing approval (C44), and Lumen Works should show how the threshold affects exception volumes.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "seat": "vp_director",
+   "kind": "C",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C26"
+   ],
+   "text": "Nobody owns the returns policy rules and rules definition is out of scope, yet the workflow needs those rules to decide what counts as an exception.",
+   "resolve_hint": "The client should name a rules owner and commit to a date for delivering the rules before phase one starts.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "O4",
+   "seat": "vp_director",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C30"
+   ],
+   "text": "The cost is not stated because there is no day rate, so I cannot judge value for money.",
+   "resolve_hint": "Provide a cost estimate or range to compare with our rough budget view.",
+   "must": false,
+   "decision": true,
+   "decision_kind": "locked",
+   "decision_title": "Decide about the total cost",
+   "also_raised_by": [],
+   "options": [
+    "Keep as planned",
+    "Change the plan (Lumen Works decides)"
+   ],
+   "quote": "",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "open"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "C4",
+   "seat": "enterprise_architect",
+   "kind": "C",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C25"
+   ],
+   "text": "Build depends on the warehouse spreadsheet and finance file layouts, which remain unconfirmed. Agreeing them is only a plan and an assumption awaiting the client.",
+   "resolve_hint": "The client supplies sample files and layouts before build, and the proposal makes this a dated dependency with a stated schedule effect if it is late.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "O5",
+   "seat": "enterprise_architect",
+   "kind": "O",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C4"
+   ],
+   "text": "Load readiness checks have no target, such as triple normal returns volume, and no pass criteria. There is also no rollback or recovery plan for go-live, and go-live on 27 April 2027 ahead of the November peak is not tied to a fallback.",
+   "resolve_hint": "State a load target (at least 3x normal volume), pass criteria, and a documented rollback and recovery plan with the owner and the recovery steps.",
+   "must": false,
+   "decision": true,
+   "decision_kind": "schedule",
+   "decision_title": "Choose how to handle the dates",
+   "also_raised_by": [],
+   "options": [
+    "Keep the dates",
+    "Start later, after the peak",
+    "Start earlier, so go-live is before the peak"
+   ],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "O6",
+   "seat": "procurement",
+   "kind": "O",
+   "severity": "blocker",
+   "item_id": "change_control",
+   "claim_ids": [],
+   "text": "State how scope changes are handled.",
+   "resolve_hint": "State how scope changes are handled.",
+   "must": true,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "A time and materials model with no change control leaves Hearthside unable to approve scope changes or see their cost before they are built.",
+   "status": "fixed",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "resolved"
+    }
+   ]
+  },
+  {
+   "id": "O7",
+   "seat": "procurement",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": "acceptance_payment",
+   "claim_ids": [],
+   "text": "State acceptance criteria and payment milestones.",
+   "resolve_hint": "State acceptance criteria and payment milestones.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "The proposal gives no acceptance criteria or payment terms, so Hearthside cannot tell when a stage is accepted or when invoices become payable.",
+   "status": "open",
+   "answered_in": [
+    1,
+    2
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "partly"
+    }
+   ]
+  },
+  {
+   "id": "O8",
+   "seat": "security",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": "data_protection",
+   "claim_ids": [],
+   "text": "State how personal data is protected.",
+   "resolve_hint": "State how personal data is protected.",
+   "must": true,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "The proposal does not state that personal data will be handled under UK GDPR; that point is only a TO CONFIRM item (C27), so the protection of customer personal data is not yet committed.",
+   "status": "fixed",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "resolved"
+    }
+   ]
+  },
+  {
+   "id": "O9",
+   "seat": "security",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": "data_rules_fit",
+   "claim_ids": [],
+   "text": "Confirm which data rules apply and how the work meets them.",
+   "resolve_hint": "Confirm which data rules apply and how the work meets them.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "The proposal does not yet commit to the client's data rules: UK GDPR is a TO CONFIRM item (C27) and the owner of the returns policy rules is undecided (C26).",
+   "status": "open",
+   "answered_in": [
+    1,
+    2
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "partly"
+    }
+   ]
+  },
+  {
+   "id": "O10",
+   "seat": "procurement",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": "pricing_model",
+   "claim_ids": [],
+   "text": "State the pricing model.",
+   "resolve_hint": "State the pricing model.",
+   "must": true,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "The proposal states time and materials and 205 engineer-days, but gives no day rate and no total cost, so the price cannot be set against the budget.",
+   "status": "fixed",
+   "answered_in": [],
+   "raised_round": 2,
+   "history": [
+    {
+     "round": 3,
+     "state": "resolved"
+    }
+   ]
+  },
+  {
+   "id": "O11",
+   "seat": "enterprise_architect",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C37"
+   ],
+   "text": "The integration architecture is delivered in stage 1, but there is no commitment on handover, documentation or runbooks, and no monitoring or support model for the systems my team will maintain.",
+   "resolve_hint": "Add handover deliverables: documentation, runbooks, monitoring, knowledge transfer to our team, and a defined support period.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 3,
+   "history": []
+  }
+ ],
+ "verdict": "not_ready",
+ "steps": [
+  {
+   "agent": "business_analyst",
+   "label": "Business Analyst",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 1,
+   "start_ms": 3,
+   "duration_ms": 23455,
+   "tokens_in": 6054,
+   "tokens_out": 5819,
+   "cost_usd": 0.003515,
+   "tool_calls": [],
+   "flags": [
+    "retried"
+   ],
+   "handoff_in": "Received from You: the brief (4,505 characters), checked by code first.",
+   "handoff_out": "Hands to Solution Architect and Board composer: the case file. The 5 flags choose the board.",
+   "summary": "Read the brief once. Wrote a case file with 4 goals and 4 warning signs, each backed by an exact quote, listed 10 requirements from the brief, and set 5 context flags. The deal size was unclear, so code assumed a large deal.",
+   "status": "retried",
+   "error": null,
+   "attempts": 2,
+   "rate_limit_waits": 0,
+   "validation_retries": 1,
+   "validation_errors": []
+  },
+  {
+   "agent": "solution_architect",
+   "label": "Solution Architect",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 2,
+   "start_ms": 3,
+   "duration_ms": 6269,
+   "tokens_in": 1959,
+   "tokens_out": 773,
+   "cost_usd": 0.011648,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Business Analyst: the case file, not the full brief.",
+   "handoff_out": "Hands to Delivery Manager: the 5-part design.",
+   "summary": "Designed the solution in 5 parts, with 5 integrations and 3 delivery stages.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "delivery_manager",
+   "label": "Delivery Manager",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 2,
+   "start_ms": 6273,
+   "duration_ms": 3599,
+   "tokens_in": 1612,
+   "tokens_out": 417,
+   "cost_usd": 0.007394,
+   "tool_calls": [
+    {
+     "tool": "public_holidays",
+     "input": {
+      "country": "GB",
+      "end": "2027-06-10",
+      "start": "2027-01-11"
+     },
+     "result": {
+      "holidays": [
+       "2027-03-26",
+       "2027-05-03",
+       "2027-05-31"
+      ],
+      "source": "api"
+     },
+     "ok": true,
+     "ms": 519
+    }
+   ],
+   "flags": [],
+   "handoff_in": "Received from Solution Architect: the design phases.",
+   "handoff_out": "Hands to Proposal Writer and Risk & Compliance Analyst: the effort. The cost needs a day rate the client confirms.",
+   "summary": "Sized 3 stages: up to 3 engineers for 15 weeks. No day rate is stated, so the cost stays TO CONFIRM.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "proposal_manager",
+   "label": "Proposal Writer",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 2,
+   "start_ms": 10399,
+   "duration_ms": 25125,
+   "tokens_in": 3500,
+   "tokens_out": 3924,
+   "cost_usd": 0.04624,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Delivery Manager: the case file, the design and the locked cost and dates.",
+   "handoff_out": "Hands to Client board: draft 1 and the context flags.",
+   "summary": "Wrote draft 1 as 35 short statements in 9 sections. Facts carry a tag, recommendations do not, and calculated statements are locked.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "risk_analyst",
+   "label": "Risk & Compliance Analyst",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 2,
+   "start_ms": 10402,
+   "duration_ms": 10089,
+   "tokens_in": 2942,
+   "tokens_out": 2080,
+   "cost_usd": 0.001334,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Delivery Manager: the case file, the design and the schedule.",
+   "handoff_out": "Hands to Client board: the checked risks and compliance notes, in the proposal.",
+   "summary": "Named 4 risks and 2 compliance notes that code kept: the risks go to Risks and mitigations, the notes to Assumptions as TO CONFIRM.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "cfo",
+   "label": "CFO",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 123,
+   "duration_ms": 6828,
+   "tokens_in": 3326,
+   "tokens_out": 775,
+   "cost_usd": 0.014402,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 35 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 3.30 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "vp_director",
+   "label": "VP or Director",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 125,
+   "duration_ms": 7247,
+   "tokens_in": 3339,
+   "tokens_out": 803,
+   "cost_usd": 0.014708,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 35 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 7.10 against the 7.0 needed: Yes, with a condition.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "enterprise_architect",
+   "label": "Enterprise Architect",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 126,
+   "duration_ms": 8192,
+   "tokens_in": 3350,
+   "tokens_out": 945,
+   "cost_usd": 0.01615,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 35 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 3.75 against the 8.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "procurement",
+   "label": "Procurement & Contracts",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 128,
+   "duration_ms": 5959,
+   "tokens_in": 3285,
+   "tokens_out": 1028,
+   "cost_usd": 0.000843,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 35 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Blocked.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "security",
+   "label": "Security Officer",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 130,
+   "duration_ms": 6220,
+   "tokens_in": 3273,
+   "tokens_out": 1211,
+   "cost_usd": 0.000933,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 35 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "bid_manager",
+   "label": "Revision Editor",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 4,
+   "start_ms": 3,
+   "duration_ms": 37528,
+   "tokens_in": 11717,
+   "tokens_out": 5564,
+   "cost_usd": 0.079074,
+   "tool_calls": [],
+   "flags": [
+    "retried"
+   ],
+   "handoff_in": "Received from Client board: the open objections, each with its id.",
+   "handoff_out": "Hands to Client board: draft 2 for the board to re-read.",
+   "summary": "Round 1: answered C1, C2, C3, C4, O3, O5, O6, O7, O8, O9 with 10 changes.",
+   "status": "retried",
+   "error": null,
+   "attempts": 2,
+   "rate_limit_waits": 0,
+   "validation_retries": 1,
+   "validation_errors": [
+    "changes.0.text: Value error, must be at most 20 words"
+   ]
+  },
+  {
+   "agent": "cfo",
+   "label": "CFO",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 37569,
+   "duration_ms": 6546,
+   "tokens_in": 5064,
+   "tokens_out": 866,
+   "cost_usd": 0.018788,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 44 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 3.30 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "vp_director",
+   "label": "VP or Director",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 37571,
+   "duration_ms": 6386,
+   "tokens_in": 5001,
+   "tokens_out": 735,
+   "cost_usd": 0.017352,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 44 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 6.70 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "enterprise_architect",
+   "label": "Enterprise Architect",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 37573,
+   "duration_ms": 7444,
+   "tokens_in": 4967,
+   "tokens_out": 821,
+   "cost_usd": 0.018144,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 44 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 5.15 against the 8.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "procurement",
+   "label": "Procurement & Contracts",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 37574,
+   "duration_ms": 8091,
+   "tokens_in": 4824,
+   "tokens_out": 1591,
+   "cost_usd": 0.001278,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 44 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "security",
+   "label": "Security Officer",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 37576,
+   "duration_ms": 7290,
+   "tokens_in": 4814,
+   "tokens_out": 1375,
+   "cost_usd": 0.001169,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 44 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "bid_manager",
+   "label": "Revision Editor",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 4,
+   "start_ms": 4,
+   "duration_ms": 21820,
+   "tokens_in": 11247,
+   "tokens_out": 2706,
+   "cost_usd": 0.049554,
+   "tool_calls": [],
+   "flags": [
+    "retried",
+    "skipped"
+   ],
+   "handoff_in": "Received from Client board: the open objections, each with its id.",
+   "handoff_out": "Hands to Client board: draft 3 for the board to re-read.",
+   "summary": "Round 2: answered O7, O9 with 2 changes. Code refused 2 changes: commercial facts, dates and brief statements can only change through an assumption. Not answered by the Revision Editor: O3, O10.",
+   "status": "skipped",
+   "error": "invalid_answer: no answer matched the required shape after the retries",
+   "attempts": 2,
+   "rate_limit_waits": 0,
+   "validation_retries": 1,
+   "validation_errors": [
+    "changes.1.text: Value error, must be at most 20 words",
+    "changes.2.text: Value error, must be at most 20 words",
+    "changes.0.text: Value error, must be at most 20 words"
+   ]
+  },
+  {
+   "agent": "cfo",
+   "label": "CFO",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 21835,
+   "duration_ms": 8341,
+   "tokens_in": 4605,
+   "tokens_out": 814,
+   "cost_usd": 0.01735,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 44 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 3.05 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "vp_director",
+   "label": "VP or Director",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 21837,
+   "duration_ms": 6407,
+   "tokens_in": 4535,
+   "tokens_out": 774,
+   "cost_usd": 0.01681,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 44 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 6.35 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "enterprise_architect",
+   "label": "Enterprise Architect",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 21838,
+   "duration_ms": 7311,
+   "tokens_in": 4503,
+   "tokens_out": 824,
+   "cost_usd": 0.017246,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 44 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 4.05 against the 8.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "procurement",
+   "label": "Procurement & Contracts",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 21840,
+   "duration_ms": 6168,
+   "tokens_in": 4350,
+   "tokens_out": 1126,
+   "cost_usd": 0.000998,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 44 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "security",
+   "label": "Security Officer",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 21841,
+   "duration_ms": 6544,
+   "tokens_in": 4311,
+   "tokens_out": 1227,
+   "cost_usd": 0.001045,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 44 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  }
+ ],
+ "brief_checks": [
+  {
+   "name": "client",
+   "passed": true,
+   "text": "The draft names the client as Hearthside Home Ltd."
+  },
+  {
+   "name": "foreign_client",
+   "passed": true,
+   "text": "No other client is named."
+  },
+  {
+   "name": "country",
+   "passed": true,
+   "text": "Country and data rules match United Kingdom."
+  },
+  {
+   "name": "duration",
+   "passed": true,
+   "text": "The brief states no duration."
+  },
+  {
+   "name": "commercial_basis",
+   "passed": true,
+   "text": "The commercial basis is the brief's."
+  },
+  {
+   "name": "requirements",
+   "passed": false,
+   "text": "The brief may contain more requirements: about 18 requirement sentences were found."
+  }
+ ],
+ "brief_changes": [],
+ "stage": null,
+ "state_version": 2,
+ "report": {
+  "verdict_code": "not_ready",
+  "verdict": "Not ready yet",
+  "headline": "Draft 1 scored 4.7. After 2 revision rounds it scored 4.5. The score did not improve; the open decisions are what hold it back.",
+  "summary": "2 of 5 reviewers can approve. Confirm 4 things with Hearthside Home Ltd before the meeting.",
+  "numbers": [
+   {
+    "label": "Average score, scoring reviewers",
+    "value": "4.7 → 4.5",
+    "note": "CFO, VP, Customer Support, Enterprise Architect"
+   },
+   {
+    "label": "Objections fixed",
+    "value": "3 of 11",
+    "note": "+4 conditions to confirm"
+   },
+   {
+    "label": "Cost",
+    "value": "To confirm",
+    "note": "No day rate is stated"
+   },
+   {
+    "label": "Go-live",
+    "value": "Tue Apr 27, 2027",
+    "note": "Weekends and national public holidays skipped"
+   },
+   {
+    "label": "Requirements from the brief",
+    "value": "10 of 10 extracted requirements covered",
+    "note": "The brief may contain more requirements: about 18 requirement sentences were found."
+   }
+  ],
+  "changes": [
+   {
+    "objection_id": "O6",
+    "round": 1,
+    "action": "Added",
+    "text": "We will handle scope changes by written change request stating effect on engineer-days and cost, agreed before work starts."
+   },
+   {
+    "objection_id": "O3",
+    "round": 1,
+    "action": "Changed",
+    "text": "We will fix security review findings within the reserved stage 3 time; extra effort needs a written change request first."
+   },
+   {
+    "objection_id": "O5",
+    "round": 1,
+    "action": "Added",
+    "text": "Lumen Works will deliver an integration architecture covering interfaces, data flows, error handling and ownership in stage 1."
+   },
+   {
+    "objection_id": "O7",
+    "round": 1,
+    "action": "Added",
+    "text": "Lumen Works will deliver written acceptance criteria and payment milestones for each stage in stage 1."
+   },
+   {
+    "objection_id": "O8",
+    "round": 1,
+    "action": "Added",
+    "text": "We will encrypt personal data in transit and at rest and handle it under UK GDPR."
+   },
+   {
+    "objection_id": "O9",
+    "round": 1,
+    "action": "Added",
+    "text": "Lumen Works will deliver a data protection summary mapping each applicable data rule to our controls in stage 1."
+   },
+   {
+    "objection_id": "C1",
+    "round": 1,
+    "action": "Assumption",
+    "text": "Confirm with the client: their budget limit and approval route, so the cost can be set against it."
+   },
+   {
+    "objection_id": "C3",
+    "round": 1,
+    "action": "Assumption",
+    "text": "Confirm with the client: who owns the returns policy rules, and that the rules will be delivered before phase one starts."
+   },
+   {
+    "objection_id": "C4",
+    "round": 1,
+    "action": "Assumption",
+    "text": "Confirm with the client: sample warehouse spreadsheet and finance files and their layouts will be supplied before build starts."
+   },
+   {
+    "objection_id": "C2",
+    "round": 1,
+    "action": "Assumption",
+    "text": "Confirm with the client: finance agrees the 250 pound approval threshold and the expected share of returns needing approval."
+   },
+   {
+    "objection_id": "O7",
+    "round": 2,
+    "action": "Changed",
+    "text": "We will invoice each stage only after the client accepts it against the agreed written acceptance criteria."
+   },
+   {
+    "objection_id": "O9",
+    "round": 2,
+    "action": "Changed",
+    "text": "We will record in stage 1 how each applicable data rule is met by access control, encryption and audit history."
+   }
+  ],
+  "memo": [
+   {
+    "seat_id": "cfo",
+    "title": "CFO",
+    "decision": "Rejected",
+    "vote": "rejected",
+    "outcome": null,
+    "score": 3.05,
+    "needed": 7.0,
+    "reason": "I would accept only with a stated day rate, a total price and a cap on the commercial model, including the cost of security fixes."
+   },
+   {
+    "seat_id": "vp_director",
+    "title": "VP, Customer Support",
+    "decision": "Rejected",
+    "vote": "rejected",
+    "outcome": null,
+    "score": 6.35,
+    "needed": 7.0,
+    "reason": "Accept only if a rules owner is named, finance confirms the 250 pound threshold and its impact, and a cost is stated."
+   },
+   {
+    "seat_id": "enterprise_architect",
+    "title": "Enterprise Architect",
+    "decision": "Rejected",
+    "vote": "rejected",
+    "outcome": null,
+    "score": 4.05,
+    "needed": 8.0,
+    "reason": "Accept only if a go-live rollback and recovery plan with a measurable load target and pass criteria is committed, and the file layouts are supplied before build."
+   },
+   {
+    "seat_id": "procurement",
+    "title": "Procurement & Contracts",
+    "decision": "Pass, with conditions",
+    "vote": null,
+    "outcome": "pass_with_conditions",
+    "score": null,
+    "needed": null,
+    "reason": "Acceptance and payment terms: C38 ties each invoice to client acceptance against written criteria, but the criteria and the per-stage payment milestones are not stated anywhere in the proposal."
+   },
+   {
+    "seat_id": "security",
+    "title": "Security Officer",
+    "decision": "Pass, with conditions",
+    "vote": null,
+    "outcome": "pass_with_conditions",
+    "score": null,
+    "needed": null,
+    "reason": "Fit with the client's data rules: Only UK GDPR is named, and the commitment to record how each applicable data rule is met is tagged TO CONFIRM rather than stated, so the fit is not yet established."
+   }
+  ],
+  "confirm_with_client": [
+   "Can you confirm that the client confirms the budget limit and approval route?",
+   "Can you confirm that Finance should confirm the threshold and the expected share of returns needing approval (C44)?",
+   "Can you confirm that the client should name a rules owner and commit to a date for delivering the rules before phase one starts?",
+   "Can you confirm that the client supplies sample files and layouts before build?"
+  ],
+  "stop": {
+   "stopped": true,
+   "reasons": [
+    "no_gain",
+    "max_rounds"
+   ],
+   "lines": [
+    "The last round improved nothing: the scoring reviewers' average score rose by less than 0.2 and no more reviewers could approve.",
+    "The limit of Revision Editor rounds was reached."
+   ]
+  },
+  "not_answered": [
+   {
+    "objection_id": "O3",
+    "round": 2,
+    "action": "Not answered by the Revision Editor",
+    "text": "It is unclear whether the reserved stage 3 time for security fixes is inside the 205 days, and I cannot size the exposure if findings exceed it."
+   }
+  ],
+  "decisions": [
+   "Decide about the total cost",
+   "Choose the commercial model",
+   "Decide about the total cost",
+   "Choose how to handle the dates"
+  ],
+  "decision_details": [
+   {
+    "id": "O1",
+    "title": "Decide about the total cost",
+    "text": "No day rate or total is given, so I cannot see the cost or test it against the rough budget view.",
+    "hint": "State a day rate, team size and total price for 205 engineer-days, with the amount per stage.",
+    "options": [
+     "Keep as planned",
+     "Change the plan (Lumen Works decides)"
+    ]
+   },
+   {
+    "id": "O2",
+    "title": "Choose the commercial model",
+    "text": "Time and materials leaves the total open-ended, and no cap or ceiling is stated.",
+    "hint": "Offer a not-to-exceed cap per stage, or a fixed price, with overruns only through a written change request.",
+    "options": [
+     "Keep time and materials",
+     "Time and materials with a not-to-exceed cap (amount to agree)",
+     "Fixed price for the same scope"
+    ]
+   },
+   {
+    "id": "O4",
+    "title": "Decide about the total cost",
+    "text": "The cost is not stated because there is no day rate, so I cannot judge value for money.",
+    "hint": "Provide a cost estimate or range to compare with our rough budget view.",
+    "options": [
+     "Keep as planned",
+     "Change the plan (Lumen Works decides)"
+    ]
+   },
+   {
+    "id": "O5",
+    "title": "Choose how to handle the dates",
+    "text": "Load readiness checks have no target, such as triple normal returns volume, and no pass criteria. There is also no rollback or recovery plan for go-live, and go-live on 27 April 2027 ahead of the November peak is not tied to a fallback.",
+    "hint": "State a load target (at least 3x normal volume), pass criteria, and a documented rollback and recovery plan with the owner and the recovery steps.",
+    "options": [
+     "Keep the dates",
+     "Start later, after the peak",
+     "Start earlier, so go-live is before the peak"
+    ]
+   }
+  ],
+  "requirement_gaps": [],
+  "check_before_sending": [
+   "A Returns Portal gives customers mobile, accessible pages to request and track returns.",
+   "A Returns Workflow Engine applies rules, routes approvals, and keeps exceptions for support.",
+   "A Refund Orchestration Service issues refunds through the payment provider without storing card data.",
+   "A Staff Console gives role-based, MFA-protected access with full audit history.",
+   "We will keep all customer data in the United Kingdom or the European Union.",
+   "We will give staff role-based access with multi-factor authentication and keep an audit history of every approval and refund.",
+   "We will build returns pages that work well on phones and meet WCAG 2.1 level AA.",
+   "We will store no card data and route refunds over 250 pounds to finance for approval.",
+   "We will fix security review findings within the reserved stage 3 time; extra effort needs a written change request first.",
+   "We will handle scope changes by written change request stating effect on engineer-days and cost, agreed before work starts.",
+   "Lumen Works will deliver an integration architecture covering interfaces, data flows, error handling and ownership in stage 1.",
+   "We will invoice each stage only after the client accepts it against the agreed written acceptance criteria.",
+   "We will encrypt personal data in transit and at rest and handle it under UK GDPR.",
+   "The brief may contain more requirements: about 18 requirement sentences were found."
+  ],
+  "brief_notes": [],
+  "brief_checks": [
+   {
+    "name": "client",
+    "passed": true,
+    "text": "The draft names the client as Hearthside Home Ltd."
+   },
+   {
+    "name": "foreign_client",
+    "passed": true,
+    "text": "No other client is named."
+   },
+   {
+    "name": "country",
+    "passed": true,
+    "text": "Country and data rules match United Kingdom."
+   },
+   {
+    "name": "duration",
+    "passed": true,
+    "text": "The brief states no duration."
+   },
+   {
+    "name": "commercial_basis",
+    "passed": true,
+    "text": "The commercial basis is the brief's."
+   },
+   {
+    "name": "requirements",
+    "passed": false,
+    "text": "The brief may contain more requirements: about 18 requirement sentences were found."
+   }
+  ]
+ },
+ "recorded": true,
+ "seal": ""
+}

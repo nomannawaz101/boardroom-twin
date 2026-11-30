@@ -1,0 +1,3296 @@
+{
+ "run_id": "fdd401fe01344f5baf063ac2eaafa2d0",
+ "mode": "full",
+ "brief": "Enterprise Logistics Platform Modernization Client Brief\n\nClient Meridian Distribution Group Fictional\nIndustry Logistics and Supply Chain\nEngagement Enterprise Platform Modernization\nTarget Duration 8 to 10 months\nClassification Fictional test data only\n\n1. Background\n\nMeridian operates 12 distribution centers across the United States and serves 2400 business customers. It coordinates 850 vehicles, 300 contracted carriers, 1100 warehouse and operations employees, and approximately 18000 shipments every month.\n\nFollowing several acquisitions, order intake, warehouse execution, carrier allocation, shipment tracking, proof of delivery and billing are spread across legacy applications, spreadsheets and email.\n\nMeridian wants a unified logistics operations platform connecting the complete lifecycle from order intake and inventory availability to fulfillment, carrier allocation, shipment visibility, delivery confirmation and customer billing.\n\nThe organization needs a realistic first release and an architecture that can grow without unnecessary complexity.\n\n2. Business Problems and Objectives\n\nCurrent problems include inconsistent order channels, unreliable inventory visibility, manual carrier allocation, delayed shipment updates, fragmented proof of delivery records, manual freight invoice checks and inconsistent reporting.\n\nThe platform should achieve the following objectives.\n\n1. Centralize orders and shipment visibility.\n2. Improve inventory and fulfillment coordination.\n3. Reduce manual carrier allocation.\n4. Improve on time delivery.\n5. Detect shipment delays and missing events.\n6. Securely manage proof of delivery records.\n7. Reconcile freight invoices against shipment and contract data.\n8. Provide operational and executive dashboards.\n9. Support new facilities, customers and carriers.\n\nSuccess must be measured against agreed baseline data.\n\n3. Functional Scope\n\nCustomer and Order Management\n\nManage customer accounts, delivery locations, service agreements and customer specific rules.\n\nOrders may arrive through APIs, customer portals, electronic files or internal users.\n\nCapture order lines, quantities, requested dates, destination, handling instructions and service level.\n\nSupport received, validated, on hold, accepted, allocated, dispatched, completed and cancelled states.\n\nValidate required fields, customer eligibility and duplicate references. Changes after fulfillment begins must be controlled and auditable.\n\nInventory and Warehouse Fulfillment\n\nShow available, reserved, damaged and in transit inventory by facility and product. Distinguish physical stock from stock available for new orders.\n\nSupport reservation, release, adjustment and transfer workflows.\n\nInventory updates may arrive from existing warehouse systems. The solution must address delayed, conflicting and duplicate events.\n\nAllocate order lines to suitable facilities based on stock, location, capacity, customer rules and delivery commitments.\n\nTrack picking, packing, staging and dispatch, including short picks, damaged goods and substitutions.\n\nDo not assume that all warehouse management capabilities must be replaced. Explain what should remain in existing specialist systems.\n\nCarrier Management and Allocation\n\nMaintain carrier profiles, service regions, vehicle types, capacity, contracts, rate cards, insurance records and contacts.\n\nSupport carrier onboarding, approval, suspension and performance reporting.\n\nCarrier users must only access shipments assigned to their organization.\n\nRecommend or assign carriers based on destination, vehicle requirements, capacity, price, promised delivery time, service history and contractual rules.\n\nAuthorized dispatchers may override a recommendation but must provide a reason.\n\nAI or optimization may assist allocation, but contractual constraints and final authorization must remain enforceable through deterministic application logic.\n\nExplain how failed allocation, unavailable capacity and disruption driven replanning will work.\n\nShipment Tracking and Exceptions\n\nMaintain a shipment timeline from dispatch to delivery.\n\nReceive updates from carrier APIs, telematics, mobile applications or manual operations.\n\nTrack pickup, transit, delay, arrival, out for delivery, attempted delivery and completion.\n\nDetect missing or late updates and raise alerts.\n\nDuplicate or out of order events must not corrupt shipment state.\n\nCustomer service needs a reliable view of current status, history and exceptions.\n\nProof of Delivery\n\nCapture delivery time, recipient confirmation, signature or image where appropriate, and supporting documents.\n\nStore documents securely with access controls, retention rules and audit history.\n\nAddress failed uploads and duplicate submissions.\n\nFreight Billing and Reconciliation\n\nReconcile carrier invoices against shipment records, rate cards, approved surcharges and delivery evidence.\n\nDetect duplicate charges, incorrect rates, missing shipment references and unexpected fees.\n\nExplain discrepancies and allow finance users to approve, reject or request corrections.\n\nPreserve original invoices and decision history.\n\nFinancial calculations must be reproducible and auditable.\n\nReporting\n\nProvide role specific dashboards for executives, dispatchers, warehouse managers, customer service and finance.\n\nMeasures may include order volume, fulfillment time, on time delivery, exceptions, carrier utilization, cost per shipment and invoice discrepancy rate.\n\nEnforce organizational access and display data freshness.\n\n4. Architecture and Technology\n\nMeridian prefers AWS and Microsoft technologies but expects justified technical decisions.\n\nBackend\n\nUse .NET and C sharp with versioned REST APIs.\n\nFrontend\n\nUse Angular or an equivalent enterprise framework.\n\nData\n\nPostgreSQL or Aurora PostgreSQL may be considered.\n\nCloud\n\nAWS ECS Fargate, S3, SQS, SNS, Lambda and CloudWatch may be considered.\n\nIntegration\n\nSupport REST APIs, webhooks, scheduled files and asynchronous messaging.\n\nObservability\n\nProvide structured logs, metrics and distributed tracing. Consider OpenTelemetry.\n\nPropose service boundaries based on business ownership and scaling needs.\n\nA modular application may be appropriate. Microservices must be justified by independent ownership, deployment or scaling requirements.\n\nDefine data ownership, transaction boundaries, consistency, API versioning, idempotency, retries and reconciliation.\n\nAvoid direct database dependencies between independently owned services.\n\nIntegrations may include ERP, warehouse systems, customer platforms, carrier systems, identity provider and finance applications.\n\nTheir exact capabilities are not yet known. Identify discovery dependencies.\n\n5. Non Functional Requirements\n\nThese are initial targets subject to validation.\n\nPerformance\n\n1. Support 400 concurrent internal users at launch.\n2. Support growth to 1500 concurrent users.\n3. Standard API response time should target a 95th percentile below 500 milliseconds under agreed load.\n4. Common dashboards should load within three seconds under agreed conditions.\n\nAvailability\n\n1. Target 99.9 percent monthly availability for critical capabilities.\n2. Support safe retry and recovery for critical workflows.\n3. Prevent silent loss or duplication of business transactions during peak periods.\n4. Test backup and restoration procedures.\n\nSecurity\n\nImplement strong authentication, server side authorization, least privilege, encryption, secrets management, audit logging, secure document access, API rate limiting and vulnerability scanning.\n\nSensitive customer, employee and commercial data must not appear in logs, error messages or unauthorized reports.\n\nObservability\n\nMonitor API latency, errors, database performance, queue depth, background processing, integration failures and business workflow health.\n\n6. AI and Optimization\n\nPotential use cases include late delivery prediction, carrier recommendations, unusual freight charge detection, facility workload forecasting and shipment exception summaries.\n\nDistinguish predictions from authoritative decisions.\n\nAI must not bypass contractual constraints, authorization or financial controls.\n\nExplain required data, evaluation methods, human oversight, explainability, privacy, usage costs and provider dependency.\n\nCore workflows must continue if AI is unavailable.\n\n7. Migration and Delivery\n\nData from acquired businesses may contain inconsistent customer, product, carrier and shipment identifiers.\n\nPropose source discovery, data profiling, mapping, cleansing, duplicate resolution, migration validation, reconciliation, rollback and cutover.\n\nExpected delivery duration is 8 to 10 months.\n\nMonth 1\n\nDiscovery, process mapping, integration assessment and architecture.\n\nMonths 2 and 3\n\nCloud foundation, identity, APIs, data model and observability.\n\nMonths 3 to 5\n\nCustomer, order, inventory visibility and carrier management.\n\nMonths 5 to 7\n\nAllocation, tracking, exceptions and proof of delivery.\n\nMonths 7 and 8\n\nBilling, reporting and priority integrations.\n\nMonths 9 and 10\n\nMigration, testing, pilot and rollout.\n\nRecommend a realistic sequence and explain dependencies.\n\nDemonstrate working software throughout delivery.\n\nPropose a team covering delivery management, architecture, business analysis, backend and frontend engineering, QA, DevOps, security and migration.\n\nState team size and responsibilities.\n\n8. Testing and Acceptance\n\nInclude unit, integration, API, contract, end to end, performance, security, migration and user acceptance testing.\n\nCritical scenarios include:\n\n1. Receive an API order and prevent duplicate processing.\n2. Reserve inventory despite delayed updates.\n3. Allocate a carrier while enforcing capacity and contract rules.\n4. Record a justified manual allocation override.\n5. Process duplicate or out of order tracking events safely.\n6. Detect missing shipment updates.\n7. Securely upload and retrieve proof of delivery.\n8. Detect incorrect or duplicate freight charges.\n9. Deny one carrier access to another carrier shipments.\n10. Recover from an external warehouse or carrier API outage.\n\n9. Risks, Commercials and Success Measures\n\nAssess inconsistent legacy data, undocumented integrations, carrier API reliability, peak season continuity, facility specific workflows, security, microservice complexity, cloud costs, AI accuracy and user adoption.\n\nFor each major risk, state likelihood, impact, mitigation and owner.\n\nThe budget is not approved.\n\nEstimate discovery, implementation, cloud infrastructure, licensing, integrations, migration, testing, training and support.\n\nSeparate one time and recurring costs.\n\nState assumptions, exclusions and dependencies.\n\nInitial success targets subject to validation are:\n\n1. Reduce order to dispatch time by 20 percent.\n2. Improve on time delivery by 12 percentage points.\n3. Reduce manual carrier allocation effort by 35 percent.\n4. Reduce invoice discrepancy processing time by 30 percent.\n5. Achieve 99.9 percent availability for critical capabilities.\n6. Provide status visibility for 95 percent of active shipments.\n7. Prevent duplicate order processing through idempotent controls.\n\nExplain measurement methods and baseline requirements.\n\n10. Open Questions\n\nDiscovery must confirm the following:\n\n1. Which warehouse systems will remain?\n2. Which ERP and finance platforms are involved?\n3. Are carrier APIs available and contractually accessible?\n4. What are actual peak order and shipment volumes?\n5. Which facilities will participate in the pilot?\n6. How are inventory reservations managed?\n7. Which delivery events are mandatory?\n8. What proof of delivery retention rules apply?\n9. How are fuel and waiting time surcharges calculated?\n10. What recovery time and recovery point objectives are required?\n11. Which historical data must be migrated?\n12. What customer data may be shared with external AI providers?\n\nDo not invent answers. Record assumptions, dependencies and questions requiring client confirmation.\n\n11. Requested Proposal\n\nThe proposal must address the following areas.\n\nA. Executive Summary\n\nExplain business value, the proposed solution and partner suitability.\n\nB. Target Architecture\n\nDescribe components, service boundaries, data architecture, integrations, security and observability.\n\nC. Functional Strategy\n\nExplain module sequencing, dependencies and incremental delivery.\n\nD. AI Strategy\n\nDescribe use cases, benefits, risks and governance.\n\nE. Migration and Integration\n\nExplain discovery, mapping, validation and recovery.\n\nF. Security and Operations\n\nDescribe security controls, monitoring and production support.\n\nG. Delivery Team\n\nExplain roles, responsibilities and team structure.\n\nH. Timeline\n\nProvide milestones and acceptance criteria.\n\nI. Risks and Assumptions\n\nIdentify mitigation strategies and unresolved decisions.\n\nJ. Commercial Proposal\n\nProvide cost estimates, recurring expenses and exclusions.\n\nFinal Client Position\n\nNorthStar seeks a partner that balances enterprise ambition with practical delivery.\n\nThe partner must demonstrate sound engineering decisions and propose a credible path to a reliable first release.\n\nThe solution should provide a maintainable enterprise platform that can evolve as the organization grows.\n\nEnd of Client Brief",
+ "case_file": {
+  "client": "Meridian Distribution Group",
+  "country": "United States",
+  "client_source": "brief",
+  "country_source": "brief",
+  "brief_country": "United States",
+  "fact_notes": [],
+  "requirement_candidates": 49,
+  "is_brief": true,
+  "goals": [
+   "Unified logistics operations platform",
+   "Centralize orders and shipment visibility",
+   "Reduce manual carrier allocation",
+   "Improve on time delivery"
+  ],
+  "warnings": [
+   {
+    "text": "The budget is not approved.",
+    "quote": "The budget is not approved."
+   },
+   {
+    "text": "Peak season continuity is a named risk to assess.",
+    "quote": "peak season continuity"
+   }
+  ],
+  "rate": null,
+  "team": null,
+  "start": null,
+  "peak": null,
+  "peak_quote": null,
+  "duration_quote": "Target Duration 8 to 10 months",
+  "duration_min_days": 174,
+  "duration_max_days": 217,
+  "flags": {
+   "personal_data": true,
+   "existing_systems": true,
+   "contract_type": null,
+   "function": null,
+   "seniority": "large",
+   "assumed": []
+  },
+  "requirements": [
+   {
+    "id": "R1",
+    "text": "Carrier users may access only their organization's assigned shipments.",
+    "kind": "constraint",
+    "quote": "Carrier users must only access shipments assigned to their organization."
+   },
+   {
+    "id": "R2",
+    "text": "AI must not bypass contractual constraints, authorization or financial controls.",
+    "kind": "constraint",
+    "quote": "AI must not bypass contractual constraints, authorization or financial controls."
+   },
+   {
+    "id": "R3",
+    "text": "Sensitive customer, employee and commercial data must stay out of logs.",
+    "kind": "constraint",
+    "quote": "Sensitive customer, employee and commercial data must not appear in logs, error messages or unauthorized reports."
+   },
+   {
+    "id": "R4",
+    "text": "Original freight invoices and decision history must be preserved",
+    "kind": "constraint",
+    "quote": "Preserve original invoices and decision history."
+   },
+   {
+    "id": "R5",
+    "text": "Dispatchers may override a carrier recommendation with a reason",
+    "kind": "constraint",
+    "quote": "Authorized dispatchers may override a recommendation but must provide a reason."
+   },
+   {
+    "id": "R6",
+    "text": "Existing warehouse systems may remain; replacement is not assumed",
+    "kind": "constraint",
+    "quote": "Do not assume that all warehouse management capabilities must be replaced."
+   },
+   {
+    "id": "R7",
+    "text": "Core workflows must keep running when AI is unavailable",
+    "kind": "constraint",
+    "quote": "Core workflows must continue if AI is unavailable."
+   },
+   {
+    "id": "R8",
+    "text": "Success must be measured against agreed baseline data.",
+    "kind": "goal",
+    "quote": "Success must be measured against agreed baseline data."
+   },
+   {
+    "id": "R9",
+    "text": "Changes after fulfillment begins must be controlled and auditable.",
+    "kind": "constraint",
+    "quote": "Changes after fulfillment begins must be controlled and auditable."
+   },
+   {
+    "id": "R10",
+    "text": "Solution must handle delayed, conflicting and duplicate inventory events from warehouse systems.",
+    "kind": "risk",
+    "quote": "The solution must address delayed, conflicting and duplicate events."
+   },
+   {
+    "id": "R11",
+    "text": "Contractual constraints and final authorization must be enforced by deterministic application logic.",
+    "kind": "constraint",
+    "quote": "contractual constraints and final authorization must remain enforceable through deterministic application logic."
+   },
+   {
+    "id": "R12",
+    "text": "Financial calculations must be reproducible and auditable.",
+    "kind": "goal",
+    "quote": "Financial calculations must be reproducible and auditable."
+   },
+   {
+    "id": "R13",
+    "text": "Exact integration capabilities are unknown, so discovery dependencies must be identified.",
+    "kind": "risk",
+    "quote": "Their exact capabilities are not yet known. Identify discovery dependencies."
+   },
+   {
+    "id": "R14",
+    "text": "Costs must separate one-time and recurring amounts.",
+    "kind": "goal",
+    "quote": "Separate one time and recurring costs."
+   },
+   {
+    "id": "R15",
+    "text": "Proof of delivery retention rules must be confirmed by the client.",
+    "kind": "constraint",
+    "quote": "What proof of delivery retention rules apply?"
+   },
+   {
+    "id": "R16",
+    "text": "Critical capabilities must reach 99.9 percent availability, subject to validation.",
+    "kind": "goal",
+    "quote": "Achieve 99.9 percent availability for critical capabilities."
+   },
+   {
+    "id": "R17",
+    "text": "Budget is not yet approved; cost estimates are needed.",
+    "kind": "risk",
+    "quote": "The budget is not approved."
+   },
+   {
+    "id": "R18",
+    "text": "Define data ownership, consistency, API versioning, idempotency and reconciliation.",
+    "kind": "goal",
+    "quote": "Define data ownership, transaction boundaries, consistency, API versioning, idempotency, retries and reconciliation."
+   },
+   {
+    "id": "R19",
+    "text": "Prevent silent loss or duplication of transactions during peak periods.",
+    "kind": "risk",
+    "quote": "Prevent silent loss or duplication of business transactions during peak periods."
+   },
+   {
+    "id": "R20",
+    "text": "Expected delivery duration is 8 to 10 months.",
+    "kind": "deadline",
+    "quote": "Expected delivery duration is 8 to 10 months."
+   },
+   {
+    "id": "R21",
+    "text": "Client to decide which customer data may be shared with AI providers.",
+    "kind": "later_phase",
+    "quote": "What customer data may be shared with external AI providers?"
+   },
+   {
+    "id": "R22",
+    "text": "Store proof of delivery documents with access controls and retention rules.",
+    "kind": "constraint",
+    "quote": "Store documents securely with access controls, retention rules and audit history."
+   },
+   {
+    "id": "R23",
+    "text": "Target 99.9 percent monthly availability for critical capabilities.",
+    "kind": "goal",
+    "quote": "Target 99.9 percent monthly availability for critical capabilities."
+   },
+   {
+    "id": "R24",
+    "text": "Target engagement duration is 8 to 10 months.",
+    "kind": "deadline",
+    "quote": "Target Duration 8 to 10 months"
+   }
+  ],
+  "systems": [
+   {
+    "name": "legacy applications",
+    "quote": "spread across legacy applications, spreadsheets and email"
+   },
+   {
+    "name": "customer portals",
+    "quote": "Orders may arrive through APIs, customer portals, electronic files or internal users."
+   },
+   {
+    "name": "warehouse systems",
+    "quote": "Inventory updates may arrive from existing warehouse systems."
+   },
+   {
+    "name": "carrier APIs",
+    "quote": "Receive updates from carrier APIs, telematics, mobile applications or manual operations."
+   },
+   {
+    "name": "ERP and identity provider",
+    "quote": "Integrations may include ERP, warehouse systems, customer platforms, carrier systems, identity provider and finance applications."
+   },
+   {
+    "name": "Existing warehouse systems",
+    "quote": "existing warehouse systems"
+   },
+   {
+    "name": "ERP and finance platforms",
+    "quote": "ERP and finance platforms"
+   },
+   {
+    "name": "Identity provider",
+    "quote": "identity provider and finance applications"
+   },
+   {
+    "name": "legacy applications",
+    "quote": "legacy applications, spreadsheets and email"
+   },
+   {
+    "name": "spreadsheets",
+    "quote": "legacy applications, spreadsheets and email"
+   },
+   {
+    "name": "email",
+    "quote": "legacy applications, spreadsheets and email"
+   },
+   {
+    "name": "existing warehouse systems",
+    "quote": "Inventory updates may arrive from existing warehouse systems."
+   }
+  ]
+ },
+ "flags": {
+  "personal_data": true,
+  "existing_systems": true,
+  "contract_type": null,
+  "function": null,
+  "seniority": "large",
+  "assumed": []
+ },
+ "board_plan": {
+  "seats": [
+   {
+    "id": "cfo",
+    "kind": "scoring",
+    "title": "CFO",
+    "why": "Always on the board: owns the budget."
+   },
+   {
+    "id": "vp_director",
+    "kind": "scoring",
+    "title": "VP, Operations",
+    "why": "Always on the board: owns the business outcome."
+   },
+   {
+    "id": "enterprise_architect",
+    "kind": "scoring",
+    "title": "Enterprise Architect",
+    "why": "Existing systems are touched."
+   },
+   {
+    "id": "procurement",
+    "kind": "gate",
+    "title": "Procurement & Contracts",
+    "why": "Contract type unclear."
+   },
+   {
+    "id": "security",
+    "kind": "gate",
+    "title": "Security Officer",
+    "why": "Personal data is involved."
+   }
+  ],
+  "skipped": []
+ },
+ "design": {
+  "parts": [
+   {
+    "name": "Order Intake Hub",
+    "purpose": "Capture orders from APIs, portals, files and internal users."
+   },
+   {
+    "name": "Shipment Visibility Layer",
+    "purpose": "Show unified shipment status from carrier and warehouse updates."
+   },
+   {
+    "name": "Carrier Allocation Engine",
+    "purpose": "Recommend carriers; deterministic rules enforce contracts and authorization."
+   },
+   {
+    "name": "Dispatcher Override Workspace",
+    "purpose": "Let authorized dispatchers override recommendations with a recorded reason."
+   },
+   {
+    "name": "Event Reconciliation Service",
+    "purpose": "Handle delayed, conflicting and duplicate events idempotently."
+   },
+   {
+    "name": "Freight Finance Ledger",
+    "purpose": "Keep reproducible calculations, original invoices and decision history."
+   },
+   {
+    "name": "Proof of Delivery Store",
+    "purpose": "Store documents with access controls, retention and audit history."
+   },
+   {
+    "name": "Access and Audit Controls",
+    "purpose": "Restrict carrier access and keep sensitive data out of logs."
+   }
+  ],
+  "integrations": [
+   {
+    "system": "legacy applications",
+    "how": "Discovery to confirm interfaces; migrate or interface workflows into the platform. Capabilities TO CONFIRM.",
+    "read_only": null
+   },
+   {
+    "system": "customer portals",
+    "how": "Receive orders through APIs or electronic files via the intake hub. Capabilities TO CONFIRM.",
+    "read_only": null
+   },
+   {
+    "system": "warehouse systems",
+    "how": "Consume inventory events through an idempotent, reconciled event feed; no replacement assumed. Capabilities TO CONFIRM.",
+    "read_only": null
+   },
+   {
+    "system": "existing warehouse systems",
+    "how": "Remain in place as inventory source; the platform consumes their events. Interface TO CONFIRM.",
+    "read_only": null
+   },
+   {
+    "system": "carrier APIs",
+    "how": "Receive shipment status updates and send assignments through versioned APIs. Capabilities TO CONFIRM.",
+    "read_only": null
+   },
+   {
+    "system": "ERP and identity provider",
+    "how": "Exchange order and financial data with the ERP; authenticate users via the identity provider. Capabilities TO CONFIRM.",
+    "read_only": null
+   },
+   {
+    "system": "ERP and finance platforms",
+    "how": "Send auditable freight financial results through reconciled interfaces. Capabilities TO CONFIRM.",
+    "read_only": null
+   },
+   {
+    "system": "Identity provider",
+    "how": "Single sign-on and role mapping, including carrier organization scoping. Capabilities TO CONFIRM.",
+    "read_only": null
+   },
+   {
+    "system": "spreadsheets",
+    "how": "Import existing manual data during transition; retire as working tools over time. Scope TO CONFIRM.",
+    "read_only": null
+   },
+   {
+    "system": "email",
+    "how": "Accept or send notifications during transition; structured workflows replace email handling. Scope TO CONFIRM.",
+    "read_only": null
+   }
+  ],
+  "phases": [
+   {
+    "no": 1,
+    "name": "Orders and Shipment Visibility",
+    "scope": [
+     "Discovery of integration capabilities and dependencies",
+     "Order intake from APIs, portals and files",
+     "Unified shipment visibility with carrier updates",
+     "Identity, access control and audit foundation"
+    ]
+   },
+   {
+    "no": 2,
+    "name": "Carrier Allocation and Reconciliation",
+    "scope": [
+     "Rule-based carrier allocation with recommendations",
+     "Dispatcher override with recorded reason",
+     "Event reconciliation for duplicate and delayed events",
+     "Baseline measurement of on-time delivery"
+    ]
+   },
+   {
+    "no": 3,
+    "name": "Finance, Documents and Hardening",
+    "scope": [
+     "Reproducible freight financial calculations and invoice retention",
+     "Proof of delivery storage with retention rules",
+     "Peak season continuity and availability validation",
+     "Controlled changes after fulfillment begins"
+    ]
+   }
+  ],
+  "out_of_scope": [
+   "Replacing existing warehouse management systems",
+   "Sharing customer data with external AI providers before client decision",
+   "Pricing, budget approval and commercial terms",
+   "AI bypassing contractual or financial controls"
+  ]
+ },
+ "estimate": null,
+ "schedule": null,
+ "risks": null,
+ "claims": [
+  {
+   "id": "C1",
+   "section": "executive_summary",
+   "text": "Meridian Distribution Group needs a unified logistics operations platform.",
+   "origin": "derived",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C2",
+   "section": "executive_summary",
+   "text": "We propose centralizing orders and shipment visibility, reducing manual carrier allocation and improving on-time delivery.",
+   "origin": "proposal",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C3",
+   "section": "executive_summary",
+   "text": "The design keeps existing warehouse systems in place and is delivered in three phases.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R6"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C4",
+   "section": "client_situation",
+   "text": "Operations are spread across legacy applications, spreadsheets and email.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "spread across legacy applications, spreadsheets and email",
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C5",
+   "section": "client_situation",
+   "text": "The client states that the budget is not approved.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "The budget is not approved.",
+   "covers": [
+    "R17"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C6",
+   "section": "client_situation",
+   "text": "The client targets a delivery duration of 8 to 10 months.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Target Duration 8 to 10 months",
+   "covers": [
+    "R20",
+    "R24"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C7",
+   "section": "proposed_solution",
+   "text": "The Order Intake Hub captures orders from APIs, portals, files and internal users.",
+   "origin": "architect",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C8",
+   "section": "proposed_solution",
+   "text": "The Shipment Visibility Layer shows unified shipment status from carrier and warehouse updates.",
+   "origin": "architect",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C9",
+   "section": "proposed_solution",
+   "text": "The Carrier Allocation Engine recommends carriers while deterministic rules enforce contracts and final authorization, and AI cannot bypass them.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R2",
+    "R11"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C10",
+   "section": "proposed_solution",
+   "text": "The Dispatcher Override Workspace lets authorized dispatchers override a recommendation with a recorded reason.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R5"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C11",
+   "section": "proposed_solution",
+   "text": "The Event Reconciliation Service handles delayed, conflicting and duplicate events idempotently, preventing silent loss or duplication.",
+   "origin": "architect",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R10",
+    "R19"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C12",
+   "section": "proposed_solution",
+   "text": "The Freight Finance Ledger keeps reproducible calculations, original invoices and decision history.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R4",
+    "R12"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C13",
+   "section": "proposed_solution",
+   "text": "Core workflows will keep running when AI is unavailable.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R7"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C14",
+   "section": "proposed_solution",
+   "text": "The Proof of Delivery Store applies access controls, audit history and the client's confirmed retention rules.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R15",
+    "R22"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C15",
+   "section": "proposed_solution",
+   "text": "Access and Audit Controls restrict carrier users to their organization's assigned shipments and keep sensitive data out of logs.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R1",
+    "R3"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C16",
+   "section": "scope",
+   "text": "Stage 1 covers discovery, order intake, shipment visibility, and the identity, access control and audit foundation.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R13"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C17",
+   "section": "scope",
+   "text": "Stage 2 covers carrier allocation, dispatcher override and event reconciliation, measured against the on-time delivery baseline agreed in Stage 1.",
+   "origin": "proposal",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R8"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C18",
+   "section": "scope",
+   "text": "Stage 3 covers finance calculations, invoice retention, proof of delivery storage and controlled changes after fulfillment begins.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R9",
+    "R12"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C19",
+   "section": "scope",
+   "text": "We will define data ownership, transaction boundaries, consistency, API versioning, idempotency, retries and reconciliation.",
+   "origin": "proposal",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R18"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C20",
+   "section": "scope",
+   "text": "Replacing existing warehouse management systems is out of scope, and replacement is not assumed.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R6"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C21",
+   "section": "scope",
+   "text": "We will not share customer data with external AI providers before the client decides.",
+   "origin": "architect",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R21"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C22",
+   "section": "team_cost",
+   "text": "We will present one-time and recurring costs separately.",
+   "origin": "proposal",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R14"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C23",
+   "section": "risks",
+   "text": "Peak season continuity is a named risk that we will assess and test in Phase 3.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "peak season continuity",
+   "covers": [
+    "R19"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C24",
+   "section": "risks",
+   "text": "We will validate 99.9 percent monthly availability for critical capabilities during Stage 3.",
+   "origin": "proposal",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R16",
+    "R23"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C25",
+   "section": "risks",
+   "text": "Unknown integration capabilities are a discovery dependency that could affect the plan.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Their exact capabilities are not yet known. Identify discovery dependencies.",
+   "covers": [
+    "R13"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C26",
+   "section": "assumptions",
+   "text": "Confirm with the client: which proof of delivery retention rules apply.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R15"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C27",
+   "section": "client_situation",
+   "text": "What customer data may be shared with external AI providers.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "what customer data may be shared with external AI providers",
+   "covers": [
+    "R21"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C28",
+   "section": "assumptions",
+   "text": "Confirm with the client: when the budget will be approved.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R17"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C29",
+   "section": "next_steps",
+   "text": "Begin Stage 1 discovery to identify integration capabilities and dependencies.",
+   "origin": "proposal",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R13"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C30",
+   "section": "next_steps",
+   "text": "Agree baseline data with the client so success can be measured against it.",
+   "origin": "proposal",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R8"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C31",
+   "section": "risks",
+   "text": "Delayed, conflicting and duplicate warehouse inventory events could distort shipment status, so we will reconcile them idempotently.",
+   "origin": "analyst",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R10"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C32",
+   "section": "risks",
+   "text": "Silent loss or duplication of transactions at peak could occur, so we will validate peak season continuity during hardening.",
+   "origin": "analyst",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R19",
+    "R16"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C33",
+   "section": "risks",
+   "text": "Integration capabilities are unknown, so we will run discovery to confirm dependencies before building interfaces.",
+   "origin": "analyst",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R13"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C34",
+   "section": "risks",
+   "text": "Carrier users seeing other organizations' shipments would breach scoping, so we will enforce organization-scoped access through identity role mapping.",
+   "origin": "analyst",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R1"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C35",
+   "section": "assumptions",
+   "text": "Confirm with the client: Client must confirm proof of delivery retention rules and sensitive data handling under local data protection rules.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C36",
+   "section": "assumptions",
+   "text": "Confirm with the client: the day rate and team size, so the cost can be calculated.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C37",
+   "section": "assumptions",
+   "text": "Confirm with the client: the start date, so the dates can be calculated.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C38",
+   "section": "team_cost",
+   "text": "Effort: 1,075 engineer-days over 3 stages. Cost to confirm: no day rate.",
+   "origin": "calculated",
+   "locked": true,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C39",
+   "section": "timeline",
+   "text": "Duration: 43 weeks (215 working days) from the start date. Start date to confirm.",
+   "origin": "calculated",
+   "locked": true,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C40",
+   "section": "team_cost",
+   "text": "We will give indicative recurring cost ranges, with assumptions, at the Stage 1 discovery review, before Stage 2 begins.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O2"
+  },
+  {
+   "id": "C41",
+   "section": "scope",
+   "text": "We will agree baseline data, the on-time delivery measure and its target with the client during Stage 1 discovery.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O5"
+  },
+  {
+   "id": "C42",
+   "section": "scope",
+   "text": "Lumen Works will deliver an architecture decision record in Stage 1, with architecture team sign-off before Stage 2 begins.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O7"
+  },
+  {
+   "id": "C43",
+   "section": "team_cost",
+   "text": "Lumen Works will show effort and cost per stage in engineer-days so the client can check the total.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O8"
+  },
+  {
+   "id": "C44",
+   "section": "team_cost",
+   "text": "We will handle scope changes through a written change request stating effect on engineer-days and cost, agreed before work starts.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O9"
+  },
+  {
+   "id": "C45",
+   "section": "team_cost",
+   "text": "We will agree acceptance criteria for each stage in writing before it starts, and link payment milestones to stage acceptance.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O10"
+  },
+  {
+   "id": "C46",
+   "section": "risks",
+   "text": "We will encrypt personal data in transit and at rest and apply access controls and the client's confirmed retention rules.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O11"
+  },
+  {
+   "id": "C47",
+   "section": "assumptions",
+   "text": "Confirm with the client: the budget envelope available for each stage.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "C1"
+  },
+  {
+   "id": "C48",
+   "section": "assumptions",
+   "text": "Confirm with the client: access to system owners and documentation for the warehouse and carrier systems during Stage 1 discovery.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "C2"
+  },
+  {
+   "id": "C49",
+   "section": "risks",
+   "text": "We will re-confirm the Stage 2 and Stage 3 estimates after Stage 1 discovery and show any change in engineer-days.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O3"
+  },
+  {
+   "id": "C50",
+   "section": "risks",
+   "text": "Lumen Works will deliver RTO and RPO targets, backup and failover design and availability monitoring in Stage 1.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O6"
+  }
+ ],
+ "draft_no": 3,
+ "rounds": [
+  {
+   "no": 1,
+   "seats": [
+    {
+     "seat_id": "cfo",
+     "kind": "scoring",
+     "title": "CFO",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "cost_clarity",
+       "label": "Cost clarity",
+       "weight": 0.4,
+       "rating": 2.0,
+       "reason": "There is no price at all: C38 gives only 1,075 engineer-days with no day rate, and C22 only promises to separate one-time and recurring costs later."
+      },
+      {
+       "id": "value",
+       "label": "Value",
+       "weight": 0.35,
+       "rating": 5.0,
+       "reason": "The scope maps well to our goals and keeps existing warehouse systems (C20), but no benefit is quantified and on-time delivery baselines are only set in Stage 2 (C17)."
+      },
+      {
+       "id": "budget_fit",
+       "label": "Budget fit",
+       "weight": 0.25,
+       "rating": 2.0,
+       "reason": "The budget is not approved (C5, C28) and with no cost I cannot test fit; the 43-week duration (C39) is also above our 8 to 10 month target if 43 weeks is roughly 10 months, with the start date unconfirmed."
+      }
+     ],
+     "score": 3.05,
+     "needed": 7.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "I would accept only with a priced, phase-gated proposal, with one-time and recurring costs separated, and commitment beyond Stage 1 released after budget approval.",
+     "quote": "I can't take a number of days to the board without a rate, and with the budget not yet approved, show me a priced, phase-gated plan first."
+    },
+    {
+     "seat_id": "vp_director",
+     "kind": "scoring",
+     "title": "VP, Operations",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "customer_benefit",
+       "label": "Customer benefit",
+       "weight": 0.4,
+       "rating": 6.0,
+       "reason": "The solution covers order centralization, shipment visibility and carrier allocation with dispatcher override, but on-time delivery gains are only baselined in Stage 2 and no target is stated."
+      },
+      {
+       "id": "timing",
+       "label": "Timing",
+       "weight": 0.35,
+       "rating": 3.0,
+       "reason": "43 weeks (about 10 months) is at or beyond the 8 to 10 month target, the start date and budget approval are unconfirmed, and peak season testing is placed late in Stage 3."
+      },
+      {
+       "id": "disruption",
+       "label": "Disruption",
+       "weight": 0.25,
+       "rating": 6.0,
+       "reason": "Keeping existing warehouse systems and keeping core workflows running without AI limit daily disruption, but peak season continuity is only assessed late and integration unknowns remain."
+      }
+     ],
+     "score": 4.95,
+     "needed": 7.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "Accept only if peak season continuity is tested and protected with a dated plan, and the schedule fits the 8 to 10 month target once the start date and budget approval are confirmed.",
+     "quote": "I like that our warehouse systems stay in place, but I can't sign off until I see how peak season is protected and a timeline that fits our 10 months."
+    },
+    {
+     "seat_id": "enterprise_architect",
+     "kind": "scoring",
+     "title": "Enterprise Architect",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "system_fit",
+       "label": "Fit with our systems",
+       "weight": 0.4,
+       "rating": 6.0,
+       "reason": "Keeping existing warehouse systems in place (C3, C20) and defining API versioning, idempotency and data ownership (C19) fit well, but integration capabilities are unknown (C25, C33) so fit is unproven."
+      },
+      {
+       "id": "risk_recovery",
+       "label": "Risk and recovery plan",
+       "weight": 0.35,
+       "rating": 4.0,
+       "reason": "Risks are named with mitigations (C31-C34) and AI-outage continuity is committed (C13), but peak season continuity is only tested in Stage 3 (C23, C32), and there is no rollback, cutover or disaster recovery plan, and the 99.9 percent availability target is only validated late (C24)."
+      },
+      {
+       "id": "maintainability",
+       "label": "Maintainability",
+       "weight": 0.25,
+       "rating": 5.0,
+       "reason": "Deterministic rules, audit history and a reproducible ledger help (C9, C12), but nothing covers handover, documentation, runbooks, monitoring or training for my team."
+      }
+     ],
+     "score": 5.05,
+     "needed": 8.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "Accept only if Stage 1 discovery gates the plan on confirmed integration capabilities, and a peak season continuity test plan with rollback and recovery objectives is agreed before build.",
+     "quote": "Keeping our warehouse systems in place is the right call, but I can't sign off on a design when you don't yet know what it integrates with, and peak season can't wait until Stage 3 to be tested."
+    },
+    {
+     "seat_id": "procurement",
+     "kind": "gate",
+     "title": "Procurement & Contracts",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "pricing_model",
+       "label": "Pricing model stated",
+       "must": true,
+       "status": "partly",
+       "reason": "The proposal commits to presenting one-time and recurring costs separately (C22), but it states no pricing model, no day rate and no team size, and the cost is still TO CONFIRM (C36, C38)."
+      },
+      {
+       "id": "change_control",
+       "label": "Change control",
+       "must": true,
+       "status": "partly",
+       "reason": "The proposal mentions controlled changes after fulfillment begins in Stage 3 (C18), but it describes no change request, approval or pricing process for changes."
+      },
+      {
+       "id": "acceptance_payment",
+       "label": "Acceptance and payment terms",
+       "must": false,
+       "status": "not_met",
+       "reason": "The proposal states no acceptance criteria, sign-off process or payment terms."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "I cannot sign off on a price that has no stated model, no day rate and no change route, so the contract needs those terms before we proceed."
+    },
+    {
+     "seat_id": "security",
+     "kind": "gate",
+     "title": "Security Officer",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "data_protection",
+       "label": "Data protection",
+       "must": true,
+       "status": "partly",
+       "reason": "The proposal commits to access controls, audit history and keeping sensitive data out of logs (C14, C15), and to not sharing customer data with external AI providers before the client decides (C21). However, the retention rules that apply to proof of delivery are still TO CONFIRM (C26, C35)."
+      },
+      {
+       "id": "access_control",
+       "label": "Access control",
+       "must": true,
+       "status": "met",
+       "reason": "The proposal states that carrier users are restricted to their organization's assigned shipments (C15), that organization-scoped access is enforced through identity role mapping (C34), and that identity and access control are part of the Stage 1 foundation (C16)."
+      },
+      {
+       "id": "data_rules_fit",
+       "label": "Fit with the client's data rules",
+       "must": false,
+       "status": "partly",
+       "reason": "The proposal defers the client's sensitive data handling under local data protection rules (C35), the proof of delivery retention rules (C26) and what customer data may be shared with external AI providers (C27) to the client, so fit with the client's data rules is not yet demonstrated."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "Access scoping is stated clearly, but I cannot sign off on data protection until the retention rules and the local data handling rules are confirmed by Meridian."
+    }
+   ],
+   "progress": {
+    "able": 2,
+    "total": 5
+   }
+  },
+  {
+   "no": 2,
+   "seats": [
+    {
+     "seat_id": "cfo",
+     "kind": "scoring",
+     "title": "CFO",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "cost_clarity",
+       "label": "Cost clarity",
+       "weight": 0.4,
+       "rating": 3.0,
+       "reason": "Effort is stated as 1,075 engineer-days, but there is still no day rate, no total price and no recurring cost figure, only a promise of ranges after Stage 1."
+      },
+      {
+       "id": "value",
+       "label": "Value",
+       "weight": 0.35,
+       "rating": 5.0,
+       "reason": "The scope matches the goals and the change control and payment-to-acceptance terms protect value, but on-time delivery gains are not yet baselined or quantified."
+      },
+      {
+       "id": "budget_fit",
+       "label": "Budget fit",
+       "weight": 0.25,
+       "rating": 2.0,
+       "reason": "The budget is not approved, no approval date or per-stage envelope is confirmed, and there is no price to compare against an envelope."
+      }
+     ],
+     "score": 3.45,
+     "needed": 7.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "I would proceed only with a priced proposal showing a total and a per-stage cost, an estimate range for integration risk, and a client-confirmed budget envelope.",
+     "quote": "Showing the days is a start, but I cannot take 1,075 engineer-days to the board without a price, a recurring cost range and an approved budget."
+    },
+    {
+     "seat_id": "vp_director",
+     "kind": "scoring",
+     "title": "VP, Operations",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "customer_benefit",
+       "label": "Customer benefit",
+       "weight": 0.4,
+       "rating": 6.0,
+       "reason": "The scope covers the stated goals and the on-time delivery measure and baseline are now committed for Stage 1 discovery (C41), but the baseline is still listed in Stage 2 (C17) and no target is stated."
+      },
+      {
+       "id": "timing",
+       "label": "Timing",
+       "weight": 0.35,
+       "rating": 4.0,
+       "reason": "43 weeks from an unconfirmed start date may overrun the 8 to 10 month target, stages have no individual dates, and peak season testing is placed in Phase 3 or Stage 3 at the end."
+      },
+      {
+       "id": "disruption",
+       "label": "Disruption",
+       "weight": 0.25,
+       "rating": 6.0,
+       "reason": "Keeping warehouse systems in place (C3, C20) and keeping core workflows running without AI (C13) limit disruption, but peak season continuity is only tested late and cutover plans are not described."
+      }
+     ],
+     "score": 5.3,
+     "needed": 7.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "Accept only if the start date and per-stage dates fit the 8 to 10 month target around peak season, and the baseline is captured in Stage 1 before any change goes live.",
+     "quote": "I can see the benefit, but I cannot back a 43-week plan with no confirmed start, no stage dates and peak season testing at the very end."
+    },
+    {
+     "seat_id": "enterprise_architect",
+     "kind": "scoring",
+     "title": "Enterprise Architect",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "system_fit",
+       "label": "Fit with our systems",
+       "weight": 0.4,
+       "rating": 6.0,
+       "reason": "Keeping existing warehouse systems in place (C3, C20) and discovery of integrations (C29, C33) fit our estate, but integration capabilities remain unknown while the three-phase plan and 43-week duration are already set."
+      },
+      {
+       "id": "risk_recovery",
+       "label": "Risk and recovery plan",
+       "weight": 0.35,
+       "rating": 4.0,
+       "reason": "Idempotent reconciliation, AI-down continuity (C13) and encryption are good, but 99.9 percent is only validated in Stage 3 and there are still no RTO/RPO, backup or failover designs."
+      },
+      {
+       "id": "maintainability",
+       "label": "Maintainability",
+       "weight": 0.25,
+       "rating": 7.0,
+       "reason": "Architecture documents, runbooks, knowledge transfer and a support handover plan in each stage (C42) address my main concern, though recurring support costs are deferred until after Stage 1."
+      }
+     ],
+     "score": 5.55,
+     "needed": 8.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "Stage 1 must deliver recovery objectives (RTO/RPO), backup and failover design, and a re-baselined plan once integration capabilities are known.",
+     "quote": "Handover documents are a welcome addition, but I can't sign off on 99.9 percent availability with no recovery objectives, and I need the plan re-baselined once discovery shows what our warehouse and carrier systems can actually do."
+    },
+    {
+     "seat_id": "procurement",
+     "kind": "gate",
+     "title": "Procurement & Contracts",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "pricing_model",
+       "label": "Pricing model stated",
+       "must": true,
+       "status": "partly",
+       "reason": "The proposal gives effort in engineer-days (C38, C43) and separates one-time from recurring costs (C22), but it never states the pricing model itself, and the day rate is still TO CONFIRM (C36, C38)."
+      },
+      {
+       "id": "change_control",
+       "label": "Change control",
+       "must": true,
+       "status": "met",
+       "reason": "C44 commits Lumen Works to a written change request stating the effect on engineer-days and cost, agreed before work starts."
+      },
+      {
+       "id": "acceptance_payment",
+       "label": "Acceptance and payment terms",
+       "must": false,
+       "status": "partly",
+       "reason": "C45 commits to written acceptance criteria per stage and links payment milestones to acceptance, but no payment amounts, schedule or invoicing terms are stated."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "Show me the pricing basis and the day rate before we talk about anything else, because right now I cannot check what this costs."
+    },
+    {
+     "seat_id": "security",
+     "kind": "gate",
+     "title": "Security Officer",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "data_protection",
+       "label": "Data protection",
+       "must": true,
+       "status": "met",
+       "reason": "C46 states personal data will be encrypted in transit and at rest, and C14 adds access controls and audit history for the Proof of Delivery Store, though the retention rules still await client confirmation."
+      },
+      {
+       "id": "access_control",
+       "label": "Access control",
+       "must": true,
+       "status": "met",
+       "reason": "C15 restricts carrier users to their own organization's assigned shipments, and C34 commits to organization-scoped access through identity role mapping."
+      },
+      {
+       "id": "data_rules_fit",
+       "label": "Fit with the client's data rules",
+       "must": false,
+       "status": "partly",
+       "reason": "The governing data rules are not yet confirmed: C26 and C35 are TO CONFIRM for retention and sensitive data handling, and C27 on sharing customer data with external AI providers is unresolved."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "Encryption and organization-scoped access are now stated, but I cannot sign off on data rules until Meridian confirms its retention and AI-sharing terms."
+    }
+   ],
+   "progress": {
+    "able": 2,
+    "total": 5
+   }
+  },
+  {
+   "no": 3,
+   "seats": [
+    {
+     "seat_id": "cfo",
+     "kind": "scoring",
+     "title": "CFO",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "cost_clarity",
+       "label": "Cost clarity",
+       "weight": 0.4,
+       "rating": 3.0,
+       "reason": "Effort is shown as 1,075 engineer-days, but there is still no day rate, total price or recurring cost figure, so I cannot state what this costs."
+      },
+      {
+       "id": "value",
+       "label": "Value",
+       "weight": 0.35,
+       "rating": 5.0,
+       "reason": "The staged scope, written acceptance criteria and payment tied to stage acceptance give reasonable value protection, but value cannot be set against an unknown price."
+      },
+      {
+       "id": "budget_fit",
+       "label": "Budget fit",
+       "weight": 0.25,
+       "rating": 2.0,
+       "reason": "The budget is unapproved, no envelope per stage is known and no approval date exists, so I cannot test fit."
+      }
+     ],
+     "score": 3.45,
+     "needed": 7.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "I would accept only if a day rate and price range per stage are provided, and the Stage 1 commitment is capped separately from the later stages.",
+     "quote": "Showing me days without a rate is not a price, and I cannot take an unapproved budget to the board against a number I cannot see."
+    },
+    {
+     "seat_id": "vp_director",
+     "kind": "scoring",
+     "title": "VP, Operations",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "customer_benefit",
+       "label": "Customer benefit",
+       "weight": 0.4,
+       "rating": 6.0,
+       "reason": "The scope matches our goals and the on-time delivery baseline is now agreed in Stage 1 (C41), but the benefit is not quantified and the cost, budget and start date are all unconfirmed."
+      },
+      {
+       "id": "timing",
+       "label": "Timing",
+       "weight": 0.35,
+       "rating": 4.0,
+       "reason": "The 43-week duration (C39) fits the 8 to 10 month target on paper, but there is no start date, the budget is unapproved, and peak season validation falls late in Stage 3."
+      },
+      {
+       "id": "disruption",
+       "label": "Disruption",
+       "weight": 0.25,
+       "rating": 6.0,
+       "reason": "Keeping the warehouse systems in place (C20) and keeping core workflows running without AI (C13) limit daily disruption, but peak season cutover risk is not tested early."
+      }
+     ],
+     "score": 5.3,
+     "needed": 7.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "Peak season continuity must be assessed in Stage 1 and the plan must avoid cutovers in the peak window, with a confirmed start date.",
+     "quote": "The on-time delivery baseline is now set up front, which I like, but I still can't sign off a plan that only tests peak season once most of the build is done."
+    },
+    {
+     "seat_id": "enterprise_architect",
+     "kind": "scoring",
+     "title": "Enterprise Architect",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "system_fit",
+       "label": "Fit with our systems",
+       "weight": 0.4,
+       "rating": 6.0,
+       "reason": "Keeping the warehouse systems in place (C3, C20) and the reconciliation and scoped-access design fit what we run, but integration capabilities stay unknown until discovery."
+      },
+      {
+       "id": "risk_recovery",
+       "label": "Risk and recovery plan",
+       "weight": 0.35,
+       "rating": 6.0,
+       "reason": "Stage 1 now commits to RTO/RPO, backup, failover and monitoring (C50), but 99.9 percent availability and peak continuity are still only tested late, in Stage 3 (C24, C23, C32)."
+      },
+      {
+       "id": "maintainability",
+       "label": "Maintainability",
+       "weight": 0.25,
+       "rating": 5.0,
+       "reason": "An architecture decision record with our sign-off (C42) helps, but the earlier per-stage runbooks, knowledge transfer and support handover commitment was removed."
+      }
+     ],
+     "score": 5.75,
+     "needed": 8.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "Restore per-stage runbooks and handover to my team, and make the plan provisional until Stage 1 discovery confirms the integrations.",
+     "quote": "The recovery targets in Stage 1 are a real step forward, but I won't inherit Stage 2 and 3 systems without runbooks and a proper handover."
+    },
+    {
+     "seat_id": "procurement",
+     "kind": "gate",
+     "title": "Procurement & Contracts",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "pricing_model",
+       "label": "Pricing model stated",
+       "must": true,
+       "status": "partly",
+       "reason": "The draft gives no day rate or pricing basis, leaves the cost to confirm (C38), and only promises effort and cost per stage in engineer-days (C43) and split one-time and recurring costs (C22)."
+      },
+      {
+       "id": "change_control",
+       "label": "Change control",
+       "must": true,
+       "status": "met",
+       "reason": "C44 commits Lumen Works to a written change request stating the effect on engineer-days and cost, agreed before work starts, and C49 adds re-confirmed Stage 2 and 3 estimates with any change in engineer-days shown."
+      },
+      {
+       "id": "acceptance_payment",
+       "label": "Acceptance and payment terms",
+       "must": false,
+       "status": "partly",
+       "reason": "C45 commits to written acceptance criteria per stage and to linking payment milestones to acceptance, but the draft states no criteria, milestone amounts or payment timing."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "Change control is now clear, but I still cannot approve this until the pricing basis and payment milestones are written into the proposal."
+    },
+    {
+     "seat_id": "security",
+     "kind": "gate",
+     "title": "Security Officer",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "data_protection",
+       "label": "Data protection",
+       "must": true,
+       "status": "partly",
+       "reason": "The proposal commits to encrypting personal data in transit and at rest (C46) and to access controls and audit history in the Proof of Delivery Store (C14), but the retention rules and sensitive data handling under local data protection rules are still TO CONFIRM (C26, C35)."
+      },
+      {
+       "id": "access_control",
+       "label": "Access control",
+       "must": true,
+       "status": "met",
+       "reason": "The proposal states that carrier users are restricted to their own organization's assigned shipments (C15), that access is enforced through identity role mapping (C34), and that dispatcher overrides are limited to authorized dispatchers (C10)."
+      },
+      {
+       "id": "data_rules_fit",
+       "label": "Fit with the client's data rules",
+       "must": false,
+       "status": "partly",
+       "reason": "The proposal does not name which data rules apply, the client has not yet confirmed the retention rules, and the decision on sharing customer data with external AI providers is still open (C21, C27), so the work cannot yet be shown to fit the client's data rules."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "Until the client confirms which data rules apply, I cannot accept that the design fits them, and the retention and sensitive data questions must be settled first."
+    }
+   ],
+   "progress": {
+    "able": 2,
+    "total": 5
+   }
+  }
+ ],
+ "revisions": [
+  {
+   "no": 1,
+   "draft_no": 2,
+   "changes": [
+    {
+     "objection_id": "O2",
+     "action": "add",
+     "claim_id": "C40",
+     "old_text": null,
+     "new_text": "We will give indicative recurring cost ranges for support, hosting and AI usage, with assumptions, after Stage 1 discovery.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O3",
+     "action": "add",
+     "claim_id": null,
+     "old_text": null,
+     "new_text": null,
+     "proposed_text": "We will re-baseline the 1,075 engineer-days after Stage 1 discovery and agree any change through a written change request.",
+     "outcome": "protected"
+    },
+    {
+     "objection_id": "O4",
+     "action": "add",
+     "claim_id": null,
+     "old_text": null,
+     "new_text": null,
+     "proposed_text": "We will provide individual stage dates once the client confirms the start date and its busiest periods.",
+     "outcome": "client_only"
+    },
+    {
+     "objection_id": "O5",
+     "action": "add",
+     "claim_id": "C41",
+     "old_text": null,
+     "new_text": "We will agree baseline data, the on-time delivery measure and its target with the client during Stage 1 discovery.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O6",
+     "action": "add",
+     "claim_id": null,
+     "old_text": null,
+     "new_text": null,
+     "proposed_text": "In Stage 1 we will agree RTO and RPO, backup, failover and monitoring, and measure availability against 99.9 percent.",
+     "outcome": "no_deliverable"
+    },
+    {
+     "objection_id": "O7",
+     "action": "add",
+     "claim_id": "C42",
+     "old_text": null,
+     "new_text": "Lumen Works will deliver architecture documents, runbooks, knowledge transfer and a support handover plan in each stage.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O8",
+     "action": "add",
+     "claim_id": "C43",
+     "old_text": null,
+     "new_text": "Lumen Works will show effort and cost per stage in engineer-days so the client can check the total.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O9",
+     "action": "add",
+     "claim_id": "C44",
+     "old_text": null,
+     "new_text": "We will handle scope changes through a written change request stating effect on engineer-days and cost, agreed before work starts.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O10",
+     "action": "add",
+     "claim_id": "C45",
+     "old_text": null,
+     "new_text": "We will agree acceptance criteria for each stage in writing before it starts, and link payment milestones to stage acceptance.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O11",
+     "action": "add",
+     "claim_id": "C46",
+     "old_text": null,
+     "new_text": "We will encrypt personal data in transit and at rest and apply access controls and the client's confirmed retention rules.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "C1",
+     "action": "assume",
+     "claim_id": "C47",
+     "old_text": null,
+     "new_text": "Confirm with the client: the budget envelope available for each stage.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "C2",
+     "action": "assume",
+     "claim_id": "C48",
+     "old_text": null,
+     "new_text": "Confirm with the client: access to system owners and documentation for the warehouse and carrier systems during Stage 1 discovery.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "C3",
+     "action": "assume",
+     "claim_id": null,
+     "old_text": null,
+     "new_text": null,
+     "proposed_text": "Confirm with the client: which customer data may be shared with external AI providers.",
+     "outcome": "duplicate"
+    }
+   ],
+   "answered": [
+    "C1",
+    "C2",
+    "O10",
+    "O11",
+    "O2",
+    "O5",
+    "O7",
+    "O8",
+    "O9"
+   ],
+   "not_answered": [
+    "O4",
+    "O3",
+    "O6",
+    "C3"
+   ]
+  },
+  {
+   "no": 2,
+   "draft_no": 3,
+   "changes": [
+    {
+     "objection_id": "O4",
+     "action": "add",
+     "claim_id": null,
+     "old_text": null,
+     "new_text": null,
+     "proposed_text": "We will assess peak season continuity from Stage 1 discovery, and Phase 3 in this proposal means Stage 3.",
+     "outcome": "client_only"
+    },
+    {
+     "objection_id": "O2",
+     "action": "replace",
+     "claim_id": "C40",
+     "old_text": "We will give indicative recurring cost ranges for support, hosting and AI usage, with assumptions, after Stage 1 discovery.",
+     "new_text": "We will give indicative recurring cost ranges, with assumptions, at the Stage 1 discovery review, before Stage 2 begins.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O3",
+     "action": "add",
+     "claim_id": "C49",
+     "old_text": null,
+     "new_text": "We will re-confirm the Stage 2 and Stage 3 estimates after Stage 1 discovery and show any change in engineer-days.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O5",
+     "action": "replace",
+     "claim_id": "C17",
+     "old_text": "Stage 2 covers carrier allocation, dispatcher override, event reconciliation and baseline measurement of on-time delivery.",
+     "new_text": "Stage 2 covers carrier allocation, dispatcher override and event reconciliation, measured against the on-time delivery baseline agreed in Stage 1.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O6",
+     "action": "add",
+     "claim_id": "C50",
+     "old_text": null,
+     "new_text": "Lumen Works will deliver RTO and RPO targets, backup and failover design and availability monitoring in Stage 1.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O7",
+     "action": "replace",
+     "claim_id": "C42",
+     "old_text": "Lumen Works will deliver architecture documents, runbooks, knowledge transfer and a support handover plan in each stage.",
+     "new_text": "Lumen Works will deliver an architecture decision record in Stage 1, with architecture team sign-off before Stage 2 begins.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "C3",
+     "action": "assume",
+     "claim_id": null,
+     "old_text": null,
+     "new_text": null,
+     "proposed_text": "Confirm with the client: which customer data may be shared with external AI providers and which data rules apply.",
+     "outcome": "duplicate"
+    }
+   ],
+   "answered": [
+    "O2",
+    "O3",
+    "O5",
+    "O6",
+    "O7"
+   ],
+   "not_answered": [
+    "O4",
+    "O8",
+    "O10",
+    "C3"
+   ]
+  }
+ ],
+ "stop": {
+  "stopped": true,
+  "reasons": [
+   "no_gain",
+   "max_rounds"
+  ],
+  "lines": [
+   "The last round improved nothing: the scoring reviewers' average score rose by less than 0.2 and no more reviewers could approve.",
+   "The limit of Revision Editor rounds was reached."
+  ]
+ },
+ "tracker": [
+  {
+   "id": "O1",
+   "seat": "cfo",
+   "kind": "O",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C38"
+   ],
+   "text": "The cost cannot be assessed because no day rate or total is given, only effort in days.",
+   "resolve_hint": "Provide a day rate and team size, and a total cost split into one-time and recurring items with a phase breakdown.",
+   "must": false,
+   "decision": true,
+   "decision_kind": "locked",
+   "decision_title": "Decide about the total cost",
+   "also_raised_by": [],
+   "options": [
+    "Keep as planned",
+    "Change the plan (Lumen Works decides)"
+   ],
+   "quote": "",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "open"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "C1",
+   "seat": "cfo",
+   "kind": "C",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C28"
+   ],
+   "text": "The budget envelope per stage and the approval date are unconfirmed, so I cannot judge budget fit or commit to Stage 1.",
+   "resolve_hint": "The client confirms the budget envelope per stage and when approval is expected, or Stage 1 is priced as a standalone commitment.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [
+    "vp_director"
+   ],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "open"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "O2",
+   "seat": "cfo",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C22"
+   ],
+   "text": "Recurring costs arrive at the Stage 1 review, which is better, but I still cannot judge multi-year cost before approving Stage 1.",
+   "resolve_hint": "Give an order-of-magnitude range for recurring costs now, with a commitment to refine it at the Stage 1 review.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    1,
+    2
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "partly"
+    }
+   ]
+  },
+  {
+   "id": "O3",
+   "seat": "cfo",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C25"
+   ],
+   "text": "Unknown integrations could change the 1,075 days, and the estimate carries no range or contingency.",
+   "resolve_hint": "Give an estimate range or a cap, and state that the Stage 2 and 3 estimates are re-confirmed after discovery.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    2
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "open"
+    },
+    {
+     "round": 3,
+     "state": "partly"
+    }
+   ]
+  },
+  {
+   "id": "O4",
+   "seat": "vp_director",
+   "kind": "C",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C23"
+   ],
+   "text": "The 43-week duration has no start date, and I cannot tell whether Stage 3 validation lands in peak season.",
+   "resolve_hint": "Please confirm which dates are busiest for you.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [
+    "enterprise_architect"
+   ],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "open"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "O5",
+   "seat": "vp_director",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C17"
+   ],
+   "text": "On-time delivery is baselined only in Stage 2 after the allocation engine is built, so the benefit cannot be measured before and after reliably.",
+   "resolve_hint": "Agree baseline data and the on-time delivery target in Stage 1 discovery and name the measure.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "fixed",
+   "answered_in": [
+    1,
+    2
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "resolved"
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "seat": "enterprise_architect",
+   "kind": "C",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C25"
+   ],
+   "text": "Integration capabilities are unknown, yet 43 weeks and three stages are presented as fixed.",
+   "resolve_hint": "State that the plan and duration are provisional until the Stage 1 discovery review, and have the client confirm access to system owners (C48).",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "partly"
+    }
+   ]
+  },
+  {
+   "id": "O6",
+   "seat": "enterprise_architect",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C24"
+   ],
+   "text": "The 99.9 percent availability is only validated in Stage 3, with no stated recovery objectives (RTO/RPO), backup or failover design.",
+   "resolve_hint": "State RTO/RPO, backup and failover design and monitoring, and show how the target is measured from Stage 1.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    2
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "open"
+    },
+    {
+     "round": 3,
+     "state": "partly"
+    }
+   ]
+  },
+  {
+   "id": "O7",
+   "seat": "enterprise_architect",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C19"
+   ],
+   "text": "Architecture decisions on data ownership, transaction boundaries, consistency and retries are promised, but the deliverable and timing are not named, and the handover to my team is only generic.",
+   "resolve_hint": "Name an architecture decision record and review gate in Stage 1, with my team signing off before Stage 2 begins.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    1,
+    2
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "partly"
+    }
+   ]
+  },
+  {
+   "id": "O8",
+   "seat": "procurement",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": "pricing_model",
+   "claim_ids": [],
+   "text": "State the pricing model.",
+   "resolve_hint": "State the pricing model.",
+   "must": true,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "The proposal does not state a pricing model. The day rate and team size are still open, so the total cost cannot be checked.",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "partly"
+    }
+   ]
+  },
+  {
+   "id": "O9",
+   "seat": "procurement",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": "change_control",
+   "claim_ids": [],
+   "text": "State how scope changes are handled.",
+   "resolve_hint": "State how scope changes are handled.",
+   "must": true,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [
+    "vp_director"
+   ],
+   "options": [],
+   "quote": "The proposal refers to controlled changes after fulfillment begins but does not describe how a change is requested, assessed, approved or priced.",
+   "status": "fixed",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "resolved"
+    }
+   ]
+  },
+  {
+   "id": "O10",
+   "seat": "procurement",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": "acceptance_payment",
+   "claim_ids": [],
+   "text": "State acceptance criteria and payment milestones.",
+   "resolve_hint": "State acceptance criteria and payment milestones.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "The proposal gives no acceptance criteria or payment terms, so the client cannot tell when a stage is accepted or when payment falls due.",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "partly"
+    }
+   ]
+  },
+  {
+   "id": "O11",
+   "seat": "security",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": "data_protection",
+   "claim_ids": [],
+   "text": "State how personal data is protected.",
+   "resolve_hint": "State how personal data is protected.",
+   "must": true,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "The proof of delivery retention rules and the sensitive data handling under local data protection rules are not yet confirmed, so the Proof of Delivery Store cannot be checked against the client's actual retention obligations.",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "resolved"
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "seat": "security",
+   "kind": "C",
+   "severity": "condition",
+   "item_id": "data_rules_fit",
+   "claim_ids": [],
+   "text": "Confirm which data rules apply and how the work meets them.",
+   "resolve_hint": "Confirm which data rules apply and how the work meets them.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "The client has not yet decided what customer data may be shared with external AI providers, and the proposal does not say how the design will fit the client's data rules until that decision is made.",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "O12",
+   "seat": "cfo",
+   "kind": "O",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C38"
+   ],
+   "text": "There is still no day rate or total price, so I cannot test the cost against any envelope or approve a commitment.",
+   "resolve_hint": "State a day rate or price range per stage and a total with the assumptions behind it, even if only indicative.",
+   "must": false,
+   "decision": true,
+   "decision_kind": "locked",
+   "decision_title": "Decide about the total cost",
+   "also_raised_by": [],
+   "options": [
+    "Keep as planned",
+    "Change the plan (Lumen Works decides)"
+   ],
+   "quote": "",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 2,
+   "history": [
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "O13",
+   "seat": "cfo",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C49"
+   ],
+   "text": "The Stage 2 and Stage 3 estimates will be re-confirmed after discovery, but there is no range or contingency on the 1,075 days.",
+   "resolve_hint": "Provide a low and high effort range for Stages 2 and 3, with a stated contingency.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 3,
+   "history": []
+  },
+  {
+   "id": "O14",
+   "seat": "enterprise_architect",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C42"
+   ],
+   "text": "The earlier per-stage runbooks, knowledge transfer and support handover plan were replaced by a single Stage 1 decision record, so my team has no committed handover for what Stages 2 and 3 build.",
+   "resolve_hint": "Restore per-stage runbooks, knowledge transfer and a support handover plan as deliverables, with acceptance by my team.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 3,
+   "history": []
+  }
+ ],
+ "verdict": "not_ready",
+ "steps": [
+  {
+   "agent": "business_analyst",
+   "label": "Business Analyst",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 1,
+   "start_ms": 6,
+   "duration_ms": 46001,
+   "tokens_in": 24122,
+   "tokens_out": 11442,
+   "cost_usd": 0.008133,
+   "tool_calls": [],
+   "flags": [
+    "retried"
+   ],
+   "handoff_in": "Received from You: the brief (13,256 characters), checked by code first.",
+   "handoff_out": "Hands to Solution Architect and Board composer: the case file. The 5 flags choose the board.",
+   "summary": "Read the brief once. Wrote a case file with 4 goals and 2 warning signs, each backed by an exact quote, listed 24 requirements from the brief, and set 5 context flags.",
+   "status": "retried",
+   "error": null,
+   "attempts": 4,
+   "rate_limit_waits": 0,
+   "validation_retries": 1,
+   "validation_errors": []
+  },
+  {
+   "agent": "business_analyst",
+   "label": "Business Analyst (requirements, brief read in parts)",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 1,
+   "start_ms": 46022,
+   "duration_ms": 6174,
+   "tokens_in": 7019,
+   "tokens_out": 6427,
+   "cost_usd": 0.003915,
+   "tool_calls": [],
+   "flags": [
+    "retried",
+    "extra_requirements_pass"
+   ],
+   "handoff_in": "Received from You: the brief again, in parts, because it is long.",
+   "handoff_out": "Hands to Solution Architect and Board composer: the requirements found in each part, added to the case file.",
+   "summary": "Read the long brief again in 4 parts and listed 24 requirements, each with an exact quote.",
+   "status": "retried",
+   "error": null,
+   "attempts": 4,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "solution_architect",
+   "label": "Solution Architect",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 2,
+   "start_ms": 5,
+   "duration_ms": 9579,
+   "tokens_in": 3115,
+   "tokens_out": 1297,
+   "cost_usd": 0.0192,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Business Analyst: the case file, not the full brief.",
+   "handoff_out": "Hands to Delivery Manager: the 8-part design.",
+   "summary": "Designed the solution in 8 parts, with 10 integrations and 3 delivery stages.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "delivery_manager",
+   "label": "Delivery Manager",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 2,
+   "start_ms": 9587,
+   "duration_ms": 2964,
+   "tokens_in": 1613,
+   "tokens_out": 340,
+   "cost_usd": 0.006626,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Solution Architect: the design phases.",
+   "handoff_out": "Hands to Proposal Writer and Risk & Compliance Analyst: the effort. The cost needs a day rate the client confirms.",
+   "summary": "Sized 3 stages: up to 5 engineers for 43 weeks. No day rate is stated, so the cost stays TO CONFIRM.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "proposal_manager",
+   "label": "Proposal Writer",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 2,
+   "start_ms": 12553,
+   "duration_ms": 36055,
+   "tokens_in": 5011,
+   "tokens_out": 5700,
+   "cost_usd": 0.067022,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Delivery Manager: the case file, the design and the locked cost and dates.",
+   "handoff_out": "Hands to Client board: draft 1 and the context flags.",
+   "summary": "Wrote draft 1 as 39 short statements in 9 sections. Facts carry a tag, recommendations do not, and calculated statements are locked.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "risk_analyst",
+   "label": "Risk & Compliance Analyst",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 2,
+   "start_ms": 12555,
+   "duration_ms": 8899,
+   "tokens_in": 4419,
+   "tokens_out": 2085,
+   "cost_usd": 0.001484,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Delivery Manager: the case file, the design and the schedule.",
+   "handoff_out": "Hands to Client board: the checked risks and compliance notes, in the proposal.",
+   "summary": "Named 4 risks and 1 compliance note that code kept: the risks go to Risks and mitigations, the notes to Assumptions as TO CONFIRM. Code refused 1 statement: the proposal already says the same.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "cfo",
+   "label": "CFO",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 23,
+   "duration_ms": 7048,
+   "tokens_in": 3575,
+   "tokens_out": 816,
+   "cost_usd": 0.01531,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 39 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 3.05 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "vp_director",
+   "label": "VP or Director",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 25,
+   "duration_ms": 7910,
+   "tokens_in": 3586,
+   "tokens_out": 909,
+   "cost_usd": 0.016262,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 39 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 4.95 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "enterprise_architect",
+   "label": "Enterprise Architect",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 26,
+   "duration_ms": 8437,
+   "tokens_in": 3599,
+   "tokens_out": 1001,
+   "cost_usd": 0.017208,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 39 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 5.05 against the 8.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "procurement",
+   "label": "Procurement & Contracts",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 28,
+   "duration_ms": 6714,
+   "tokens_in": 3534,
+   "tokens_out": 1244,
+   "cost_usd": 0.000975,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 39 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "security",
+   "label": "Security Officer",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 30,
+   "duration_ms": 6106,
+   "tokens_in": 3522,
+   "tokens_out": 1279,
+   "cost_usd": 0.000992,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 39 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "bid_manager",
+   "label": "Revision Editor",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 4,
+   "start_ms": 5,
+   "duration_ms": 47927,
+   "tokens_in": 13282,
+   "tokens_out": 7174,
+   "cost_usd": 0.098304,
+   "tool_calls": [],
+   "flags": [
+    "retried"
+   ],
+   "handoff_in": "Received from Client board: the open objections, each with its id.",
+   "handoff_out": "Hands to Client board: draft 2 for the board to re-read.",
+   "summary": "Round 1: answered C1, C2, O10, O11, O2, O5, O7, O8, O9 with 9 changes. Code refused 4 changes: a client item can only be an assumption, commercial facts, dates and brief statements can only change through an assumption, it does not name the deliverable the objection asks for, the proposal already says the same. Not answered by the Revision Editor: O4, O3, O6, C3.",
+   "status": "retried",
+   "error": null,
+   "attempts": 2,
+   "rate_limit_waits": 0,
+   "validation_retries": 1,
+   "validation_errors": [
+    "changes.0.text: Value error, must be at most 20 words",
+    "changes.1.text: Value error, must be at most 20 words",
+    "changes.10: Value error, the action for O4 must be \"add\" or \"replace\""
+   ]
+  },
+  {
+   "agent": "cfo",
+   "label": "CFO",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 47977,
+   "duration_ms": 6822,
+   "tokens_in": 5168,
+   "tokens_out": 881,
+   "cost_usd": 0.019146,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 48 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 3.45 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "vp_director",
+   "label": "VP or Director",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 47979,
+   "duration_ms": 8223,
+   "tokens_in": 5093,
+   "tokens_out": 971,
+   "cost_usd": 0.019896,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 48 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 5.30 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "enterprise_architect",
+   "label": "Enterprise Architect",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 47981,
+   "duration_ms": 6689,
+   "tokens_in": 5194,
+   "tokens_out": 859,
+   "cost_usd": 0.018978,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 48 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 5.55 against the 8.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "procurement",
+   "label": "Procurement & Contracts",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 47982,
+   "duration_ms": 9167,
+   "tokens_in": 4998,
+   "tokens_out": 1897,
+   "cost_usd": 0.001448,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 48 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "security",
+   "label": "Security Officer",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 47984,
+   "duration_ms": 7197,
+   "tokens_in": 4958,
+   "tokens_out": 1452,
+   "cost_usd": 0.001222,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 48 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "bid_manager",
+   "label": "Revision Editor",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 4,
+   "start_ms": 6,
+   "duration_ms": 41978,
+   "tokens_in": 13483,
+   "tokens_out": 6050,
+   "cost_usd": 0.087466,
+   "tool_calls": [],
+   "flags": [
+    "retried"
+   ],
+   "handoff_in": "Received from Client board: the open objections, each with its id.",
+   "handoff_out": "Hands to Client board: draft 3 for the board to re-read.",
+   "summary": "Round 2: answered O2, O3, O5, O6, O7 with 5 changes. Code refused 2 changes: a client item can only be an assumption, the proposal already says the same. Not answered by the Revision Editor: O4, O8, O10, C3.",
+   "status": "retried",
+   "error": null,
+   "attempts": 2,
+   "rate_limit_waits": 0,
+   "validation_retries": 1,
+   "validation_errors": [
+    "changes.0: Value error, the action for O4 must be \"add\" or \"replace\"",
+    "changes.2.text: Value error, must be at most 20 words",
+    "changes.3.text: Value error, must be at most 20 words",
+    "changes.4.text: Value error, must be at most 20 words",
+    "changes.7.text: Value error, must be at most 20 words"
+   ]
+  },
+  {
+   "agent": "cfo",
+   "label": "CFO",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 42009,
+   "duration_ms": 6284,
+   "tokens_in": 5338,
+   "tokens_out": 855,
+   "cost_usd": 0.019226,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 50 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 3.45 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "vp_director",
+   "label": "VP or Director",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 42010,
+   "duration_ms": 7783,
+   "tokens_in": 5210,
+   "tokens_out": 786,
+   "cost_usd": 0.01828,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 50 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 5.30 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "enterprise_architect",
+   "label": "Enterprise Architect",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 42011,
+   "duration_ms": 6576,
+   "tokens_in": 5279,
+   "tokens_out": 800,
+   "cost_usd": 0.018558,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 50 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 5.75 against the 8.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "procurement",
+   "label": "Procurement & Contracts",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 42013,
+   "duration_ms": 8421,
+   "tokens_in": 5060,
+   "tokens_out": 1626,
+   "cost_usd": 0.001319,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 50 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "security",
+   "label": "Security Officer",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 42015,
+   "duration_ms": 8452,
+   "tokens_in": 5021,
+   "tokens_out": 1638,
+   "cost_usd": 0.001321,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 50 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  }
+ ],
+ "brief_checks": [
+  {
+   "name": "client",
+   "passed": true,
+   "text": "The draft names the client as Meridian Distribution Group."
+  },
+  {
+   "name": "foreign_client",
+   "passed": true,
+   "text": "No other client is named."
+  },
+  {
+   "name": "country",
+   "passed": true,
+   "text": "Country and data rules match United States."
+  },
+  {
+   "name": "duration",
+   "passed": true,
+   "text": "The plan covers 215 working days; the brief states 8 to 10 months (174 to 217 working days)."
+  },
+  {
+   "name": "commercial_basis",
+   "passed": true,
+   "text": "No commercial basis is stated; the client is asked to confirm it."
+  },
+  {
+   "name": "requirements",
+   "passed": false,
+   "text": "The brief may contain more requirements: about 49 requirement sentences were found."
+  }
+ ],
+ "brief_changes": [],
+ "stage": null,
+ "state_version": 2,
+ "report": {
+  "verdict_code": "not_ready",
+  "verdict": "Not ready yet",
+  "headline": "Draft 1 scored 4.3. After 2 revision rounds it scored 4.8. The open decisions are what hold it back.",
+  "summary": "2 of 5 reviewers can approve. Confirm 4 things with Meridian Distribution Group before the meeting.",
+  "numbers": [
+   {
+    "label": "Average score, scoring reviewers",
+    "value": "4.3 → 4.8",
+    "note": "CFO, VP, Operations, Enterprise Architect"
+   },
+   {
+    "label": "Objections fixed",
+    "value": "2 of 13",
+    "note": "+4 conditions to confirm"
+   },
+   {
+    "label": "Cost",
+    "value": "To confirm",
+    "note": "No day rate is stated"
+   },
+   {
+    "label": "Go-live",
+    "value": "To confirm",
+    "note": "The start date is to confirm"
+   },
+   {
+    "label": "Requirements from the brief",
+    "value": "24 of 24 extracted requirements covered",
+    "note": "The brief may contain more requirements: about 49 requirement sentences were found."
+   }
+  ],
+  "changes": [
+   {
+    "objection_id": "O2",
+    "round": 1,
+    "action": "Added",
+    "text": "We will give indicative recurring cost ranges for support, hosting and AI usage, with assumptions, after Stage 1 discovery."
+   },
+   {
+    "objection_id": "O5",
+    "round": 1,
+    "action": "Added",
+    "text": "We will agree baseline data, the on-time delivery measure and its target with the client during Stage 1 discovery."
+   },
+   {
+    "objection_id": "O7",
+    "round": 1,
+    "action": "Added",
+    "text": "Lumen Works will deliver architecture documents, runbooks, knowledge transfer and a support handover plan in each stage."
+   },
+   {
+    "objection_id": "O8",
+    "round": 1,
+    "action": "Added",
+    "text": "Lumen Works will show effort and cost per stage in engineer-days so the client can check the total."
+   },
+   {
+    "objection_id": "O9",
+    "round": 1,
+    "action": "Added",
+    "text": "We will handle scope changes through a written change request stating effect on engineer-days and cost, agreed before work starts."
+   },
+   {
+    "objection_id": "O10",
+    "round": 1,
+    "action": "Added",
+    "text": "We will agree acceptance criteria for each stage in writing before it starts, and link payment milestones to stage acceptance."
+   },
+   {
+    "objection_id": "O11",
+    "round": 1,
+    "action": "Added",
+    "text": "We will encrypt personal data in transit and at rest and apply access controls and the client's confirmed retention rules."
+   },
+   {
+    "objection_id": "C1",
+    "round": 1,
+    "action": "Assumption",
+    "text": "Confirm with the client: the budget envelope available for each stage."
+   },
+   {
+    "objection_id": "C2",
+    "round": 1,
+    "action": "Assumption",
+    "text": "Confirm with the client: access to system owners and documentation for the warehouse and carrier systems during Stage 1 discovery."
+   },
+   {
+    "objection_id": "O2",
+    "round": 2,
+    "action": "Changed",
+    "text": "We will give indicative recurring cost ranges, with assumptions, at the Stage 1 discovery review, before Stage 2 begins."
+   },
+   {
+    "objection_id": "O3",
+    "round": 2,
+    "action": "Added",
+    "text": "We will re-confirm the Stage 2 and Stage 3 estimates after Stage 1 discovery and show any change in engineer-days."
+   },
+   {
+    "objection_id": "O5",
+    "round": 2,
+    "action": "Changed",
+    "text": "Stage 2 covers carrier allocation, dispatcher override and event reconciliation, measured against the on-time delivery baseline agreed in Stage 1."
+   },
+   {
+    "objection_id": "O6",
+    "round": 2,
+    "action": "Added",
+    "text": "Lumen Works will deliver RTO and RPO targets, backup and failover design and availability monitoring in Stage 1."
+   },
+   {
+    "objection_id": "O7",
+    "round": 2,
+    "action": "Changed",
+    "text": "Lumen Works will deliver an architecture decision record in Stage 1, with architecture team sign-off before Stage 2 begins."
+   }
+  ],
+  "memo": [
+   {
+    "seat_id": "cfo",
+    "title": "CFO",
+    "decision": "Rejected",
+    "vote": "rejected",
+    "outcome": null,
+    "score": 3.45,
+    "needed": 7.0,
+    "reason": "I would accept only if a day rate and price range per stage are provided, and the Stage 1 commitment is capped separately from the later stages."
+   },
+   {
+    "seat_id": "vp_director",
+    "title": "VP, Operations",
+    "decision": "Rejected",
+    "vote": "rejected",
+    "outcome": null,
+    "score": 5.3,
+    "needed": 7.0,
+    "reason": "Peak season continuity must be assessed in Stage 1 and the plan must avoid cutovers in the peak window, with a confirmed start date."
+   },
+   {
+    "seat_id": "enterprise_architect",
+    "title": "Enterprise Architect",
+    "decision": "Rejected",
+    "vote": "rejected",
+    "outcome": null,
+    "score": 5.75,
+    "needed": 8.0,
+    "reason": "Restore per-stage runbooks and handover to my team, and make the plan provisional until Stage 1 discovery confirms the integrations."
+   },
+   {
+    "seat_id": "procurement",
+    "title": "Procurement & Contracts",
+    "decision": "Pass, with conditions",
+    "vote": null,
+    "outcome": "pass_with_conditions",
+    "score": null,
+    "needed": null,
+    "reason": "Pricing model stated: The draft gives no day rate or pricing basis, leaves the cost to confirm (C38), and only promises effort and cost per stage in engineer-days (C43) and split one-time and recurring costs (C22). Acceptance and payment terms: C45 commits to written acceptance criteria per stage and to linking payment milestones to acceptance, but the draft states no criteria, milestone amounts or payment timing."
+   },
+   {
+    "seat_id": "security",
+    "title": "Security Officer",
+    "decision": "Pass, with conditions",
+    "vote": null,
+    "outcome": "pass_with_conditions",
+    "score": null,
+    "needed": null,
+    "reason": "Data protection: The proposal commits to encrypting personal data in transit and at rest (C46) and to access controls and audit history in the Proof of Delivery Store (C14), but the retention rules and sensitive data handling under local data protection rules are still TO CONFIRM (C26, C35). Fit with the client's data rules: The proposal does not name which data rules apply, the client has not yet confirmed the retention rules, and the decision on sharing customer data with external AI providers is still open (C21, C27), so the work cannot yet be shown to fit the client's data rules."
+   }
+  ],
+  "confirm_with_client": [
+   "Can you confirm that the client confirms the budget envelope per stage and when approval is expected, or Stage 1 is priced as a standalone commitment?",
+   "Can you confirm which dates are busiest for you?",
+   "Can you state that the plan and duration are provisional until the Stage 1 discovery review, and have the client confirm access to system owners (C48)?",
+   "Can you confirm which data rules apply and how the work meets them?"
+  ],
+  "stop": {
+   "stopped": true,
+   "reasons": [
+    "no_gain",
+    "max_rounds"
+   ],
+   "lines": [
+    "The last round improved nothing: the scoring reviewers' average score rose by less than 0.2 and no more reviewers could approve.",
+    "The limit of Revision Editor rounds was reached."
+   ]
+  },
+  "not_answered": [
+   {
+    "objection_id": "O4",
+    "round": 2,
+    "action": "Not answered by the Revision Editor",
+    "text": "The 43-week duration has no start date, and I cannot tell whether Stage 3 validation lands in peak season."
+   },
+   {
+    "objection_id": "O3",
+    "round": 1,
+    "action": "Not answered by the Revision Editor",
+    "text": "Unknown integrations could change the 1,075 days, and the estimate carries no range or contingency."
+   },
+   {
+    "objection_id": "O6",
+    "round": 1,
+    "action": "Not answered by the Revision Editor",
+    "text": "The 99.9 percent availability is only validated in Stage 3, with no stated recovery objectives (RTO/RPO), backup or failover design."
+   },
+   {
+    "objection_id": "C3",
+    "round": 2,
+    "action": "Not answered by the Revision Editor",
+    "text": "Confirm which data rules apply and how the work meets them."
+   },
+   {
+    "objection_id": "O8",
+    "round": 2,
+    "action": "Not answered by the Revision Editor",
+    "text": "State the pricing model."
+   },
+   {
+    "objection_id": "O10",
+    "round": 2,
+    "action": "Not answered by the Revision Editor",
+    "text": "State acceptance criteria and payment milestones."
+   }
+  ],
+  "decisions": [
+   "Decide about the total cost",
+   "Decide about the total cost"
+  ],
+  "decision_details": [
+   {
+    "id": "O1",
+    "title": "Decide about the total cost",
+    "text": "The cost cannot be assessed because no day rate or total is given, only effort in days.",
+    "hint": "Provide a day rate and team size, and a total cost split into one-time and recurring items with a phase breakdown.",
+    "options": [
+     "Keep as planned",
+     "Change the plan (Lumen Works decides)"
+    ]
+   },
+   {
+    "id": "O12",
+    "title": "Decide about the total cost",
+    "text": "There is still no day rate or total price, so I cannot test the cost against any envelope or approve a commitment.",
+    "hint": "State a day rate or price range per stage and a total with the assumptions behind it, even if only indicative.",
+    "options": [
+     "Keep as planned",
+     "Change the plan (Lumen Works decides)"
+    ]
+   }
+  ],
+  "requirement_gaps": [],
+  "check_before_sending": [
+   "The design keeps existing warehouse systems in place and is delivered in three phases.",
+   "The Carrier Allocation Engine recommends carriers while deterministic rules enforce contracts and final authorization, and AI cannot bypass them.",
+   "The Dispatcher Override Workspace lets authorized dispatchers override a recommendation with a recorded reason.",
+   "The Freight Finance Ledger keeps reproducible calculations, original invoices and decision history.",
+   "Core workflows will keep running when AI is unavailable.",
+   "The Proof of Delivery Store applies access controls, audit history and the client's confirmed retention rules.",
+   "Access and Audit Controls restrict carrier users to their organization's assigned shipments and keep sensitive data out of logs.",
+   "Stage 1 covers discovery, order intake, shipment visibility, and the identity, access control and audit foundation.",
+   "Stage 3 covers finance calculations, invoice retention, proof of delivery storage and controlled changes after fulfillment begins.",
+   "Replacing existing warehouse management systems is out of scope, and replacement is not assumed.",
+   "We will give indicative recurring cost ranges, with assumptions, at the Stage 1 discovery review, before Stage 2 begins.",
+   "We will agree baseline data, the on-time delivery measure and its target with the client during Stage 1 discovery.",
+   "Lumen Works will deliver an architecture decision record in Stage 1, with architecture team sign-off before Stage 2 begins.",
+   "Lumen Works will show effort and cost per stage in engineer-days so the client can check the total.",
+   "We will handle scope changes through a written change request stating effect on engineer-days and cost, agreed before work starts.",
+   "We will agree acceptance criteria for each stage in writing before it starts, and link payment milestones to stage acceptance.",
+   "We will encrypt personal data in transit and at rest and apply access controls and the client's confirmed retention rules.",
+   "We will re-confirm the Stage 2 and Stage 3 estimates after Stage 1 discovery and show any change in engineer-days.",
+   "Lumen Works will deliver RTO and RPO targets, backup and failover design and availability monitoring in Stage 1.",
+   "The brief may contain more requirements: about 49 requirement sentences were found."
+  ],
+  "brief_notes": [],
+  "brief_checks": [
+   {
+    "name": "client",
+    "passed": true,
+    "text": "The draft names the client as Meridian Distribution Group."
+   },
+   {
+    "name": "foreign_client",
+    "passed": true,
+    "text": "No other client is named."
+   },
+   {
+    "name": "country",
+    "passed": true,
+    "text": "Country and data rules match United States."
+   },
+   {
+    "name": "duration",
+    "passed": true,
+    "text": "The plan covers 215 working days; the brief states 8 to 10 months (174 to 217 working days)."
+   },
+   {
+    "name": "commercial_basis",
+    "passed": true,
+    "text": "No commercial basis is stated; the client is asked to confirm it."
+   },
+   {
+    "name": "requirements",
+    "passed": false,
+    "text": "The brief may contain more requirements: about 49 requirement sentences were found."
+   }
+  ]
+ },
+ "recorded": true,
+ "seal": ""
+}

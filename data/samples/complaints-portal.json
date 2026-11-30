@@ -1,0 +1,2932 @@
+{
+ "run_id": "d4a37bf11b8641939899e9006bd6a59a",
+ "mode": "full",
+ "brief": "Client: Valdoré Regional Transit Authority (fictional)\nCountry: France\nIndustry: Public transport (bus and tram)\nEngagement: Passenger complaints and feedback portal\nClassification: Fictional test data only\n\n1. Background\n\nValdoré Regional Transit Authority runs 38 bus lines and 2 tram lines for about 1.2 million residents. Passengers send complaints and compliments by email, through a web form and through the call centre. The call centre has 14 agents and uses a ticketing tool that we will keep. Complaints are copied by hand into spreadsheets. The average first answer takes 12 days and a few complaints are lost every month. The regional council has asked us to reach a first answer within 3 working days.\n\n2. Goal\n\nWe want one portal where complaints are registered, assigned to the right team, answered and reported on. Passengers must be able to follow the status of their complaint without calling us. Managers must see volumes, response times and repeat causes.\n\n3. What the portal must do\n\n- Accept complaints from a web form, from email forwarding and from call centre agents.\n- Create a case with a reference number and send the passenger a confirmation.\n- Assign each case to a team by line, type of complaint and urgency. Safety complaints go to the duty manager at once.\n- Track the case through received, assigned, in progress, waiting for the passenger, answered and closed.\n- Send status updates and the final answer by email. Texting is out of scope for the first release.\n- Let passengers look up a case with the reference number and the email address they used.\n- Provide a dashboard for managers with volumes, average response time, cases over the 3-day target and the top causes by line.\n- Keep an audit history of who changed what and when.\n\n4. Existing systems\n\nThe call centre ticketing tool has a documented REST API, but we have not confirmed which operations are available. The portal must read and create cases there and must not replace it. Staff sign in with our identity provider (single sign-on). The bus scheduling system is out of scope.\n\n5. Data and security\n\nComplaints contain names, email addresses and sometimes health information. All passenger data must stay in the European Union. Cases are kept for 24 months and then deleted. Our data protection officer must approve the data processing description before go-live. Access is role based. Staff must use multi-factor authentication. The portal must log access to cases. We expect a penetration test before go-live.\n\n6. Accessibility and language\n\nThe public pages must meet WCAG 2.1 level AA and the French public service accessibility framework. The interface is in French first, with English as a second language.\n\n7. Volumes and peaks\n\nWe receive about 900 complaints a month. Volumes double in the first two weeks of September when the school year and the new timetable start, and during winter strikes. The portal must stay available and fast during those periods. A target of 99.5 percent monthly availability is acceptable.\n\n8. Timeline\n\nWe want to start on 15 March 2027. The new timetable starts on 1 September 2027 and the portal must be live before 16 August 2027, so that staff can be trained and the first complaints can be handled before the busy weeks. We expect a working first release to be used by a pilot team about halfway through the project.\n\n9. Budget and contract\n\nThe approved budget is a fixed 150,000 euros excluding VAT. It cannot be exceeded. We want a fixed-price contract with payments tied to accepted milestones. Our procurement rules require a written change request for any change in scope, price or dates. The final payment is released after acceptance and a 30-day warranty period.\n\n10. Our team\n\nA product owner from the customer service department is available two days a week. One of our IT staff can support the integration with the ticketing tool and single sign-on. We do not have developers to spare.\n\n11. Acceptance\n\nThe portal is accepted when: a passenger can register a complaint and follow its status; a case created in the portal appears in the ticketing tool within 5 minutes; the manager dashboard shows the agreed measures; the accessibility audit has no blocking issue; the penetration test has no high-risk finding left open; and the pilot team has handled at least 200 real cases.\n\n12. What we ask from you\n\nPlease propose the solution, the delivery plan, the team and the cost. Explain what you need from us and what you assume. Tell us about the risks you see, especially the integration with the ticketing tool, the accessibility audit and the September peak. Do not invent answers to the points we have not decided yet; list them as questions.\n\n13. Open questions\n\nWhich ticketing tool operations are available through the API? Can we send emails from our own domain? Is a pilot team of 8 agents realistic? Who writes the French and English texts?",
+ "case_file": {
+  "client": "Valdoré Regional Transit Authority",
+  "country": "France",
+  "client_source": "brief",
+  "country_source": "brief",
+  "brief_country": "France",
+  "fact_notes": [],
+  "requirement_candidates": 14,
+  "is_brief": true,
+  "goals": [
+   "One portal for complaints",
+   "Passengers follow complaint status without calling",
+   "Managers see volumes and response times",
+   "First answer within 3 working days"
+  ],
+  "warnings": [
+   {
+    "text": "Fixed budget that cannot be exceeded",
+    "quote": "It cannot be exceeded."
+   },
+   {
+    "text": "Busy period with doubled volumes",
+    "quote": "Volumes double in the first two weeks of September when the school year and the new timetable start, and during winter strikes."
+   },
+   {
+    "text": "Fixed go-live deadline before the September peak",
+    "quote": "the portal must be live before 16 August 2027"
+   },
+   {
+    "text": "No developers available to spare",
+    "quote": "We do not have developers to spare."
+   },
+   {
+    "text": "Pilot team use expected midway through the project",
+    "quote": "We expect a working first release to be used by a pilot team about halfway through the project."
+   }
+  ],
+  "rate": null,
+  "team": null,
+  "start": "2027-03-15",
+  "peak": "First two weeks of September and winter strikes",
+  "peak_quote": "Volumes double in the first two weeks of September when the school year and the new timetable start, and during winter strikes.",
+  "duration_quote": null,
+  "duration_min_days": null,
+  "duration_max_days": null,
+  "flags": {
+   "personal_data": true,
+   "existing_systems": true,
+   "contract_type": "fixed",
+   "function": "Customer service",
+   "seniority": "large",
+   "assumed": [
+    "seniority"
+   ]
+  },
+  "requirements": [
+   {
+    "id": "R1",
+    "text": "Passengers can follow complaint status without calling the authority",
+    "kind": "goal",
+    "quote": "Passengers must be able to follow the status of their complaint without calling us."
+   },
+   {
+    "id": "R2",
+    "text": "Portal must read and create cases in the ticketing tool, not replace it",
+    "kind": "constraint",
+    "quote": "The portal must read and create cases there and must not replace it."
+   },
+   {
+    "id": "R3",
+    "text": "All passenger data must stay within the European Union",
+    "kind": "constraint",
+    "quote": "All passenger data must stay in the European Union."
+   },
+   {
+    "id": "R4",
+    "text": "Portal must be live before 16 August 2027",
+    "kind": "deadline",
+    "quote": "the portal must be live before 16 August 2027"
+   },
+   {
+    "id": "R5",
+    "text": "Volumes double at September peak and winter strikes; portal must stay fast",
+    "kind": "risk",
+    "quote": "Volumes double in the first two weeks of September"
+   },
+   {
+    "id": "R6",
+    "text": "Public pages must meet WCAG 2.1 level AA accessibility",
+    "kind": "constraint",
+    "quote": "The public pages must meet WCAG 2.1 level AA"
+   },
+   {
+    "id": "R7",
+    "text": "Data protection officer approves processing description before go-live",
+    "kind": "constraint",
+    "quote": "Our data protection officer must approve the data processing description before go-live."
+   },
+   {
+    "id": "R8",
+    "text": "Staff must use multi-factor authentication",
+    "kind": "constraint",
+    "quote": "Staff must use multi-factor authentication."
+   },
+   {
+    "id": "R9",
+    "text": "Portal must log access to cases",
+    "kind": "constraint",
+    "quote": "The portal must log access to cases."
+   },
+   {
+    "id": "R10",
+    "text": "Portal must stay available and fast during peaks",
+    "kind": "risk",
+    "quote": "Volumes double in the first two weeks of September when the school year and the new timetable start, and during winter strikes."
+   },
+   {
+    "id": "R11",
+    "text": "Public pages meet WCAG 2.1 AA and French framework",
+    "kind": "constraint",
+    "quote": "The public pages must meet WCAG 2.1 level AA and the French public service accessibility framework."
+   },
+   {
+    "id": "R12",
+    "text": "Written change request needed for scope, price or date changes",
+    "kind": "constraint",
+    "quote": "Our procurement rules require a written change request for any change in scope, price or dates."
+   },
+   {
+    "id": "R13",
+    "text": "One portal to register, assign, answer and report on complaints",
+    "kind": "goal",
+    "quote": "We want one portal where complaints are registered, assigned to the right team, answered and reported on."
+   },
+   {
+    "id": "R14",
+    "text": "Cases created in the portal appear in the ticketing tool within 5 minutes",
+    "kind": "constraint",
+    "quote": "a case created in the portal appears in the ticketing tool within 5 minutes"
+   },
+   {
+    "id": "R15",
+    "text": "Cases are kept for 24 months and then deleted",
+    "kind": "constraint",
+    "quote": "Cases are kept for 24 months and then deleted."
+   },
+   {
+    "id": "R16",
+    "text": "Fixed budget of 150,000 euros excluding VAT that cannot be exceeded",
+    "kind": "constraint",
+    "quote": "The approved budget is a fixed 150,000 euros excluding VAT."
+   },
+   {
+    "id": "R17",
+    "text": "Access to cases is role based",
+    "kind": "constraint",
+    "quote": "Access is role based."
+   },
+   {
+    "id": "R18",
+    "text": "Accept complaints from web form, email forwarding and agents",
+    "kind": "goal",
+    "quote": "Accept complaints from a web form, from email forwarding and from call centre agents."
+   }
+  ],
+  "systems": [
+   {
+    "name": "call centre ticketing tool",
+    "quote": "The call centre ticketing tool has a documented REST API"
+   },
+   {
+    "name": "identity provider",
+    "quote": "Staff sign in with our identity provider (single sign-on)"
+   },
+   {
+    "name": "email forwarding",
+    "quote": "from email forwarding"
+   },
+   {
+    "name": "web form",
+    "quote": "through a web form"
+   },
+   {
+    "name": "identity provider (single sign-on)",
+    "quote": "Staff sign in with our identity provider (single sign-on)"
+   }
+  ]
+ },
+ "flags": {
+  "personal_data": true,
+  "existing_systems": true,
+  "contract_type": "fixed",
+  "function": "Customer service",
+  "seniority": "large",
+  "assumed": [
+   "seniority"
+  ]
+ },
+ "board_plan": {
+  "seats": [
+   {
+    "id": "cfo",
+    "kind": "scoring",
+    "title": "CFO",
+    "why": "Always on the board: owns the budget."
+   },
+   {
+    "id": "vp_director",
+    "kind": "scoring",
+    "title": "VP, Customer service",
+    "why": "Always on the board: owns the business outcome."
+   },
+   {
+    "id": "enterprise_architect",
+    "kind": "scoring",
+    "title": "Enterprise Architect",
+    "why": "Existing systems are touched."
+   },
+   {
+    "id": "procurement",
+    "kind": "gate",
+    "title": "Procurement & Contracts",
+    "why": "Fixed-price contract."
+   },
+   {
+    "id": "security",
+    "kind": "gate",
+    "title": "Security Officer",
+    "why": "Personal data is involved."
+   }
+  ],
+  "skipped": []
+ },
+ "design": {
+  "parts": [
+   {
+    "name": "Passenger Complaint Portal",
+    "purpose": "Public pages to submit complaints and follow their status"
+   },
+   {
+    "name": "Case Management Workspace",
+    "purpose": "Staff register, assign and answer complaints by team"
+   },
+   {
+    "name": "Ticketing Sync Service",
+    "purpose": "Reads and creates cases in the ticketing tool"
+   },
+   {
+    "name": "Email Intake Handler",
+    "purpose": "Turns forwarded emails into complaint cases"
+   },
+   {
+    "name": "Access and Audit Controls",
+    "purpose": "Role-based access, MFA sign-in, logging of case access"
+   },
+   {
+    "name": "Management Reporting Dashboard",
+    "purpose": "Shows complaint volumes and response times to managers"
+   },
+   {
+    "name": "Retention and Privacy Controls",
+    "purpose": "EU-only data hosting and deletion after 24 months"
+   }
+  ],
+  "integrations": [
+   {
+    "system": "call centre ticketing tool",
+    "how": "Portal reads and creates cases through its documented REST API, without replacing the tool.",
+    "read_only": null
+   },
+   {
+    "system": "identity provider",
+    "how": "Staff sign in through single sign-on, with multi-factor authentication enforced for staff.",
+    "read_only": null
+   },
+   {
+    "system": "email forwarding",
+    "how": "Forwarded complaint emails are received by the portal and converted into cases.",
+    "read_only": null
+   },
+   {
+    "system": "web form",
+    "how": "Passengers submit complaints through the portal's public form, which creates cases directly.",
+    "read_only": null
+   }
+  ],
+  "phases": [
+   {
+    "no": 1,
+    "name": "Core portal pilot",
+    "scope": [
+     "Web form intake and case registration",
+     "Case sync with ticketing tool",
+     "Single sign-on, MFA and role-based access",
+     "Passenger complaint status tracking page"
+    ]
+   },
+   {
+    "no": 2,
+    "name": "Channels and reporting",
+    "scope": [
+     "Email forwarding intake",
+     "Case entry by call centre agents",
+     "Manager dashboards for volumes and response times",
+     "Case access logging"
+    ]
+   },
+   {
+    "no": 3,
+    "name": "Hardening and go-live",
+    "scope": [
+     "WCAG 2.1 AA and French framework checks",
+     "Peak load readiness testing",
+     "Support for data protection officer approval",
+     "24-month case deletion rule"
+    ]
+   }
+  ],
+  "out_of_scope": [
+   "Replacing the call centre ticketing tool",
+   "Changes to the identity provider",
+   "Migrating historical complaints (TO CONFIRM)",
+   "Complaint channels beyond web form, email and agents"
+  ]
+ },
+ "estimate": null,
+ "schedule": {
+  "start": "2027-03-15",
+  "go_live": "2027-08-06",
+  "phases": [
+   {
+    "no": 1,
+    "start": "2027-03-15",
+    "end": "2027-05-11",
+    "working_days": 40
+   },
+   {
+    "no": 2,
+    "start": "2027-05-12",
+    "end": "2027-06-23",
+    "working_days": 30
+   },
+   {
+    "no": 3,
+    "start": "2027-06-24",
+    "end": "2027-08-05",
+    "working_days": 30
+   }
+  ],
+  "holidays_checked": true,
+  "holidays": [
+   "2027-03-29",
+   "2027-05-01",
+   "2027-05-06",
+   "2027-05-08",
+   "2027-05-17",
+   "2027-07-14"
+  ],
+  "holidays_country": "France",
+  "holidays_source": "api"
+ },
+ "risks": null,
+ "claims": [
+  {
+   "id": "C1",
+   "section": "executive_summary",
+   "text": "Lumen Works proposes one complaint portal for Valdoré Regional Transit Authority, covering registration, assignment, answers and reporting.",
+   "origin": "proposal",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R13"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C2",
+   "section": "client_situation",
+   "text": "The authority wants one portal to register, assign, answer and report on complaints.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "We want one portal where complaints are registered, assigned to the right team, answered and reported on.",
+   "covers": [
+    "R13"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C3",
+   "section": "client_situation",
+   "text": "Complaints must be accepted from a web form, email forwarding and call centre agents.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Accept complaints from a web form, from email forwarding and from call centre agents.",
+   "covers": [
+    "R18"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C4",
+   "section": "client_situation",
+   "text": "The portal must be live before 16 August 2027.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "the portal must be live before 16 August 2027",
+   "covers": [
+    "R4"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C5",
+   "section": "client_situation",
+   "text": "The approved budget is fixed and cannot be exceeded.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "The approved budget is a fixed 150,000 euros excluding VAT.",
+   "covers": [
+    "R16"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C6",
+   "section": "proposed_solution",
+   "text": "The Passenger Complaint Portal offers public pages to submit complaints and follow their status.",
+   "origin": "architect",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R1"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C7",
+   "section": "proposed_solution",
+   "text": "The Case Management Workspace lets staff register, assign and answer complaints by team.",
+   "origin": "architect",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R13"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C8",
+   "section": "proposed_solution",
+   "text": "The Ticketing Sync Service reads and creates cases through the ticketing tool's documented REST API.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R2"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C9",
+   "section": "proposed_solution",
+   "text": "The Email Intake Handler turns forwarded complaint emails into cases.",
+   "origin": "architect",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R18"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C10",
+   "section": "proposed_solution",
+   "text": "The Management Reporting Dashboard shows complaint volumes and response times to managers.",
+   "origin": "architect",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R13"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C11",
+   "section": "scope",
+   "text": "The portal will read and create cases in the ticketing tool and will not replace it.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R2"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C12",
+   "section": "scope",
+   "text": "Cases created in the portal will appear in the ticketing tool within 5 minutes.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R14"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C13",
+   "section": "scope",
+   "text": "We will keep all passenger data in the European Union and delete cases after 24 months.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R3",
+    "R15"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C14",
+   "section": "scope",
+   "text": "Staff sign in with single sign-on and multi-factor authentication, and case access is role based and logged.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R8",
+    "R17",
+    "R9"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C15",
+   "section": "scope",
+   "text": "Public pages will meet WCAG 2.1 level AA and the French public service accessibility framework.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R6",
+    "R11"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C16",
+   "section": "team_cost",
+   "text": "The commercial model is fixed price.",
+   "origin": "derived",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C17",
+   "section": "risks",
+   "text": "Volumes double in early September and during winter strikes, so the portal must stay fast and available.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "Volumes double in the first two weeks of September when the school year and the new timetable start, and during winter strikes.",
+   "covers": [
+    "R5",
+    "R10"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C18",
+   "section": "risks",
+   "text": "We will run peak load readiness testing before go-live.",
+   "origin": "architect",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R5",
+    "R10"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C19",
+   "section": "risks",
+   "text": "We will manage the work to stay within the fixed budget, which cannot be exceeded.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R16"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C20",
+   "section": "assumptions",
+   "text": "Confirm with the client: that ticketing tool API access and a test environment are available from the start.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R2"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C21",
+   "section": "next_steps",
+   "text": "We will support the data protection officer's approval of the data processing description before go-live.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R7"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C22",
+   "section": "next_steps",
+   "text": "We will deliver a first release for a pilot team about halfway through the project.",
+   "origin": "brief",
+   "locked": false,
+   "quote": "We expect a working first release to be used by a pilot team about halfway through the project.",
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C23",
+   "section": "next_steps",
+   "text": "We will handle any change in scope, price or dates through a written change request.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R12"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C24",
+   "section": "risks",
+   "text": "Developers have no spare capacity, so we will confirm named staff for each phase before it starts.",
+   "origin": "analyst",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R4",
+    "R13"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C25",
+   "section": "risks",
+   "text": "Volumes double at September peak and winter strikes, so we will run peak load testing in phase three.",
+   "origin": "analyst",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R5",
+    "R10"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C26",
+   "section": "risks",
+   "text": "Ticketing sync must appear within 5 minutes, so we will test sync against the documented REST API in phase one.",
+   "origin": "analyst",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R14",
+    "R2"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C27",
+   "section": "risks",
+   "text": "Accessibility checks only come in phase three, so we will test public pages as each is built.",
+   "origin": "analyst",
+   "locked": false,
+   "quote": null,
+   "covers": [
+    "R6",
+    "R11"
+   ],
+   "answers": null
+  },
+  {
+   "id": "C28",
+   "section": "assumptions",
+   "text": "Confirm with the client: Please confirm the data protection officer's approval of the processing description before go-live, as required under GDPR.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C29",
+   "section": "assumptions",
+   "text": "Confirm with the client: the day rate and team size, so the cost can be calculated.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C30",
+   "section": "team_cost",
+   "text": "Effort: 300 engineer-days over 3 stages. Cost to confirm: no day rate.",
+   "origin": "calculated",
+   "locked": true,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C31",
+   "section": "timeline",
+   "text": "Stage 1: Mon Mar 15, 2027 to Tue May 11, 2027 (40 working days).",
+   "origin": "calculated",
+   "locked": true,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C32",
+   "section": "timeline",
+   "text": "Stage 2: Wed May 12, 2027 to Wed Jun 23, 2027 (30 working days).",
+   "origin": "calculated",
+   "locked": true,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C33",
+   "section": "timeline",
+   "text": "Stage 3: Thu Jun 24, 2027 to Thu Aug 5, 2027 (30 working days).",
+   "origin": "calculated",
+   "locked": true,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C34",
+   "section": "timeline",
+   "text": "Dates skip weekends and national public holidays in France: Mon Mar 29, 2027, Sat May 1, 2027, Thu May 6, 2027, Sat May 8, 2027, Mon May 17, 2027 and Wed Jul 14, 2027.",
+   "origin": "calculated",
+   "locked": true,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C35",
+   "section": "timeline",
+   "text": "Go-live: Fri Aug 6, 2027, 100 working days after the start on Mon Mar 15, 2027.",
+   "origin": "calculated",
+   "locked": true,
+   "quote": null,
+   "covers": [],
+   "answers": null
+  },
+  {
+   "id": "C36",
+   "section": "scope",
+   "text": "We will treat only client-requested changes to agreed scope as change requests, each stating its effect on engineer-days and cost.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O2"
+  },
+  {
+   "id": "C37",
+   "section": "timeline",
+   "text": "Lumen Works will deliver a pilot plan with the pilot date, weekly hours per person and pilot length in stage 1.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O3"
+  },
+  {
+   "id": "C38",
+   "section": "team_cost",
+   "text": "Lumen Works will deliver written acceptance criteria and payment milestones, linked to the pilot release and go-live, in stage 1.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O5"
+  },
+  {
+   "id": "C39",
+   "section": "risks",
+   "text": "Lumen Works will deliver the data processing description for the data protection officer's review in stage 2.",
+   "origin": "commitment",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O6"
+  },
+  {
+   "id": "C40",
+   "section": "assumptions",
+   "text": "Confirm with the client: We will not process live personal data before the data protection officer approves the processing description.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "O7"
+  },
+  {
+   "id": "C41",
+   "section": "assumptions",
+   "text": "Confirm with the client: which dates the approved budget period covers and the approved budget figure.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "C1"
+  },
+  {
+   "id": "C42",
+   "section": "assumptions",
+   "text": "Confirm with the client: which identity provider and standards they use, so we can check SSO and MFA.",
+   "origin": "assumption",
+   "locked": false,
+   "quote": null,
+   "covers": [],
+   "answers": "C4"
+  }
+ ],
+ "draft_no": 3,
+ "rounds": [
+  {
+   "no": 1,
+   "seats": [
+    {
+     "seat_id": "cfo",
+     "kind": "scoring",
+     "title": "CFO",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "cost_clarity",
+       "label": "Cost clarity",
+       "weight": 0.4,
+       "rating": 2.0,
+       "reason": "The proposal says fixed price (C16) but gives no price, and C30 states the cost is unknown because no day rate exists, so I cannot see what we would pay."
+      },
+      {
+       "id": "value",
+       "label": "Value",
+       "weight": 0.35,
+       "rating": 5.0,
+       "reason": "The five components cover our goals of one portal, status tracking and manager reporting, but without a price I cannot judge value for money."
+      },
+      {
+       "id": "budget_fit",
+       "label": "Budget fit",
+       "weight": 0.25,
+       "rating": 3.0,
+       "reason": "C19 promises to stay within the fixed budget, but with no cost figure (C29, C30) there is nothing to compare against our approved budget."
+      }
+     ],
+     "score": 3.3,
+     "needed": 7.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "I would accept only once a total fixed price in euros is shown, is within our approved budget, and cannot be raised except through a written change request that we approve.",
+     "quote": "You tell me the price is fixed, but you have not told me what it is, and I cannot approve a number I have not seen."
+    },
+    {
+     "seat_id": "vp_director",
+     "kind": "scoring",
+     "title": "VP, Customer service",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "customer_benefit",
+       "label": "Customer benefit",
+       "weight": 0.4,
+       "rating": 7.0,
+       "reason": "The public status-follow pages, one portal for all three intake channels and manager dashboard cover our goals, but the 3-working-day first answer target is not addressed anywhere."
+      },
+      {
+       "id": "timing",
+       "label": "Timing",
+       "weight": 0.35,
+       "rating": 6.0,
+       "reason": "Go-live on 6 August 2027 is before the 16 August deadline and the September peak, but the buffer is only about 6 working days and depends on unconfirmed API access and named staff."
+      },
+      {
+       "id": "disruption",
+       "label": "Disruption",
+       "weight": 0.25,
+       "rating": 6.0,
+       "reason": "A pilot release midway and peak load testing are planned, but nothing covers agent training or cutover, and the pilot team's time is not planned."
+      }
+     ],
+     "score": 6.4,
+     "needed": 7.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "Confirmed API access and a fixed price within budget, plus a pilot plan that limits the load on my team and a training and cutover plan.",
+     "quote": "Passengers following their complaint online is what I want, but I need a pilot and a cutover that don't pull my agents off the phones, and a fixed price I can see fits the budget."
+    },
+    {
+     "seat_id": "enterprise_architect",
+     "kind": "scoring",
+     "title": "Enterprise Architect",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "system_fit",
+       "label": "Fit with our systems",
+       "weight": 0.4,
+       "rating": 6.0,
+       "reason": "Integration through the ticketing tool's documented REST API without replacing it (C8, C11) fits our estate, but API access and a test environment are unconfirmed (C20) and SSO/MFA integration details are thin."
+      },
+      {
+       "id": "risk_recovery",
+       "label": "Risk and recovery plan",
+       "weight": 0.35,
+       "rating": 4.0,
+       "reason": "Peak load testing and early sync testing are planned (C25, C26), but there is no rollback, backup, failover or recovery plan, and load testing only in phase three leaves little time to fix problems before go-live."
+      },
+      {
+       "id": "maintainability",
+       "label": "Maintainability",
+       "weight": 0.25,
+       "rating": 4.0,
+       "reason": "Named components are clear, but there is no handover, documentation, monitoring or support plan, and our team has no developers to spare to take over the system."
+      }
+     ],
+     "score": 4.8,
+     "needed": 8.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "We would accept only if the ticketing API access and test environment are confirmed, and a rollback and recovery plan plus a post-go-live maintenance and handover plan are added.",
+     "quote": "The integration approach looks sensible, but I can't sign off a go-live with no recovery plan, load testing the day before launch, and nothing on who maintains it afterwards."
+    },
+    {
+     "seat_id": "procurement",
+     "kind": "gate",
+     "title": "Procurement & Contracts",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "pricing_model",
+       "label": "Pricing model stated",
+       "must": true,
+       "status": "partly",
+       "reason": "C16 names the commercial model as fixed price, but C30 states there is no day rate and no price figure, so the price itself is not stated."
+      },
+      {
+       "id": "change_control",
+       "label": "Change control",
+       "must": true,
+       "status": "met",
+       "reason": "C23 commits Lumen Works to handle any change in scope, price or dates through a written change request."
+      },
+      {
+       "id": "acceptance_payment",
+       "label": "Acceptance and payment terms",
+       "must": false,
+       "status": "not_met",
+       "reason": "The proposal contains no acceptance criteria, acceptance process or payment schedule."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "A fixed price is only useful once I can see the number, so the price and the day rate must be stated before I can sign off the commercial model."
+    },
+    {
+     "seat_id": "security",
+     "kind": "gate",
+     "title": "Security Officer",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "data_protection",
+       "label": "Data protection",
+       "must": true,
+       "status": "partly",
+       "reason": "The proposal commits to keeping all passenger data in the European Union and deleting cases after 24 months (C13), but the data protection officer's approval of the processing description is only a TO CONFIRM assumption (C28) and not yet a stated commitment."
+      },
+      {
+       "id": "access_control",
+       "label": "Access control",
+       "must": true,
+       "status": "met",
+       "reason": "The proposal states that staff sign in with single sign-on and multi-factor authentication, and that case access is role based and logged (C14)."
+      },
+      {
+       "id": "data_rules_fit",
+       "label": "Fit with the client's data rules",
+       "must": false,
+       "status": "partly",
+       "reason": "The EU data residency and 24-month deletion terms (C13) fit the client's data rules, but the GDPR-required approval of the processing description has not yet been confirmed (C28)."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "The data residency and deletion terms are a good start, but I will not sign off go-live until the data protection officer has approved the processing description."
+    }
+   ],
+   "progress": {
+    "able": 2,
+    "total": 5
+   }
+  },
+  {
+   "no": 2,
+   "seats": [
+    {
+     "seat_id": "cfo",
+     "kind": "scoring",
+     "title": "CFO",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "cost_clarity",
+       "label": "Cost clarity",
+       "weight": 0.4,
+       "rating": 2.0,
+       "reason": "The proposal still gives no price, no day rate and no cost figure; C30 says 'Cost to confirm: no day rate' and the 'fixed price' in C16 has no amount behind it."
+      },
+      {
+       "id": "value",
+       "label": "Value",
+       "weight": 0.35,
+       "rating": 5.0,
+       "reason": "The scope covers the stated goals (one portal, status tracking, reporting) and the 300 engineer-days over three stages is a sizeable effort, but value cannot be judged without a cost."
+      },
+      {
+       "id": "budget_fit",
+       "label": "Budget fit",
+       "weight": 0.25,
+       "rating": 2.0,
+       "reason": "Our budget figure is still unconfirmed (C41) and there is no vendor price to compare it with, so fit with a cap that cannot be exceeded cannot be checked."
+      }
+     ],
+     "score": 3.05,
+     "needed": 7.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "I would accept only once a total fixed price and payment schedule are stated and shown to fit within our approved budget, with changes needing our written approval.",
+     "quote": "I still cannot see a price, so I cannot tell whether this fits a budget that we are not allowed to exceed."
+    },
+    {
+     "seat_id": "vp_director",
+     "kind": "scoring",
+     "title": "VP, Customer service",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "customer_benefit",
+       "label": "Customer benefit",
+       "weight": 0.4,
+       "rating": 7.0,
+       "reason": "One portal with public status tracking, staff workspace and manager reporting meets my goals, though the 3-working-day first answer is not explicitly addressed."
+      },
+      {
+       "id": "timing",
+       "label": "Timing",
+       "weight": 0.35,
+       "rating": 4.0,
+       "reason": "Go-live on 6 Aug 2027 leaves barely a week before the 16 Aug deadline, and nothing covers training, cutover or support for the early September peak."
+      },
+      {
+       "id": "disruption",
+       "label": "Disruption",
+       "weight": 0.25,
+       "rating": 5.0,
+       "reason": "Pilot scheduling outside peak periods with agreed hours is a real improvement, but the hours, length and dates are still not stated and agent training is not planned."
+      }
+     ],
+     "score": 5.45,
+     "needed": 7.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "Accept only if the plan adds agent training, cutover and September peak support, and states the pilot team's hours and length.",
+     "quote": "A pilot outside peak is welcome, but go-live a week before the deadline with no training or peak support plan is too risky for my agents and our passengers."
+    },
+    {
+     "seat_id": "enterprise_architect",
+     "kind": "scoring",
+     "title": "Enterprise Architect",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "system_fit",
+       "label": "Fit with our systems",
+       "weight": 0.4,
+       "rating": 6.0,
+       "reason": "The ticketing integration is sound (C8, C11, C12: documented REST API, 5-minute sync, no replacement), but API access and a test environment are still unconfirmed (C20) and SSO/MFA integration with our identity systems has no stated approach."
+      },
+      {
+       "id": "risk_recovery",
+       "label": "Risk and recovery plan",
+       "weight": 0.35,
+       "rating": 5.0,
+       "reason": "Peak load testing (C25) and early sync testing (C26) are planned, but peak testing sits in the final stage with little time to fix problems. There is no rollback, backup, recovery or failover plan, and no recovery targets are stated."
+      },
+      {
+       "id": "maintainability",
+       "label": "Maintainability",
+       "weight": 0.25,
+       "rating": 4.0,
+       "reason": "Nothing covers handover, documentation, training or support after go-live, and our team has no developers to spare, so we could not maintain what is delivered."
+      }
+     ],
+     "score": 5.15,
+     "needed": 8.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "Accept only with a written recovery plan, a maintenance handover and support commitment, and confirmed ticketing API access with a test environment.",
+     "quote": "The ticketing integration is well framed, but I can't sign off a system with no recovery plan and no way for my team to maintain it after go-live."
+    },
+    {
+     "seat_id": "procurement",
+     "kind": "gate",
+     "title": "Procurement & Contracts",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "pricing_model",
+       "label": "Pricing model stated",
+       "must": true,
+       "status": "partly",
+       "reason": "Clause C16 states the commercial model as fixed price, but no price figure is given, and the day rate and team size are still TO CONFIRM (C29, C30)."
+      },
+      {
+       "id": "change_control",
+       "label": "Change control",
+       "must": true,
+       "status": "met",
+       "reason": "Changes to scope, price or dates are handled through a written change request (C23), and each request must state its effect on engineer-days and cost (C36)."
+      },
+      {
+       "id": "acceptance_payment",
+       "label": "Acceptance and payment terms",
+       "must": false,
+       "status": "met",
+       "reason": "Lumen Works commits to deliver written acceptance criteria and payment milestones in stage 1, linked to the pilot release and go-live (C38)."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "We can accept fixed price as the model, but I need an actual figure and the approved budget it has to fit before I can sign anything."
+    },
+    {
+     "seat_id": "security",
+     "kind": "gate",
+     "title": "Security Officer",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "data_protection",
+       "label": "Data protection",
+       "must": true,
+       "status": "partly",
+       "reason": "The proposal states EU-only data residency, 24-month deletion and encryption in transit and at rest, but the data processing description that would document these is not yet written or approved by the data protection officer."
+      },
+      {
+       "id": "access_control",
+       "label": "Access control",
+       "must": true,
+       "status": "met",
+       "reason": "The proposal states single sign-on with multi-factor authentication for staff, role-based case access that is logged, and access restricted by role."
+      },
+      {
+       "id": "data_rules_fit",
+       "label": "Fit with the client's data rules",
+       "must": false,
+       "status": "partly",
+       "reason": "The proposal does not name which data rules apply, and its statement that the work meets EU residency and 24-month deletion terms is still marked TO CONFIRM."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "The proposal states encryption, role-based access, EU-only residency and 24-month deletion, but I cannot sign off data protection until the processing description is approved and the applicable data rules are named."
+    }
+   ],
+   "progress": {
+    "able": 2,
+    "total": 5
+   }
+  },
+  {
+   "no": 3,
+   "seats": [
+    {
+     "seat_id": "cfo",
+     "kind": "scoring",
+     "title": "CFO",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "cost_clarity",
+       "label": "Cost clarity",
+       "weight": 0.4,
+       "rating": 2.0,
+       "reason": "The proposal says fixed price but gives no amount, no day rate and no payment schedule; only 300 engineer-days is stated, and the cost is still marked to confirm."
+      },
+      {
+       "id": "value",
+       "label": "Value",
+       "weight": 0.35,
+       "rating": 5.0,
+       "reason": "The scope covers the goals (portal, status tracking, reporting) and has sensible risk handling, but with no price I cannot judge value for money."
+      },
+      {
+       "id": "budget_fit",
+       "label": "Budget fit",
+       "weight": 0.25,
+       "rating": 2.0,
+       "reason": "The budget figure and period are unconfirmed and no price exists, so fit with our fixed budget cannot be tested."
+      }
+     ],
+     "score": 3.05,
+     "needed": 7.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "I would accept only with a stated fixed price within our budget, a milestone payment schedule agreed before signing, and a cap on change-request cost.",
+     "quote": "I can't weigh a proposal with no price; give me the fixed amount, the payment milestones and the exclusions, and then we can talk about fit."
+    },
+    {
+     "seat_id": "vp_director",
+     "kind": "scoring",
+     "title": "VP, Customer service",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "customer_benefit",
+       "label": "Customer benefit",
+       "weight": 0.4,
+       "rating": 7.0,
+       "reason": "One portal with public status tracking, email intake, and a manager dashboard covers the main goals, though the 3-working-day first answer is not addressed explicitly."
+      },
+      {
+       "id": "timing",
+       "label": "Timing",
+       "weight": 0.35,
+       "rating": 5.0,
+       "reason": "Go-live on 6 Aug 2027 meets the 16 Aug deadline with little slack, and API access, the budget and the day rate are unconfirmed, so cost and schedule are unproven."
+      },
+      {
+       "id": "disruption",
+       "label": "Disruption",
+       "weight": 0.25,
+       "rating": 5.0,
+       "reason": "A pilot plan with hours and length is now promised in stage 1, but the pilot date and my team's load are still undefined, and the pilot falls around the stage 2 start."
+      }
+     ],
+     "score": 5.8,
+     "needed": 7.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "The pilot hours, length and date must be agreed away from peak periods, and ticketing API access must be confirmed from the start.",
+     "quote": "I like what passengers get from this portal, but I can't give up my pilot team's time or trust the dates until the pilot load and the API access are pinned down."
+    },
+    {
+     "seat_id": "enterprise_architect",
+     "kind": "scoring",
+     "title": "Enterprise Architect",
+     "status": "answered",
+     "able": false,
+     "partial": false,
+     "criteria": [
+      {
+       "id": "system_fit",
+       "label": "Fit with our systems",
+       "weight": 0.4,
+       "rating": 5.0,
+       "reason": "The ticketing integration through the documented REST API with a 5-minute sync is a sound approach (C8, C11, C12), but SSO/MFA fit depends on an unknown identity provider (C42) and API access is only assumed (C20)."
+      },
+      {
+       "id": "risk_recovery",
+       "label": "Risk and recovery plan",
+       "weight": 0.35,
+       "rating": 5.0,
+       "reason": "Peak load testing and sync testing are planned, with staffing confirmation per phase (C25, C26, C24), but there is no rollback, recovery or failover plan, and load testing is placed late in phase three just before the 6 August go-live."
+      },
+      {
+       "id": "maintainability",
+       "label": "Maintainability",
+       "weight": 0.25,
+       "rating": 4.0,
+       "reason": "Documented API use and role-based logged access help, but the proposal has no handover, documentation or support model, and my team has no spare developers to take on maintenance."
+      }
+     ],
+     "score": 4.75,
+     "needed": 8.0,
+     "vote": "rejected",
+     "items": [],
+     "outcome": null,
+     "decision": "Rejected",
+     "condition": "Accept only if the identity provider fit is confirmed in writing and a recovery plan and handover commitments are added.",
+     "quote": "The ticketing integration looks sensible, but I can't sign off until I know it works with our identity provider and I see how we recover if go-live or the September peak goes wrong."
+    },
+    {
+     "seat_id": "procurement",
+     "kind": "gate",
+     "title": "Procurement & Contracts",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "pricing_model",
+       "label": "Pricing model stated",
+       "must": true,
+       "status": "met",
+       "reason": "C16 states the commercial model as fixed price, although no price figure is given (C29 and C30 leave the day rate to confirm)."
+      },
+      {
+       "id": "change_control",
+       "label": "Change control",
+       "must": true,
+       "status": "partly",
+       "reason": "C23 and C36 provide for written change requests, but C36 limits them to client-requested changes to agreed scope, which does not cover the price and date changes that C23 names."
+      },
+      {
+       "id": "acceptance_payment",
+       "label": "Acceptance and payment terms",
+       "must": false,
+       "status": "partly",
+       "reason": "C38 promises written acceptance criteria and payment milestones in stage 1, but the criteria and milestones themselves are not stated in this draft."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "A fixed-price model with no figure in it, and acceptance and payment terms that exist only as a promise for stage 1, is not something I can take to signature."
+    },
+    {
+     "seat_id": "security",
+     "kind": "gate",
+     "title": "Security Officer",
+     "status": "answered",
+     "able": true,
+     "partial": false,
+     "criteria": [],
+     "score": null,
+     "needed": null,
+     "vote": null,
+     "items": [
+      {
+       "id": "data_protection",
+       "label": "Data protection",
+       "must": true,
+       "status": "partly",
+       "reason": "The proposal commits to keeping passenger data in the EU and deleting cases after 24 months, but it states no security measures for protecting the data, and the data processing description that would set them out is not due until stage 2."
+      },
+      {
+       "id": "access_control",
+       "label": "Access control",
+       "must": true,
+       "status": "met",
+       "reason": "The proposal states staff sign-in with single sign-on and multi-factor authentication, with role-based and logged case access."
+      },
+      {
+       "id": "data_rules_fit",
+       "label": "Fit with the client's data rules",
+       "must": false,
+       "status": "partly",
+       "reason": "The proposal commits to DPO approval of the processing description before go-live and to no live personal data before that approval, but it does not name which data rules apply, and GDPR appears only in an unconfirmed assumption."
+      }
+     ],
+     "outcome": "pass_with_conditions",
+     "decision": "Pass, with conditions",
+     "condition": null,
+     "quote": "The proposal gives me EU residency, 24-month deletion and SSO with MFA, but it still does not say how passenger data is protected, and it does not name the data rules that apply."
+    }
+   ],
+   "progress": {
+    "able": 2,
+    "total": 5
+   }
+  }
+ ],
+ "revisions": [
+  {
+   "no": 1,
+   "draft_no": 2,
+   "changes": [
+    {
+     "objection_id": "O2",
+     "action": "add",
+     "claim_id": "C36",
+     "old_text": null,
+     "new_text": "We will treat only client-requested changes to agreed scope as change requests, each stating its effect on engineer-days and cost.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O3",
+     "action": "add",
+     "claim_id": "C37",
+     "old_text": null,
+     "new_text": "We will schedule the pilot outside peak periods and agree the pilot team's weekly hours and length with you beforehand.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O4",
+     "action": "add",
+     "claim_id": null,
+     "old_text": null,
+     "new_text": null,
+     "proposed_text": "Lumen Works will deliver a cost statement for the 300 engineer-days in stage 1.",
+     "outcome": "protected"
+    },
+    {
+     "objection_id": "O5",
+     "action": "add",
+     "claim_id": "C38",
+     "old_text": null,
+     "new_text": "Lumen Works will deliver written acceptance criteria and payment milestones, linked to the pilot release and go-live, in stage 1.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O6",
+     "action": "add",
+     "claim_id": "C39",
+     "old_text": null,
+     "new_text": "We will encrypt personal data in transit and at rest and restrict access by role.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O7",
+     "action": "add",
+     "claim_id": "C40",
+     "old_text": null,
+     "new_text": "We will document how the work meets EU data residency and 24-month deletion terms in the data processing description.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "C1",
+     "action": "assume",
+     "claim_id": "C41",
+     "old_text": null,
+     "new_text": "Confirm with the client: which dates the approved budget period covers and the approved budget figure.",
+     "proposed_text": null,
+     "outcome": "applied"
+    }
+   ],
+   "answered": [
+    "C1",
+    "O2",
+    "O3",
+    "O5",
+    "O6",
+    "O7"
+   ],
+   "not_answered": [
+    "O4"
+   ]
+  },
+  {
+   "no": 2,
+   "draft_no": 3,
+   "changes": [
+    {
+     "objection_id": "O8",
+     "action": "add",
+     "claim_id": null,
+     "old_text": null,
+     "new_text": null,
+     "proposed_text": "Lumen Works will deliver its day rate, team size and total cost for the 300 engineer-days in stage 1.",
+     "outcome": "protected"
+    },
+    {
+     "objection_id": "O3",
+     "action": "replace",
+     "claim_id": "C37",
+     "old_text": "We will schedule the pilot outside peak periods and agree the pilot team's weekly hours and length with you beforehand.",
+     "new_text": "Lumen Works will deliver a pilot plan with the pilot date, weekly hours per person and pilot length in stage 1.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O6",
+     "action": "replace",
+     "claim_id": "C39",
+     "old_text": "We will encrypt personal data in transit and at rest and restrict access by role.",
+     "new_text": "Lumen Works will deliver the data processing description for the data protection officer's review in stage 2.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O7",
+     "action": "replace",
+     "claim_id": "C40",
+     "old_text": "Confirm with the client: We will document how the work meets EU data residency and 24-month deletion terms in the data processing description.",
+     "new_text": "We will not process live personal data before the data protection officer approves the processing description.",
+     "proposed_text": null,
+     "outcome": "applied"
+    },
+    {
+     "objection_id": "O2",
+     "action": "add",
+     "claim_id": null,
+     "old_text": null,
+     "new_text": null,
+     "proposed_text": "We will start a change request's work only after the client approves its engineer-day and cost effect in writing.",
+     "outcome": "client_only"
+    },
+    {
+     "objection_id": "C4",
+     "action": "assume",
+     "claim_id": "C42",
+     "old_text": null,
+     "new_text": "Confirm with the client: which identity provider and standards they use, so we can check SSO and MFA.",
+     "proposed_text": null,
+     "outcome": "applied"
+    }
+   ],
+   "answered": [
+    "C4",
+    "O3",
+    "O6",
+    "O7"
+   ],
+   "not_answered": [
+    "O8",
+    "O2",
+    "O4",
+    "O5"
+   ]
+  }
+ ],
+ "stop": {
+  "stopped": true,
+  "reasons": [
+   "max_rounds"
+  ],
+  "lines": [
+   "The limit of Revision Editor rounds was reached."
+  ]
+ },
+ "tracker": [
+  {
+   "id": "O1",
+   "seat": "cfo",
+   "kind": "O",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C30"
+   ],
+   "text": "The promise to stay within budget sits beside C23, which lets price change through change requests. C36 limits this to client-requested changes, but there is no cap or approval step.",
+   "resolve_hint": "Add a price cap and require written approval from our budget owner before any change adds cost.",
+   "must": false,
+   "decision": true,
+   "decision_kind": "pricing",
+   "decision_title": "Choose the commercial model",
+   "also_raised_by": [
+    "vp_director"
+   ],
+   "options": [
+    "Keep the fixed price",
+    "Time and materials with a not-to-exceed cap (amount to agree)"
+   ],
+   "quote": "",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "open"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "O2",
+   "seat": "cfo",
+   "kind": "C",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C19"
+   ],
+   "text": "The promise to stay within the fixed budget still sits beside C23, which lets price change through change requests. C36 narrows this to client-requested changes, but there is no stated cap or approval step.",
+   "resolve_hint": "Which dates does the approved budget period cover?",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "partly"
+    }
+   ]
+  },
+  {
+   "id": "C1",
+   "seat": "cfo",
+   "kind": "C",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C29"
+   ],
+   "text": "Our budget figure and period are not confirmed in the proposal, so fit cannot be tested.",
+   "resolve_hint": "We confirm the budget figure and period; Lumen Works then shows the price against it.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "open"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "O3",
+   "seat": "vp_director",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C22"
+   ],
+   "text": "The pilot release halfway through the project would pull my pilot team away from daily work, and the proposal does not say how much time they need or when.",
+   "resolve_hint": "State the pilot date, the pilot team's time per week and the length of the pilot, and schedule it away from busy periods.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    1,
+    2
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "partly"
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "seat": "vp_director",
+   "kind": "C",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C20"
+   ],
+   "text": "Ticketing API access and a test environment from day one are unconfirmed, and any delay cuts into a timeline with about 8 working days of slack.",
+   "resolve_hint": "The client confirms API access and a test environment by the start date, or the plan shows a fallback.",
+   "must": false,
+   "decision": true,
+   "decision_kind": "schedule",
+   "decision_title": "Choose how to handle the dates",
+   "also_raised_by": [
+    "enterprise_architect"
+   ],
+   "options": [
+    "Keep the dates",
+    "Start later, after the peak",
+    "Start earlier, so go-live is before the peak"
+   ],
+   "quote": "",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "open"
+    },
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "O4",
+   "seat": "procurement",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": "pricing_model",
+   "claim_ids": [],
+   "text": "State the pricing model.",
+   "resolve_hint": "State the pricing model.",
+   "must": true,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "The proposal names a fixed-price model but gives no price: C30 says there is no day rate, and C29 leaves the day rate and team size open. Without a figure, the fixed budget that cannot be exceeded (C5) cannot be checked against the offer.",
+   "status": "fixed",
+   "answered_in": [],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "resolved"
+    }
+   ]
+  },
+  {
+   "id": "O5",
+   "seat": "procurement",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": "acceptance_payment",
+   "claim_ids": [],
+   "text": "State acceptance criteria and payment milestones.",
+   "resolve_hint": "State acceptance criteria and payment milestones.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "The proposal does not say how the authority accepts the delivered portal or when and how Lumen Works is paid. Acceptance and payment are not linked to the pilot release (C22) or to go-live (C35).",
+   "status": "open",
+   "answered_in": [
+    1
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "partly"
+    }
+   ]
+  },
+  {
+   "id": "O6",
+   "seat": "security",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": "data_protection",
+   "claim_ids": [],
+   "text": "State how personal data is protected.",
+   "resolve_hint": "State how personal data is protected.",
+   "must": true,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "The processing description has not been approved by the data protection officer, and the proposal only says Lumen Works will support that approval before go-live (C21, C28). No processing may go live without it.",
+   "status": "open",
+   "answered_in": [
+    1,
+    2
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "resolved"
+    },
+    {
+     "round": 3,
+     "state": "partly"
+    }
+   ]
+  },
+  {
+   "id": "O7",
+   "seat": "security",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": "data_rules_fit",
+   "claim_ids": [],
+   "text": "Confirm which data rules apply and how the work meets them.",
+   "resolve_hint": "Confirm which data rules apply and how the work meets them.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "The EU data residency and 24-month deletion terms (C13) fit the client's data rules, but the GDPR-required approval of the processing description has not yet been confirmed (C28).",
+   "status": "open",
+   "answered_in": [
+    1,
+    2
+   ],
+   "raised_round": 1,
+   "history": [
+    {
+     "round": 2,
+     "state": "partly"
+    },
+    {
+     "round": 3,
+     "state": "partly"
+    }
+   ]
+  },
+  {
+   "id": "O8",
+   "seat": "cfo",
+   "kind": "O",
+   "severity": "blocker",
+   "item_id": null,
+   "claim_ids": [
+    "C29"
+   ],
+   "text": "The day rate and team size are Lumen Works' own pricing, yet they are listed as something we must confirm.",
+   "resolve_hint": "Lumen Works supplies the day rate and team size; remove this item from client confirmations.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 2,
+   "history": [
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "seat": "cfo",
+   "kind": "C",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C41"
+   ],
+   "text": "The approved budget figure and the dates the budget period covers are not yet confirmed, so fit cannot be tested.",
+   "resolve_hint": "Which dates does the approved budget period cover?",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 2,
+   "history": [
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "C4",
+   "seat": "enterprise_architect",
+   "kind": "C",
+   "severity": "condition",
+   "item_id": null,
+   "claim_ids": [
+    "C14"
+   ],
+   "text": "SSO and MFA are promised, but the identity provider and protocols are still unconfirmed, so fit with our systems is unproven. The new assumption (C42) records the question but does not answer it.",
+   "resolve_hint": "We supply the identity provider and standards; Lumen Works then confirms in writing that SSO and MFA support them.",
+   "must": false,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "",
+   "status": "open",
+   "answered_in": [
+    2
+   ],
+   "raised_round": 2,
+   "history": [
+    {
+     "round": 3,
+     "state": "open"
+    }
+   ]
+  },
+  {
+   "id": "O9",
+   "seat": "procurement",
+   "kind": "O",
+   "severity": "condition",
+   "item_id": "change_control",
+   "claim_ids": [],
+   "text": "State how scope changes are handled.",
+   "resolve_hint": "State how scope changes are handled.",
+   "must": true,
+   "decision": false,
+   "decision_kind": null,
+   "decision_title": "",
+   "also_raised_by": [],
+   "options": [],
+   "quote": "C23 covers changes to scope, price and dates, but C36 restricts change requests to client-requested changes to agreed scope, leaving price and date changes without a stated route.",
+   "status": "open",
+   "answered_in": [],
+   "raised_round": 3,
+   "history": []
+  }
+ ],
+ "verdict": "not_ready",
+ "steps": [
+  {
+   "agent": "business_analyst",
+   "label": "Business Analyst",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 1,
+   "start_ms": 3,
+   "duration_ms": 44520,
+   "tokens_in": 12606,
+   "tokens_out": 11184,
+   "cost_usd": 0.006853,
+   "tool_calls": [],
+   "flags": [
+    "retried"
+   ],
+   "handoff_in": "Received from You: the brief (4,905 characters), checked by code first.",
+   "handoff_out": "Hands to Solution Architect and Board composer: the case file. The 5 flags choose the board.",
+   "summary": "Read the brief once. Wrote a case file with 4 goals and 5 warning signs, each backed by an exact quote, listed 18 requirements from the brief, and set 5 context flags. The deal size was unclear, so code assumed a large deal.",
+   "status": "retried",
+   "error": null,
+   "attempts": 4,
+   "rate_limit_waits": 0,
+   "validation_retries": 1,
+   "validation_errors": []
+  },
+  {
+   "agent": "business_analyst",
+   "label": "Business Analyst (extra requirements pass)",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 1,
+   "start_ms": 44532,
+   "duration_ms": 6775,
+   "tokens_in": 2173,
+   "tokens_out": 1802,
+   "cost_usd": 0.001118,
+   "tool_calls": [],
+   "flags": [
+    "extra_requirements_pass"
+   ],
+   "handoff_in": "Received from You: the brief again, because the first answer was thin.",
+   "handoff_out": "Hands to Solution Architect and Board composer: the extra requirements, added to the case file.",
+   "summary": "Extra requirements pass: listed 10 requirements and 3 named systems from the brief, each with an exact quote.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "solution_architect",
+   "label": "Solution Architect",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 2,
+   "start_ms": 3,
+   "duration_ms": 13101,
+   "tokens_in": 2549,
+   "tokens_out": 1814,
+   "cost_usd": 0.023238,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Business Analyst: the case file, not the full brief.",
+   "handoff_out": "Hands to Delivery Manager: the 7-part design.",
+   "summary": "Designed the solution in 7 parts, with 4 integrations and 3 delivery stages.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "delivery_manager",
+   "label": "Delivery Manager",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 2,
+   "start_ms": 13105,
+   "duration_ms": 3916,
+   "tokens_in": 1567,
+   "tokens_out": 446,
+   "cost_usd": 0.007594,
+   "tool_calls": [
+    {
+     "tool": "public_holidays",
+     "input": {
+      "country": "FR",
+      "end": "2027-09-21",
+      "start": "2027-03-15"
+     },
+     "result": {
+      "holidays": [
+       "2027-03-29",
+       "2027-05-01",
+       "2027-05-06",
+       "2027-05-08",
+       "2027-05-17",
+       "2027-07-14",
+       "2027-08-15"
+      ],
+      "source": "api"
+     },
+     "ok": true,
+     "ms": 404
+    }
+   ],
+   "flags": [],
+   "handoff_in": "Received from Solution Architect: the design phases.",
+   "handoff_out": "Hands to Proposal Writer and Risk & Compliance Analyst: the effort. The cost needs a day rate the client confirms.",
+   "summary": "Sized 3 stages: up to 3 engineers for 20 weeks. No day rate is stated, so the cost stays TO CONFIRM.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "proposal_manager",
+   "label": "Proposal Writer",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 2,
+   "start_ms": 17427,
+   "duration_ms": 38001,
+   "tokens_in": 4153,
+   "tokens_out": 5750,
+   "cost_usd": 0.065806,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Delivery Manager: the case file, the design and the locked cost and dates.",
+   "handoff_out": "Hands to Client board: draft 1 and the context flags.",
+   "summary": "Wrote draft 1 as 35 short statements in 9 sections. Facts carry a tag, recommendations do not, and calculated statements are locked.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "risk_analyst",
+   "label": "Risk & Compliance Analyst",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 2,
+   "start_ms": 17429,
+   "duration_ms": 9357,
+   "tokens_in": 3579,
+   "tokens_out": 2128,
+   "cost_usd": 0.001422,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Delivery Manager: the case file, the design and the schedule.",
+   "handoff_out": "Hands to Client board: the checked risks and compliance notes, in the proposal.",
+   "summary": "Named 4 risks and 1 compliance note that code kept: the risks go to Risks and mitigations, the notes to Assumptions as TO CONFIRM. Code refused 1 statement: it names a rule, standard or figure the brief does not.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "cfo",
+   "label": "CFO",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 23,
+   "duration_ms": 9076,
+   "tokens_in": 3370,
+   "tokens_out": 780,
+   "cost_usd": 0.01454,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 35 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 3.30 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "vp_director",
+   "label": "VP or Director",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 25,
+   "duration_ms": 7393,
+   "tokens_in": 3382,
+   "tokens_out": 846,
+   "cost_usd": 0.015224,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 35 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 6.40 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "enterprise_architect",
+   "label": "Enterprise Architect",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 27,
+   "duration_ms": 7777,
+   "tokens_in": 3394,
+   "tokens_out": 905,
+   "cost_usd": 0.015838,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 35 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 4.80 against the 8.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "procurement",
+   "label": "Procurement & Contracts",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 29,
+   "duration_ms": 6114,
+   "tokens_in": 3329,
+   "tokens_out": 1101,
+   "cost_usd": 0.000883,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 35 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "security",
+   "label": "Security Officer",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 31,
+   "duration_ms": 5991,
+   "tokens_in": 3317,
+   "tokens_out": 1079,
+   "cost_usd": 0.000871,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 1, 35 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "bid_manager",
+   "label": "Revision Editor",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 4,
+   "start_ms": 3,
+   "duration_ms": 33330,
+   "tokens_in": 10909,
+   "tokens_out": 4527,
+   "cost_usd": 0.067088,
+   "tool_calls": [],
+   "flags": [
+    "retried"
+   ],
+   "handoff_in": "Received from Client board: the open objections, each with its id.",
+   "handoff_out": "Hands to Client board: draft 2 for the board to re-read.",
+   "summary": "Round 1: answered C1, O2, O3, O5, O6, O7 with 6 changes. Code refused 1 change: commercial facts, dates and brief statements can only change through an assumption. Not answered by the Revision Editor: O4.",
+   "status": "retried",
+   "error": null,
+   "attempts": 2,
+   "rate_limit_waits": 0,
+   "validation_retries": 1,
+   "validation_errors": [
+    "changes.1.text: Value error, must be at most 20 words",
+    "changes.4.text: Value error, must be at most 20 words"
+   ]
+  },
+  {
+   "agent": "cfo",
+   "label": "CFO",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 33353,
+   "duration_ms": 6594,
+   "tokens_in": 4520,
+   "tokens_out": 875,
+   "cost_usd": 0.01779,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 41 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 3.05 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "vp_director",
+   "label": "VP or Director",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 33354,
+   "duration_ms": 6729,
+   "tokens_in": 4461,
+   "tokens_out": 719,
+   "cost_usd": 0.016112,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 41 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 5.45 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "enterprise_architect",
+   "label": "Enterprise Architect",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 33356,
+   "duration_ms": 7695,
+   "tokens_in": 4337,
+   "tokens_out": 925,
+   "cost_usd": 0.017924,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 41 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 5.15 against the 8.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "procurement",
+   "label": "Procurement & Contracts",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 33358,
+   "duration_ms": 7167,
+   "tokens_in": 4339,
+   "tokens_out": 1334,
+   "cost_usd": 0.001101,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 41 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "security",
+   "label": "Security Officer",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 33359,
+   "duration_ms": 7547,
+   "tokens_in": 4332,
+   "tokens_out": 1483,
+   "cost_usd": 0.001175,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 2, 41 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "bid_manager",
+   "label": "Revision Editor",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 4,
+   "start_ms": 4,
+   "duration_ms": 32535,
+   "tokens_in": 12518,
+   "tokens_out": 4273,
+   "cost_usd": 0.067766,
+   "tool_calls": [],
+   "flags": [
+    "retried",
+    "skipped"
+   ],
+   "handoff_in": "Received from Client board: the open objections, each with its id.",
+   "handoff_out": "Hands to Client board: draft 3 for the board to re-read.",
+   "summary": "Round 2: answered C4, O3, O6, O7 with 4 changes. Code refused 2 changes: a client item can only be an assumption, commercial facts, dates and brief statements can only change through an assumption. Not answered by the Revision Editor: O8, O2, O4, O5.",
+   "status": "skipped",
+   "error": "invalid_answer: no answer matched the required shape after the retries",
+   "attempts": 2,
+   "rate_limit_waits": 0,
+   "validation_retries": 1,
+   "validation_errors": [
+    "changes.0.text: Value error, must be at most 20 words",
+    "changes.2.text: Value error, must be at most 20 words",
+    "changes.4.text: Value error, must be at most 20 words",
+    "changes.5: Value error, the action for O2 must be \"add\" or \"replace\"",
+    "changes.1.text: Value error, must be at most 20 words"
+   ]
+  },
+  {
+   "agent": "cfo",
+   "label": "CFO",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 32555,
+   "duration_ms": 6134,
+   "tokens_in": 4745,
+   "tokens_out": 842,
+   "cost_usd": 0.01791,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 42 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 3.05 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "vp_director",
+   "label": "VP or Director",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 32557,
+   "duration_ms": 6866,
+   "tokens_in": 4498,
+   "tokens_out": 745,
+   "cost_usd": 0.016446,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 42 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 5.80 against the 7.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "enterprise_architect",
+   "label": "Enterprise Architect",
+   "tier": "sonnet",
+   "model": "main tier",
+   "badge": "main tier",
+   "stage": 3,
+   "start_ms": 32558,
+   "duration_ms": 7515,
+   "tokens_in": 4449,
+   "tokens_out": 894,
+   "cost_usd": 0.017838,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 42 claims.",
+   "handoff_out": "",
+   "summary": "Rated 3 criteria. Code scored 4.75 against the 8.0 needed: Rejected.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "procurement",
+   "label": "Procurement & Contracts",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 32559,
+   "duration_ms": 8920,
+   "tokens_in": 4377,
+   "tokens_out": 1659,
+   "cost_usd": 0.001267,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 42 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  },
+  {
+   "agent": "security",
+   "label": "Security Officer",
+   "tier": "haiku",
+   "model": "fast tier",
+   "badge": "fast tier",
+   "stage": 3,
+   "start_ms": 32561,
+   "duration_ms": 10604,
+   "tokens_in": 4370,
+   "tokens_out": 1961,
+   "cost_usd": 0.001417,
+   "tool_calls": [],
+   "flags": [],
+   "handoff_in": "Received from Proposal Writer: draft 3, 42 claims.",
+   "handoff_out": "",
+   "summary": "Answered 3 of 3 checklist items. Code decided: Pass, with conditions.",
+   "status": "ok",
+   "error": null,
+   "attempts": 1,
+   "rate_limit_waits": 0,
+   "validation_retries": 0,
+   "validation_errors": []
+  }
+ ],
+ "brief_checks": [
+  {
+   "name": "client",
+   "passed": true,
+   "text": "The draft names the client as Valdoré Regional Transit Authority."
+  },
+  {
+   "name": "foreign_client",
+   "passed": true,
+   "text": "No other client is named."
+  },
+  {
+   "name": "country",
+   "passed": true,
+   "text": "Country and data rules match France."
+  },
+  {
+   "name": "duration",
+   "passed": true,
+   "text": "The brief states no duration."
+  },
+  {
+   "name": "commercial_basis",
+   "passed": true,
+   "text": "The commercial basis is the brief's."
+  },
+  {
+   "name": "requirements",
+   "passed": true,
+   "text": "18 requirements extracted from the brief."
+  }
+ ],
+ "brief_changes": [],
+ "stage": null,
+ "state_version": 2,
+ "report": {
+  "verdict_code": "not_ready",
+  "verdict": "Not ready yet",
+  "headline": "Draft 1 scored 4.8. After 2 revision rounds it scored 4.5. The score did not improve; the open decisions are what hold it back.",
+  "summary": "2 of 5 reviewers can approve. Confirm 3 things with Valdoré Regional Transit Authority before the meeting.",
+  "numbers": [
+   {
+    "label": "Average score, scoring reviewers",
+    "value": "4.8 → 4.5",
+    "note": "CFO, VP, Customer service, Enterprise Architect"
+   },
+   {
+    "label": "Objections fixed",
+    "value": "1 of 8",
+    "note": "+3 conditions to confirm"
+   },
+   {
+    "label": "Cost",
+    "value": "To confirm",
+    "note": "No day rate is stated"
+   },
+   {
+    "label": "Go-live",
+    "value": "Fri Aug 6, 2027",
+    "note": "Weekends and national public holidays skipped"
+   },
+   {
+    "label": "Requirements from the brief",
+    "value": "18 of 18 extracted requirements covered",
+    "note": ""
+   }
+  ],
+  "changes": [
+   {
+    "objection_id": "O2",
+    "round": 1,
+    "action": "Added",
+    "text": "We will treat only client-requested changes to agreed scope as change requests, each stating its effect on engineer-days and cost."
+   },
+   {
+    "objection_id": "O3",
+    "round": 1,
+    "action": "Added",
+    "text": "We will schedule the pilot outside peak periods and agree the pilot team's weekly hours and length with you beforehand."
+   },
+   {
+    "objection_id": "O5",
+    "round": 1,
+    "action": "Added",
+    "text": "Lumen Works will deliver written acceptance criteria and payment milestones, linked to the pilot release and go-live, in stage 1."
+   },
+   {
+    "objection_id": "O6",
+    "round": 1,
+    "action": "Added",
+    "text": "We will encrypt personal data in transit and at rest and restrict access by role."
+   },
+   {
+    "objection_id": "O7",
+    "round": 1,
+    "action": "Added",
+    "text": "We will document how the work meets EU data residency and 24-month deletion terms in the data processing description."
+   },
+   {
+    "objection_id": "C1",
+    "round": 1,
+    "action": "Assumption",
+    "text": "Confirm with the client: which dates the approved budget period covers and the approved budget figure."
+   },
+   {
+    "objection_id": "O3",
+    "round": 2,
+    "action": "Changed",
+    "text": "Lumen Works will deliver a pilot plan with the pilot date, weekly hours per person and pilot length in stage 1."
+   },
+   {
+    "objection_id": "O6",
+    "round": 2,
+    "action": "Changed",
+    "text": "Lumen Works will deliver the data processing description for the data protection officer's review in stage 2."
+   },
+   {
+    "objection_id": "O7",
+    "round": 2,
+    "action": "Changed",
+    "text": "We will not process live personal data before the data protection officer approves the processing description."
+   },
+   {
+    "objection_id": "C4",
+    "round": 2,
+    "action": "Assumption",
+    "text": "Confirm with the client: which identity provider and standards they use, so we can check SSO and MFA."
+   }
+  ],
+  "memo": [
+   {
+    "seat_id": "cfo",
+    "title": "CFO",
+    "decision": "Rejected",
+    "vote": "rejected",
+    "outcome": null,
+    "score": 3.05,
+    "needed": 7.0,
+    "reason": "I would accept only with a stated fixed price within our budget, a milestone payment schedule agreed before signing, and a cap on change-request cost."
+   },
+   {
+    "seat_id": "vp_director",
+    "title": "VP, Customer service",
+    "decision": "Rejected",
+    "vote": "rejected",
+    "outcome": null,
+    "score": 5.8,
+    "needed": 7.0,
+    "reason": "The pilot hours, length and date must be agreed away from peak periods, and ticketing API access must be confirmed from the start."
+   },
+   {
+    "seat_id": "enterprise_architect",
+    "title": "Enterprise Architect",
+    "decision": "Rejected",
+    "vote": "rejected",
+    "outcome": null,
+    "score": 4.75,
+    "needed": 8.0,
+    "reason": "Accept only if the identity provider fit is confirmed in writing and a recovery plan and handover commitments are added."
+   },
+   {
+    "seat_id": "procurement",
+    "title": "Procurement & Contracts",
+    "decision": "Pass, with conditions",
+    "vote": null,
+    "outcome": "pass_with_conditions",
+    "score": null,
+    "needed": null,
+    "reason": "Change control: C23 and C36 provide for written change requests, but C36 limits them to client-requested changes to agreed scope, which does not cover the price and date changes that C23 names. Acceptance and payment terms: C38 promises written acceptance criteria and payment milestones in stage 1, but the criteria and milestones themselves are not stated in this draft."
+   },
+   {
+    "seat_id": "security",
+    "title": "Security Officer",
+    "decision": "Pass, with conditions",
+    "vote": null,
+    "outcome": "pass_with_conditions",
+    "score": null,
+    "needed": null,
+    "reason": "Data protection: The proposal commits to keeping passenger data in the EU and deleting cases after 24 months, but it states no security measures for protecting the data, and the data processing description that would set them out is not due until stage 2. Fit with the client's data rules: The proposal commits to DPO approval of the processing description before go-live and to no live personal data before that approval, but it does not name which data rules apply, and GDPR appears only in an unconfirmed assumption."
+   }
+  ],
+  "confirm_with_client": [
+   "Which dates does the approved budget period cover?",
+   "Can you confirm that We confirm the budget figure and period; Lumen Works then shows the price against it?",
+   "Can you confirm that We supply the identity provider and standards; Lumen Works then confirms in writing that SSO and MFA support them?"
+  ],
+  "stop": {
+   "stopped": true,
+   "reasons": [
+    "max_rounds"
+   ],
+   "lines": [
+    "The limit of Revision Editor rounds was reached."
+   ]
+  },
+  "not_answered": [
+   {
+    "objection_id": "O8",
+    "round": 2,
+    "action": "Not answered by the Revision Editor",
+    "text": "The day rate and team size are Lumen Works' own pricing, yet they are listed as something we must confirm."
+   },
+   {
+    "objection_id": "O2",
+    "round": 2,
+    "action": "Not answered by the Revision Editor",
+    "text": "The promise to stay within the fixed budget still sits beside C23, which lets price change through change requests. C36 narrows this to client-requested changes, but there is no stated cap or approval step."
+   },
+   {
+    "objection_id": "O5",
+    "round": 2,
+    "action": "Not answered by the Revision Editor",
+    "text": "State acceptance criteria and payment milestones."
+   }
+  ],
+  "decisions": [
+   "Choose the commercial model",
+   "Choose how to handle the dates"
+  ],
+  "decision_details": [
+   {
+    "id": "O1",
+    "title": "Choose the commercial model",
+    "text": "The promise to stay within budget sits beside C23, which lets price change through change requests. C36 limits this to client-requested changes, but there is no cap or approval step.",
+    "hint": "Add a price cap and require written approval from our budget owner before any change adds cost.",
+    "options": [
+     "Keep the fixed price",
+     "Time and materials with a not-to-exceed cap (amount to agree)"
+    ]
+   },
+   {
+    "id": "C2",
+    "title": "Choose how to handle the dates",
+    "text": "Ticketing API access and a test environment from day one are unconfirmed, and any delay cuts into a timeline with about 8 working days of slack.",
+    "hint": "The client confirms API access and a test environment by the start date, or the plan shows a fallback.",
+    "options": [
+     "Keep the dates",
+     "Start later, after the peak",
+     "Start earlier, so go-live is before the peak"
+    ]
+   }
+  ],
+  "requirement_gaps": [],
+  "check_before_sending": [
+   "The Ticketing Sync Service reads and creates cases through the ticketing tool's documented REST API.",
+   "The portal will read and create cases in the ticketing tool and will not replace it.",
+   "Cases created in the portal will appear in the ticketing tool within 5 minutes.",
+   "We will keep all passenger data in the European Union and delete cases after 24 months.",
+   "Staff sign in with single sign-on and multi-factor authentication, and case access is role based and logged.",
+   "Public pages will meet WCAG 2.1 level AA and the French public service accessibility framework.",
+   "We will manage the work to stay within the fixed budget, which cannot be exceeded.",
+   "We will support the data protection officer's approval of the data processing description before go-live.",
+   "We will handle any change in scope, price or dates through a written change request.",
+   "We will treat only client-requested changes to agreed scope as change requests, each stating its effect on engineer-days and cost.",
+   "Lumen Works will deliver a pilot plan with the pilot date, weekly hours per person and pilot length in stage 1.",
+   "Lumen Works will deliver written acceptance criteria and payment milestones, linked to the pilot release and go-live, in stage 1.",
+   "Lumen Works will deliver the data processing description for the data protection officer's review in stage 2."
+  ],
+  "brief_notes": [],
+  "brief_checks": [
+   {
+    "name": "client",
+    "passed": true,
+    "text": "The draft names the client as Valdoré Regional Transit Authority."
+   },
+   {
+    "name": "foreign_client",
+    "passed": true,
+    "text": "No other client is named."
+   },
+   {
+    "name": "country",
+    "passed": true,
+    "text": "Country and data rules match France."
+   },
+   {
+    "name": "duration",
+    "passed": true,
+    "text": "The brief states no duration."
+   },
+   {
+    "name": "commercial_basis",
+    "passed": true,
+    "text": "The commercial basis is the brief's."
+   },
+   {
+    "name": "requirements",
+    "passed": true,
+    "text": "18 requirements extracted from the brief."
+   }
+  ]
+ },
+ "recorded": true,
+ "seal": ""
+}

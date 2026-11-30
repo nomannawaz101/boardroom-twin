@@ -1,22 +1,31 @@
 {
  "samples": [
   {
-   "id": "claims-status-page",
-   "title": "Online claim status page",
-   "story": "An insurer wants customers to follow their claim online; the board presses on open-ended cost and the January peak.",
-   "client": "Northwind Insurance",
-   "country": "Germany",
+   "id": "returns-workflow",
+   "title": "Returns and refunds platform",
+   "story": "An online retailer wants refunds in days, not weeks; the board tests the plan against its peak season and an unapproved budget.",
+   "client": "Hearthside Home Ltd",
+   "country": "United Kingdom",
    "verdict": "Not ready yet",
-   "file": "claims-status-page.json"
+   "file": "returns-workflow.json"
   },
   {
-   "id": "billing-support",
-   "title": "Platform support and billing fix",
-   "story": "A utility hands over production support and a stuck billing queue; the board tests the price cap and the winter schedule.",
-   "client": "Brightwater Utilities",
-   "country": "Germany",
+   "id": "complaints-portal",
+   "title": "Passenger complaints portal",
+   "story": "A transit authority wants one place for passenger complaints; the board presses on a fixed budget, data protection and the September peak.",
+   "client": "Valdoré Regional Transit Authority",
+   "country": "France",
    "verdict": "Not ready yet",
-   "file": "billing-support.json"
+   "file": "complaints-portal.json"
+  },
+  {
+   "id": "logistics-platform",
+   "title": "Logistics platform modernisation",
+   "story": "A distributor wants one platform for its distribution centres; the board weighs scope against time and cost.",
+   "client": "Meridian Distribution Group",
+   "country": "United States",
+   "verdict": "Not ready yet",
+   "file": "logistics-platform.json"
   }
  ]
 }
