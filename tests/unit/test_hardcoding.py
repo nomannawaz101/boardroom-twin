@@ -4,8 +4,8 @@ name the fictional firm only where it is meant to appear, and prompt examples mu
 a model could copy into an answer.
 
 Scanned: the tracked files of the app (Python, prompts, static pages, scripts). Not scanned:
-tests, fixtures, docs, data/sample-run.json and the sample-card definitions
-(static/sample/briefs.json), where sample values are the point.
+tests, fixtures, docs, the recorded samples (data/sample-run.json and data/samples) and the
+sample-card definitions (static/sample/briefs.json), where sample values are the point.
 """
 
 import re
@@ -15,7 +15,15 @@ from pathlib import Path
 import config
 
 ROOT = Path(__file__).resolve().parents[2]
-NOT_SCANNED = ("tests/", "docs/", "design/", "data/sample-run.json", "static/sample/", "PLAN.md")
+NOT_SCANNED = (
+    "tests/",
+    "docs/",
+    "design/",
+    "data/sample-run.json",
+    "data/samples/",
+    "static/sample/",
+    "PLAN.md",
+)
 SCANNED_SUFFIXES = (".py", ".md", ".js", ".mjs", ".html", ".css", ".json", ".txt")
 
 # Where a sample's client or country may appear, and why. Each entry: (file, text on the line).

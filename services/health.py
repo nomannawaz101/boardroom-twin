@@ -3,7 +3,7 @@ from agents.registry import active_agent_count, registered_count
 from domain.status import health_summary
 from llm.client import model_badge
 from schemas.health import HealthResponse
-from services.sample import sample_available
+from services.sample import sample_available, sample_count
 from tools.registry import TOOLS
 
 
@@ -32,6 +32,7 @@ def health() -> HealthResponse:
             "models": configured_badges(),
             "public_tools": public,
             "sample_available": sample_available(),
+            "samples": sample_count(),
             "passcode_required": bool(config.passcode()),
             "state_secret_set": config.state_secret_ok(),
         }

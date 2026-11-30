@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -29,7 +31,8 @@ def test_health_reports_mode_features_and_version(monkeypatch: pytest.MonkeyPatc
         "tools": 3,
         "active_agents": 6,  # BA, Solution Architect, Delivery Manager, Risk & Compliance, PW, RE
         "public_tools": [],  # PUBLIC_TOOLS is off in tests
-        "sample_available": True,  # data/sample-run.json is in the repo
+        "sample_available": True,  # data/samples (and data/sample-run.json) are in the repo
+        "samples": len(json.loads(config.SAMPLES_INDEX.read_text(encoding="utf-8"))["samples"]),
         "passcode_required": False,  # PASSCODE is empty by default
         "state_secret_set": False,  # no STATE_SECRET in tests (never its value)
         "models": {"main": "fake-main", "fast": "fake-fast"},

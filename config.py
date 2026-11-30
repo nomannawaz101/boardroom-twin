@@ -497,6 +497,13 @@ def passcode() -> str:
 
 # The recorded sample run, replayed with no model call (Phase 6).
 SAMPLE_RUN_PATH = PROJECT_ROOT / "data" / "sample-run.json"
+# Recorded sample runs a visitor can choose from: data/samples/index.json lists them (at most
+# MAX_SAMPLES), one file each. Without an index, SAMPLE_RUN_PATH is the one sample.
+SAMPLES_DIR = PROJECT_ROOT / "data" / "samples"
+SAMPLES_INDEX = SAMPLES_DIR / "index.json"
+MAX_SAMPLES = 3
+SAMPLE_ID_PATTERN = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
+SAMPLE_ID_MAX_CHARS = 40
 
 
 STATE_SECRET_MIN_CHARS = 16

@@ -1,0 +1,22 @@
+{
+ "samples": [
+  {
+   "id": "claims-status-page",
+   "title": "Online claim status page",
+   "story": "An insurer wants customers to follow their claim online; the board presses on open-ended cost and the January peak.",
+   "client": "Northwind Insurance",
+   "country": "Germany",
+   "verdict": "Not ready yet",
+   "file": "claims-status-page.json"
+  },
+  {
+   "id": "billing-support",
+   "title": "Platform support and billing fix",
+   "story": "A utility hands over production support and a stuck billing queue; the board tests the price cap and the winter schedule.",
+   "client": "Brightwater Utilities",
+   "country": "Germany",
+   "verdict": "Not ready yet",
+   "file": "billing-support.json"
+  }
+ ]
+}
