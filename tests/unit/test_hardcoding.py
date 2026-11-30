@@ -8,6 +8,7 @@ tests, fixtures, docs, the recorded samples (data/sample-run.json and data/sampl
 sample-card definitions (static/sample/briefs.json), where sample values are the point.
 """
 
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -182,3 +183,44 @@ def test_the_patterns_catch_what_they_are_for() -> None:
     assert MONEY.search("a rate of $600 a day")
     assert PROMPT_DATE.search('"start": "2027-01-11"')
     assert PROMPT_COUNTRY.search("a client in Germany")
+
+
+# --- Recorded samples (Phase 8b): everything about a sample comes from data/samples/index.json.
+
+SAMPLE_CODE = (
+    "services/sample.py",
+    "routers/sample.py",
+    "schemas/samples.py",
+    "static/js/sample-runs.js",
+    "static/js/app.js",
+    "scripts/record_sample.py",
+    "scripts/smoke.py",
+)
+
+
+def indexed_samples() -> list[dict]:
+    return json.loads(config.SAMPLES_INDEX.read_text(encoding="utf-8"))["samples"]
+
+
+def test_no_sample_id_title_or_client_is_written_into_the_app() -> None:
+    words = {w for s in indexed_samples() for w in (s["id"], s["title"], s["client"])}
+    hits = [
+        f"{path}:{n}: {line.strip()}"
+        for path in scanned_files()
+        for n, line in lines_of(path)
+        for word in words
+        if word in line and not allowed(SAMPLE_ALLOWED, path, line)
+    ]
+    assert hits == [], "\n".join(hits)
+
+
+def test_the_sample_code_special_cases_no_country() -> None:
+    countries = {*config.COUNTRIES, *(s["country"] for s in indexed_samples() if s["country"])}
+    pattern = re.compile(rf"\b(?:{'|'.join(re.escape(c) for c in countries)})\b")
+    hits = [
+        f"{path}:{n}: {line.strip()}"
+        for path in SAMPLE_CODE
+        for n, line in lines_of(path)
+        if pattern.search(line)
+    ]
+    assert hits == [], "\n".join(hits)

@@ -1,4 +1,4 @@
-"""Record the sample run (data/sample-run.json), in one of two ways.
+"""Record a sample run, in one of two ways.
 
 1. From a brief file, live: runs the brief through every stage of the app, in this process, on
    the configured models, up to the report. THIS CALLS THE MODELS. It refuses to write unless
@@ -11,9 +11,20 @@ that every stage can be replayed, every model name replaced with "main tier" or 
 nothing that looks like a key or an address, and it is marked as recorded. Prints only what
 it checked, never the brief, the run or any model output.
 
+Where it goes: with --id, --title and --story, to data/samples/<id>.json, and the entry in
+data/samples/index.json is added or (with --replace) replaced. At most 3 samples: a fourth id
+is refused, and so is an id already listed unless --replace is given. The client, country and
+verdict label on the entry are read from the recorded run, never typed in. Every refusal about
+the id, title, story or the cap comes before any model call. Without --id, the file goes to
+--out, or data/sample-run.json (the one sample used when there is no index).
+
 Usage:
   python scripts/record_sample.py --brief <brief.txt> --confirm-made-up
-         [--client "<name>"] [--country "<country>"] [--out <file.json>]
+         --id <id> --title "<title>" --story "<one line>" [--replace]
+         [--client "<name>"] [--country "<country>"]
+  python scripts/record_sample.py <downloaded-run.json> --id <id> --title "<title>"
+         --story "<one line>" [--replace]
+  python scripts/record_sample.py --brief <brief.txt> --confirm-made-up [--out <file.json>]
   python scripts/record_sample.py <downloaded-run.json> [out.json]
 """
 
@@ -27,7 +38,9 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import config  # noqa: E402
 from domain.sample import recorded_state, replay_responses  # noqa: E402
+from schemas.samples import SampleEntry, SamplesIndex  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = ROOT / "data" / "sample-run.json"
@@ -126,8 +139,92 @@ def write(data: dict, out: Path) -> None:
     sys.stdout.write(f"recorded {len(data['steps'])} steps to {out.name}\n")
 
 
-def main(argv: list[str] | None = None, post: Post | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Record the sample run.")
+# --- The index of samples (data/samples/index.json) ---
+
+
+def read_index(samples_dir: Path) -> list[SampleEntry]:
+    path = samples_dir / "index.json"
+    if not path.is_file():
+        return []
+    return SamplesIndex.model_validate_json(path.read_text(encoding="utf-8")).samples
+
+
+def check_slot(entries: list[SampleEntry], sample_id: str, replace: bool) -> None:
+    """Refuses before any model call: an id already listed without --replace, or a new id
+    when the index is full."""
+    listed = [e.id for e in entries]
+    if sample_id in listed and not replace:
+        raise RecordRefused(f"the sample {sample_id} exists; add --replace to overwrite it")
+    if sample_id not in listed and len(entries) >= config.MAX_SAMPLES:
+        raise RecordRefused(
+            f"there are already {config.MAX_SAMPLES} samples (the most allowed); "
+            "replace one with --id <listed id> --replace"
+        )
+
+
+def entry_for(data: dict, sample_id: str, title: str, story: str) -> SampleEntry:
+    """The index entry: id, title and story as given; client, country and verdict label as the
+    recorded run holds them."""
+    case = data.get("case_file") or {}
+    return SampleEntry(
+        id=sample_id,
+        title=title,
+        story=story,
+        client=case.get("client") or "",
+        country=case.get("country") or "",
+        verdict=data["report"]["verdict"],
+        file=f"{sample_id}.json",
+    )
+
+
+def write_sample(data: dict, entry: SampleEntry, samples_dir: Path) -> None:
+    """The run to <id>.json, then its entry into the index (in place when the id is listed)."""
+    entries = read_index(samples_dir)
+    write(data, samples_dir / entry.file)
+    listed = [e.id for e in entries]
+    if entry.id in listed:
+        entries[listed.index(entry.id)] = entry
+    else:
+        entries.append(entry)
+    index = SamplesIndex(samples=entries).model_dump()
+    text = json.dumps(index, ensure_ascii=False, indent=1) + "\n"
+    (samples_dir / "index.json").write_text(text, encoding="utf-8")
+    sys.stdout.write(f"index lists {len(entries)} of at most {config.MAX_SAMPLES} samples\n")
+
+
+def sample_meta(args: argparse.Namespace) -> tuple[str, str, str] | None:
+    """--id, --title and --story together (checked by the index's own rules), or none."""
+    given = [args.id, args.title, args.story]
+    if not any(given):
+        if args.replace:
+            raise RecordRefused("--replace needs --id")
+        return None
+    if not all(given):
+        raise RecordRefused("--id, --title and --story go together")
+    probe = SampleEntry(
+        id=args.id,
+        title=args.title,
+        story=args.story,
+        client="-",
+        verdict="-",
+        file=f"{args.id}.json",
+    )
+    return probe.id, probe.title, probe.story
+
+
+def refusal(error: Exception) -> str:
+    """A short reason. A pydantic error names the fields only, never the values given."""
+    errors = getattr(error, "errors", None)
+    if callable(errors):
+        fields = sorted({str(e["loc"][0]) for e in errors() if e.get("loc")})
+        return "check " + ", ".join(fields) if fields else "the sample details are not valid"
+    return str(error)
+
+
+def main(
+    argv: list[str] | None = None, post: Post | None = None, samples_dir: Path | None = None
+) -> int:
+    parser = argparse.ArgumentParser(description="Record a sample run.")
     parser.add_argument("run", nargs="?", help="a run downloaded from the page")
     parser.add_argument("out", nargs="?", help="where to write (default data/sample-run.json)")
     parser.add_argument("--brief", help="a made-up brief to run live (calls the models)")
@@ -141,9 +238,19 @@ def main(argv: list[str] | None = None, post: Post | None = None) -> int:
         action="store_true",
         help="confirm the brief uses made-up or public data only (required with --brief)",
     )
+    parser.add_argument("--id", help="the sample's id: lower-case words joined by hyphens")
+    parser.add_argument("--title", help="the title on the sample's card")
+    parser.add_argument("--story", help="one line on the sample's card")
+    parser.add_argument("--replace", action="store_true", help="overwrite the sample with this id")
     args = parser.parse_args(argv)
     out = Path(args.out_option or args.out or DEFAULT_OUT)
+    folder = samples_dir or config.SAMPLES_DIR
     try:
+        meta = sample_meta(args)
+        if meta:
+            if args.out_option or args.out:
+                raise RecordRefused("--id writes to data/samples; leave out the output file")
+            check_slot(read_index(folder), meta[0], args.replace)
         if args.brief:
             if not args.confirm_made_up:
                 raise RecordRefused("add --confirm-made-up: the brief must be made up or public")
@@ -155,8 +262,11 @@ def main(argv: list[str] | None = None, post: Post | None = None) -> int:
             parser.print_usage(sys.stdout)
             return 1
         data = recorded(data)
+        if meta:
+            write_sample(data, entry_for(data, *meta), folder)
+            return 0
     except (RecordRefused, ValueError, OSError) as error:
-        sys.stdout.write(f"refused: {error}\n")
+        sys.stdout.write(f"refused: {refusal(error)}\n")
         return 1
     write(data, out)
     return 0
