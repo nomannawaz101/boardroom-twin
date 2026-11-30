@@ -9,6 +9,7 @@ It is a simulation with made-up data, not a prediction.
 1. Open the live app: https://boardroom-twin.vercel.app
 2. Choose one of the recorded sample runs on the start page. It replays stage by stage; it needs no key and costs nothing.
 3. To run it live, paste or upload your own made-up brief (PDF, Word or text, up to 3 MB), tick the box confirming the data is made up or public, and press **Start a live run with my brief**. A passcode may be needed if the site has one set.
+4. User guide: [docs/Boardroom-Twin-User-Guide.pdf](docs/Boardroom-Twin-User-Guide.pdf)
 
 At the end, the report shows the verdict, what to confirm with the client and what to decide. **Proposal for the client (PDF)** prints a clean proposal without any internal notes.
 
