@@ -3,6 +3,12 @@
 "8 to 10 months", "8–10 months", "12 weeks", "within a quarter", "6 months" or a deadline
 ("by 1 March 2027", when a start date is known) become working days. A range gives the lower
 end as the minimum and the upper end as the plan length. Pure code.
+
+Only the length of the engagement itself counts. A sentence about a service level, a policy or
+another period ("a first answer within 3 working days", "returns accepted within 30 days",
+"cases are kept for 24 months", "a 30-day warranty period") is never the project's duration,
+and neither is a milestone ("a first release after about four months"). Everything is decided
+by general words; no brief, client or country is known here.
 """
 
 import re
@@ -30,16 +36,30 @@ LABELLED = re.compile(
     r"\b[ \t:\-\u2013]*(?P<rest>[^\n]+)$",
     re.IGNORECASE | re.MULTILINE,
 )
-CUE = re.compile(
-    r"\b(?:duration|timeline|timeframe|deliver\w*|complet\w*|finish\w*|go[- ]live|launch\w*|"
-    r"programme|program|project|engagement|implementation|roll[- ]?out|within|live)\b",
+# The engagement itself: a sentence must name it for its span to be the project's length.
+PROJECT = re.compile(
+    r"\b(?:project|engagement|programme|program|deliver\w*|implementation|implement\w*|"
+    r"roll[- ]?out|build|go[- ]live|timeline|timeframe|target duration|duration)\b",
     re.IGNORECASE,
 )
+# How long something takes: enough with weeks, months, quarters or years, never with days.
+TAKES = re.compile(
+    rf"\b(?:takes?|will take|expected to take|expect\w*(?:\s+(?:about|around|roughly|"
+    rf"approximately))?\s+{NUMBER}\s+(?:weeks?|months?)|over\s+(?:about\s+)?{NUMBER}\s+"
+    rf"(?:weeks?|months?))\b",
+    re.IGNORECASE,
+)
+# A service level, a policy, a period that is not the project, or a milestone inside it.
 NOT_A_PLAN = re.compile(
-    r"\b(?:ago|last|past|since|every|per|monthly|weekly|daily|annual\w*|retain\w*|retention|"
-    r"warranty|support period|hypercare|notice)\b",
+    r"\b(?:ago|last|past|since|every|each|per|monthly|weekly|daily|annual\w*|retain\w*|"
+    r"retention|kept for|warranty|support period|hypercare|notice|"
+    r"answer\w*|repl(?:y|ies|ied)|respond\w*|response\w*|resolv\w*|resolution|tickets?|"
+    r"cases?|complaints?|SLA|availability|uptime|returns?|refund\w*|accepted within|"
+    r"eligib\w*|payment terms|invoic\w*|due|"
+    r"first release|initial release|first version|MVP|pilot|milestone)\b",
     re.IGNORECASE,
 )
+LONG_UNIT = re.compile(r"\b(?:weeks?|months?|quarters?|years?)\b", re.IGNORECASE)
 SENTENCE = re.compile(r"[^.!?\n]+[.!?]?")
 QUOTE_MAX = 120
 
@@ -101,12 +121,14 @@ def stated_duration(brief: str, start: date | None) -> StatedDuration | None:
     """The duration the brief states: a labelled line first ("Target duration: 8–10 months"),
     then the first sentence that talks about the work's length. None when there is none."""
     for match in LABELLED.finditer(brief):
+        if NOT_A_PLAN.search(match.group(0)):
+            continue
         days = parsed(match.group("rest"), start)
         quote = quote_of(match.group(0))
         if days and quote and days[1] > 0:
             return StatedDuration(quote.lstrip(" \t#*>-"), *days)
     for sentence in SENTENCE.findall(brief):
-        if not CUE.search(sentence) or NOT_A_PLAN.search(sentence):
+        if not names_the_engagement(sentence):
             continue
         days = parsed(sentence, start)
         if days and days[1] > 0:
@@ -121,6 +143,17 @@ def stated_duration(brief: str, start: date | None) -> StatedDuration | None:
             quote = quote_of(sentence) or phrase
             return StatedDuration(quote, *days)
     return None
+
+
+def names_the_engagement(sentence: str) -> bool:
+    """A sentence whose span can be the project's length: it names the engagement (a project
+    word with any span, a deadline included), or says how long the work takes in weeks or
+    longer. Never a sentence about a service level, a policy or a milestone."""
+    if NOT_A_PLAN.search(sentence):
+        return False
+    if PROJECT.search(sentence):
+        return True
+    return bool(TAKES.search(sentence) and LONG_UNIT.search(sentence))
 
 
 def plan_differs(planned_days: int, stated: StatedDuration | None) -> bool:

@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from domain.brief_check import brief_check, without_leaked_names
 from schemas.case_file import BoardFlags, CaseFile, Requirement
 from schemas.claims import Claim
@@ -137,3 +139,42 @@ def test_the_draft_carries_the_check_and_the_report_lists_it(scripted: Scripted)
     assert [c["name"] for c in report["brief_checks"]][0] == "client"
     assert drafted["brief_changes"][0] in report["check_before_sending"]
     assert report["brief_notes"] == []  # the form fields were empty: nothing to explain
+
+
+# --- Phase 9b: the client's name, matched ignoring accents, case and punctuation ---
+
+
+VALDORE = MERIDIAN.model_copy(update={"client": "Valdoré Regional Transit Authority"})
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "We will build a complaints portal for Valdoré Regional Transit Authority.",
+        "We will build a complaints portal for Valdore Regional Transit Authority.",
+        "VALDORE REGIONAL TRANSIT AUTHORITY needs one portal.",
+        "The Valdore-Regional Transit Authority, in short, needs one portal.",
+    ],
+)
+def test_the_client_matches_without_accents_case_or_punctuation(text: str) -> None:
+    check = by_name(brief_check([statement(1, text)], VALDORE, "", None, None).checks)["client"]
+    assert check.passed, check.text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "We will build a complaints portal for the transit authority.",
+        "We will build a portal for Valdoreland Regional Transit Authority.",
+    ],
+)
+def test_a_different_or_partial_name_does_not_match(text: str) -> None:
+    check = by_name(brief_check([statement(1, text)], VALDORE, "", None, None).checks)["client"]
+    assert not check.passed
+    assert check.text == "No statement names the client (Valdoré Regional Transit Authority)."
+
+
+def test_code_adds_no_client_name_to_the_statements() -> None:
+    claims = [statement(1, "We will build a complaints portal.")]
+    result = brief_check(claims, VALDORE, "", None, None)
+    assert [c.text for c in result.claims] == ["We will build a complaints portal."]
